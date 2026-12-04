@@ -380,7 +380,9 @@
     "approve": "Goedkeuren",
     "recur": "Hoe vaak",
     "duo": "Duo-afspraak: iemand komt mee, op hetzelfde uur",
-    "postcode": "Je postcode"
+    "postcode": "Je postcode",
+    "cancelledFeedback": "Je reservatie is geannuleerd.",
+    "bufferMinutes": "+ {count} min buffertijd"
   },
   "status": {
     "table": {
@@ -792,7 +794,10 @@
     "fileTooLarge": "Dit bestand is te groot (max. {size}).",
     "required": "Vul dit veld in.",
     "invalidEmail": "Dit e-mailadres klopt niet.",
-    "invalidPhone": "Dit gsm-nummer klopt niet."
+    "invalidPhone": "Dit gsm-nummer klopt niet.",
+    "closureDay": "De zaak heeft dan een sluitingsdag.",
+    "staffAbsent": "Deze medewerker is dan niet beschikbaar.",
+    "serviceNotFound": "Deze dienst is niet meer beschikbaar."
   },
   "legal": {
     "terms": "Algemene voorwaarden",

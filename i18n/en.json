@@ -380,7 +380,9 @@
     "approve": "Approve",
     "recur": "How often",
     "duo": "Duo appointment: someone joins, same time",
-    "postcode": "Your postcode"
+    "postcode": "Your postcode",
+    "cancelledFeedback": "Your booking has been cancelled.",
+    "bufferMinutes": "+ {count} min buffer"
   },
   "status": {
     "table": {
@@ -792,7 +794,10 @@
     "fileTooLarge": "This file is too large (max. {size}).",
     "required": "Please fill in this field.",
     "invalidEmail": "This email address isn't valid.",
-    "invalidPhone": "This mobile number isn't valid."
+    "invalidPhone": "This mobile number isn't valid.",
+    "closureDay": "The business is closed for a holiday or closure day.",
+    "staffAbsent": "This team member is not available then.",
+    "serviceNotFound": "This service is no longer available."
   },
   "legal": {
     "terms": "Terms of use",

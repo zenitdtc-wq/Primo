@@ -758,3 +758,46 @@ textarea {
   border: 2.5px solid var(--primo-ink);
   background: var(--skin-soft);
 }
+
+/* Phase 03 shared core slot picker */
+.primo-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.primo-slot-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--primo-ink);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-family: var(--font-label);
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: normal;
+  box-shadow: 2px 2px 0 var(--primo-ink);
+  transition: transform 120ms ease;
+}
+
+.primo-slot-chip:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--primo-ink);
+}
+
+.primo-slot-chip--selected {
+  background: var(--primo-ink);
+  color: var(--primo-white);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primo-slot-chip {
+    transition: none;
+  }
+}

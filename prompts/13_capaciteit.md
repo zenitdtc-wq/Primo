@@ -10,6 +10,7 @@ Sessions and slots with limited places: sauna, car wash, yoga, workshops, pensio
 ## Build
 - Use the shared booking experience of §5.0 (kind bar, 14-day strip with availability, grouped slots with laatste/vol/voorbij, eerste vrije plek, waitlist, Mijn reservaties with verzetten and annuleren, owner settings). e2e R1–R5 against the app.
 - sessions + recurring session templates, bookings(kind=session) with party size.
+- Follow §5.3 booking decision; never drop the EXCLUDE constraints.
 - credit_packs + customer_credits (punch cards), decrement on check-in.
 - Waitlist per full session with auto-offer of a freed place.
 - Per-night mode (pension) and per-date mode (hall) using the same engine.

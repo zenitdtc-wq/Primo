@@ -4,7 +4,16 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { brusselsLocalToIso, formatBrusselsDateTime } from '@/lib/datetime';
+import { brusselsLocalToIso, formatBrusselsDateTime, formatBrusselsTime } from '@/lib/datetime';
+import {
+  formatPriceCents,
+  INACTIVE_BOOKING_STATUSES,
+  mapBookingErrorToI18nKey,
+  type AvailableSlotRow,
+  type BookingKind,
+  type BookingStatus,
+  type ServiceRow,
+} from '@/lib/bookingCore';
 import { PrimoHeader } from '@/components/PrimoHeader';
 
 interface VenueRow {
@@ -36,14 +45,14 @@ interface LoyaltyProgramRow {
   reward_text: string;
 }
 
-interface BookingRow {
+interface HubBookingRow {
   id: string;
-  kind: 'table' | 'appointment';
+  kind: BookingKind;
   start_at: string;
   end_at: string;
   party_size: number;
   service_name: string | null;
-  status: string;
+  status: BookingStatus;
 }
 
 function defaultTomorrowDate(): string {
@@ -63,9 +72,15 @@ export function VenueHubPage() {
   const [venue, setVenue] = useState<VenueRow | null>(null);
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
+  const [services, setServices] = useState<ServiceRow[]>([]);
+  const [hasOpeningHours, setHasOpeningHours] = useState(false);
+  const [availableSlots, setAvailableSlots] = useState<AvailableSlotRow[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState<AvailableSlotRow | null>(null);
+
   const [following, setFollowing] = useState(false);
   const [stamps, setStamps] = useState(0);
-  const [myBookings, setMyBookings] = useState<BookingRow[]>([]);
+  const [myBookings, setMyBookings] = useState<HubBookingRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +88,7 @@ export function VenueHubPage() {
   const [bookingDate, setBookingDate] = useState(defaultTomorrowDate);
   const [bookingTime, setBookingTime] = useState('19:00');
   const [partySize, setPartySize] = useState(2);
+  const [selectedServiceId, setSelectedServiceId] = useState<string>('');
   const [serviceName, setServiceName] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -99,7 +115,7 @@ export function VenueHubPage() {
     const v = venueData as VenueRow;
     setVenue(v);
 
-    const [postsRes, progRes] = await Promise.all([
+    const [postsRes, progRes, servicesRes, hoursRes] = await Promise.all([
       supabase
         .from('posts')
         .select('id, type, title, body, valid_until, is_sample, created_at')
@@ -112,10 +128,30 @@ export function VenueHubPage() {
         .eq('venue_id', v.id)
         .eq('active', true)
         .maybeSingle(),
+      supabase
+        .from('services')
+        .select(
+          'id, venue_id, name, description, duration_min, buffer_min, price_cents, price_from, staff_ids, resource_type, location_mode, active, sort_order, extra_fields_schema',
+        )
+        .eq('venue_id', v.id)
+        .eq('active', true)
+        .order('sort_order', { ascending: true })
+        .limit(20),
+      supabase
+        .from('opening_hours')
+        .select('id')
+        .eq('venue_id', v.id)
+        .limit(1),
     ]);
 
+    const loadedServices = (servicesRes.data as ServiceRow[] | null) ?? [];
     setPosts((postsRes.data as PostRow[] | null) ?? []);
     setProgram((progRes.data as LoyaltyProgramRow | null) ?? null);
+    setServices(loadedServices);
+    setHasOpeningHours(((hoursRes.data as Array<{ id: string }> | null) ?? []).length > 0);
+    setSelectedServiceId((prev) =>
+      prev && loadedServices.some((s) => s.id === prev) ? prev : (loadedServices[0]?.id ?? ''),
+    );
 
     if (user) {
       const [followRes, cardRes, bookingsRes] = await Promise.all([
@@ -142,7 +178,7 @@ export function VenueHubPage() {
 
       setFollowing(Boolean(followRes.data));
       setStamps((cardRes.data as { stamps: number } | null)?.stamps ?? 0);
-      setMyBookings((bookingsRes.data as BookingRow[] | null) ?? []);
+      setMyBookings((bookingsRes.data as HubBookingRow[] | null) ?? []);
     } else {
       setFollowing(false);
       setStamps(0);
@@ -155,6 +191,42 @@ export function VenueHubPage() {
   useEffect(() => {
     void loadHub();
   }, [loadHub]);
+
+  const loadAvailableSlots = useCallback(async () => {
+    if (!isSupabaseConfigured || !venue || !bookingDate || !hasOpeningHours) {
+      setAvailableSlots([]);
+      setSelectedSlot(null);
+      return;
+    }
+
+    setSlotsLoading(true);
+    const activeServiceId =
+      venue.business_type === 'appointment' && selectedServiceId ? selectedServiceId : null;
+    const { data, error: slotsErr } = await supabase.rpc('available_slots', {
+      p_venue_id: venue.id,
+      p_service_id: activeServiceId,
+      p_date_from: bookingDate,
+      p_date_to: bookingDate,
+      p_party_size: venue.business_type === 'appointment' ? 1 : partySize,
+    });
+    setSlotsLoading(false);
+
+    if (slotsErr || !Array.isArray(data)) {
+      setAvailableSlots([]);
+      setSelectedSlot(null);
+      return;
+    }
+
+    const rows = data as AvailableSlotRow[];
+    setAvailableSlots(rows);
+    setSelectedSlot((prev) =>
+      prev && rows.some((r) => r.slot_start === prev.slot_start) ? prev : (rows[0] ?? null),
+    );
+  }, [venue, bookingDate, selectedServiceId, partySize, hasOpeningHours]);
+
+  useEffect(() => {
+    void loadAvailableSlots();
+  }, [loadAvailableSlots]);
 
   const handleToggleFollow = async () => {
     if (!venue) return;
@@ -200,26 +272,46 @@ export function VenueHubPage() {
     setSubmitting(true);
 
     try {
-      const startIso = brusselsLocalToIso(bookingDate, bookingTime);
-      const endIso = new Date(new Date(startIso).getTime() + 60 * 60 * 1000).toISOString();
-      const kind = venue.business_type === 'appointment' ? 'appointment' : 'table';
+      const isAppointment = venue.business_type === 'appointment';
+      const kind: BookingKind = isAppointment ? 'appointment' : 'table';
+      const chosenService = isAppointment
+        ? services.find((s) => s.id === selectedServiceId) ?? null
+        : null;
+
+      let startIso: string;
+      let endIso: string;
+      if (selectedSlot) {
+        startIso = selectedSlot.slot_start;
+        endIso = selectedSlot.slot_end;
+      } else {
+        startIso = brusselsLocalToIso(bookingDate, bookingTime);
+        const durationMin = chosenService?.duration_min ?? 60;
+        endIso = new Date(new Date(startIso).getTime() + durationMin * 60_000).toISOString();
+      }
 
       const { error: rpcErr } = await supabase.rpc('create_booking', {
         p_venue_id: venue.id,
         p_kind: kind,
         p_start_at: startIso,
         p_end_at: endIso,
-        p_party_size: partySize,
-        p_service_name: serviceName.trim() || null,
+        p_party_size: isAppointment ? 1 : partySize,
+        p_service_name: chosenService ? chosenService.name : serviceName.trim() || null,
         p_notes: notes.trim() || null,
+        p_service_id: chosenService?.id ?? null,
+        p_staff_id: selectedSlot?.recommended_staff_id ?? null,
+        p_resource_id: selectedSlot?.recommended_resource_id ?? null,
       });
 
       if (rpcErr) {
-        setError(intl.formatMessage({ id: 'errors.inPast' }));
+        setError(intl.formatMessage({ id: mapBookingErrorToI18nKey(rpcErr) }));
       } else {
-        setFeedback(intl.formatMessage({ id: 'mvp.bookingCreated' }));
+        setFeedback(
+          intl.formatMessage({
+            id: isAppointment ? 'booking.confirmed' : 'mvp.bookingCreated',
+          }),
+        );
         setNotes('');
-        await loadHub();
+        await Promise.all([loadHub(), loadAvailableSlots()]);
       }
     } catch {
       setError(intl.formatMessage({ id: 'errors.generic' }));
@@ -228,7 +320,28 @@ export function VenueHubPage() {
     }
   };
 
-  const skin = venue?.look_slug === 'salon' ? 'salon' : venue?.look_slug === 'werkplaats' ? 'werkplaats' : 'bistro';
+  const handleCancelBooking = async (bookingId: string) => {
+    setError(null);
+    setFeedback(null);
+    const { error: rpcErr } = await supabase.rpc('update_booking_status', {
+      p_booking_id: bookingId,
+      p_status: 'cancelled',
+    });
+    if (rpcErr) {
+      setError(intl.formatMessage({ id: mapBookingErrorToI18nKey(rpcErr) }));
+      return;
+    }
+    setFeedback(intl.formatMessage({ id: 'booking.cancelledFeedback' }));
+    await Promise.all([loadHub(), loadAvailableSlots()]);
+  };
+
+  const skin =
+    venue?.look_slug === 'salon'
+      ? 'salon'
+      : venue?.look_slug === 'werkplaats'
+        ? 'werkplaats'
+        : 'bistro';
+  const activeService = services.find((s) => s.id === selectedServiceId) ?? null;
 
   return (
     <div className="primo-stage" data-skin={skin}>
@@ -368,40 +481,59 @@ export function VenueHubPage() {
                 />
               </div>
               <form onSubmit={handleCreateBooking} className="primo-stack">
-                <div className="primo-grid-2">
-                  <label className="primo-field">
-                    <FormattedMessage id="booking.chooseDate" />
-                    <input
-                      type="date"
-                      className="primo-input"
-                      value={bookingDate}
-                      onChange={(ev) => setBookingDate(ev.target.value)}
-                      required
-                    />
-                  </label>
-                  <label className="primo-field">
-                    <FormattedMessage id="booking.chooseTime" />
-                    <input
-                      type="time"
-                      className="primo-input"
-                      value={bookingTime}
-                      onChange={(ev) => setBookingTime(ev.target.value)}
-                      required
-                    />
-                  </label>
-                </div>
-
                 {venue.business_type === 'appointment' ? (
-                  <label className="primo-field">
-                    <FormattedMessage id="mvp.bookingService" />
-                    <input
-                      type="text"
-                      className="primo-input"
-                      data-testid="book-name"
-                      value={serviceName}
-                      onChange={(ev) => setServiceName(ev.target.value)}
-                    />
-                  </label>
+                  services.length > 0 ? (
+                    <label className="primo-field">
+                      <FormattedMessage id="booking.chooseService" />
+                      <select
+                        className="primo-select"
+                        data-testid="book-name"
+                        value={selectedServiceId}
+                        onChange={(ev) => setSelectedServiceId(ev.target.value)}
+                      >
+                        {services.map((svc) => (
+                          <option key={svc.id} value={svc.id}>
+                            {svc.name}
+                          </option>
+                        ))}
+                      </select>
+                      {activeService && (
+                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--primo-ink)' }}>
+                          {intl.formatMessage(
+                            { id: 'common.minutes' },
+                            { count: activeService.duration_min },
+                          )}{' '}
+                          ·{' '}
+                          {activeService.price_from
+                            ? intl.formatMessage(
+                                { id: 'common.priceFrom' },
+                                { price: formatPriceCents(activeService.price_cents, locale) },
+                              )
+                            : formatPriceCents(activeService.price_cents, locale)}
+                          {activeService.buffer_min > 0 && (
+                            <>
+                              {' · '}
+                              <FormattedMessage
+                                id="booking.bufferMinutes"
+                                values={{ count: activeService.buffer_min }}
+                              />
+                            </>
+                          )}
+                        </span>
+                      )}
+                    </label>
+                  ) : (
+                    <label className="primo-field">
+                      <FormattedMessage id="mvp.bookingService" />
+                      <input
+                        type="text"
+                        className="primo-input"
+                        data-testid="book-name"
+                        value={serviceName}
+                        onChange={(ev) => setServiceName(ev.target.value)}
+                      />
+                    </label>
+                  )
                 ) : (
                   <div className="primo-row">
                     <span style={{ fontWeight: 600 }}>
@@ -426,6 +558,69 @@ export function VenueHubPage() {
                   </div>
                 )}
 
+                <div className={hasOpeningHours ? 'primo-stack' : 'primo-grid-2'}>
+                  <label className="primo-field">
+                    <FormattedMessage id="booking.chooseDate" />
+                    <input
+                      type="date"
+                      className="primo-input"
+                      value={bookingDate}
+                      onChange={(ev) => setBookingDate(ev.target.value)}
+                      required
+                    />
+                  </label>
+
+                  {hasOpeningHours ? (
+                    <div className="primo-field">
+                      <span>
+                        <FormattedMessage id="booking.chooseTime" />
+                      </span>
+                      {slotsLoading ? (
+                        <span style={{ fontSize: 14, fontWeight: 400 }}>
+                          <FormattedMessage id="common.loading" />
+                        </span>
+                      ) : availableSlots.length === 0 ? (
+                        <div className="primo-banner primo-banner--warn" role="status">
+                          <FormattedMessage id="booking.noSlots" />
+                        </div>
+                      ) : (
+                        <div className="primo-slot-grid" role="radiogroup" aria-label={intl.formatMessage({ id: 'booking.chooseTime' })}>
+                          {availableSlots.slice(0, 24).map((slot) => {
+                            const selected = selectedSlot?.slot_start === slot.slot_start;
+                            return (
+                              <button
+                                key={slot.slot_start}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                className={
+                                  selected
+                                    ? 'primo-slot-chip primo-slot-chip--selected'
+                                    : 'primo-slot-chip'
+                                }
+                                onClick={() => setSelectedSlot(slot)}
+                              >
+                                {formatBrusselsTime(slot.slot_start, locale)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <label className="primo-field">
+                      <FormattedMessage id="booking.chooseTime" />
+                      <input
+                        type="time"
+                        className="primo-input"
+                        value={bookingTime}
+                        onChange={(ev) => setBookingTime(ev.target.value)}
+                        required
+                      />
+                    </label>
+                  )}
+                </div>
+
                 <label className="primo-field">
                   <FormattedMessage id="common.notes" />
                   <textarea
@@ -443,7 +638,7 @@ export function VenueHubPage() {
                   type="submit"
                   className="primo-btn primo-btn-primary"
                   data-testid="book-submit"
-                  disabled={submitting}
+                  disabled={submitting || (hasOpeningHours && !selectedSlot)}
                 >
                   <FormattedMessage id="booking.confirm" />
                 </button>
@@ -455,21 +650,54 @@ export function VenueHubPage() {
                     <FormattedMessage id="mvp.myBookingsTitle" />
                   </h2>
                   <ul className="primo-list">
-                    {myBookings.map((b) => (
-                      <li key={b.id} className="primo-list-item primo-row" style={{ justifyContent: 'space-between' }}>
-                        <span>
-                          {formatBrusselsDateTime(b.start_at, locale)} ·{' '}
-                          {b.service_name || <FormattedMessage id="common.people" values={{ count: b.party_size }} />}
-                        </span>
-                        <strong>
-                          <FormattedMessage id={`status.${b.kind}.${b.status}`} defaultMessage={b.status} />
-                        </strong>
-                      </li>
-                    ))}
+                    {myBookings.map((b) => {
+                      const canCancel =
+                        !INACTIVE_BOOKING_STATUSES.has(b.status) && b.status !== 'done';
+                      return (
+                        <li
+                          key={b.id}
+                          className="primo-list-item primo-row"
+                          style={{ justifyContent: 'space-between' }}
+                        >
+                          <span>
+                            {formatBrusselsDateTime(b.start_at, locale)} ·{' '}
+                            {b.service_name || (
+                              <FormattedMessage id="common.people" values={{ count: b.party_size }} />
+                            )}
+                          </span>
+                          <div className="primo-row">
+                            <strong>
+                              <FormattedMessage
+                                id={`status.${b.kind}.${b.status}`}
+                                defaultMessage={b.status}
+                              />
+                            </strong>
+                            {canCancel && (
+                              <button
+                                type="button"
+                                className="primo-btn primo-btn-secondary"
+                                onClick={() => void handleCancelBooking(b.id)}
+                              >
+                                <FormattedMessage id="booking.cancel" />
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
             </section>
+
+            <footer className="primo-toonbank">
+              <span style={{ fontWeight: 700, fontSize: 14 }}>
+                <FormattedMessage id="common.poweredBy" />
+              </span>
+              <Link to="/sectoren" className="primo-btn primo-btn-secondary">
+                <FormattedMessage id="sectors.title" />
+              </Link>
+            </footer>
           </>
         )}
       </main>

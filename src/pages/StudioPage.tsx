@@ -5,6 +5,11 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDateTime } from '@/lib/datetime';
+import {
+  mapBookingErrorToI18nKey,
+  type BookingKind,
+  type BookingStatus,
+} from '@/lib/bookingCore';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { MfaGate } from '@/components/MfaGate';
 
@@ -21,11 +26,11 @@ interface StaffRow {
 interface VenueBooking {
   id: string;
   customer_id: string | null;
-  kind: 'table' | 'appointment';
+  kind: BookingKind;
   start_at: string;
   party_size: number;
   service_name: string | null;
-  status: string;
+  status: BookingStatus;
   notes: string | null;
 }
 
@@ -152,14 +157,14 @@ export function StudioPage() {
     setCustomers((data as CustomerRow[] | null) ?? []);
   }, [venue, intl]);
 
-  const handleBookingStatus = async (bookingId: string, nextStatus: string) => {
+  const handleBookingStatus = async (bookingId: string, nextStatus: BookingStatus) => {
     setError(null);
     const { error: err } = await supabase.rpc('update_booking_status', {
       p_booking_id: bookingId,
       p_status: nextStatus,
     });
     if (err) {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
+      setError(intl.formatMessage({ id: mapBookingErrorToI18nKey(err) }));
       return;
     }
     await loadStudio();
@@ -360,6 +365,20 @@ export function StudioPage() {
                             onClick={() => void handleBookingStatus(b.id, 'done')}
                           >
                             <FormattedMessage id="mvp.doneBooking" />
+                          </button>
+                          <button
+                            type="button"
+                            className="primo-btn primo-btn-secondary"
+                            onClick={() => void handleBookingStatus(b.id, 'no_show')}
+                          >
+                            <FormattedMessage id="studio.markNoShow" />
+                          </button>
+                          <button
+                            type="button"
+                            className="primo-btn primo-btn-danger"
+                            onClick={() => void handleBookingStatus(b.id, 'cancelled')}
+                          >
+                            <FormattedMessage id="booking.cancel" />
                           </button>
                           {b.customer_id && (
                             <button

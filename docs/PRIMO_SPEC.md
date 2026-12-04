@@ -162,6 +162,10 @@ The booking kinds of §3.4 and §5.1–5.7 share one customer experience. Refere
 - **Venue screens:** sessions calendar with fill rate, attendee list, check-in, create session series.
 - **Customer screens:** pick date → see sessions with free places → book N places → confirm; my credits.
 - **Statuses:** booking: reserved → checked_in → done | no_show | cancelled; session: open → full → done | cancelled (cancelling notifies all attendees).
+- **Booking & overlap decision:**
+  - Instructor (`staff_id`) and room (`resource_id`) live on the `sessions` row.
+  - Attendee bookings use `kind = 'session'` with `staff_id = NULL` (summed `party_size` enforced transactionally up to capacity).
+  - Every shared-seat kind (events, quiz seats) uses `kind = 'session'`, so `excl_bookings_resource_overlap` and `excl_bookings_staff_overlap` stay unchanged.
 - **Acceptance:** booking above remaining capacity rejected in a transaction; freed place offered to first waitlisted customer; credit decremented exactly once on check-in.
 
 ### 5.4 Winkel / Shop (algemene winkel, bakker, slager, bloemist, exotische winkel, wijn, drankhandel, bandenzaak, mazout…)

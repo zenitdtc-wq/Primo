@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
   const nowIso = new Date().toISOString();
   const { data: queued, error: fetchError } = await admin
     .from('notifications')
-    .select('id, venue_id, template, channel, recipient_user_id')
+    .select('id, venue_id, template, channel, recipient_user_id, payload')
     .eq('status', 'queued')
     .lte('send_after', nowIso)
     .order('send_after', { ascending: true })
@@ -59,11 +59,17 @@ Deno.serve(async (req: Request) => {
 
   let sentCount = 0;
   for (const item of queued ?? []) {
+    const payload = (item.payload ?? {}) as Record<string, unknown>;
+    const locale = typeof payload.locale === 'string' ? payload.locale : 'nl-BE';
+    const hasSubject = typeof payload.subject === 'string' && payload.subject.length > 0;
+
     console.info('[notify-dispatch] stub send', {
       id: item.id,
       venue_id: item.venue_id,
       template: item.template,
       channel: item.channel,
+      locale,
+      has_subject: hasSubject,
     });
 
     const { error: updateError } = await admin

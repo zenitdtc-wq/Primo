@@ -52,6 +52,18 @@ const phase02RlsSql = fs.readFileSync(
   path.resolve('supabase/migrations/202612040005_category_registry_rls_and_rpcs.sql'),
   'utf8',
 );
+const phase03SchemaSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040006_shared_core_schema.sql'),
+  'utf8',
+);
+const phase03EngineSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040007_shared_core_engine_and_triggers.sql'),
+  'utf8',
+);
+const phase03RlsSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040008_shared_core_rls_and_rpcs.sql'),
+  'utf8',
+);
 
 describe('Supabase RLS & aal2 contract checks (static migration verification)', () => {
   it('enables and forces RLS on every table created in Phase 01', () => {
@@ -141,6 +153,49 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     const onboardBody = phase02RlsSql.slice(onboardIdx, onboardIdx + 1200);
     expect(onboardBody).toContain("v_cat.status <> 'live'");
     expect(onboardBody).toContain('auth.uid()');
+  });
+
+  it('enables and forces RLS on all 7 Phase 03 tables and enforces staff/resource overlap, available_slots(), and nl/en status-change notifications', () => {
+    const tables = [...phase03SchemaSql.matchAll(/CREATE TABLE public\.([a-z0-9_]+)/g)].map((m) => m[1]!);
+    expect(tables.sort()).toEqual([
+      'closures',
+      'customer_addresses',
+      'opening_hours',
+      'resources',
+      'services',
+      'staff_absences',
+      'staff_availability',
+    ]);
+
+    for (const table of tables) {
+      expect(phase03RlsSql, `Missing ENABLE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`,
+      );
+      expect(phase03RlsSql, `Missing FORCE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} FORCE ROW LEVEL SECURITY;`,
+      );
+    }
+
+    // Transactional overlap + GiST exclusion constraints
+    expect(phase03SchemaSql).toContain('CREATE EXTENSION IF NOT EXISTS btree_gist;');
+    expect(phase03SchemaSql).toContain('excl_bookings_staff_overlap');
+    expect(phase03SchemaSql).toContain('excl_bookings_resource_overlap');
+    expect(phase03SchemaSql).toContain('pg_advisory_xact_lock');
+    expect(phase03SchemaSql).toContain('trg_bookings_guard_and_overlap');
+
+    // Availability engine + status-change notification trigger (nl/en)
+    expect(phase03EngineSql).toContain('FUNCTION public.available_slots(');
+    expect(phase03EngineSql).toContain('FUNCTION public.available_slots_at(');
+    expect(phase03EngineSql).toContain('FUNCTION public.render_booking_notification(');
+    expect(phase03EngineSql).toContain('CREATE TRIGGER trg_bookings_status_notify');
+    expect(phase03EngineSql).toContain('booking.cancelled_by_customer');
+    expect(phase03EngineSql).toContain('Confirmed: %s, %s at %s');
+    expect(phase03EngineSql).toContain('Bevestigd: %s, %s om %s');
+
+    // Private staff schedule & customer address RLS guards
+    expect(phase03RlsSql).toContain('CREATE POLICY staff_absences_select_staff');
+    expect(phase03RlsSql).toContain('CREATE POLICY customer_addresses_select_own');
+    expect(phase03RlsSql).toContain('FUNCTION public.is_venue_editor');
   });
 });
 
@@ -295,8 +350,10 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const fB = await customer.rpc('follow_venue', { p_venue_id: VENUE_B });
         expect(fB.error).toBeNull();
 
-        const startIso = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
-        const endIso = new Date(Date.now() + 49 * 3600 * 1000).toISOString();
+        // Deterministic Brussels daytime slot (14:00-15:00 local, 2 days from now) so tests pass at any hour.
+        const futureDay = new Date(Date.now() + 48 * 3600 * 1000).toISOString().slice(0, 10);
+        const startIso = `${futureDay}T13:00:00.000Z`;
+        const endIso = `${futureDay}T14:00:00.000Z`;
 
         const bA = await customer.rpc('create_booking', {
           p_venue_id: VENUE_A,
@@ -532,6 +589,217 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (createdWaitlistId) await admin.from('category_waitlist').delete().eq('id', createdWaitlistId);
         if (createdTipId) await admin.from('venue_suggestions').delete().eq('id', createdTipId);
         await admin.from('rate_counters').delete().like('key', `%${testEmail}%`);
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 03 live DB verification: available_slots(), closures, staff absence, buffer, double booking & nl/en status notification trigger',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const anon = createClient(liveUrl!, liveAnon!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      const stamp = Date.now();
+      const pw = `PrimoP3!${stamp}`;
+      const custEmail = `p3-cust-${stamp}@example.test`;
+      const staffEmail = `p3-staff-${stamp}@example.test`;
+      const testDate = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+      const pastDate = new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+      const createdUserIds: string[] = [];
+      let createdServiceId: string | null = null;
+      let createdResourceId: string | null = null;
+      let createdClosureId: string | null = null;
+      let createdAbsenceId: string | null = null;
+      let createdBookingId: string | null = null;
+
+      try {
+        for (const email of [custEmail, staffEmail]) {
+          const { data, error } = await admin.auth.admin.createUser({
+            email,
+            password: pw,
+            email_confirm: true,
+          });
+          expect(error).toBeNull();
+          createdUserIds.push(data.user!.id);
+        }
+        const [custId, staffId] = createdUserIds as [string, string];
+
+        await admin.from('profiles').update({ locale: 'en', display_name: 'Phase3 Tester' }).eq('id', custId);
+        await admin.from('venue_staff').insert({
+          venue_id: VENUE_B,
+          user_id: staffId,
+          role: 'staff',
+          display_name: 'P3 Stylist',
+          active: true,
+        });
+
+        const customer = await signInTestUser(liveUrl!, liveAnon!, custEmail, pw);
+
+        // 1. Anon cannot read private staff_absences or customer_addresses
+        const [anonAbs, anonAddr] = await Promise.all([
+          anon.from('staff_absences').select('id'),
+          anon.from('customer_addresses').select('id'),
+        ]);
+        expect(anonAbs.data).toEqual([]);
+        expect(anonAddr.data).toEqual([]);
+
+        // 2. Create dedicated test chair + 30m/15m-buffer service pinned to staffId
+        const resIns = await admin
+          .from('resources')
+          .insert({
+            venue_id: VENUE_B,
+            kind: 'cabin',
+            name: `P3 Cabin ${stamp}`,
+            capacity: 1,
+            active: true,
+          })
+          .select('id')
+          .single();
+        expect(resIns.error).toBeNull();
+        createdResourceId = resIns.data!.id;
+
+        const svcIns = await admin
+          .from('services')
+          .insert({
+            venue_id: VENUE_B,
+            name: `P3 Treatment ${stamp}`,
+            duration_min: 30,
+            buffer_min: 15,
+            price_cents: 4500,
+            staff_ids: [staffId],
+            resource_type: 'cabin',
+            active: true,
+          })
+          .select('id')
+          .single();
+        expect(svcIns.error).toBeNull();
+        createdServiceId = svcIns.data!.id;
+
+        // 3. Past date returns 0 slots
+        const pastSlots = await anon.rpc('available_slots', {
+          p_venue_id: VENUE_B,
+          p_service_id: createdServiceId,
+          p_date_from: pastDate,
+          p_date_to: pastDate,
+        });
+        expect(pastSlots.error).toBeNull();
+        expect(pastSlots.data).toEqual([]);
+
+        // 4. Future open date returns slots; booking at 03:00 (outside hours) is rejected
+        const openSlots = await anon.rpc('available_slots', {
+          p_venue_id: VENUE_B,
+          p_service_id: createdServiceId,
+          p_date_from: testDate,
+          p_date_to: testDate,
+        });
+        expect(openSlots.error).toBeNull();
+        const firstSlot = (openSlots.data as Array<{ slot_start: string; slot_end: string }>)[0]!;
+        expect(firstSlot).toBeTruthy();
+
+        const outsideHours = await customer.rpc('create_booking', {
+          p_venue_id: VENUE_B,
+          p_kind: 'appointment',
+          p_start_at: `${testDate}T02:00:00.000Z`,
+          p_service_id: createdServiceId,
+          p_staff_id: staffId,
+          p_resource_id: createdResourceId,
+        });
+        expect(outsideHours.error).not.toBeNull();
+
+        // 5. Create valid booking -> queues English confirmation via trigger, blocks buffer & double booking
+        const okBooking = await customer.rpc('create_booking', {
+          p_venue_id: VENUE_B,
+          p_kind: 'appointment',
+          p_start_at: firstSlot.slot_start,
+          p_service_id: createdServiceId,
+          p_staff_id: staffId,
+          p_resource_id: createdResourceId,
+        });
+        expect(okBooking.error).toBeNull();
+        createdBookingId = (okBooking.data as { id: string }).id;
+
+        // Double booking same slot OR overlapping the 15-min buffer is rejected
+        const doubleBook = await customer.rpc('create_booking', {
+          p_venue_id: VENUE_B,
+          p_kind: 'appointment',
+          p_start_at: firstSlot.slot_end, // falls inside the 15-min buffer!
+          p_service_id: createdServiceId,
+          p_staff_id: staffId,
+          p_resource_id: createdResourceId,
+        });
+        expect(doubleBook.error).not.toBeNull();
+
+        // Trigger queued localized English notification for customer
+        const notifs = await admin
+          .from('notifications')
+          .select('template, payload, channel')
+          .eq('recipient_user_id', custId);
+        expect(notifs.data?.some((n) => n.template === 'booking.confirmed' && n.payload?.locale === 'en')).toBe(
+          true,
+        );
+
+        // 6. Staff absence blocks slots for that window
+        const absIns = await admin
+          .from('staff_absences')
+          .insert({
+            venue_id: VENUE_B,
+            staff_id: staffId,
+            start_at: `${testDate}T00:00:00.000Z`,
+            end_at: `${testDate}T23:59:59.000Z`,
+            reason: 'Test absence',
+          })
+          .select('id')
+          .single();
+        createdAbsenceId = absIns.data!.id;
+
+        const absentSlots = await anon.rpc('available_slots', {
+          p_venue_id: VENUE_B,
+          p_service_id: createdServiceId,
+          p_date_from: testDate,
+          p_date_to: testDate,
+        });
+        expect(absentSlots.data).toEqual([]);
+        await admin.from('staff_absences').delete().eq('id', createdAbsenceId);
+        createdAbsenceId = null;
+
+        // 7. Venue closure blocks entire day
+        const clsIns = await admin
+          .from('closures')
+          .insert({
+            venue_id: VENUE_B,
+            date_from: testDate,
+            date_to: testDate,
+            reason: 'Test closure',
+          })
+          .select('id')
+          .single();
+        createdClosureId = clsIns.data!.id;
+
+        const closedSlots = await anon.rpc('available_slots', {
+          p_venue_id: VENUE_B,
+          p_service_id: createdServiceId,
+          p_date_from: testDate,
+          p_date_to: testDate,
+        });
+        expect(closedSlots.data).toEqual([]);
+      } finally {
+        if (createdBookingId) await admin.from('bookings').delete().eq('id', createdBookingId);
+        if (createdClosureId) await admin.from('closures').delete().eq('id', createdClosureId);
+        if (createdAbsenceId) await admin.from('staff_absences').delete().eq('id', createdAbsenceId);
+        if (createdServiceId) await admin.from('services').delete().eq('id', createdServiceId);
+        if (createdResourceId) await admin.from('resources').delete().eq('id', createdResourceId);
+        for (const uid of createdUserIds) {
+          await admin.from('venue_staff').delete().eq('user_id', uid);
+          await admin.from('notifications').delete().eq('recipient_user_id', uid);
+          await admin.from('audit_log').delete().eq('actor', uid);
+          await admin.auth.admin.deleteUser(uid);
+        }
       }
     },
     30_000,
