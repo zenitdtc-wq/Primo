@@ -1,0 +1,2084 @@
+Sleutel,Nederlands (nl-BE),English,Context
+common.save,Opslaan,Save,
+common.cancel,Annuleren,Cancel,
+common.close,Sluiten,Close,
+common.back,Terug,Back,
+common.next,Volgende,Next,
+common.confirm,Bevestigen,Confirm,
+common.delete,Verwijderen,Delete,
+common.edit,Bewerken,Edit,
+common.add,Toevoegen,Add,
+common.search,Zoeken,Search,
+common.loading,Even geduld…,Loading…,
+common.retry,Opnieuw proberen,Try again,
+common.yes,Ja,Yes,
+common.no,Nee,No,
+common.optional,optioneel,optional,
+common.required,verplicht,required,
+common.seeAll,Alles bekijken,See all,
+common.showMore,Meer tonen,Show more,
+common.showLess,Minder tonen,Show less,
+common.today,Vandaag,Today,
+common.tomorrow,Morgen,Tomorrow,
+common.free,Gratis,Free,
+common.onRequest,Op offerte,On quote,
+common.priceFrom,vanaf {price},from {price},
+common.inclVat,incl. btw,incl. VAT,
+common.exclVat,excl. btw,excl. VAT,
+common.minutes,{count} min,{count} min,
+common.people,"{count, plural, one {# persoon} other {# personen}}","{count, plural, one {# person} other {# people}}",
+common.comingSoon,Binnenkort,Coming soon,
+common.new,Nieuw,New,
+common.share,Delen,Share,
+common.copyLink,Link kopiëren,Copy link,
+common.linkCopied,Link gekopieerd,Link copied,
+common.viaPrimo,via Primo,via Primo,
+common.poweredBy,Gemaakt met Primo,Made with Primo,
+common.selectAll,Alles selecteren,Select all,
+common.none,Geen,None,
+common.status,Status,Status,
+common.date,Datum,Date,
+common.time,Uur,Time,
+common.price,Prijs,Price,
+common.total,Totaal,Total,
+common.notes,Opmerkingen,Notes,
+common.name,Naam,Name,
+common.email,E-mailadres,Email address,
+common.phone,Gsm-nummer,Mobile number,
+common.address,Adres,Address,
+common.postcode,Postcode,Postcode,
+common.city,Gemeente,Town,
+days.mon,maandag,Monday,
+days.tue,dinsdag,Tuesday,
+days.wed,woensdag,Wednesday,
+days.thu,donderdag,Thursday,
+days.fri,vrijdag,Friday,
+days.sat,zaterdag,Saturday,
+days.sun,zondag,Sunday,
+days.monShort,ma,Mon,
+days.tueShort,di,Tue,
+days.wedShort,wo,Wed,
+days.thuShort,do,Thu,
+days.friShort,vr,Fri,
+days.satShort,za,Sat,
+days.sunShort,zo,Sun,
+units.piece,stuk,piece,
+units.kg,kg,kg,
+units.l,liter,litre,
+units.pack,pak,pack,
+units.perDay,per dag,per day,
+units.perMonth,per maand,per month,
+units.perPerson,per persoon,per person,
+units.perNight,per nacht,per night,
+auth.signIn,Aanmelden,Sign in,
+auth.signOut,Afmelden,Sign out,
+auth.signUp,Account maken,Create account,
+auth.sendMagicLink,Stuur me een aanmeldlink,Send me a sign-in link,
+auth.checkEmail,Kijk in je mailbox. We stuurden je een link om je aan te melden.,Check your inbox. We sent you a sign-in link.,
+auth.linkExpired,Deze link is verlopen. Vraag een nieuwe aan.,This link has expired. Request a new one.,
+auth.signedInAs,Aangemeld als {name},Signed in as {name},
+auth.ageConfirm,Ik ben 18 jaar of ouder,I am 18 or older,
+auth.acceptTerms,Ik ga akkoord met de algemene voorwaarden en het privacybeleid,I agree to the terms and the privacy policy,
+auth.birthDate,Geboortedatum,Date of birth,
+auth.under18,Je moet 18 jaar of ouder zijn om een zaak of profiel te beheren.,You must be 18 or older to manage a business or profile.,
+nav.home,Start,Home,
+nav.myVenues,Mijn zaken,My places,
+nav.myBookings,Mijn reservaties,My bookings,
+nav.myOrders,Mijn bestellingen,My orders,
+nav.myCards,Mijn spaarkaarten,My loyalty cards,
+nav.studio,Studio,Studio,
+nav.settings,Instellingen,Settings,
+nav.help,Hulp,Help,
+nav.sectors,Sectoren,Sectors,
+nav.moments,Momenten,Moments,
+nav.models,Modellen gezocht,Models wanted,
+nav.admin,Beheer,Admin,
+landing.heroTitle,"Jouw zaak, jouw eigen app.","Your business, your own app.",Voorpagina §11.2
+landing.heroSubtitle,"Je vaste klanten scannen één QR-code en worden stamgast. Jij bereikt ze rechtstreeks, met primeurs, last-minute plekjes en bestellingen die klaarstaan.","Your regulars scan one QR code and become members. You reach them directly, with launches, last-minute spots and orders that are ready.",Voorpagina §11.2
+landing.searchPlaceholder,Zoek een zaak of een sector,Search a business or a sector,Voorpagina §11.2
+landing.searchEmpty,Geen zaken gevonden.,No businesses found.,Voorpagina §11.2
+landing.tipTitle,Mis je je favoriete zaak?,Missing your favourite place?,Voorpagina §11.2
+landing.tipBody,Tip ze en wij nodigen ze uit op Primo.,Tip them and we'll invite them to Primo.,Voorpagina §11.2
+landing.tipCta,Tip een zaak,Suggest a business,Voorpagina §11.2
+landing.tipThanks,Bedankt! We nemen contact op met de zaak.,Thanks! We'll contact the business.,Voorpagina §11.2
+landing.forVenues,Voor ondernemers,For entrepreneurs,Voorpagina §11.2
+landing.forCustomers,Voor klanten,For customers,Voorpagina §11.2
+landing.createHub,Maak je eigen Primo,Create your Primo,Voorpagina §11.2
+landing.howStep1,Kies je sector en je Look,Choose your sector and Look,Voorpagina §11.2
+landing.howStep2,Zet je diensten of producten online,Add your services or products,Voorpagina §11.2
+landing.howStep3,Deel je link of QR-code met je klanten,Share your link or QR code,Voorpagina §11.2
+landing.heroKicker,Een stap dichterbij,One step closer,Voorpagina §11.2
+landing.findVenue,Ontdek je buurt,Discover your area,Voorpagina §11.2
+landing.login,Inloggen,Log in,Voorpagina §11.2
+landing.benefitsTitle,Wat jij eraan hebt,What you get,Voorpagina §11.2
+landing.benefitStamgastTitle,Stamgasten,Regulars,Voorpagina §11.2
+landing.benefitStamgastBody,"Klanten scannen de QR aan je toog en krijgen je stamgastkaart, chat en voordelen. Jij bereikt ze rechtstreeks, zonder algoritme.","Customers scan the QR at your counter and get your loyalty card, chat and perks. You reach them directly, no algorithm in between.",Voorpagina §11.2
+landing.benefitPrimeurTitle,Primeurs,Launches,Voorpagina §11.2
+landing.benefitPrimeurBody,"Zet een nieuw product eerst online. Je ziet hoeveel mensen het willen, en pas dan koop je in of bak je.","Put a new product online first. You see how many people want it, and only then do you buy in or bake.",Voorpagina §11.2
+landing.benefitOrderCodeTitle,Bestelcode,Order code,Voorpagina §11.2
+landing.benefitOrderCodeBody,Je klant toont één QR-code aan de toog en jij ziet meteen de hele bestelling. Of ze bestellen vooraf en halen op.,Your customer shows one QR code at the counter and you see the whole order at once. Or they order ahead and pick up.,Voorpagina §11.2
+landing.pricesTitle,Prijzen,Prices,Voorpagina §11.2
+landing.pricesNote,"excl. btw, maandelijks opzegbaar","excl. VAT, cancel monthly",Voorpagina §11.2
+landing.perMonth,/maand,/month,Voorpagina §11.2
+landing.planStartBody,Voor starters: gratis tot je actief bent.,For starters: free until you are active.,Voorpagina §11.2
+landing.planBasisBody,"Je pagina, één type zaak, Look, QR-code en primeurs.","Your page, one business type, Look, QR code and launches.",Voorpagina §11.2
+landing.planProBody,"Alles: stamgasten, chat, push, last-minute, klantenkaart en inzichten.","Everything: regulars, chat, push, last-minute, customer card and insights.",Voorpagina §11.2
+landing.foundersOffer,"Eerste 10 zaken: 2 maanden gratis, daarna €29 per maand, 2 jaar vast.","First 10 businesses: 2 months free, then €29 per month, fixed for 2 years.",Voorpagina §11.2
+landing.requestDemo,Vraag een demo,Request a demo,Voorpagina §11.2
+landing.storiesTitle,Zo kan het werken,How it can work,Voorpagina §11.2
+landing.storiesNote,"Voorbeelden ter illustratie, geen echte zaken of cijfers.","Illustrative examples, not real businesses or figures.",Voorpagina §11.2
+landing.story1Title,Trends zonder risico,Trends without risk,Voorpagina §11.2
+landing.story1Body,Een bakker zet de croissant met ijs online en bakt pas als de aanvragen binnen zijn.,A bakery puts the ice-cream croissant online and only bakes once the requests are in.,Voorpagina §11.2
+landing.story2Title,"Leeg plekje, gevuld","Empty slot, filled",Voorpagina §11.2
+landing.story2Body,"Een kapper krijgt een annulering en stuurt ""vandaag 14u vrij"" naar haar stamgasten.","A hairdresser gets a cancellation and sends ""free today at 2 pm"" to her regulars.",Voorpagina §11.2
+landing.story3Title,Samen sterker,Stronger together,Voorpagina §11.2
+landing.story3Body,"De bloemist, de bruidszaak en de fotograaf verwijzen naar elkaar rond een trouw.","The florist, the bridal shop and the photographer refer to each other around a wedding.",Voorpagina §11.2
+landing.dreamKicker,Primo Start,Primo Start,Voorpagina §11.2
+landing.dreamTitle,Heb je een droom? Laat hem nu al zien.,Have a dream? Show it now.,Voorpagina §11.2
+landing.dreamBody,"Voor dromers in elk vak: de nagelstyliste in opleiding, de bloemist met een eigen stijl, de fotograaf die zijn eerste bruiloft wil, de banketbakker die nog thuis bakt. Toon je werk, vertel je verhaal en verzamel je eerste klanten.","For dreamers in every trade: the nail artist in training, the florist with her own style, the photographer who wants a first wedding, the pastry chef still baking at home. Show your work, tell your story and gather your first customers.",Voorpagina §11.2
+landing.dreamStep,Stap {n},Step {n},Voorpagina §11.2
+landing.dreamPhaseIdea,Idee,Idea,Voorpagina §11.2
+landing.dreamPhaseIdeaBody,"Je droompagina met foto's van je werk, je verhaal en wat je gaat aanbieden. Een wachtlijst per aanbod.","Your dream page with photos of your work, your story and what you will offer. A waitlist per offer.",Voorpagina §11.2
+landing.dreamPhasePractice,Oefenen,Practise,Voorpagina §11.2
+landing.dreamPhasePracticeBody,Oefenkansen via je school of opleiding. Je leerkracht of coach kijkt mee.,Practice opportunities through your school or training. Your teacher or coach can follow along.,Voorpagina §11.2
+landing.dreamPhaseActive,Actief,Active,Voorpagina §11.2
+landing.dreamPhaseActiveBody,"Ondernemingsnummer ingevuld: echte afspraken, je wachtlijst krijgt bericht, omzetteller.","Company number added: real appointments, your waitlist is notified, revenue counter.",Voorpagina §11.2
+landing.dreamPhaseGrowth,Groei,Grow,Voorpagina §11.2
+landing.dreamPhaseGrowthBody,"Stamgasten, een werkplek huren bij een zaak, en overstappen naar Basis of Pro.","Regulars, renting a workspace at a business, and moving up to Basis or Pro.",Voorpagina §11.2
+landing.dreamCta,Start gratis,Start for free,Voorpagina §11.2
+landing.dreamPriceNote,"Gratis tot je actief bent, daarna €9 per maand excl. btw.","Free until you are active, then €9 per month excl. VAT.",Voorpagina §11.2
+landing.dreamPreviewNote,"Voorbeeld van een droompagina, geen echte persoon.","Example of a dream page, not a real person.",Voorpagina §11.2
+landing.searchTown,Gemeente,Town,Voorpagina §11.2
+landing.searchWhat,Wat zoek je?,What are you looking for?,Voorpagina §11.2
+landing.searchWhatPlaceholder,"Bakker, kapper, bloemist…","Bakery, hairdresser, florist…",Voorpagina §11.2
+landing.searchButton,Zoeken,Search,Voorpagina §11.2
+landing.tipLine,Staat jouw favoriete zaak er nog niet op?,Is your favourite business not on here yet?,Voorpagina §11.2
+landing.howToInstall,Hoe zet ik Primo op mijn gsm?,How do I put Primo on my phone?,Voorpagina §11.2
+landing.tradeName,Primo is een handelsnaam van OnePigeon,Primo is a trade name of OnePigeon,Voorpagina §11.2
+landing.companyNumber,Ondernemings- en btw-nummer {number},Company and VAT number {number},Voorpagina §11.2
+landing.privacyPolicy,Privacybeleid,Privacy policy,Voorpagina §11.2
+landing.terms,Voorwaarden,Terms,Voorpagina §11.2
+landing.cookieSettings,Cookie-instellingen,Cookie settings,Voorpagina §11.2
+landing.heroAnimationLabel,Een speld valt op een winkelstraat en één etalage licht op,A pin drops onto a shopping street and one shop window lights up,Voorpagina §11.2
+landing.deck.kicker,Ontdek Primo,Discover Primo,"Voorpagina §11.2, kaartendeck"
+landing.deck.title,"Negen vragen, negen kaarten.","Nine questions, nine cards.","Voorpagina §11.2, kaartendeck"
+landing.deck.toggleVenue,Ik heb een zaak,I have a business,"Voorpagina §11.2, kaartendeck"
+landing.deck.toggleDream,Ik heb een droom,I have a dream,"Voorpagina §11.2, kaartendeck"
+landing.deck.introVenue,Draai een kaart om en zie hoe Primo werkt voor jouw zaak.,Flip a card and see how Primo works for your business.,"Voorpagina §11.2, kaartendeck"
+landing.deck.introDream,"Een droom in elk vak, van nagelkunst tot bloemen. Zie hoe Primo je helpt hem te laten zien.","A dream in every trade, from nail art to flowers. See how Primo helps you show it.","Voorpagina §11.2, kaartendeck"
+landing.deck.tapToFlip,Tik om om te draaien,Tap to flip,"Voorpagina §11.2, kaartendeck"
+landing.deck.seen,{count} van 9 ontdekt,{count} of 9 discovered,"Voorpagina §11.2, kaartendeck"
+landing.deck.flipAll,Alles omdraaien,Flip all,"Voorpagina §11.2, kaartendeck"
+landing.deck.flipBack,Alles terugdraaien,Flip all back,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue1Q,Hoe volg ik een trend zonder risico?,How do I follow a trend without risk?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue1Title,Primeurs,Launches,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue1A,"Zet het nieuwe product eerst online. Je klanten vragen aan, jij ziet de teller, en pas dan koop je in of bak je.","Put the new product online first. Customers request it, you see the counter, and only then do you buy in or bake.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue1Ex,"Bv. de croissant met ijs, alleen gebakken als er aanvragen zijn.","E.g. the ice-cream croissant, only baked when there are requests.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue2Q,Hoe wordt een klant mijn stamgast?,How does a customer become my regular?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue2Title,Eén scan,One scan,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue2A,"Hij scant de QR-code aan je toog. Meteen heeft hij je stamgastkaart, zonder app te downloaden.","They scan the QR code at your counter and instantly have your loyalty card, without downloading an app.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue2Ex,"Stempels, niveaus en een verjaardagstraktatie.","Stamps, levels and a birthday treat.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue3Q,Hoe bereik ik mijn klanten zonder advertenties?,How do I reach customers without ads?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue3Title,Rechtstreeks,Directly,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue3A,"Berichten gaan rechtstreeks naar je stamgasten, zonder algoritme dat beslist wie ze ziet.","Messages go straight to your regulars, with no algorithm deciding who sees them.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue3Ex,Gericht: alleen wie kerstbrood aanvroeg.,Targeted: only those who requested Christmas bread.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue4Q,Hoe vul ik een lege plek op het laatste moment?,How do I fill an empty slot at the last minute?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue4Title,Last-minute,Last-minute,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue4A,"Een annulering wordt meteen een bericht naar je stamgasten. Wie eerst tikt, heeft het plekje.",A cancellation instantly becomes a message to your regulars. First tap gets the slot.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue4Ex,"Bv. ""Vandaag om 14u nog vrij"".","E.g. ""Free today at 2 pm"".","Voorpagina §11.2, kaartendeck"
+landing.deck.venue5Q,Hoe gaat bestellen sneller op een drukke dag?,How does ordering go faster on a busy day?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue5Title,Bestelcode,Order code,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue5A,Je klant toont één QR-code aan de toog. Jij scant en ziet de hele bestelling. Of hij bestelt vooraf met een afhaaluur.,Your customer shows one QR code at the counter. You scan and see the whole order. Or they order ahead with a pickup time.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue5Ex,Geen commissie op bestellingen.,No commission on orders.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue6Q,Moeten mijn klanten een app downloaden?,Do my customers need to download an app?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue6Title,Nee,No,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue6A,"Primo opent in de browser via een link of QR-code. Wie wil, zet jouw zaak op het beginscherm van zijn gsm.",Primo opens in the browser via a link or QR code. Anyone who wants can add your business to their phone's home screen.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue6Ex,Werkt op Android en iPhone.,Works on Android and iPhone.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue7Q,Hoe ziet mijn app eruit?,What will my app look like?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue7Title,Jouw Look,Your Look,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue7A,"Kies een van negen Looks, met je eigen logo en kleur. Vanaf dag één ziet je app er afgewerkt uit.","Choose one of nine Looks, with your own logo and colour. From day one your app looks finished.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue7Ex,Van Bistro tot Werkplaats.,From Bistro to Workshop.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue8Q,Van wie zijn de klantgegevens?,Who owns the customer data?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue8Title,Van jou,You do,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue8A,Primo verkoopt niets door. Je klanten zien zelf wat jij van hen ziet en kiezen wat ze ontvangen.,Primo sells nothing on. Your customers see what you see about them and choose what they receive.,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue8Ex,"Geen advertentiepixels, geen tracking.","No ad pixels, no tracking.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue9Q,Wat kost het?,What does it cost?,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue9Title,Eerlijk,Fair,"Voorpagina §11.2, kaartendeck"
+landing.deck.venue9A,"Basis €25, Pro €49 per maand excl. btw. Starters gratis tot ze actief zijn. Geen commissie, maandelijks opzegbaar.","Basis €25, Pro €49 per month excl. VAT. Starters free until active. No commission, cancel monthly.","Voorpagina §11.2, kaartendeck"
+landing.deck.venue9Ex,"Eerste 10 zaken: 2 maanden gratis, daarna €29.","First 10 businesses: 2 months free, then €29.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream1Q,Kan ik al beginnen zonder ondernemingsnummer?,Can I start without a company number?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream1Title,"Ja, als profiel","Yes, as a profile","Voorpagina §11.2, kaartendeck"
+landing.deck.dream1A,"Toon wat je doet, met richtprijzen en foto's. Betaalde afspraken komen pas als je ingeschreven bent: Primo controleert je ondernemingsnummer.","Show what you do, with guide prices and photos. Paid appointments only come once you are registered: Primo checks your company number.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream1Ex,Zo bouw je op zonder iets fout te doen.,So you build up without doing anything wrong.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream2Q,Hoe heb ik klanten op mijn eerste dag?,How do I have customers on day one?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream2Title,Wachtlijst,Waitlist,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream2A,"Mensen tikken ""Laat me weten als je start"" bij elke dienst. De dag dat je start, krijgen ze allemaal tegelijk bericht.","People tap ""Let me know when you start"" for each service. On the day you start, they all get a message at once.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream2Ex,Je ziet per dienst hoeveel mensen wachten en uit welke buurt.,You see per service how many people are waiting and from which area.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream3Q,Waar oefen ik mijn vak?,Where do I practise my trade?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream3Title,Oefenkansen,Practice chances,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream3A,"Via je school of opleiding: modellen voor een nagelstyliste, een proefshoot voor een fotograaf, een proefles voor een bijlesgever. Mensen schrijven zich in zoals voor een afspraak.","Through your school or training: models for a nail artist, a test shoot for a photographer, a trial lesson for a tutor. People sign up like for an appointment.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream3Ex,Altijd via een erkende school of opleiding.,Always through a recognised school or training.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream4Q,Hoe toon ik wat ik kan?,How do I show what I can do?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream4Title,Je droompagina,Your dream page,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream4A,"Tot 12 foto's van je werk, voor en na, een link naar je eigen video en een automatische diashow. Plus je verhaal in vijf stappen, met voorbeeldzinnen voor jouw vak.","Up to 12 photos of your work, before and after, a link to your own video and an automatic slideshow. Plus your story in five steps, with example sentences for your trade.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream4Ex,"Voor bloemisten, bakkers, fotografen en 100+ andere vakken.","For florists, bakers, photographers and 100+ other trades.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream5Q,Ik ben nog student. Kan dat?,I'm still a student. Is that possible?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream5Title,Student-zelfstandige,Student self-employed,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream5A,"Primo telt je omzet bij, ook van werk buiten de app, zodat je ziet waar je staat. In 2026 betaal je geen sociale bijdragen onder €8.687,40 netto belastbaar inkomen.","Primo adds up your revenue, including work outside the app, so you see where you stand. In 2026 you pay no social contributions below €8,687.40 net taxable income.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream5Ex,Indicatief. Check het met je sociaal verzekeringsfonds.,Indicative. Check with your social insurance fund.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream6Q,Ik heb nog geen eigen plek.,I don't have my own place yet.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream6Title,Werkplek huren of aan huis,Rent a workspace or work at home,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream6A,"Huur via Primo een stoel, kabine, keukenuren of een atelierbank bij een gevestigde zaak. Of werk bij mensen thuis, in je eigen werkgebied.","Rent a chair, cabin, kitchen hours or a workbench at an established business through Primo. Or work at people's homes, in your own area.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream6Ex,Altijd met een schriftelijke afspraak.,Always with a written agreement.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream7Q,Wie helpt me op weg?,Who helps me get started?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream7Title,Meekijkaccount,Mentor account,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream7A,"Nodig je leerkracht, coach of VDAB-begeleider uit. Die ziet je vooruitgang, nooit de gegevens van je klanten. Jij kunt het altijd stopzetten.","Invite your teacher, coach or VDAB counsellor. They see your progress, never your customers' details. You can stop it at any time.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream7Ex,"Plus een startlijst: KBO, sociaal verzekeringsfonds, boekhouding.","Plus a start checklist: company number, social insurance fund, bookkeeping.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream8Q,Wat kost het mij?,What does it cost me?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream8Title,Gratis om te starten,Free to start,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream8A,Gratis zolang je een idee hebt of oefent. Zodra je actief bent: €9 per maand excl. btw.,Free while you have an idea or are practising. Once you are active: €9 per month excl. VAT.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream8Ex,Geen commissie op je afspraken.,No commission on your appointments.,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream9Q,En als ik groei?,And when I grow?,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream9Title,Je groeit mee,You grow with it,"Voorpagina §11.2, kaartendeck"
+landing.deck.dream9A,"Je stamgasten, wachtlijst en reviews blijven. Je schakelt over naar Basis of Pro zonder opnieuw te beginnen.","Your regulars, waitlist and reviews stay. You switch to Basis or Pro without starting over.","Voorpagina §11.2, kaartendeck"
+landing.deck.dream9Ex,Van eerste klant tot eigen zaak.,From first customer to your own business.,"Voorpagina §11.2, kaartendeck"
+hub.follow,Volgen,Follow,
+hub.following,Je volgt deze zaak,You follow this place,
+hub.unfollow,Niet meer volgen,Unfollow,
+hub.openNow,Nu open,Open now,
+hub.closedNow,Nu gesloten,Closed now,
+hub.opensAt,Opent om {time},Opens at {time},
+hub.closesAt,Sluit om {time},Closes at {time},
+hub.hours,Openingsuren,Opening hours,
+hub.closedDay,Gesloten,Closed,
+hub.contact,Contact,Contact,
+hub.call,Bellen,Call,
+hub.whatsapp,Stuur een WhatsApp,Send a WhatsApp,
+hub.route,Route,Directions,
+hub.partners,Onze partners,Our partners,
+hub.news,Nieuws,News,
+hub.offers,Acties,Offers,
+hub.validUntil,Geldig tot {date},Valid until {date},
+hub.stampCard,Spaarkaart,Loyalty card,
+hub.stamps,{count} van {total},{count} of {total},
+hub.reward,Beloning: {reward},Reward: {reward},
+hub.showQr,Toon mijn QR-code,Show my QR code,
+hub.onlyAppointment,Enkel op afspraak,By appointment only,
+hub.area,Werkgebied,Service area,
+cta.horecaReserve,Reserveer een tafel,Book a table,Primary/secondary hub buttons per business type (§14.3)
+cta.horecaOrder,Bestel & haal af,Order & collect,Primary/secondary hub buttons per business type (§14.3)
+cta.appointmentBook,Boek een afspraak,Book an appointment,Primary/secondary hub buttons per business type (§14.3)
+cta.capacityBook,Boek je plaats,Book your spot,Primary/secondary hub buttons per business type (§14.3)
+cta.shopOrder,Bestel,Order,Primary/secondary hub buttons per business type (§14.3)
+cta.shopPrerequest,Vraag vooraf aan,Pre-request,Primary/secondary hub buttons per business type (§14.3)
+cta.mobileBook,Boek aan huis,Book a home visit,Primary/secondary hub buttons per business type (§14.3)
+cta.quoteRequest,Vraag een offerte,Request a quote,Primary/secondary hub buttons per business type (§14.3)
+cta.starterNotify,Laat me weten als je start,Let me know when you start,Primary/secondary hub buttons per business type (§14.3)
+cta.soberCall,Bel ons: dag en nacht,Call us: day and night,Primary/secondary hub buttons per business type (§14.3)
+cta.soberTalk,Vraag een gesprek aan,Request a conversation,Primary/secondary hub buttons per business type (§14.3)
+cta.viewServices,Bekijk de diensten,View services,Primary/secondary hub buttons per business type (§14.3)
+cta.viewCatalog,Bekijk het assortiment,View the range,Primary/secondary hub buttons per business type (§14.3)
+cta.viewPackages,Bekijk de pakketten,View packages,Primary/secondary hub buttons per business type (§14.3)
+booking.chooseDate,Kies een datum,Choose a date,
+booking.chooseTime,Kies een uur,Choose a time,
+booking.partySize,Met hoeveel personen?,How many people?,
+booking.chooseService,Kies een dienst,Choose a service,
+booking.chooseStaff,Bij wie?,With whom?,
+booking.firstAvailable,Eerste beschikbare,First available,
+booking.extraInfo,Extra info,Extra info,
+booking.summary,Overzicht,Summary,
+booking.confirm,Bevestig je reservatie,Confirm your booking,
+booking.confirmed,Je reservatie is bevestigd,Your booking is confirmed,
+booking.requested,Je aanvraag is verstuurd. De zaak bevestigt zo snel mogelijk.,Your request is sent. The business will confirm soon.,
+booking.reschedule,Ander moment kiezen,Reschedule,
+booking.cancel,Reservatie annuleren,Cancel booking,
+booking.cancelConfirm,Wil je deze reservatie echt annuleren?,Do you really want to cancel this booking?,
+booking.cancelPolicy,Gratis annuleren tot {hours} uur vooraf.,Free cancellation up to {hours} hours before.,
+booking.noSlots,Geen vrije momenten op deze dag.,No free times on this day.,
+booking.reminder,Herinnering: morgen om {time} bij {venue},Reminder: tomorrow at {time} at {venue},
+booking.upcoming,Komende afspraken,Upcoming,
+booking.past,Voorbij,Past,
+booking.series,Reeks: nog {count} beurten,Series: {count} sessions left,
+booking.returningOnly,Online boeken kan enkel voor vaste klanten. Bel de zaak voor een eerste afspraak.,Online booking is for returning customers only. Call for a first appointment.,
+status.table.requested,Aangevraagd,Requested,"Status labels (§5, §6, §7)"
+status.table.confirmed,Bevestigd,Confirmed,"Status labels (§5, §6, §7)"
+status.table.seated,Aan tafel,Seated,"Status labels (§5, §6, §7)"
+status.table.done,Afgerond,Done,"Status labels (§5, §6, §7)"
+status.table.no_show,Niet opgedaagd,No-show,"Status labels (§5, §6, §7)"
+status.table.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.appointment.booked,Geboekt,Booked,"Status labels (§5, §6, §7)"
+status.appointment.checked_in,Aangemeld,Checked in,"Status labels (§5, §6, §7)"
+status.appointment.done,Afgerond,Done,"Status labels (§5, §6, §7)"
+status.appointment.no_show,Niet opgedaagd,No-show,"Status labels (§5, §6, §7)"
+status.appointment.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.session.reserved,Gereserveerd,Reserved,"Status labels (§5, §6, §7)"
+status.session.checked_in,Aangemeld,Checked in,"Status labels (§5, §6, §7)"
+status.session.done,Afgerond,Done,"Status labels (§5, §6, §7)"
+status.session.no_show,Niet opgedaagd,No-show,"Status labels (§5, §6, §7)"
+status.session.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.session.open,Open,Open,"Status labels (§5, §6, §7)"
+status.session.full,Volzet,Full,"Status labels (§5, §6, §7)"
+status.order.placed,Geplaatst,Placed,"Status labels (§5, §6, §7)"
+status.order.accepted,Aanvaard,Accepted,"Status labels (§5, §6, §7)"
+status.order.preparing,In voorbereiding,Being prepared,"Status labels (§5, §6, §7)"
+status.order.ready,Klaar om af te halen,Ready for pickup,"Status labels (§5, §6, §7)"
+status.order.out_for_delivery,Onderweg,Out for delivery,"Status labels (§5, §6, §7)"
+status.order.picked_up,Afgehaald,Picked up,"Status labels (§5, §6, §7)"
+status.order.completed,Afgerond,Completed,"Status labels (§5, §6, §7)"
+status.order.rejected,Geweigerd,Rejected,"Status labels (§5, §6, §7)"
+status.order.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.visit.proposed,Voorgesteld,Proposed,"Status labels (§5, §6, §7)"
+status.visit.confirmed,Bevestigd,Confirmed,"Status labels (§5, §6, §7)"
+status.visit.on_the_way,Onderweg,On the way,"Status labels (§5, §6, §7)"
+status.visit.done,Afgerond,Done,"Status labels (§5, §6, §7)"
+status.visit.skipped,Overgeslagen,Skipped,"Status labels (§5, §6, §7)"
+status.visit.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.request.new,Nieuw,New,"Status labels (§5, §6, §7)"
+status.request.viewed,Bekeken,Viewed,"Status labels (§5, §6, §7)"
+status.request.quoted,Offerte verstuurd,Quote sent,"Status labels (§5, §6, §7)"
+status.request.accepted,Aanvaard,Accepted,"Status labels (§5, §6, §7)"
+status.request.declined,Geweigerd,Declined,"Status labels (§5, §6, §7)"
+status.request.expired,Verlopen,Expired,"Status labels (§5, §6, §7)"
+status.job.scheduled,Ingepland,Scheduled,"Status labels (§5, §6, §7)"
+status.job.in_progress,Bezig,In progress,"Status labels (§5, §6, §7)"
+status.job.done,Afgerond,Done,"Status labels (§5, §6, §7)"
+status.job.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.prerequest.requested,Aangevraagd,Requested,"Status labels (§5, §6, §7)"
+status.prerequest.confirmed,Bevestigd,Confirmed,"Status labels (§5, §6, §7)"
+status.prerequest.ready,Klaar,Ready,"Status labels (§5, §6, §7)"
+status.prerequest.picked_up,Afgehaald,Picked up,"Status labels (§5, §6, §7)"
+status.prerequest.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.launch.draft,Concept,Draft,"Status labels (§5, §6, §7)"
+status.launch.open,Loopt,Open,"Status labels (§5, §6, §7)"
+status.launch.confirmed,Gaat door,Confirmed,"Status labels (§5, §6, §7)"
+status.launch.cancelled,Gaat niet door,Cancelled,"Status labels (§5, §6, §7)"
+status.launch.live,Beschikbaar,Available,"Status labels (§5, §6, §7)"
+status.launch.archived,Gearchiveerd,Archived,"Status labels (§5, §6, §7)"
+status.rental.reserved,Gereserveerd,Reserved,"Status labels (§5, §6, §7)"
+status.rental.picked_up,Opgehaald,Picked up,"Status labels (§5, §6, §7)"
+status.rental.returned,Teruggebracht,Returned,"Status labels (§5, §6, §7)"
+status.rental.settled,Afgerekend,Settled,"Status labels (§5, §6, §7)"
+status.rental.cancelled,Geannuleerd,Cancelled,"Status labels (§5, §6, §7)"
+status.starterPhase.idea,Idee,Idea,"Status labels (§5, §6, §7)"
+status.starterPhase.practice,Oefenen,Practice,"Status labels (§5, §6, §7)"
+status.starterPhase.active,Gestart,Started,"Status labels (§5, §6, §7)"
+status.starterPhase.growth,Groeien,Growing,"Status labels (§5, §6, §7)"
+status.kbo.unverified,Nog niet gecontroleerd,Not yet verified,"Status labels (§5, §6, §7)"
+status.kbo.verified,Gecontroleerd,Verified,"Status labels (§5, §6, §7)"
+status.kbo.invalid,Ongeldig nummer,Invalid number,"Status labels (§5, §6, §7)"
+status.chairRequest.requested,Aangevraagd,Requested,"Status labels (§5, §6, §7)"
+status.chairRequest.accepted,Aanvaard,Accepted,"Status labels (§5, §6, §7)"
+status.chairRequest.declined,Geweigerd,Declined,"Status labels (§5, §6, §7)"
+status.chairRequest.ended,Beëindigd,Ended,"Status labels (§5, §6, §7)"
+status.venue.draft,Concept,Draft,"Status labels (§5, §6, §7)"
+status.venue.published,Online,Published,"Status labels (§5, §6, §7)"
+status.venue.suspended,Opgeschort,Suspended,"Status labels (§5, §6, §7)"
+shop.cart,Winkelmandje,Basket,
+shop.addToCart,In mijn mandje,Add to basket,
+shop.emptyCart,Je mandje is leeg.,Your basket is empty.,
+shop.pickup,Afhalen,Pickup,
+shop.delivery,Levering,Delivery,
+shop.choosePickup,Kies een afhaalmoment,Choose a pickup time,
+shop.chooseDeliveryDay,Kies een leverdag,Choose a delivery day,
+shop.minOrder,Minimumbestelling: {amount},Minimum order: {amount},
+shop.deliveryFee,Leveringskost: {amount},Delivery fee: {amount},
+shop.orderBefore,"Bestel voor {time}, dan is het {day} klaar.",Order before {time} and it's ready {day}.,
+shop.notInArea,We leveren niet in {postcode}. Je kunt wel afhalen.,We don't deliver to {postcode}. You can pick up instead.,
+shop.reorder,Opnieuw bestellen,Order again,
+shop.outOfStock,Uitverkocht,Sold out,
+shop.madeToOrder,Op bestelling,Made to order,
+shop.allergens,Allergenen,Allergens,
+shop.giftMessage,Boodschap bij het geschenk,Gift message,
+shop.variant,Kies een variant,Choose an option,
+shop.age16,Ik ben 16 jaar of ouder,I am 16 or older,
+shop.age18,Ik ben 18 jaar of ouder,I am 18 or older,
+shop.ageNotice,Bij afhaling of levering kan naar je identiteitskaart gevraagd worden.,You may be asked for ID at pickup or delivery.,
+shop.placeOrder,Bestelling plaatsen,Place order,
+shop.orderPlaced,Bedankt! Je bestelling is geplaatst.,Thanks! Your order is placed.,
+shop.packingList,Paklijst,Packing list,
+shop.deliveryRound,Leverronde,Delivery round,
+shop.litresMin,Minimum {count} liter,Minimum {count} litres,
+primeur.label,Primeur,Launch,
+primeur.conceptImage,Conceptbeeld,Concept image,
+primeur.wantToTaste,Dit wil ik proeven,I want to try this,
+primeur.wantThis,Dit wil ik,I want this,
+primeur.keepMePosted,Hou me op de hoogte,Keep me posted,
+primeur.interest,{count} van {threshold} willen dit,{count} of {threshold} want this,
+primeur.interestNoGoal,{count} geïnteresseerd,{count} interested,
+primeur.daysLeft,"{count, plural, one {Nog # dag} other {Nog # dagen}}","{count, plural, one {# day left} other {# days left}}",
+primeur.prerequest,Vraag vooraf aan,Pre-request,
+primeur.quantity,Hoeveel?,How many?,
+primeur.pickupFrom,Afhalen vanaf {date},Pickup from {date},
+primeur.maxReached,Het maximum is bereikt.,The maximum has been reached.,
+primeur.deadlinePassed,Aanvragen is niet meer mogelijk.,Requests are closed.,
+primeur.confirmedMsg,Goed nieuws: {title} gaat door!,Good news: {title} is going ahead!,
+primeur.cancelledMsg,{title} gaat helaas niet door.,Unfortunately {title} won't go ahead.,
+primeur.promote,Opnemen in het vaste aanbod,Add to regular range,
+primeur.repeat,Volgend jaar opnieuw,Repeat next year,
+primeur.create,Nieuwe primeur,New launch,
+primeur.threshold,Doel (aantal geïnteresseerden),Goal (number interested),
+primeur.deadline,Deadline,Deadline,
+capacity.placesLeft,"{count, plural, one {Nog # plaats vrij} other {Nog # plaatsen vrij}}","{count, plural, one {# spot left} other {# spots left}}",
+capacity.full,Volzet,Full,
+capacity.joinWaitlist,Zet me op de wachtlijst,Add me to the waitlist,
+capacity.waitlistOffer,Er is een plaats vrijgekomen voor {session}. Wil je ze?,A spot opened up for {session}. Do you want it?,
+capacity.credits,"{count, plural, one {Nog # beurt} other {Nog # beurten}}","{count, plural, one {# session left} other {# sessions left}}",
+capacity.buyCard,Beurtenkaart kopen,Buy a punch card,
+capacity.perNightFrom,Aankomst,Arrival,
+capacity.perNightTo,Vertrek,Departure,
+capacity.fillRate,Bezetting,Occupancy,
+mobile.enterPostcode,Wat is je postcode?,What's your postcode?,
+mobile.outsideArea,"Buiten werkgebied. Laat je gegevens achter, dan laten we het weten als we bij jou komen.",Outside our area. Leave your details and we'll let you know when we cover it.,
+mobile.accessNotes,"Toegang (sleutel, code, waar parkeren)","Access (key, code, parking)",
+mobile.presenceNotNeeded,Je hoeft niet thuis te zijn,You don't need to be home,
+mobile.everyNWeeks,"{count, plural, one {Elke week} other {Elke # weken}}","{count, plural, one {Every week} other {Every # weeks}}",
+mobile.preferredDay,Voorkeursdag,Preferred day,
+mobile.morning,Voormiddag,Morning,
+mobile.afternoon,Namiddag,Afternoon,
+mobile.evening,Avond,Evening,
+mobile.anyTime,Maakt niet uit,Any time,
+mobile.pause,Pauzeren,Pause,
+mobile.resume,Hervatten,Resume,
+mobile.nextVisit,Volgende beurt: {date},Next visit: {date},
+mobile.routeDay,Ronde van {date},Round of {date},
+mobile.onTheWay,{name} is onderweg,{name} is on the way,
+mobile.weatherMove,Ronde verplaatsen (weer),Move round (weather),
+mobile.travelTime,Reistijd,Travel time,
+mobile.surcharge,Verplaatsingskost,Travel surcharge,
+quote.describeJob,Beschrijf de klus,Describe the job,
+quote.addPhotos,Voeg foto's toe (max. 8),Add photos (max. 8),
+quote.preferredPeriod,Wanneer past het?,When suits you?,
+quote.budget,Budget (optioneel),Budget (optional),
+quote.send,Aanvraag versturen,Send request,
+quote.sent,Je aanvraag is verstuurd. Je krijgt een offerte via e-mail.,Your request is sent. You'll receive a quote by email.,
+quote.notInvoice,"Offerte, geen factuur","Quote, not an invoice",
+quote.validUntil,Geldig tot {date},Valid until {date},
+quote.accept,Offerte aanvaarden,Accept quote,
+quote.decline,Weigeren,Decline,
+quote.accepted,Bedankt! {venue} neemt contact op om een datum te plannen.,Thanks! {venue} will contact you to schedule.,
+quote.expired,Deze offerte is verlopen. Vraag een nieuwe aan.,This quote has expired. Request a new one.,
+quote.siteVisit,Plaatsbezoek inplannen,Schedule a site visit,
+quote.line,Omschrijving,Description,
+quote.qty,Aantal,Qty,
+quote.unit,Eenheid,Unit,
+quote.unitPrice,Eenheidsprijs,Unit price,
+quote.vat,Btw,VAT,
+quote.subtotal,Subtotaal,Subtotal,
+quote.vatTotal,Btw totaal,VAT total,
+quote.totalInclVat,Totaal incl. btw,Total incl. VAT,
+quote.inbox,Aanvragen,Requests,
+quote.newQuote,Offerte opmaken,Create quote,
+quote.template,Sjabloon,Template,
+rental.pickupDate,Ophalen op,Pickup on,
+rental.returnDate,Terugbrengen op,Return on,
+rental.deposit,Waarborg: {amount},Deposit: {amount},
+rental.available,{count} beschikbaar,{count} available,
+rental.notAvailable,Niet genoeg beschikbaar op deze data.,Not enough available on these dates.,
+rental.empties,Leeggoed,Empties,
+rental.unopened,Ongeopende flessen of vaten terug,Unopened bottles or kegs returned,
+rental.returnCheck,Controle bij terugbrengen,Return check,
+rental.damage,Schade,Damage,
+rental.settlement,Afrekening,Settlement,
+rental.partyPack,Feestpakket,Party package,
+starter.badge,Nog niet gestart · wachtlijst open,Not started yet · waitlist open,Primo Start (§7)
+starter.notifyMe,Laat me weten als je start,Let me know when you start,Primo Start (§7)
+starter.waitlistCount,"{count, plural, one {# persoon wacht al} other {# mensen wachten al}}","{count, plural, one {# person is waiting} other {# people are waiting}}",Primo Start (§7)
+starter.joinedWaitlist,Je staat op de wachtlijst. Je hoort het als eerste.,You're on the waitlist. You'll be the first to know.,Primo Start (§7)
+starter.indicativePrice,richtprijs,indicative price,Primo Start (§7)
+starter.portfolio,Portfolio,Portfolio,Primo Start (§7)
+starter.iStarted,Ik ben gestart!,I've started!,Primo Start (§7)
+starter.iStartedConfirm,Iedereen op je wachtlijst krijgt nu één bericht dat je gestart bent.,Everyone on your waitlist will get one message that you've started.,Primo Start (§7)
+starter.startChecklist,Van idee naar start,From idea to start,Primo Start (§7)
+starter.kboNumber,Ondernemingsnummer (KBO),Company number (KBO),Primo Start (§7)
+starter.kboHelp,Formaat 0123.456.789. Pas met een geldig nummer kun je boekingen ontvangen.,Format 0123.456.789. You can receive bookings only with a valid number.,Primo Start (§7)
+starter.statute,Statuut,Status,Primo Start (§7)
+starter.statuteStudent,Student-zelfstandige,Student self-employed,Primo Start (§7)
+starter.statuteSide,Zelfstandige in bijberoep,Self-employed (side activity),Primo Start (§7)
+starter.statuteMain,Zelfstandige in hoofdberoep,Self-employed (main activity),Primo Start (§7)
+starter.statuteSpringboard,Springplank naar zelfstandige (VDAB),Springboard to self-employment (VDAB),Primo Start (§7)
+starter.revenueCounter,Omzetteller,Revenue counter,Primo Start (§7)
+starter.revenueThisYear,Omzet dit jaar: {amount},Revenue this year: {amount},Primo Start (§7)
+starter.revenueDisclaimer,"Indicatief, geen fiscaal advies. Bespreek dit met je boekhouder of sociaal verzekeringsfonds.","Indicative, not tax advice. Discuss this with your accountant or social insurance fund.",Primo Start (§7)
+starter.addManualRevenue,Omzet buiten Primo toevoegen,Add revenue outside Primo,Primo Start (§7)
+starter.notStartedBanner,Nog niet gestart: je kunt je inschrijven op de wachtlijst.,Not started yet: you can join the waitlist.,Primo Start (§7)
+starter.upgradePro,Klaar voor meer? Stap over naar Pro,Ready for more? Upgrade to Pro,Primo Start (§7)
+models.title,Modellen gezocht,Models wanted,
+models.practiceNote,Oefensessie door studenten onder begeleiding,Practice session by students under supervision,
+models.contribution,Bijdrage aan de school: {amount},Contribution to the school: {amount},
+models.bookSlot,Ik doe mee,Sign me up,
+models.photoConsent,Foto's van het resultaat mogen gebruikt worden door de school,The school may use photos of the result,
+models.requirements,Wat we zoeken,What we're looking for,
+models.newCall,Nieuwe oproep,New call,
+models.school,School,School,
+chair.title,Stoel of kabine huren,Rent a chair or cabin,
+chair.offer,Te huur voor starters,Available to starters,
+chair.pricePerDay,{amount} per dag,{amount} per day,
+chair.request,Huur aanvragen,Request rental,
+chair.agreementNote,Maak een schriftelijke overeenkomst. Primo int geen geld tussen jullie.,Make a written agreement. Primo collects no money between you.,
+chair.downloadTemplate,Voorbeeldovereenkomst downloaden,Download sample agreement,
+mentor.title,Meekijkaccount,Mentor access,
+mentor.invite,Nodig je begeleider uit,Invite your mentor,
+mentor.privacy,"Je begeleider ziet je voortgang, nooit namen of gegevens van klanten.","Your mentor sees your progress, never customer names or details.",
+mentor.revoke,Toegang intrekken,Revoke access,
+mentor.viewLog,Wie keek mee?,Who viewed?,
+mentor.bookingsPerWeek,Boekingen per week,Bookings per week,
+looks.choose,Kies je Look,Choose your Look,
+looks.accent,Accentkleur,Accent colour,
+looks.customColor,Eigen kleur,Custom colour,
+looks.contrastTooLow,Deze kleur is niet goed leesbaar. Kies een donkerdere of lichtere tint.,This colour isn't readable enough. Choose a darker or lighter shade.,
+looks.uploadCover,Eigen foto als cover,Your own cover photo,
+looks.keepMotif,Figuur van de Look gebruiken,Use the Look's pattern,
+looks.preview,Voorbeeld,Preview,
+looks.publish,Publiceren,Publish,
+looks.bistroDesc,"Warm en donker, voor horeca","Warm and dark, for hospitality",
+looks.marktDesc,"Ambachtelijk en licht, voor voeding","Crafty and light, for food shops",
+looks.salonDesc,"Zacht en verzorgd, voor schoonheid","Soft and refined, for beauty",
+looks.werkplaatsDesc,"Stevig en duidelijk, voor vakmensen","Sturdy and clear, for trades",
+looks.garageDesc,"Strak en sportief, voor auto en sport","Sleek and sporty, for cars and sport",
+looks.atelierDesc,"Verfijnd en rustig, voor speciaalzaken","Refined and calm, for specialty shops",
+looks.ceremonieDesc,"Elegant, voor feesten en trouw","Elegant, for weddings and events",
+looks.sereenDesc,"Sober en rustig, voor afscheid","Sober and calm, for farewells",
+looks.startDesc,"Fris en enthousiast, voor starters","Fresh and upbeat, for starters",
+studio.dashboard,Overzicht,Overview,
+studio.agenda,Agenda,Calendar,
+studio.customers,Klanten,Customers,
+studio.inviteLinks,Uitnodigingslinks & QR,Invite links & QR,
+studio.posts,Nieuws & acties,News & offers,
+studio.catalog,Assortiment,Range,
+studio.services,Diensten,Services,
+studio.staff,Team,Team,
+studio.hours,Openingsuren,Opening hours,
+studio.closures,Sluitingsdagen,Closing days,
+studio.resources,"Tafels, stoelen & ruimtes","Tables, chairs & rooms",
+studio.orders,Bestellingen,Orders,
+studio.requests,Aanvragen,Requests,
+studio.primeurs,Primeurs,Launches,
+studio.partners,Partners,Partners,
+studio.design,Ontwerp,Design,
+studio.draft,Concept,Draft,
+studio.published,Online,Published,
+studio.unsavedChanges,Je hebt niet-gepubliceerde wijzigingen,You have unpublished changes,
+studio.markNoShow,Niet opgedaagd,Mark no-show,
+studio.checkIn,Aanmelden,Check in,
+studio.addBooking,Reservatie toevoegen,Add booking,
+studio.noShowCount,{count}× niet opgedaagd,{count}× no-show,
+studio.todayCount,{count} vandaag,{count} today,
+studio.stockAlert,Bijna uitverkocht,Low stock,
+studio.settingsBooking,Instellingen reservaties,Booking settings,
+studio.bookingWindow,Hoe ver vooruit boeken (dagen),How far ahead (days),
+studio.leadTime,Minimale voorbereidingstijd,Minimum lead time,
+studio.tagline,Korte zin onder je naam,Short line under your name,
+onboarding.chooseCategory,Wat voor zaak heb je?,What kind of business do you have?,
+onboarding.searchCategory,Zoek je beroep of sector,Search your trade or sector,
+onboarding.waitlistTitle,We bouwen dit nu,We're building this now,
+onboarding.waitlistBody,"Laat je gegevens achter, dan ben je bij de eersten.",Leave your details and you'll be among the first.,
+onboarding.waitlistThanks,Bedankt! We houden je op de hoogte.,Thanks! We'll keep you posted.,
+onboarding.excluded,Deze activiteit kan niet op Primo.,This activity isn't allowed on Primo.,
+onboarding.regulated,Voor dit beroep vragen we je vergunnings- of erkenningsnummer.,For this profession we ask for your licence or registration number.,
+onboarding.businessName,Naam van je zaak,Business name,
+onboarding.placeholderName,[Naam van je zaak],[Your business name],
+onboarding.isStarter,Ik ben nog aan het starten,I'm just starting out,
+moments.trouw,Trouwen,Weddings,
+moments.communie,Communie & lentefeest,Communion & spring celebration,
+moments.geboorte,Geboorte,Birth,
+moments.afscheid,Afscheid,Farewell,
+moments.feest,Feest,Celebration,
+moments.title,Samen voor jouw moment,Together for your moment,
+notify.bookingConfirmedSubject,"Bevestigd: {venue}, {date} om {time}","Confirmed: {venue}, {date} at {time}",Email/notification templates (§3.6)
+notify.bookingConfirmedBody,Tot dan! Wil je iets wijzigen? Gebruik de link hieronder.,See you then! Need to change something? Use the link below.,Email/notification templates (§3.6)
+notify.bookingCancelledSubject,"Geannuleerd: {venue}, {date}","Cancelled: {venue}, {date}",Email/notification templates (§3.6)
+notify.orderReadySubject,Je bestelling bij {venue} is klaar,Your order at {venue} is ready,Email/notification templates (§3.6)
+notify.quoteSentSubject,Je offerte van {venue},Your quote from {venue},Email/notification templates (§3.6)
+notify.newRequestSubject,Nieuwe aanvraag van {name},New request from {name},Email/notification templates (§3.6)
+notify.starterStartedSubject,{name} is gestart!,{name} has started!,Email/notification templates (§3.6)
+notify.starterStartedBody,Je stond op de wachtlijst. Je kunt nu een afspraak boeken.,You were on the waitlist. You can now book.,Email/notification templates (§3.6)
+notify.mentorInviteSubject,{name} nodigt je uit om mee te kijken,{name} invites you to follow their progress,Email/notification templates (§3.6)
+notify.footer,Je krijgt deze e-mail via Primo namens {venue}.,You receive this email via Primo on behalf of {venue}.,Email/notification templates (§3.6)
+errors.generic,Er ging iets mis. Probeer het opnieuw.,Something went wrong. Please try again.,
+errors.network,Geen verbinding. Controleer je internet.,No connection. Check your internet.,
+errors.notFound,Deze pagina bestaat niet (meer).,This page doesn't exist (anymore).,
+errors.forbidden,Je hebt geen toegang tot deze pagina.,You don't have access to this page.,
+errors.slotTaken,Dit moment is net ingenomen. Kies een ander uur.,This time was just taken. Choose another.,
+errors.outsideHours,De zaak is dan gesloten.,The business is closed then.,
+errors.inPast,Dit moment ligt in het verleden.,This time is in the past.,
+errors.capacityFull,Er zijn niet genoeg plaatsen meer.,Not enough spots left.,
+errors.deadlinePassed,De deadline is voorbij.,The deadline has passed.,
+errors.ageRequired,Bevestig je leeftijd om verder te gaan.,Confirm your age to continue.,
+errors.kboInvalid,Dit ondernemingsnummer klopt niet. Controleer de cijfers.,This company number isn't valid. Check the digits.,
+errors.minOrder,Je bestelling is lager dan het minimum van {amount}.,Your order is below the minimum of {amount}.,
+errors.fileTooLarge,Dit bestand is te groot (max. {size}).,This file is too large (max. {size}).,
+errors.required,Vul dit veld in.,Please fill in this field.,
+errors.invalidEmail,Dit e-mailadres klopt niet.,This email address isn't valid.,
+errors.invalidPhone,Dit gsm-nummer klopt niet.,This mobile number isn't valid.,
+legal.terms,Algemene voorwaarden,Terms of use,
+legal.privacy,Privacybeleid,Privacy policy,
+legal.cookies,Cookies,Cookies,
+legal.alcoholNotice,Geen alcohol onder 18 jaar. Vanaf 16 jaar enkel bier en wijn zonder toegevoegde sterke drank.,No alcohol under 18. From 16 only beer and wine without added spirits.,
+legal.massageNotice,Enkel wellness- en therapeutische massage.,Wellness and therapeutic massage only.,
+legal.dataOwnership,Je klantgegevens blijven van jou. Primo verwerkt ze enkel voor jouw zaak.,Your customer data stays yours. Primo only processes it for your business.,
+admin.categories,Categorieën,Categories,
+admin.waitlists,Wachtlijsten,Waitlists,
+admin.suggestions,Getipte zaken,Suggested businesses,
+admin.organizations,Scholen & organisaties,Schools & organisations,
+admin.kboQueue,KBO te controleren,KBO to verify,
+admin.looksOverview,Looks-overzicht,Looks overview,
+admin.verify,Goedkeuren,Approve,
+admin.suspend,Opschorten,Suspend,
+sober.notifyHelp,Wij staan dag en nacht voor u klaar.,We are here for you day and night.,Sereen Look uses the formal 'u'
+sober.contactUs,Neem contact met ons op,Contact us,Sereen Look uses the formal 'u'
+sober.requestTalk,Vraag een gesprek aan,Request a conversation,Sereen Look uses the formal 'u'
+stamgast.title,Stamgast,Stamgast,Membership (§16.1)
+stamgast.become,Word stamgast,Become a stamgast,Membership (§16.1)
+stamgast.youAre,Je bent stamgast bij {venue},You're a stamgast at {venue},Membership (§16.1)
+stamgast.joinTitle,Word stamgast van {venue},Become a stamgast of {venue},Membership (§16.1)
+stamgast.joinBody,"Spaar bij elk bezoek, krijg voordelen en hoor nieuws als eerste.","Collect with every visit, get perks and hear news first.",Membership (§16.1)
+stamgast.consentMarketing,"Ik wil berichten ontvangen van {venue} (acties, primeurs, last-minute plekjes)","I want messages from {venue} (offers, launches, last-minute spots)",Membership (§16.1)
+stamgast.consentNotes,{venue} mag kleine voorkeuren over mij bewaren (bv. havermelk),{venue} may keep small preferences about me (e.g. oat milk),Membership (§16.1)
+stamgast.myCard,Mijn stamgastkaart,My stamgast card,Membership (§16.1)
+stamgast.showCard,Toon je kaart aan de toog,Show your card at the counter,Membership (§16.1)
+stamgast.visits,"{count, plural, one {# bezoek} other {# bezoeken}}","{count, plural, one {# visit} other {# visits}}",Membership (§16.1)
+stamgast.level,Niveau: {level},Level: {level},Membership (§16.1)
+stamgast.levelStamgast,Stamgast,Stamgast,Membership (§16.1)
+stamgast.levelVast,Vaste stamgast,Regular stamgast,Membership (§16.1)
+stamgast.levelEre,Ereklant,Honoured guest,Membership (§16.1)
+stamgast.levelUp,Proficiat! Je bent nu {level} bij {venue}.,Congratulations! You're now {level} at {venue}.,Membership (§16.1)
+stamgast.toNextLevel,Nog {count} bezoeken tot {level},{count} more visits to {level},Membership (§16.1)
+stamgast.perks,Jouw voordelen,Your perks,Membership (§16.1)
+stamgast.membersOnly,Enkel voor stamgasten,Stamgasten only,Membership (§16.1)
+stamgast.earlyAccess,Stamgasten mogen {hours} uur vroeger aanvragen,Stamgasten can request {hours} hours early,Membership (§16.1)
+stamgast.birthday,Verjaardag (dag en maand),Birthday (day and month),Membership (§16.1)
+stamgast.birthdayTreat,Gelukkige verjaardag! {venue} trakteert: {treat},Happy birthday! {venue} treats you: {treat},Membership (§16.1)
+stamgast.usual,Je vaste bestelling,Your usual,Membership (§16.1)
+stamgast.orderUsual,Bestel je vaste,Order your usual,Membership (§16.1)
+stamgast.saveUsual,Bewaar als mijn vaste,Save as my usual,Membership (§16.1)
+stamgast.notesTitle,Wat {venue} over jou bewaart,What {venue} keeps about you,Membership (§16.1)
+stamgast.notesWarning,Bewaar geen gezondheidsgegevens of andere gevoelige info.,Don't store health data or other sensitive info.,Membership (§16.1)
+stamgast.counterQr,QR-code voor aan de toog,Counter QR code,Membership (§16.1)
+stamgast.printQr,Afdrukken (A6),Print (A6),Membership (§16.1)
+stamgast.scanVisit,Bezoek registreren,Register visit,Membership (§16.1)
+stamgast.visitRegistered,Bezoek geregistreerd,Visit registered,Membership (§16.1)
+stamgast.alreadyCounted,Dit bezoek is al geteld.,This visit is already counted.,Membership (§16.1)
+stamgast.redeemPerk,Voordeel gebruiken,Redeem perk,Membership (§16.1)
+stamgast.leave,Geen stamgast meer,Leave,Membership (§16.1)
+stamgast.members,Stamgasten,Stamgasten,Membership (§16.1)
+stamgast.levels,Niveaus,Levels,Membership (§16.1)
+chat.title,Berichten,Messages,Private chat (§16.2)
+chat.start,Stuur een bericht,Send a message,Private chat (§16.2)
+chat.placeholder,Typ een bericht…,Type a message…,Private chat (§16.2)
+chat.send,Versturen,Send,Private chat (§16.2)
+chat.autoReplyDefault,Bedankt voor je bericht! We zijn nu gesloten en antwoorden zo snel mogelijk.,Thanks for your message! We're closed now and will reply as soon as possible.,Private chat (§16.2)
+chat.aboutBooking,Vraag over je reservatie,Question about your booking,Private chat (§16.2)
+chat.aboutOrder,Vraag over je bestelling,Question about your order,Private chat (§16.2)
+chat.mute,Dempen,Mute,Private chat (§16.2)
+chat.block,Blokkeren,Block,Private chat (§16.2)
+chat.report,Melden,Report,Private chat (§16.2)
+chat.blocked,Je kunt deze chat niet meer gebruiken.,You can no longer use this chat.,Private chat (§16.2)
+chat.quickReplies,Snelle antwoorden,Quick replies,Private chat (§16.2)
+chat.retention,Berichten worden na 12 maanden verwijderd.,Messages are deleted after 12 months.,Private chat (§16.2)
+chat.unread,{count} ongelezen,{count} unread,Private chat (§16.2)
+chat.tooFast,"Even wachten, je stuurt te veel berichten na elkaar.","Please wait, you're sending too many messages.",Private chat (§16.2)
+broadcast.new,Nieuw bericht aan je stamgasten,New message to your stamgasten,Broadcasts (§16.3)
+broadcast.audience,Naar wie?,To whom?,Broadcasts (§16.3)
+broadcast.audienceAll,Alle stamgasten met toestemming,All stamgasten with consent,Broadcasts (§16.3)
+broadcast.audienceLevel,Vanaf niveau {level},From level {level},Broadcasts (§16.3)
+broadcast.audienceLaunch,Geïnteresseerd in {title},Interested in {title},Broadcasts (§16.3)
+broadcast.audienceInactive,Niet meer geweest sinds {count} dagen,No visit for {count} days,Broadcasts (§16.3)
+broadcast.audienceBirthday,Jarig deze maand,Birthday this month,Broadcasts (§16.3)
+broadcast.recipients,"{count, plural, one {# ontvanger} other {# ontvangers}}","{count, plural, one {# recipient} other {# recipients}}",Broadcasts (§16.3)
+broadcast.schedule,Inplannen,Schedule,Broadcasts (§16.3)
+broadcast.sendNow,Nu versturen,Send now,Broadcasts (§16.3)
+broadcast.quietHours,Tussen 21u en 8u sturen we niet; je bericht vertrekt om 8u.,We don't send between 21:00 and 08:00; your message goes out at 08:00.,Broadcasts (§16.3)
+broadcast.capReached,Je hebt deze week al 2 berichten gestuurd. Volgende kans: {date}.,You've sent 2 messages this week. Next chance: {date}.,Broadcasts (§16.3)
+broadcast.muteVenue,Geen berichten meer van {venue},No more messages from {venue},Broadcasts (§16.3)
+broadcast.results,"Resultaat: {opened} geopend, {conversions} reservaties of bestellingen","Result: {opened} opened, {conversions} bookings or orders",Broadcasts (§16.3)
+broadcast.soberBlocked,Promotieberichten zijn niet mogelijk voor deze zaak.,Promotional messages aren't available for this business.,Broadcasts (§16.3)
+pwa.install,Zet Primo op je beginscherm,Add Primo to your home screen,Push & install (§16.4)
+pwa.installWhy,Dan krijg je meldingen van je favoriete zaken.,Then you'll get notifications from your favourite places.,Push & install (§16.4)
+pwa.iosStep1,Tik op het deelsymbool onderaan in Safari,Tap the share icon at the bottom in Safari,Push & install (§16.4)
+pwa.iosStep2,Kies 'Zet op beginscherm',Choose 'Add to Home Screen',Push & install (§16.4)
+pwa.iosStep3,Open Primo vanaf je beginscherm en zet meldingen aan,Open Primo from your home screen and turn on notifications,Push & install (§16.4)
+pwa.allowPush,Meldingen aanzetten,Turn on notifications,Push & install (§16.4)
+pwa.pushDenied,Meldingen staan uit. Je krijgt berichten via e-mail.,Notifications are off. You'll get messages by email.,Push & install (§16.4)
+pwa.settings,Meldingen,Notifications,Push & install (§16.4)
+pwa.catBookings,Reservaties en bestellingen,Bookings and orders,Push & install (§16.4)
+pwa.catOffers,Acties en primeurs,Offers and launches,Push & install (§16.4)
+pwa.catLive,Live momenten,Live moments,Push & install (§16.4)
+pwa.catChat,Berichten,Messages,Push & install (§16.4)
+lastMinute.optIn,Laat me weten bij last-minute plekjes,Tell me about last-minute spots,Last-minute & live (§16.5)
+lastMinute.offer,Vandaag {time} vrij bij {venue}. Wil je het?,{time} free today at {venue}. Want it?,Last-minute & live (§16.5)
+lastMinute.take,Ik neem het,I'll take it,Last-minute & live (§16.5)
+lastMinute.taken,Al vergeven. Volgende keer sneller!,Already taken. Be quicker next time!,Last-minute & live (§16.5)
+lastMinute.settingOff,Uit,Off,Last-minute & live (§16.5)
+lastMinute.settingAsk,Vraag het mij eerst,Ask me first,Last-minute & live (§16.5)
+lastMinute.settingAuto,Automatisch aanbieden,Offer automatically,Last-minute & live (§16.5)
+lastMinute.liveFreshBread,Vers uit de oven!,Fresh from the oven!,Last-minute & live (§16.5)
+lastMinute.liveTerrace,Het terras is open,The terrace is open,Last-minute & live (§16.5)
+lastMinute.liveTonight,Nog plaats vanavond,Tables free tonight,Last-minute & live (§16.5)
+lastMinute.liveOptIn,Live momenten ontvangen,Receive live moments,Last-minute & live (§16.5)
+lastMinute.liveLimit,Je hebt vandaag al een live moment gestuurd.,You've already sent a live moment today.,Last-minute & live (§16.5)
+engage.poll,Peiling,Poll,Interaction (§16.6–16.7)
+engage.vote,Stem,Vote,Interaction (§16.6–16.7)
+engage.voted,Bedankt voor je stem!,Thanks for voting!,Interaction (§16.6–16.7)
+engage.pollEnds,Stemmen kan tot {date},Voting open until {date},Interaction (§16.6–16.7)
+engage.makePrimeur,Maak er een primeur van,Make it a launch,Interaction (§16.6–16.7)
+engage.challenge,Uitdaging,Challenge,Interaction (§16.6–16.7)
+engage.challengeProgress,{done} van {total} geprobeerd,{done} of {total} tried,Interaction (§16.6–16.7)
+engage.challengeDone,Uitdaging voltooid! Je beloning: {reward},Challenge complete! Your reward: {reward},Interaction (§16.6–16.7)
+engage.referTitle,Breng een vriend mee,Bring a friend,Interaction (§16.6–16.7)
+engage.referBody,"Wordt je vriend stamgast en komt hij langs, dan krijgen jullie allebei een stempel.","When your friend joins and visits, you both get a stamp.",Interaction (§16.6–16.7)
+engage.referShare,Deel je uitnodiging,Share your invite,Interaction (§16.6–16.7)
+engage.referLimit,Je hebt het maximum voor dit jaar bereikt.,You've reached this year's maximum.,Interaction (§16.6–16.7)
+engage.contest,Wedstrijd,Contest,Interaction (§16.6–16.7)
+engage.contestFree,"Deelnemen is gratis, aankoop niet nodig.","Free to enter, no purchase needed.",Interaction (§16.6–16.7)
+engage.contestHowWin,De winnaar wordt gekozen op basis van: {method},The winner is chosen by: {method},Interaction (§16.6–16.7)
+engage.methodQuiz,de juiste antwoorden en de schiftingsvraag,the correct answers and the tie-breaker,Interaction (§16.6–16.7)
+engage.methodJury,"de mooiste inzending, gekozen door {venue}","the best entry, chosen by {venue}",Interaction (§16.6–16.7)
+engage.contestRules,Wedstrijdreglement,Contest rules,Interaction (§16.6–16.7)
+engage.tieBreaker,Schiftingsvraag,Tie-breaker question,Interaction (§16.6–16.7)
+engage.contestAge,Deelnemen vanaf 16 jaar,Entry from age 16,Interaction (§16.6–16.7)
+engage.enter,Doe mee,Enter,Interaction (§16.6–16.7)
+engage.reviewAsk,Fijn bezoek gehad? Laat een review achter op Google.,Enjoyed your visit? Leave a review on Google.,Interaction (§16.6–16.7)
+engage.reviewGoogle,Review op Google,Review on Google,Interaction (§16.6–16.7)
+engage.feedbackPrivate,Iets te melden aan {venue}? Laat het hen persoonlijk weten.,Something to tell {venue}? Let them know privately.,Interaction (§16.6–16.7)
+engage.nearby,Ook in de buurt,Also nearby,Interaction (§16.6–16.7)
+engage.nearbyOff,'Ook in de buurt' verbergen,Hide 'Also nearby',Interaction (§16.6–16.7)
+privacy.cookieSettings,Cookie-instellingen,Cookie settings,Data & privacy (§17)
+privacy.cookieInfo,Primo gebruikt enkel cookies die nodig zijn om de app te laten werken. We volgen je niet op andere websites.,Primo only uses cookies needed for the app to work. We don't track you on other websites.,Data & privacy (§17)
+privacy.acceptAll,Alles aanvaarden,Accept all,Data & privacy (§17)
+privacy.refuseAll,Alles weigeren,Refuse all,Data & privacy (§17)
+privacy.showMap,Kaart tonen,Show map,Data & privacy (§17)
+privacy.showVideo,Video tonen,Show video,Data & privacy (§17)
+privacy.embedNotice,Hiermee laad je inhoud van {provider}.,This loads content from {provider}.,Data & privacy (§17)
+privacy.shareContact,Deel mijn e-mailadres en gsm-nummer met {venue},Share my email address and mobile number with {venue},Data & privacy (§17)
+privacy.consentsTitle,Mijn toestemmingen,My consents,Data & privacy (§17)
+privacy.withdraw,Intrekken,Withdraw,Data & privacy (§17)
+privacy.withdrawn,Ingetrokken op {date},Withdrawn on {date},Data & privacy (§17)
+privacy.granted,Gegeven op {date},Given on {date},Data & privacy (§17)
+privacy.whatTheySee,Wat {venue} van jou ziet,What {venue} sees about you,Data & privacy (§17)
+privacy.notShared,{venue} ziet nooit wat je bij andere zaken doet.,{venue} never sees what you do at other places.,Data & privacy (§17)
+privacy.downloadData,Mijn gegevens downloaden,Download my data,Data & privacy (§17)
+privacy.leaveVenue,Stop als stamgast en verwijder mijn gegevens bij {venue},Leave and delete my data at {venue},Data & privacy (§17)
+privacy.deleteAccount,Mijn account verwijderen,Delete my account,Data & privacy (§17)
+privacy.deleteConfirm,Dit kan niet ongedaan gemaakt worden. Je reservaties en bestellingen blijven bij de zaken bewaard zonder je naam.,This can't be undone. Your bookings and orders stay with the businesses without your name.,Data & privacy (§17)
+privacy.inactiveNotice,"Je bent al lang niet meer langs geweest bij {venue}. Over 30 dagen maken we je gegevens daar anoniem, tenzij je inlogt.",You haven't visited {venue} in a long time. In 30 days we'll anonymise your data there unless you sign in.,Data & privacy (§17)
+privacy.deletedCustomer,Verwijderde klant,Deleted customer,Data & privacy (§17)
+customerCard.title,Klantenkaart,Customer card,Customer card (§17.4)
+customerCard.memberSince,Stamgast sinds {date},Stamgast since {date},Customer card (§17.4)
+customerCard.joinedVia,Ingeschreven via {source},Joined via {source},Customer card (§17.4)
+customerCard.lastVisit,Laatste bezoek: {date},Last visit: {date},Customer card (§17.4)
+customerCard.spend,Besteed via Primo: {amount},Spent via Primo: {amount},Customer card (§17.4)
+customerCard.favourites,Favorieten,Favourites,Customer card (§17.4)
+customerCard.timeline,Tijdlijn,Timeline,Customer card (§17.4)
+customerCard.consentStatus,Toestemmingen,Consents,Customer card (§17.4)
+customerCard.canMessage,Mag berichten ontvangen,May receive messages,Customer card (§17.4)
+customerCard.cannotMessage,Geen toestemming voor berichten,No consent for messages,Customer card (§17.4)
+customerCard.contactNotShared,Contactgegevens niet gedeeld,Contact details not shared,Customer card (§17.4)
+customerCard.onlyYourVenue,Je ziet enkel wat deze klant bij jouw zaak deed.,You only see what this customer did at your business.,Customer card (§17.4)
+customerCard.export,Exporteren (CSV),Export (CSV),Customer card (§17.4)
+customerCard.exportLogged,Elke export wordt geregistreerd.,Every export is logged.,Customer card (§17.4)
+customerCard.filterActive,Actief,Active,Customer card (§17.4)
+customerCard.filterDormant,Slapend (60+ dagen),Dormant (60+ days),Customer card (§17.4)
+customerCard.searchMembers,Zoek een stamgast,Search a stamgast,Customer card (§17.4)
+insights.title,Statistieken,Insights,Insights (§17.6)
+insights.members,Stamgasten,Stamgasten,Insights (§17.6)
+insights.newThisWeek,{count} nieuw deze week,{count} new this week,Insights (§17.6)
+insights.active,Actief,Active,Insights (§17.6)
+insights.dormant,Slapend,Dormant,Insights (§17.6)
+insights.return,Terugkeer,Return visits,Insights (§17.6)
+insights.returnAfter,Kwam terug na {count} bezoeken,Returned after {count} visits,Insights (§17.6)
+insights.revenue,Omzet via Primo,Revenue via Primo,Insights (§17.6)
+insights.revenueNote,"Enkel wat via Primo liep, niet je volledige omzet.","Only what went through Primo, not your full revenue.",Insights (§17.6)
+insights.messages,Berichten,Messages,Insights (§17.6)
+insights.busyness,Drukte,Busyness,Insights (§17.6)
+insights.noShowRate,No-shows,No-shows,Insights (§17.6)
+insights.lastMinuteFill,Gevulde last-minute plekjes,Filled last-minute spots,Insights (§17.6)
+insights.area,Woonplaats,Area,Insights (§17.6)
+insights.otherArea,andere,other,Insights (§17.6)
+insights.benchmark,Vergelijking,Benchmark,Insights (§17.6)
+insights.benchmarkHint,Jij tegenover het anonieme gemiddelde van {count} gelijkaardige zaken in je regio,You vs. the anonymous average of {count} similar businesses in your region,Insights (§17.6)
+insights.benchmarkHidden,Vergelijking verschijnt vanaf 10 gelijkaardige zaken.,Benchmark appears from 10 similar businesses.,Insights (§17.6)
+insights.updated,Bijgewerkt om {time},Updated at {time},Insights (§17.6)
+location.title,Hier vind je ons,Find us here,Location block §11.1
+location.route,Route,Directions,Location block §11.1
+location.openInMaps,Open in Google Maps,Open in Google Maps,Location block §11.1
+location.copied,Adres gekopieerd,Address copied,Location block §11.1
+location.showMap,Kaart tonen,Show map,Location block §11.1
+location.worksIn,Werkt in: {areas},Works in: {areas},Location block §11.1
+orderCode.show,Toon bestelcode,Show order code,Bestelcode §5.4.1
+orderCode.codeLabel,Of geef deze code: {code},Or give this code: {code},Bestelcode §5.4.1
+orderCode.expiresIn,Geldig nog {min} min,Valid for {min} more min,Bestelcode §5.4.1
+orderCode.arriveAt,Ik kom om {time},I'll be there at {time},Bestelcode §5.4.1
+orderCode.preorderUnavailable,Vooraf bestellen even niet mogelijk,Ordering ahead is not available right now,Bestelcode §5.4.1
+orderCode.scan,Scan bestelcode,Scan order code,Bestelcode §5.4.1
+orderCode.typeCode,Code intikken,Enter code,Bestelcode §5.4.1
+orderCode.accept,Accepteren,Accept,Bestelcode §5.4.1
+orderCode.adjust,Aanpassen,Adjust,Bestelcode §5.4.1
+orderCode.reject,Weigeren,Reject,Bestelcode §5.4.1
+orderCode.expired,Deze bestelcode is verlopen. Vraag de klant een nieuwe te tonen.,This order code has expired. Ask the customer to show a new one.,Bestelcode §5.4.1
+orderCode.used,Deze bestelcode is al gebruikt.,This order code has already been used.,Bestelcode §5.4.1
+orderCode.otherVenue,Deze bestelcode hoort bij een andere zaak.,This order code belongs to another venue.,Bestelcode §5.4.1
+orderCode.priceChanged,Een prijs is veranderd sinds de klant bestelde. Controleer voor je accepteert.,A price changed since the customer ordered. Check before accepting.,Bestelcode §5.4.1
+orderCode.ageCheck,Leeftijd controleren,Check age,Bestelcode §5.4.1
+orderCode.pause,Pauze,Pause,Bestelcode §5.4.1
+orderCode.pauseActive,Vooraf bestellen gepauzeerd tot {time},Ordering ahead paused until {time},Bestelcode §5.4.1
+salesKit.quickDemo,Snelle demo,Quick demo,Verkoopkit §10.1
+salesKit.venueName,Naam van de zaak,Venue name,Verkoopkit §10.1
+salesKit.pickCategory,Kies een categorie,Pick a category,Verkoopkit §10.1
+salesKit.takePhoto,Foto van uithangbord of logo,Photo of sign or logo,Verkoopkit §10.1
+salesKit.suggestedAccent,Voorgestelde accentkleur,Suggested accent colour,Verkoopkit §10.1
+salesKit.makeDemo,Maak demo,Create demo,Verkoopkit §10.1
+salesKit.demoLabel,Demo,Demo,Verkoopkit §10.1
+salesKit.sampleLabel,Voorbeeld,Example,Verkoopkit §10.1
+salesKit.scanToJoin,Scan en word stamgast,Scan and become a regular,Verkoopkit §10.1
+salesKit.claimQr,Deze zaak is van mij,This venue is mine,Verkoopkit §10.1
+salesKit.claimConfirm,Bevestig je zaak en je ondernemingsnummer,Confirm your venue and company number,Verkoopkit §10.1
+salesKit.keepItems,Welke voorbeelden wil je houden?,Which examples do you want to keep?,Verkoopkit §10.1
+salesKit.claimDone,Je zaak is nu van jou. Welkom bij Primo!,This venue is now yours. Welcome to Primo!,Verkoopkit §10.1
+salesKit.claimExpired,Deze claimlink is verlopen. Vraag Matei een nieuwe.,This claim link has expired. Ask Matei for a new one.,Verkoopkit §10.1
+salesKit.claimUsed,Deze zaak is al geclaimd.,This venue has already been claimed.,Verkoopkit §10.1
+salesKit.addToHome,Zet Primo op je beginscherm om meldingen te krijgen,Add Primo to your home screen to get notifications,Verkoopkit §10.1
+salesKit.myRoute,Mijn route,My route,Verkoopkit §10.1
+salesKit.planRoute,Plan mijn route,Plan my route,Verkoopkit §10.1
+salesKit.status_te_bezoeken,Te bezoeken,To visit,Verkoopkit §10.1
+salesKit.status_demo_getoond,Demo getoond,Demo shown,Verkoopkit §10.1
+salesKit.status_terugkomen,Terugkomen,Come back,Verkoopkit §10.1
+salesKit.status_klant,Klant,Customer,Verkoopkit §10.1
+salesKit.status_geen_interesse,Geen interesse,Not interested,Verkoopkit §10.1
+salesKit.nextVisit,Volgend bezoek,Next visit,Verkoopkit §10.1
+salesKit.call,Bel,Call,Verkoopkit §10.1
+dream.myDream,Mijn droom,My dream,Droompagina §7.10
+dream.dreamLine,Mijn droom in één zin,My dream in one sentence,Droompagina §7.10
+dream.showcase,Wat ik al maak,What I already make,Droompagina §7.10
+dream.aboutMe,Over mij,About me,Droompagina §7.10
+dream.why,Waarom,Why,Droompagina §7.10
+dream.willOffer,Wat ik ga aanbieden,What I will offer,Droompagina §7.10
+dream.when,Wanneer,When,Droompagina §7.10
+dream.helpMyDream,Help mijn droom,Help my dream,Droompagina §7.10
+dream.follow,Volg mijn droom,Follow my dream,Droompagina §7.10
+dream.firstCustomer,Ik wil je eerste klant zijn,I want to be your first customer,Droompagina §7.10
+dream.knowPlace,Ik ken een plek,I know a place,Droompagina §7.10
+dream.practiceWithMe,Ik wil oefenen met jou,I want to practise with you,Droompagina §7.10
+dream.notStarted,Nog niet gestart,Not started yet,Droompagina §7.10
+dream.notForSale,Nog niet te koop,Not for sale yet,Droompagina §7.10
+dream.updates,Droomupdates,Dream updates,Droompagina §7.10
+dream.strength,Sterkte van je pagina,Page strength,Droompagina §7.10
+dream.shareKit,Deel je droom,Share your dream,Droompagina §7.10
+dream.beforeAfter,Voor en na,Before and after,Droompagina §7.10
+dream.consentPhoto,"Iedereen die herkenbaar op deze foto staat, gaf toestemming.",Everyone recognisable in this photo gave permission.,Droompagina §7.10
+dream.licenceNeeded,Vergunning nodig om te starten,Licence needed to start,Droompagina §7.10
+dream.phaseIdea,Idee,Idea,Droompagina §7.10
+dream.phasePractice,Oefenen,Practising,Droompagina §7.10
+dream.phaseAlmost,Bijna,Almost there,Droompagina §7.10
+dream.phaseStarted,Gestart,Started,Droompagina §7.10
+dream.dreamsIn,Dromen in {city},Dreams in {city},Droompagina §7.10
+dream.report,Melden,Report,Droompagina §7.10
+dream.startedMsg,{name} is gestart! Word stamgast en mis niets.,{name} has started! Become a regular and don't miss a thing.,Droompagina §7.10
+dream.myStory,Mijn verhaal,My story,Droompagina §7.10
+dream.skip,Sla over,Skip,Droompagina zachte modus §7.10
+dream.later,Later,Later,Droompagina zachte modus §7.10
+dream.onlyRequired,"Alleen dit is nodig. De rest kan later, of nooit.","Only this is needed. The rest can come later, or never.",Droompagina zachte modus §7.10
+dream.firstQuestion,Wat heb je al gemaakt? Toon het met een foto.,What have you already made? Show it with a photo.,Droompagina zachte modus §7.10
+dream.proudOf,Waar ben je trots op in deze foto?,What are you proud of in this photo?,Droompagina zachte modus §7.10
+dream.pickWords,Kies tot 3 woorden die bij jou passen,Pick up to 3 words that fit you,Droompagina zachte modus §7.10
+dream.peopleSay,Mensen zeggen dat ik {words} ben.,People say I am {words}.,Droompagina zachte modus §7.10
+dream.nextSmallStep,Volgende kleine stap,Next small step,Droompagina zachte modus §7.10
+dream.niceStart,Mooi begin. Je kunt later altijd meer toevoegen.,Nice start. You can always add more later.,Droompagina zachte modus §7.10
+dream.believeTitle,Waarom ik in je geloof,Why I believe in you,Droompagina zachte modus §7.10
+dream.askSomeone,Vraag iemand die in je gelooft,Ask someone who believes in you,Droompagina zachte modus §7.10
+dream.askSomeoneBody,"Een leerkracht, een vriend of je eerste klant schrijft één zin over jou. Jij beslist of hij zichtbaar wordt.","A teacher, a friend or your first customer writes one sentence about you. You decide whether it is shown.",Droompagina zachte modus §7.10
+dream.writeOneSentence,Schrijf één zin over {name},Write one sentence about {name},Droompagina zachte modus §7.10
+dream.yourRelation,Hoe ken je {name}?,How do you know {name}?,Droompagina zachte modus §7.10
+dream.approve,Tonen,Show,Droompagina zachte modus §7.10
+dream.hide,Verbergen,Hide,Droompagina zachte modus §7.10
+dream.linkOnly,Alleen wie de link heeft,Only people with the link,Droompagina zachte modus §7.10
+dream.listed,Zet me in Dromen in {city},Put me in Dreams in {city},Droompagina zachte modus §7.10
+dream.workName,Werknaam,Work name,Droompagina zachte modus §7.10
+dream.firstNameOnly,Alleen mijn voornaam,Only my first name,Droompagina zachte modus §7.10
+dream.areaOnly,"Toon alleen mijn buurt, niet mijn straat","Show only my area, not my street",Droompagina zachte modus §7.10
+dream.draftSaved,Bewaard. Je kunt hier altijd verder.,Saved. You can always continue here.,Droompagina zachte modus §7.10
+dream.promoTitle,Laat je droom zien,Show your dream,Droompagina promotiekit §7.10
+dream.copyForBio,Kopieer voor je bio,Copy for your bio,Droompagina promotiekit §7.10
+dream.storyImage,Story,Story,Droompagina promotiekit §7.10
+dream.postImage,Post,Post,Droompagina promotiekit §7.10
+dream.statusImage,WhatsApp-status,WhatsApp status,Droompagina promotiekit §7.10
+dream.squareImage,Vierkant,Square,Droompagina promotiekit §7.10
+dream.printCard,Kaartjes om te printen,Cards to print,Droompagina promotiekit §7.10
+dream.printPoster,Poster met afscheurstrookjes,Poster with tear-off strips,Droompagina promotiekit §7.10
+dream.printBusinessCard,Visitekaartje,Business card,Droompagina promotiekit §7.10
+dream.msgWhatsApp,Ik heb een droom: {dream} Volg mee via {link},I have a dream: {dream} Follow along at {link},Droompagina promotiekit §7.10
+dream.msgInstagram,"Mijn droom: {dream} Volg mee, link in bio.","My dream: {dream} Follow along, link in bio.",Droompagina promotiekit §7.10
+dream.badge,Volg mijn droom op Primo,Follow my dream on Primo,Droompagina promotiekit §7.10
+dream.shareMoment,Mooi! Wil je dit delen?,Nice! Want to share this?,Droompagina promotiekit §7.10
+dream.shareThisDream,Deel deze droom,Share this dream,Droompagina promotiekit §7.10
+dream.shareDreamOf,Deel de droom van {name},Share {name}'s dream,Droompagina promotiekit §7.10
+dream.classPage,Dromen van onze klas,Our class's dreams,Droompagina promotiekit §7.10
+dream.visitsFrom,"{count, plural, one {# bezoeker via {source}} other {# bezoekers via {source}}}","{count, plural, one {# visitor via {source}} other {# visitors via {source}}}",Droompagina promotiekit §7.10
+dream.dreamOfMonth,Ik wil kans maken op Droom van de maand,Enter me for Dream of the month,Droompagina promotiekit §7.10
+dream.notStartedOnImage,Nog niet gestart,Not started yet,Droompagina promotiekit §7.10
+common.yourVenue,Jouw zaak,Your business,Vriendelijke naam §11.2.1
+landing.heroMsgVenue,Jouw bakkerij,Your bakery,Vriendelijke naam §11.2.1
+landing.heroMsgTime,nu,now,Vriendelijke naam §11.2.1
+landing.heroMsgBody,Vers uit de oven: croissants klaar om 7u30. Vraag vooraf aan!,Fresh from the oven: croissants ready at 7:30. Request yours ahead!,Vriendelijke naam §11.2.1
+landing.introCaption,OnePigeon presenteert,OnePigeon presents,Intro en login §11.2.0
+landing.skip,Overslaan,Skip,Intro en login §11.2.0
+landing.loginTitle,Inloggen,Log in,Intro en login §11.2.0
+landing.loginBody,Je krijgt een mail met een link en een code van 6 cijfers. Nieuw? Je account wordt vanzelf aangemaakt.,You'll get an email with a link and a 6-digit code. New? Your account is created automatically.,Intro en login §11.2.0
+landing.sendCode,Stuur mijn code,Send my code,Intro en login §11.2.0
+landing.haveCode,Ik heb al een code,I already have a code,Intro en login §11.2.0
+landing.navDiscover,Ontdekken,Discover,"Voorpagina, motto"
+landing.motto,Een stap dichterbij,One step closer,"Voorpagina, motto"
+report.title,Rapport,Report,Rapporten §17.6.1
+report.downloadPdf,Download PDF,Download PDF,Rapporten §17.6.1
+report.downloadCsv,Download CSV,Download CSV,Rapporten §17.6.1
+report.period,Periode,Period,Rapporten §17.6.1
+report.monthlyEmail,Stuur me elke maand mijn rapport,Email me my report every month,Rapporten §17.6.1
+report.summary,Samenvatting,Summary,Rapporten §17.6.1
+report.perDay,Per dag,Per day,Rapporten §17.6.1
+report.topItems,Toppers,Top items,Rapporten §17.6.1
+report.requestTypes,Soorten aanvragen,Request types,Rapporten §17.6.1
+report.busyHours,Drukke uren,Busy hours,Rapporten §17.6.1
+report.newStamgasten,Nieuwe stamgasten,New regulars,Rapporten §17.6.1
+report.primeurFunnel,Van interesse tot afhaling,From interest to pickup,Rapporten §17.6.1
+report.noShows,No-shows en last-minute,No-shows and last-minute,Rapporten §17.6.1
+report.revenue,Omzet via Primo,Revenue via Primo,Rapporten §17.6.1
+report.priceHistory,Prijsverloop,Price history,Rapporten §17.6.1
+report.vsPrevious,t.o.v. vorige periode,vs previous period,Rapporten §17.6.1
+report.generated,Gemaakt op {date},Generated on {date},Rapporten §17.6.1
+report.footer,Gemaakt met Primo · een product van OnePigeon,Made with Primo · a product of OnePigeon,Rapporten §17.6.1
+report.preparing,Je rapport wordt klaargemaakt…,Your report is being prepared…,Rapporten §17.6.1
+report.ready,Je rapport is klaar.,Your report is ready.,Rapporten §17.6.1
+landing.discoverIntro,"Zaken en dromers bij jou in de buurt die op Primo staan. Bekijk hun primeurs en acties, word stamgast of volg een droom.","Businesses and dreamers near you that are on Primo. See their launches and offers, become a regular or follow a dream.",Voorpagina §11.2
+crowd.title,Drukte,Busyness,Drukte-meter §16.7.1
+crowd.quiet,Rustig,Quiet,Drukte-meter §16.7.1
+crowd.cosy,Gezellig druk,Pleasantly busy,Drukte-meter §16.7.1
+crowd.busy,Erg druk,Very busy,Drukte-meter §16.7.1
+crowd.full,Vol,Full,Drukte-meter §16.7.1
+crowd.fullCapacity,Volzet,Fully booked,Drukte-meter §16.7.1
+crowd.sourceVenue,Gemeld door de zaak · {minutes} min geleden,Reported by the venue · {minutes} min ago,Drukte-meter §16.7.1
+crowd.sourceLive,Geschat op basis van reservaties en bestellingen,Estimated from reservations and orders,Drukte-meter §16.7.1
+crowd.sourceTypical,Op basis van vorige weken,Based on previous weeks,Drukte-meter §16.7.1
+crowd.usuallyBusy,Meestal druk rond {from}–{to},Usually busy around {from}–{to},Drukte-meter §16.7.1
+crowd.bestTime,Beste moment om te komen: {time},Best time to come: {time},Drukte-meter §16.7.1
+crowd.notifyQuiet,Laat me weten als het rustiger is,Let me know when it's quieter,Drukte-meter §16.7.1
+crowd.notifyQuietSet,Oké! We sturen je één bericht als het rustiger wordt.,Okay! We'll send you one message when it gets quieter.,Drukte-meter §16.7.1
+crowd.quietNow,Het is nu rustig bij {venue}.,It's quiet at {venue} right now.,Drukte-meter §16.7.1
+crowd.venueSetLevel,Hoe druk is het nu?,How busy is it now?,Drukte-meter §16.7.1
+crowd.venueValid,Geldig tot {time},Valid until {time},Drukte-meter §16.7.1
+crowd.meterOn,Drukte-meter tonen,Show busyness meter,Drukte-meter §16.7.1
+crowd.lineQuiet1,Drie man en een paardenkop,Just us and the furniture,Drukte-meter tekstballon §16.7.1
+crowd.lineQuiet2,Hier kan je een kanon afschieten,Quiet as a library,Drukte-meter tekstballon §16.7.1
+crowd.lineQuiet3,Er is hier geen kat,Hardly a soul in here,Drukte-meter tekstballon §16.7.1
+crowd.lineQuiet4,"Kom gerust, je hebt de beste plek","Come on in, the best seat is yours",Drukte-meter tekstballon §16.7.1
+crowd.lineCosy1,Het borrelt hier,It's buzzing in here,Drukte-meter tekstballon §16.7.1
+crowd.lineCosy2,"Gezellig vol, er is nog plaats voor jou","Cosy and busy, still room for you",Drukte-meter tekstballon §16.7.1
+crowd.lineCosy3,Het loopt hier lekker,Things are going nicely,Drukte-meter tekstballon §16.7.1
+crowd.lineBusy1,Het is hier een bijenkorf,It's a beehive in here,Drukte-meter tekstballon §16.7.1
+crowd.lineBusy2,Over de koppen lopen,Packed to the rafters,Drukte-meter tekstballon §16.7.1
+crowd.lineBusy3,Het is hier een gekkenhuis,It's a madhouse in here,Drukte-meter tekstballon §16.7.1
+crowd.lineFull1,Zo vol als een ei,Full to the brim,Drukte-meter tekstballon §16.7.1
+crowd.lineFull2,Geen speld tussen te krijgen,Not a seat to spare,Drukte-meter tekstballon §16.7.1
+crowd.lineFull3,Stampvol! Probeer last-minute,Packed! Try a last-minute spot,Drukte-meter tekstballon §16.7.1
+crowd.agendaRoom1,"Nog plaats in mijn agenda, bel gerust","Room in my agenda, call anytime",Drukte-meter tekstballon §16.7.1
+crowd.agendaRoom2,Ik heb tijd voor je klus,I have time for your job,Drukte-meter tekstballon §16.7.1
+crowd.agendaGood1,De zaken draaien goed,Business is going well,Drukte-meter tekstballon §16.7.1
+crowd.agendaGood2,Het loopt als een trein,Running like a train,Drukte-meter tekstballon §16.7.1
+crowd.agendaBusy1,Mijn agenda puilt uit,My agenda is bursting,Drukte-meter tekstballon §16.7.1
+crowd.agendaBusy2,"Ik draai overuren, maar vraag gerust","Working overtime, but do ask",Drukte-meter tekstballon §16.7.1
+crowd.agendaFull1,Volgeboekt tot {date},Fully booked until {date},Drukte-meter tekstballon §16.7.1
+crowd.agendaFull2,"Zet je op de wachtlijst, ik bel je terug","Join the waitlist, I'll call you back",Drukte-meter tekstballon §16.7.1
+crowd.levelRoom,Ruimte,Room,Drukte-meter tekstballon §16.7.1
+crowd.levelGood,Goed bezig,Doing well,Drukte-meter tekstballon §16.7.1
+crowd.levelBooked,Volgeboekt,Fully booked,Drukte-meter tekstballon §16.7.1
+crowd.reasonLabel,Waarom is het druk?,Why is it busy?,Drukte-meter tekstballon §16.7.1
+crowd.reasonUntil,Tot {time},Until {time},Drukte-meter tekstballon §16.7.1
+crowd.reasonLiveMusic,Live muziek,Live music,Drukte-meter tekstballon §16.7.1
+crowd.reasonBirthday,Verjaardagsfeest,Birthday party,Drukte-meter tekstballon §16.7.1
+crowd.reasonWedding,Trouwfeest,Wedding party,Drukte-meter tekstballon §16.7.1
+crowd.reasonFootball,Voetbal op tv,Football on TV,Drukte-meter tekstballon §16.7.1
+crowd.reasonQuiz,Quiz,Quiz,Drukte-meter tekstballon §16.7.1
+crowd.reasonTasting,Proeverij,Tasting,Drukte-meter tekstballon §16.7.1
+crowd.reasonPrimeur,Nieuwe primeur,New launch,Drukte-meter tekstballon §16.7.1
+crowd.reasonShow,Optreden,Show,Drukte-meter tekstballon §16.7.1
+crowd.reasonPrivate,Privéfeest (deels gesloten),Private party (partly closed),Drukte-meter tekstballon §16.7.1
+crowd.reasonBigJob,Grote klus bezig,Big job in progress,Drukte-meter tekstballon §16.7.1
+crowd.reasonSeason,Seizoensdrukte,Seasonal rush,Drukte-meter tekstballon §16.7.1
+crowd.reasonHoliday,Op vakantie tot {date},On holiday until {date},Drukte-meter tekstballon §16.7.1
+crowd.reasonNewService,Nieuwe dienst,New service,Drukte-meter tekstballon §16.7.1
+crowd.ownLine,Eigen zin (max. 60 tekens),Your own line (max 60 characters),Drukte-meter tekstballon §16.7.1
+crowd.backToAuto,Terug naar automatisch,Back to automatic,Drukte-meter tekstballon §16.7.1
+crowd.untilClosing,Tot sluiting,Until closing,Drukte-meter tekstballon §16.7.1
+crowd.preview,Zo zien je klanten het,This is what your customers see,Drukte-meter tekstballon §16.7.1
+spotlight.title,In de spotlight,In the spotlight,In de spotlight §16.7.2
+spotlight.tonightLive,Vanavond live,Live tonight,In de spotlight §16.7.2
+spotlight.filterLive,Live vanavond,Live tonight,In de spotlight §16.7.2
+spotlight.lineup,Line-up,Line-up,In de spotlight §16.7.2
+spotlight.fromTime,Vanavond vanaf {time},Tonight from {time},In de spotlight §16.7.2
+spotlight.timeRange,{start} – {end},{start} – {end},In de spotlight §16.7.2
+spotlight.untilClosing,tot sluiting,until closing,In de spotlight §16.7.2
+spotlight.close,Sluiten,Close,In de spotlight §16.7.2
+spotlight.typeDj,DJ,DJ,In de spotlight §16.7.2
+spotlight.typeBand,Band,Band,In de spotlight §16.7.2
+spotlight.typeSinger,Zanger(es),Singer,In de spotlight §16.7.2
+spotlight.typeSongwriter,Singer-songwriter,Singer-songwriter,In de spotlight §16.7.2
+spotlight.typeArtist,Artiest,Artist,In de spotlight §16.7.2
+spotlight.typeComedian,Comedian,Comedian,In de spotlight §16.7.2
+spotlight.typeSpeaker,Spreker,Speaker,In de spotlight §16.7.2
+spotlight.typeOther,Andere,Other,In de spotlight §16.7.2
+spotlight.badgeLocal,Lokaal talent,Local talent,In de spotlight §16.7.2
+spotlight.badgeGuest,Te gast,Guest artist,In de spotlight §16.7.2
+spotlight.entryFree,Gratis,Free entry,In de spotlight §16.7.2
+spotlight.entryPrice,Inkom €{price},Entry €{price},In de spotlight §16.7.2
+spotlight.entryBook,Reserveer,Book,In de spotlight §16.7.2
+spotlight.formNew,Nieuwe spotlight,New spotlight,In de spotlight §16.7.2
+spotlight.formName,Naam van de act,Name of the act,In de spotlight §16.7.2
+spotlight.formType,Soort act,Type of act,In de spotlight §16.7.2
+spotlight.formPhoto,Foto,Photo,In de spotlight §16.7.2
+spotlight.formText,Korte tekst (max. 140 tekens),Short text (max 140 characters),In de spotlight §16.7.2
+spotlight.formLinks,Links,Links,In de spotlight §16.7.2
+spotlight.formEntry,Inkom,Entry,In de spotlight §16.7.2
+spotlight.consent,De artiest is akkoord dat we naam en foto tonen.,The artist agrees that we show their name and photo.,In de spotlight §16.7.2
+spotlight.consentNeeded,Zonder akkoord tonen we geen foto.,Without consent we show no photo.,In de spotlight §16.7.2
+spotlight.maxLineup,Maximaal 3 acts per dag.,Up to 3 acts per day.,In de spotlight §16.7.2
+spotlight.preview,Zo ziet je klant het,This is what your customer sees,In de spotlight §16.7.2
+spotlight.sendBroadcast,Stuur naar je stamgasten,Send to your regulars,In de spotlight §16.7.2
+spotlight.postLive,Zet als live moment,Post as live moment,In de spotlight §16.7.2
+spotlight.shareImage,Maak deelbeeld,Create share image,In de spotlight §16.7.2
+spotlight.report,Meld dit,Report this,In de spotlight §16.7.2
+spotlight.whereIPlay,Waar speel ik?,Where am I playing?,In de spotlight §16.7.2
+spotlight.tagRequest,{venue} zet je in de spotlight. Akkoord?,{venue} wants to feature you. Accept?,In de spotlight §16.7.2
+spotlight.crowdReason,Optreden · {name} vanaf {time},Live act · {name} from {time},In de spotlight §16.7.2
+spotlight.statsViews,{count} keer bekeken,Viewed {count} times,In de spotlight §16.7.2
+popup.soundOn,Geluid aan,Sound on,Pop-ups in spelstijl §16.7.3
+popup.soundOff,Geluid uit,Sound off,Pop-ups in spelstijl §16.7.3
+popup.titleLive,Vanavond live!,Live tonight!,Pop-ups in spelstijl §16.7.3
+popup.titleReward,Beloning!,Reward!,Pop-ups in spelstijl §16.7.3
+popup.titleNew,Nieuw!,New!,Pop-ups in spelstijl §16.7.3
+popup.titleLastMinute,Plekje vrij!,Spot free!,Pop-ups in spelstijl §16.7.3
+popup.titleWelcome,Welkom!,Welcome!,Pop-ups in spelstijl §16.7.3
+popup.titleChallenge,Gehaald!,You did it!,Pop-ups in spelstijl §16.7.3
+popup.ctaClaim,Claim,Claim,Pop-ups in spelstijl §16.7.3
+popup.ctaGoing,Ik kom!,I'm coming!,Pop-ups in spelstijl §16.7.3
+popup.ctaView,Bekijk,View,Pop-ups in spelstijl §16.7.3
+popup.ctaTake,Pak 'm,Grab it,Pop-ups in spelstijl §16.7.3
+popup.ctaBook,Reserveer,Book,Pop-ups in spelstijl §16.7.3
+popup.ctaOrder,Bestel,Order,Pop-ups in spelstijl §16.7.3
+popup.claimed,Geclaimd! Toon dit aan de toog.,Claimed! Show this at the counter.,Pop-ups in spelstijl §16.7.3
+popup.stickerNew,Nieuw,New,Pop-ups in spelstijl §16.7.3
+popup.stickerFree,Gratis,Free,Pop-ups in spelstijl §16.7.3
+popup.stickerOff,-{pct}%,-{pct}%,Pop-ups in spelstijl §16.7.3
+popup.endsIn,Nog {time},{time} left,Pop-ups in spelstijl §16.7.3
+popup.close,Sluiten,Close,Pop-ups in spelstijl §16.7.3
+popup.settingKinds,Welke pop-ups toon je?,Which pop-ups do you show?,Pop-ups in spelstijl §16.7.3
+popup.refPriceNeeded,Een kortingssticker kan alleen met een echte vorige prijs (laagste prijs van de laatste 30 dagen).,A discount sticker needs a real previous price (lowest price in the last 30 days).,Pop-ups in spelstijl §16.7.3
+ownerMenu.open,Primo-menu openen,Open Primo menu,Primo-knop §16.7.4
+ownerMenu.close,Menu sluiten,Close menu,Primo-knop §16.7.4
+ownerMenu.popups,Pop-ups en stickers,Pop-ups and stickers,Primo-knop §16.7.4
+ownerMenu.popupsHint,"Titels, stickers en knoppen aanpassen","Edit titles, stickers and buttons",Primo-knop §16.7.4
+ownerMenu.spotlight,In de spotlight,In the spotlight,Primo-knop §16.7.4
+ownerMenu.spotlightHint,Artiest of DJ van vanavond,Tonight's artist or DJ,Primo-knop §16.7.4
+ownerMenu.crowd,Drukte-meter en tekstballon,Crowd meter and speech bubble,Primo-knop §16.7.4
+ownerMenu.crowdHint,Eigen grapjes en redenen,Your own lines and reasons,Primo-knop §16.7.4
+ownerMenu.skin,Skin en Look,Skin and Look,Primo-knop §16.7.4
+ownerMenu.skinHint,Kies hoe je pop-ups eruitzien,Choose how your pop-ups look,Primo-knop §16.7.4
+ownerMenu.sounds,Geluiden,Sounds,Primo-knop §16.7.4
+ownerMenu.soundsHint,Test de geluidjes,Test the sounds,Primo-knop §16.7.4
+ownerMenu.live,Live moment sturen,Send a live moment,Primo-knop §16.7.4
+ownerMenu.liveHint,"Vers uit de oven, terras open…","Fresh from the oven, terrace open…",Primo-knop §16.7.4
+ownerMenu.share,Deelbeelden en QR,Share images and QR,Primo-knop §16.7.4
+ownerMenu.shareHint,"Voor Instagram, WhatsApp en de toog","For Instagram, WhatsApp and the counter",Primo-knop §16.7.4
+ownerMenu.stats,Statistieken,Statistics,Primo-knop §16.7.4
+ownerMenu.statsHint,"Wie keek, wie tikte","Who looked, who tapped",Primo-knop §16.7.4
+ownerMenu.settings,Instellingen en hulp,Settings and help,Primo-knop §16.7.4
+ownerMenu.settingsHint,"Meldingen, personeel, hulp","Notifications, staff, help",Primo-knop §16.7.4
+ownerMenu.new,Nieuw,New,Primo-knop §16.7.4
+popupEditor.title,Titel,Title,Primo-knop §16.7.4
+popupEditor.sticker,Sticker,Sticker,Primo-knop §16.7.4
+popupEditor.button,Knop,Button,Primo-knop §16.7.4
+popupEditor.tile,Tegel {n},Tile {n},Primo-knop §16.7.4
+popupEditor.counter,{used}/{max},{used}/{max},Primo-knop §16.7.4
+popupEditor.tooLong,Te lang voor deze knop — maak het korter,Too long for this button — make it shorter,Primo-knop §16.7.4
+popupEditor.preview,Zo ziet je klant het,This is what your customer sees,Primo-knop §16.7.4
+popupEditor.reset,Terug naar standaard,Back to default,Primo-knop §16.7.4
+popupEditor.kindOn,Deze pop-up tonen,Show this pop-up,Primo-knop §16.7.4
+popupEditor.saved,Opgeslagen,Saved,Primo-knop §16.7.4
+ownerMenu.groupLook,Uitstraling,Look,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.groupPromo,Promotie,Promotion,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.groupOrg,Organisatie,Organisation,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.groupOverview,Overzicht,Overview,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.fonts,Lettertypes,Fonts,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.fontsHint,Van cartoon tot elegant,From cartoon to elegant,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.skin3d,Skin en thema,Skin and theme,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.skin3dHint,"Vlak, klei, glas, papier, metaal","Flat, clay, glass, paper, metal",Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.agenda,Agenda,Calendar,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.agendaHint,Alles wat er gebeurt in je zaak,Everything happening at your place,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.staff,Personeel,Staff,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.staffHint,"Wie werkt wanneer, genoeg volk?","Who works when, enough people?",Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.soon,Binnenkort,Coming soon,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontToon,Toon,Toon,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontRond,Rond en vriendelijk,Round and friendly,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontStrak,Strak,Clean,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontElegant,Elegant,Elegant,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontRetro,Retro,Retro,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontHand,Handgeschreven,Handwritten,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontAmbacht,Ambacht,Craft,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.fontIndustrieel,Industrieel,Industrial,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.themeVlak,Vlak cartoon,Flat cartoon,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.legal,"Primo geeft een overzicht. Het vervangt geen Dimona, geen wettelijke tijdsregistratie, geen deeltijdse werkroosters en geen loonberekening.","Primo gives an overview. It does not replace Dimona, legal time registration, part-time work schedules or payroll.",Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.themeKlei,Klei,Clay,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.themeGlas,Glas,Glass,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.themePapier,Papier,Paper,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.themeMetaal,Metaal,Metal,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+looks3d.notForSober,Niet beschikbaar voor jouw soort zaak,Not available for your type of business,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.day,Dag,Day,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.week,Week,Week,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.month,Maand,Month,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.quickAdd,Snel toevoegen,Quick add,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.blockTime,Tijd blokkeren,Block time,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.closure,Sluitingsdag,Closing day,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.lowStaff,Weinig personeel,Short-staffed,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.icalFeed,Agenda op je gsm,Calendar on your phone,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+agenda.icalReset,Nieuwe link maken,Create a new link,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.title,Personeel,Staff,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.nowWorking,Nu aan het werk: {count} van {needed},Working now: {count} of {needed},Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.short,{position}: {n} te weinig,{position}: {n} short,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.covered,Gedekt,Covered,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.tight,Krap,Tight,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.shortage,Tekort,Shortage,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.available,Beschikbaar,Available,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.unavailable,Niet beschikbaar,Unavailable,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.leave,Verlof,Leave,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.addShift,Dienst toevoegen,Add shift,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.confirm,Bevestigen,Confirm,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.swap,Ruil aanvragen,Request swap,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.needs,Hoeveel mensen nodig?,How many people needed?,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.hours,Uren,Hours,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.export,Exporteer voor het sociaal secretariaat,Export for the payroll office,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.lowerCapacity,Minder online reservaties voor dit blok,Fewer online bookings for this block,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.posBar,Toog,Bar,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.posKitchen,Keuken,Kitchen,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+staff.posFloor,Zaal,Floor,Primo-knop / lettertypes / agenda / personeel §16.7.4–7
+ownerMenu.tabsLabel,Kies een onderdeel,Choose a section,Primo-knop §16.7.4
+looks3d.colors,Kleuren,Colours,Kleurenschema's §16.7.8
+looks3d.schemeMango,Mango,Mango,Kleurenschema's §16.7.8
+looks3d.schemeLagune,Lagune,Lagoon,Kleurenschema's §16.7.8
+looks3d.schemeFramboos,Framboos,Raspberry,Kleurenschema's §16.7.8
+looks3d.schemeElektrisch,Elektrisch,Electric,Kleurenschema's §16.7.8
+looks3d.schemeLimoen,Limoen,Lime,Kleurenschema's §16.7.8
+looks3d.schemeZonsondergang,Zonsondergang,Sunset,Kleurenschema's §16.7.8
+looks3d.schemePruim,Pruim,Plum,Kleurenschema's §16.7.8
+looks3d.schemeRustig,Rustig (crème),Calm (cream),Kleurenschema's §16.7.8
+looks3d.ownColor,Eigen kleur,Own colour,Kleurenschema's §16.7.8
+looks3d.adjusted,Aangepast zodat het leesbaar blijft,Adjusted so it stays readable,Kleurenschema's §16.7.8
+customerMenu.tabDo,Doen,Do,Klantmenu / motieven §16.7.9–10
+customerMenu.tabForYou,Voor jou,For you,Klantmenu / motieven §16.7.9–10
+customerMenu.tabNow,Nu,Now,Klantmenu / motieven §16.7.9–10
+customerMenu.tabInfo,Info,Info,Klantmenu / motieven §16.7.9–10
+customerMenu.book,Reserveren,Book a table,Klantmenu / motieven §16.7.9–10
+customerMenu.appointment,Afspraak maken,Make an appointment,Klantmenu / motieven §16.7.9–10
+customerMenu.order,Bestellen,Order,Klantmenu / motieven §16.7.9–10
+customerMenu.quote,Offerte vragen,Ask for a quote,Klantmenu / motieven §16.7.9–10
+customerMenu.orderCode,Bestelcode,Order code,Klantmenu / motieven §16.7.9–10
+customerMenu.stampCard,Mijn stempelkaart,My stamp card,Klantmenu / motieven §16.7.9–10
+customerMenu.offers,Primeurs en aanbod,New items and offers,Klantmenu / motieven §16.7.9–10
+customerMenu.rewards,Beloningen,Rewards,Klantmenu / motieven §16.7.9–10
+customerMenu.lastMinute,Last-minute plekjes,Last-minute spots,Klantmenu / motieven §16.7.9–10
+customerMenu.whatsOn,Wat is er te doen,What's on,Klantmenu / motieven §16.7.9–10
+customerMenu.crowdNow,Drukte nu,How busy now,Klantmenu / motieven §16.7.9–10
+customerMenu.chat,Chat met de zaak,Chat with the venue,Klantmenu / motieven §16.7.9–10
+customerMenu.hoursRoute,Openingsuren en route,Opening hours and route,Klantmenu / motieven §16.7.9–10
+customerMenu.about,Over de zaak,About this place,Klantmenu / motieven §16.7.9–10
+customerMenu.share,Delen,Share,Klantmenu / motieven §16.7.9–10
+customerMenu.notifications,Meldingen voor deze zaak,Notifications for this place,Klantmenu / motieven §16.7.9–10
+customerMenu.privacy,Mijn gegevens en privacy,My data and privacy,Klantmenu / motieven §16.7.9–10
+customerMenu.loginNeeded,Even inloggen,Quick login,Klantmenu / motieven §16.7.9–10
+customerMenu.back,Terug,Back,Klantmenu / motieven §16.7.9–10
+customerMenu.openUntil,Open tot {time},Open until {time},Klantmenu / motieven §16.7.9–10
+looks3d.motifs,Motieven,Motifs,Klantmenu / motieven §16.7.9–10
+looks3d.motifsOn,Aan,On,Klantmenu / motieven §16.7.9–10
+looks3d.motifsCalm,Rustig,Calm,Klantmenu / motieven §16.7.9–10
+looks3d.motifsOff,Uit,Off,Klantmenu / motieven §16.7.9–10
+looks3d.motifs3d,3D-motieven,3D motifs,Klantmenu / motieven §16.7.9–10
+looks3d.badge,Badge,Badge,Eigen badge §16.7.4
+looks3d.badgeUpload,Eigen logo opladen,Upload your own logo,Eigen badge §16.7.4
+looks3d.badgeInitials,Initialen,Initials,Eigen badge §16.7.4
+looks3d.badgeMotif,Symbool kiezen,Choose a symbol,Eigen badge §16.7.4
+looks3d.badgeCrop,Sleep en zoom tot het goed zit,Drag and zoom until it fits,Eigen badge §16.7.4
+looks3d.badgeBg,Achtergrond,Background,Eigen badge §16.7.4
+looks3d.badgeRights,Dit logo is van mijn zaak of ik mag het gebruiken.,This logo belongs to my business or I may use it.,Eigen badge §16.7.4
+looks3d.badgeReset,Terug naar OnePigeon-badge,Back to the OnePigeon badge,Eigen badge §16.7.4
+reel.title,Reel,Reel,Primo-reel §16.7.11
+reel.pause,Pauzeer,Pause,Primo-reel §16.7.11
+reel.play,Afspelen,Play,Primo-reel §16.7.11
+reel.close,Sluiten,Close,Primo-reel §16.7.11
+reel.topWeek,Topper van de week,Top seller this week,Primo-reel §16.7.11
+reel.soldTimes,{count}× verkocht,Sold {count}×,Primo-reel §16.7.11
+reel.makePrimeur,Maak er een primeur van,Turn it into a launch,Primo-reel §16.7.11
+reel.spotlightTonight,Vanavond in de spotlight,Tonight in the spotlight,Primo-reel §16.7.11
+reel.upcomingGigs,Komende optredens,Upcoming gigs,Primo-reel §16.7.11
+reel.imGoing,Ik kom,I'm going,Primo-reel §16.7.11
+reel.goingCount,{count} komen,{count} going,Primo-reel §16.7.11
+reel.addToCalendar,Zet in mijn agenda,Add to my calendar,Primo-reel §16.7.11
+reel.reserveTable,Reserveer een tafel,Book a table,Primo-reel §16.7.11
+reel.staffToday,Personeel vandaag,Staff today,Primo-reel §16.7.11
+reel.popularHere,Populair hier,Popular here,Primo-reel §16.7.11
+reel.forYou,Voor jou,For you,Primo-reel §16.7.11
+reel.yourFavourite,Jouw favoriet: {item} ({count}×),Your favourite: {item} ({count}×),Primo-reel §16.7.11
+reel.orderFavourite,Bestel je favoriet,Order your favourite,Primo-reel §16.7.11
+reel.stampsLeft,Nog {n} tot {reward},{n} more to {reward},Primo-reel §16.7.11
+reel.showMyStats,Toon mijn eigen statistieken,Show my own statistics,Primo-reel §16.7.11
+reel.addSlide,Eigen slide toevoegen,Add your own slide,Primo-reel §16.7.11
+reel.audience,Wie ziet dit?,Who sees this?,Primo-reel §16.7.11
+reel.audienceOwner,Alleen ik en personeel,Only me and staff,Primo-reel §16.7.11
+reel.audienceCustomers,Klanten,Customers,Primo-reel §16.7.11
+reel.audienceBoth,Iedereen,Everyone,Primo-reel §16.7.11
+reel.speed,Snelheid,Speed,Primo-reel §16.7.11
+reel.speedSeconds,{s} seconden per slide,{s} seconds per slide,Primo-reel §16.7.11
+reel.busiestHours,Drukste uren,Busiest hours,Primo-reel §16.7.11
+ownerMenu.reel,Reel,Reel,Primo-reel §16.7.11
+ownerMenu.reelHint,"Toppers, optredens, eigen foto's","Top sellers, gigs, your photos",Primo-reel §16.7.11
+portal.title,Portaal,Portal,Portalen / niveaus §16.7.12
+portal.messageFromVenue,Bericht van de zaak,Message from the venue,Portalen / niveaus §16.7.12
+portal.counter,{n}/{total},{n}/{total},Portalen / niveaus §16.7.12
+portal.prev,Vorige,Previous,Portalen / niveaus §16.7.12
+portal.next,Volgende,Next,Portalen / niveaus §16.7.12
+portal.audience,Voor wie?,For whom?,Portalen / niveaus §16.7.12
+portal.audienceAll,Iedereen,Everyone,Portalen / niveaus §16.7.12
+portal.audienceMembers,Leden,Members,Portalen / niveaus §16.7.12
+portal.audienceLevel,Vanaf niveau {level},From level {level},Portalen / niveaus §16.7.12
+portal.maxActive,Maximaal 3 actieve berichten.,Up to 3 active messages.,Portalen / niveaus §16.7.12
+ownerMenu.portals,Portalen,Portals,Portalen / niveaus §16.7.12
+ownerMenu.portalsHint,Berichten op het scherm van je klanten,Messages on your customers' screen,Portalen / niveaus §16.7.12
+levels.title,Jouw niveau,Your level,Portalen / niveaus §16.7.12
+levels.l1,Nieuwkomer,Newcomer,Portalen / niveaus §16.7.12
+levels.l2,Vaste klant,Regular,Portalen / niveaus §16.7.12
+levels.l3,Stamgast,Local,Portalen / niveaus §16.7.12
+levels.l4,Huisvriend,Friend of the house,Portalen / niveaus §16.7.12
+levels.l5,Legende,Legend,Portalen / niveaus §16.7.12
+levels.progress,Nog {n} bezoeken tot {level},{n} more visits to {level},Portalen / niveaus §16.7.12
+levels.max,Je bent een legende hier!,You're a legend here!,Portalen / niveaus §16.7.12
+levels.levelUp,Je bent nu {level}!,You're now {level}!,Portalen / niveaus §16.7.12
+levels.perk,Voordeel,Perk,Portalen / niveaus §16.7.12
+levels.thresholds,Aantal bezoeken per niveau,Visits per level,Portalen / niveaus §16.7.12
+levels.rename,Naam aanpassen,Rename,Portalen / niveaus §16.7.12
+levels.visitRule,Max. 1 bezoek per dag telt mee.,Max 1 visit per day counts.,Portalen / niveaus §16.7.12
+jobs.title,Vacature,Job opening,Vacatures / oproepen §16.7.12
+jobs.weAreHiring,We zoeken je!,We're hiring!,Vacatures / oproepen §16.7.12
+jobs.apply,Solliciteer,Apply,Vacatures / oproepen §16.7.12
+jobs.flexi,Flexi-job,Flexi-job,Vacatures / oproepen §16.7.12
+jobs.student,Studentenjob,Student job,Vacatures / oproepen §16.7.12
+jobs.partTime,Deeltijds,Part-time,Vacatures / oproepen §16.7.12
+jobs.fullTime,Voltijds,Full-time,Vacatures / oproepen §16.7.12
+jobs.freelance,Freelance,Freelance,Vacatures / oproepen §16.7.12
+jobs.internship,Stage,Internship,Vacatures / oproepen §16.7.12
+jobs.availability,Wanneer kan je?,When are you available?,Vacatures / oproepen §16.7.12
+jobs.message,Kort berichtje,Short message,Vacatures / oproepen §16.7.12
+jobs.cv,"CV (pdf, optioneel)","CV (PDF, optional)",Vacatures / oproepen §16.7.12
+jobs.consent,Ik geef de zaak toestemming om mijn gegevens te gebruiken voor deze vacature (max. 6 maanden).,I allow the venue to use my details for this job opening (max 6 months).,Vacatures / oproepen §16.7.12
+jobs.sent,Verstuurd! De zaak neemt contact op.,Sent! The venue will get in touch.,Vacatures / oproepen §16.7.12
+jobs.applications,Sollicitaties,Applications,Vacatures / oproepen §16.7.12
+jobs.statusNew,Nieuw,New,Vacatures / oproepen §16.7.12
+jobs.statusContacted,Gecontacteerd,Contacted,Vacatures / oproepen §16.7.12
+jobs.statusInvited,Uitgenodigd,Invited,Vacatures / oproepen §16.7.12
+jobs.statusHired,Aangenomen,Hired,Vacatures / oproepen §16.7.12
+jobs.statusDeclined,Afgewezen,Declined,Vacatures / oproepen §16.7.12
+jobs.wordingWarning,"Deze tekst kan als discriminerend gelezen worden. Herschrijf zonder leeftijd, geslacht of afkomst.","This text may read as discriminating. Rephrase without age, gender or origin.",Vacatures / oproepen §16.7.12
+jobs.legalNote,Jij bent verantwoordelijk voor de voorwaarden van het contract en de Dimona.,You are responsible for the contract conditions and the Dimona.,Vacatures / oproepen §16.7.12
+calls.title,Oproep,Call,Vacatures / oproepen §16.7.12
+calls.reply,Reageer,Reply,Vacatures / oproepen §16.7.12
+calls.inbox,Oproepen,Calls,Vacatures / oproepen §16.7.12
+calls.sent,Bedankt! Je reactie is bij de zaak.,Thanks! Your reply has reached the venue.,Vacatures / oproepen §16.7.12
+crowd.gaugeLabel,Drukte nu: {level},Busy now: {level},"Meter / foto's §16.7.1, §7.11"
+crowd.dragNeedle,Sleep de naald of tik op een kleur,Drag the needle or tap a colour,"Meter / foto's §16.7.1, §7.11"
+photos.tipsTitle,Zo maak je een topfoto,How to take a great photo,"Meter / foto's §16.7.1, §7.11"
+photos.tipDaylight,"Bij daglicht, aan het raam","In daylight, near a window","Meter / foto's §16.7.1, §7.11"
+photos.tipNoFlash,Geen flits,No flash,"Meter / foto's §16.7.1, §7.11"
+photos.tipBackground,"Rustige achtergrond: bord, plank of muur","Calm background: plate, board or wall","Meter / foto's §16.7.1, §7.11"
+photos.tipFocus,Tik op het product om scherp te stellen,Tap the product to focus,"Meter / foto's §16.7.1, §7.11"
+photos.tipFill,Vul het beeld,Fill the frame,"Meter / foto's §16.7.1, §7.11"
+photos.tooDark,Deze foto is wat donker. Zullen we hem verbeteren?,This photo is a bit dark. Shall we enhance it?,"Meter / foto's §16.7.1, §7.11"
+photos.tooBlurry,Deze foto is niet helemaal scherp. Probeer nog eens?,This photo isn't quite sharp. Try again?,"Meter / foto's §16.7.1, §7.11"
+photos.tooSmall,Deze foto is klein. Een grotere ziet er beter uit.,This photo is small. A bigger one looks better.,"Meter / foto's §16.7.1, §7.11"
+photos.enhance,Verbeter,Enhance,"Meter / foto's §16.7.1, §7.11"
+photos.presetAuto,Auto,Auto,"Meter / foto's §16.7.1, §7.11"
+photos.presetBright,Helder,Bright,"Meter / foto's §16.7.1, §7.11"
+photos.presetWarm,Warm,Warm,"Meter / foto's §16.7.1, §7.11"
+photos.presetShine,Glans,Shine,"Meter / foto's §16.7.1, §7.11"
+photos.presetOriginal,Origineel,Original,"Meter / foto's §16.7.1, §7.11"
+photos.strength,Sterkte,Strength,"Meter / foto's §16.7.1, §7.11"
+photos.holdToCompare,Hou ingedrukt om te vergelijken,Press and hold to compare,"Meter / foto's §16.7.1, §7.11"
+photos.autoEnhance,Verbeter nieuwe foto's automatisch,Enhance new photos automatically,"Meter / foto's §16.7.1, §7.11"
+photos.honest,"We verbeteren licht en kleur, nooit het product zelf.","We improve light and colour, never the product itself.","Meter / foto's §16.7.1, §7.11"
+crowd.modeColour,Kleur,Colour,§16.7.1 / §7.11
+crowd.modeNeutral,Neutraal,Neutral,§16.7.1 / §7.11
+photos.presetToonHybrid,Toon-hybride,Toon hybrid,§16.7.1 / §7.11
+photos.presetToon,Toon,Toon,§16.7.1 / §7.11
+photos.presetSticker,Primo-sticker,Primo sticker,§16.7.1 / §7.11
+photos.stickerFallback,"Uitknippen lukte niet netjes, dus we maakten er een omkaderde sticker van.","Cutting out didn't work cleanly, so we made a framed sticker instead.",§16.7.1 / §7.11
+photos.realPhotoKept,Op je productpagina blijft de echte foto staan.,Your product page keeps the real photo.,§16.7.1 / §7.11
+promo.title,Aanbiedingen,Offers,Aanbiedingen §6.1–6.2
+promo.percent,Korting,Discount,Aanbiedingen §6.1–6.2
+promo.fixedPrice,Actieprijs,Special price,Aanbiedingen §6.1–6.2
+promo.multiBuy,Meer kopen,Buy more,Aanbiedingen §6.1–6.2
+promo.bundle,Combi,Bundle,Aanbiedingen §6.1–6.2
+promo.gift,Gratis bij aankoop,Free with purchase,Aanbiedingen §6.1–6.2
+promo.timeWindow,Tijdsvenster,Time window,Aanbiedingen §6.1–6.2
+promo.buyGet,{buy}+{get} gratis,{buy}+{get} free,Aanbiedingen §6.1–6.2
+promo.qtyFor,{qty} voor {price},{qty} for {price},Aanbiedingen §6.1–6.2
+promo.secondHalf,2de aan halve prijs,2nd at half price,Aanbiedingen §6.1–6.2
+promo.perUnit,"Je betaalt {pay}, je krijgt {get} ({unit} per stuk)","You pay for {pay}, you get {get} ({unit} each)",Aanbiedingen §6.1–6.2
+promo.validUntil,Geldig tot {date},Valid until {date},Aanbiedingen §6.1–6.2
+promo.whileStock,Zolang de voorraad strekt ({n} stuks),While stock lasts ({n} left),Aanbiedingen §6.1–6.2
+promo.conditions,Voorwaarden,Conditions,Aanbiedingen §6.1–6.2
+promo.noHistory,"Dit product heeft nog geen 30 dagen prijsgeschiedenis. Gebruik ""Introductieprijs"" of ""Nieuw"".","This product has less than 30 days of price history. Use ""Introductory price"" or ""New"".",Aanbiedingen §6.1–6.2
+promo.introPrice,Introductieprijs,Introductory price,Aanbiedingen §6.1–6.2
+promo.excluded,Voor dit product mag je geen promotie maken.,You can't promote this product.,Aanbiedingen §6.1–6.2
+promo.lotteryInfo,Verkooppunt Nationale Loterij,National Lottery point of sale,Aanbiedingen §6.1–6.2
+notifications.title,Meldingen,Notifications,Meldingen §16.4.1
+notifications.unread,{count} ongelezen,{count} unread,Meldingen §16.4.1
+notifications.markAll,Alles gelezen,Mark all as read,Meldingen §16.4.1
+notifications.empty,Alles gelezen. Nieuwe evenementen verschijnen hier.,All caught up. New events show up here.,Meldingen §16.4.1
+notifications.newEvent,Nieuw evenement bij {venue},New event at {venue},Meldingen §16.4.1
+notifications.bundle,{count} nieuwe evenementen in je buurt,{count} new events near you,Meldingen §16.4.1
+notifications.typeEvents,Evenementen,Events,Meldingen §16.4.1
+notifications.typeOffers,Aanbiedingen,Offers,Meldingen §16.4.1
+notifications.typeRewards,Beloningen,Rewards,Meldingen §16.4.1
+notifications.typeBookings,Reservaties,Bookings,Meldingen §16.4.1
+notifications.typeChat,Chat,Chat,Meldingen §16.4.1
+notifications.bundleTime,Bundel mijn meldingen om,Bundle my notifications at,Meldingen §16.4.1
+notifications.muteVenue,Stil voor deze zaak,Mute this place,Meldingen §16.4.1
+notifications.quietHours,Geen meldingen tussen 22u en 8u,No notifications between 10 pm and 8 am,Meldingen §16.4.1
+notifications.allowPush,Meldingen toestaan,Allow notifications,Meldingen §16.4.1
+notifications.badgeHint,Op je beginscherm zie je hoeveel nieuwe meldingen er zijn.,Your home screen shows how many new notifications there are.,Meldingen §16.4.1
+actions.bookSpot,Reserveer een plaats,Book a spot,Acties en links §16.7.13
+actions.spotsLeft,Nog {n} plaatsen,{n} spots left,Acties en links §16.7.13
+actions.full,Volzet,Full,Acties en links §16.7.13
+actions.waitlist,Zet me op de wachtlijst,Put me on the waitlist,Acties en links §16.7.13
+actions.childName,Voornaam van het kind,Child's first name,Acties en links §16.7.13
+actions.childAge,Leeftijd,Age,Acties en links §16.7.13
+actions.places,Aantal plaatsen,Number of places,Acties en links §16.7.13
+actions.route,Route,Directions,Acties en links §16.7.13
+actions.call,Bellen,Call,Acties en links §16.7.13
+actions.whatsapp,WhatsApp,WhatsApp,Acties en links §16.7.13
+actions.website,Naar de website,Go to website,Acties en links §16.7.13
+actions.watchYoutube,Bekijk op YouTube,Watch on YouTube,Acties en links §16.7.13
+actions.listenSpotify,Beluister op Spotify,Listen on Spotify,Acties en links §16.7.13
+actions.openInstagram,Bekijk op Instagram,See on Instagram,Acties en links §16.7.13
+actions.leaving,Je gaat naar {domain},You're going to {domain},Acties en links §16.7.13
+actions.open,Openen,Open,Acties en links §16.7.13
+actions.cancel,Annuleer,Cancel,Acties en links §16.7.13
+actions.tapToPlay,Tik om af te spelen,Tap to play,Acties en links §16.7.13
+actions.elsewhere,Elders · {town},Elsewhere · {town},Acties en links §16.7.13
+actions.organiser,Organisator,Organiser,Acties en links §16.7.13
+actions.addLink,Link toevoegen,Add link,Acties en links §16.7.13
+actions.mainAction,Hoofdknop,Main button,Acties en links §16.7.13
+actions.reportLink,Meld deze link,Report this link,Acties en links §16.7.13
+actions.deadLink,Deze link werkt niet meer. Pas hem aan.,This link no longer works. Please update it.,Acties en links §16.7.13
+actions.httpsOnly,Alleen veilige links (https),Only secure links (https),Acties en links §16.7.13
+intro.pageAbout,Over ons,About us,Over ons §16.7.14
+intro.pageNow,Nu,Now,Over ons §16.7.14
+intro.swipeHint,Veeg voor meer →,Swipe for more →,Over ons §16.7.14
+intro.readMore,Lees meer,Read more,Over ons §16.7.14
+intro.readLess,Minder,Less,Over ons §16.7.14
+intro.features,Kenmerken,Features,Over ons §16.7.14
+intro.featured,Uitgelicht,Featured,Over ons §16.7.14
+intro.andMore,En nog veel meer,And much more,Over ons §16.7.14
+intro.searchAssortment,Hebben jullie …?,Do you have …?,Over ons §16.7.14
+intro.noMatch,Niet gevonden in de lijst.,Not found in the list.,Over ons §16.7.14
+intro.askVenue,Vraag het aan de zaak,Ask the venue,Over ons §16.7.14
+intro.askPrefill,Hebben jullie {q}?,Do you have {q}?,Over ons §16.7.14
+intro.mayVary,Aanbod kan wisselen. Vraag gerust in de winkel.,Range may vary. Feel free to ask in the shop.,Over ons §16.7.14
+intro.practical,Praktisch,Practical,Over ons §16.7.14
+intro.parking,Parking,Parking,Over ons §16.7.14
+intro.accessible,Toegankelijk,Accessibility,Over ons §16.7.14
+intro.payment,Betalen,Payment,Over ons §16.7.14
+intro.languages,We spreken,We speak,Over ons §16.7.14
+intro.editorTitle,Over ons-pagina,About page,Over ons §16.7.14
+intro.heroPhoto,Foto van je zaak,Photo of your place,Over ons §16.7.14
+intro.tagline,Slogan,Tagline,Over ons §16.7.14
+intro.story,Jouw verhaal (max. 600 tekens),Your story (max 600 characters),Over ons §16.7.14
+intro.pasteList,Plak je lijst (één per lijn of met komma's),Paste your list (one per line or comma-separated),Over ons §16.7.14
+intro.groupName,Naam van de groep,Group name,Over ons §16.7.14
+intro.defaultPage,Welke pagina eerst?,Which page first?,Over ons §16.7.14
+ownerMenu.intro,Ons verhaal,Our story,Over ons §16.7.14
+chat.modeOff,Uit,Off,Chat / carrousel / promo-stickers
+chat.modeBookings,Alleen over reservaties en bestellingen,Only about bookings and orders,Chat / carrousel / promo-stickers
+chat.modeOpen,Open voor leden,Open to members,Chat / carrousel / promo-stickers
+chat.hours,Chaturen,Chat hours,Chat / carrousel / promo-stickers
+chat.answerTime,Antwoordt meestal binnen {time},Usually replies within {time},Chat / carrousel / promo-stickers
+chat.faqFirst,Staat je antwoord hier niet? Stuur je vraag.,Answer not here? Send your question.,Chat / carrousel / promo-stickers
+chat.callUs,Bel ons,Call us,Chat / carrousel / promo-stickers
+chat.askInShop,Stel je vraag in de winkel,Ask in the shop,Chat / carrousel / promo-stickers
+chat.maxOpen,Je hebt al 3 open gesprekken met deze zaak.,You already have 3 open chats with this place.,Chat / carrousel / promo-stickers
+chat.close,Gesloten,Closed,Chat / carrousel / promo-stickers
+reel.goToSlide,Ga naar slide {n},Go to slide {n},Chat / carrousel / promo-stickers
+reel.prev,Vorige,Previous,Chat / carrousel / promo-stickers
+reel.next,Volgende,Next,Chat / carrousel / promo-stickers
+promo.stickerTemplates,Sticker kiezen,Choose a sticker,Chat / carrousel / promo-stickers
+promo.stickerOwn,Eigen tekst (max. 14),Own text (max 14),Chat / carrousel / promo-stickers
+promo.stickerMismatch,"Je sticker zegt {sticker}, je actie is {actual}.","Your sticker says {sticker}, your offer is {actual}.",Chat / carrousel / promo-stickers
+promo.shapeBurst,Ster,Burst,Chat / carrousel / promo-stickers
+promo.shapeRound,Rond,Round,Chat / carrousel / promo-stickers
+promo.shapeRibbon,Lint,Ribbon,Chat / carrousel / promo-stickers
+promo.shapeTag,Prijskaartje,Price tag,Chat / carrousel / promo-stickers
+promo.shapeTicket,Ticket,Ticket,Chat / carrousel / promo-stickers
+promo.lastDay,Laatste dag,Last day,Chat / carrousel / promo-stickers
+promo.soldOutSoon,Op = op,While it lasts,Chat / carrousel / promo-stickers
+pharmacy.onDuty,Vandaag apotheek van wacht tot {time},Pharmacy on duty today until {time},Apotheek / sport §16.7.15–16
+pharmacy.onDutyCard,Wij zijn vannacht apotheek van wacht,We are the pharmacy on duty tonight,Apotheek / sport §16.7.15–16
+pharmacy.notOnDuty,Welke apotheek is van wacht?,Which pharmacy is on duty?,Apotheek / sport §16.7.15–16
+pharmacy.dutyLinks,"Kijk op apotheek.be of bel 0903 99 000 (€1,50/min).",Check apotheek.be or call 0903 99 000 (€1.50/min).,Apotheek / sport §16.7.15–16
+pharmacy.urgentOnly,De wachtdienst is voor dringende zaken; 's nachts betaal je een wachthonorarium.,The duty service is for urgent needs; a duty fee applies at night.,Apotheek / sport §16.7.15–16
+pharmacy.medicineInfoOnly,"Geneesmiddelen: alleen informatie, geen promoties.","Medicines: information only, no promotions.",Apotheek / sport §16.7.15–16
+pharmacy.notifyDuty,Wachtdienst,Night duty,Apotheek / sport §16.7.15–16
+sport.match,Wedstrijd,Match,Apotheek / sport §16.7.15–16
+sport.home,Thuiswedstrijd,Home match,Apotheek / sport §16.7.15–16
+sport.away,Uitwedstrijd,Away match,Apotheek / sport §16.7.15–16
+sport.kickOff,Aftrap {time},Kick-off {time},Apotheek / sport §16.7.15–16
+sport.score,Uitslag,Score,Apotheek / sport §16.7.15–16
+sport.onTv,Op tv vanavond,On TV tonight,Apotheek / sport §16.7.15–16
+sport.tournament,Toernooi,Tournament,Apotheek / sport §16.7.15–16
+sport.register,Schrijf je ploeg in,Register your team,Apotheek / sport §16.7.15–16
+sport.teamsLeft,Nog {n} plaatsen voor ploegen,{n} team spots left,Apotheek / sport §16.7.15–16
+sport.bookCourt,Reserveer een terrein,Book a court,Apotheek / sport §16.7.15–16
+sport.noBetting,Geen sportweddenschappen via Primo.,No sports betting through Primo.,Apotheek / sport §16.7.15–16
+sport.nextMatch,Je volgende wedstrijd: {court} om {time},Your next match: {court} at {time},Toernooien §16.7.17
+sport.enterScore,Score invullen,Enter score,Toernooien §16.7.17
+sport.scanCourt,Scan de QR op het terrein,Scan the QR on the court,Toernooien §16.7.17
+sport.confirmScore,Klopt {score}?,Is {score} right?,Toernooien §16.7.17
+sport.confirm,Bevestig,Confirm,Toernooien §16.7.17
+sport.dispute,Klopt niet,Not right,Toernooien §16.7.17
+sport.autoConfirmed,Automatisch bevestigd,Confirmed automatically,Toernooien §16.7.17
+sport.sending,Wordt verstuurd,Sending,Toernooien §16.7.17
+sport.standings,Stand,Standings,Toernooien §16.7.17
+sport.bracket,Schema,Bracket,Toernooien §16.7.17
+sport.hallScreen,Zaalscherm,Hall screen,Toernooien §16.7.17
+sport.allGood,Alles loopt,All running smoothly,Toernooien §16.7.17
+sport.needsAttention,Heeft aandacht nodig,Needs attention,Toernooien §16.7.17
+sport.noShow,Niet komen opdagen,No-show,Toernooien §16.7.17
+sport.winners,Winnaars,Winners,Toernooien §16.7.17
+presence.invite.decline,"Nee, bedankt","No, thanks",Label of the X on an invitation pop-up (screen readers)
+presence.invite.declinedToast,"Oké, geen probleem. We vragen het niet opnieuw voor {name}.","OK, no problem. We won't ask again for {name}.",Toast after X
+presence.invite.accept,Ik kom,I'm coming,
+presence.invite.accepted,"Tot straks! Tik ""Ik ben er"" als je binnenkomt.","See you soon! Tap ""I'm here"" when you arrive.",
+presence.invite.changeAnswer,Antwoord wijzigen,Change answer,Agenda
+presence.checkin.button,Ik ben er,I'm here,"Main check-in button, Nu page"
+presence.checkin.buttonDone,Je bent er · nog {left},You're here · {left} left,
+presence.checkin.hint,"Je zei ""Ik kom"" voor {name}. Tik bij aankomst.","You said ""I'm coming"" for {name}. Tap when you arrive.",
+presence.checkin.scanIntro,"Ben je in {venue}? Scan de Primo-code van de zaak: op de raamsticker, aan de toog of op de tafelkaart. Een tafelnummer is niet nodig. Inchecken is vrijblijvend.","Are you at {venue}? Scan the venue's Primo code: on the window sticker, at the counter or on the table card. No table number needed. Checking in is optional.",
+presence.checkin.scan,Scan de QR,Scan the QR,
+presence.checkin.since,Je bent er sinds {time}. Je sessie loopt nog {left} (tot {until}).,You've been here since {time}. Your session runs for {left} more (until {until}).,
+presence.checkin.effects.visit,Je bezoek telt mee (max. 1 per dag),Your visit counts (max. 1 per day),
+presence.checkin.effects.table,Bestellen in de zaak gaat open,Ordering in the venue opens,
+presence.checkin.effects.release,Je vooraf bestelde bestelling gaat naar de toog,Your pre-order goes to the counter,
+presence.checkin.leave,Ik vertrek,I'm leaving,
+presence.checkin.left,Tot de volgende keer! Je bent uitgecheckt.,See you next time! You're checked out.,
+presence.checkin.closed,{venue} is nu gesloten. Inchecken kan tijdens de openingsuren.,{venue} is closed now. You can check in during opening hours.,
+presence.order.mode.counter,Aan de toog,At the counter,
+presence.order.mode.venue,In de zaak,In the venue,
+presence.order.mode.preorder,"Vooraf, afhalen","Order ahead, pick up",
+presence.order.needCheckin,Bestellen in de zaak kan als je er bent: scan eerst de Primo-code aan de toog.,You can order in the venue once you're here: scan the Primo code at the counter first.,
+presence.order.maxItems,Max. {n} stuks per bestelling. Voor een groep: vraag het aan de toog.,"Max. {n} items per order. For a group, ask at the counter.",
+presence.order.oneOpen,Je hebt al een bestelling die op je wacht.,You already have an order waiting for you.,
+presence.order.tooMany,Even rustig: probeer het over een paar minuten opnieuw.,Easy now: try again in a few minutes.,Rate limit
+presence.order.preorderLevel,Vooraf bestellen kan vanaf {level}. Je bent nu {current}.,Ordering ahead is available from {level}. You're now {current}.,
+presence.order.preorderVerify,Bevestig eerst je telefoonnummer of e-mail om vooraf te bestellen.,Confirm your phone number or e-mail first to order ahead.,
+presence.order.preorderBlocked,Vooraf bestellen staat hier uit tot {date}: 2 bestellingen werden niet opgehaald.,Ordering ahead is off here until {date}: 2 orders weren't picked up.,
+presence.order.preorderOff,Deze zaak neemt geen bestellingen vooraf. Bestel gerust ter plaatse.,This venue doesn't take orders ahead. Feel free to order on site.,
+presence.order.status.waiting,Wacht op aankomst,Waiting for arrival,
+presence.order.status.making,Maken,Preparing,
+presence.order.status.ready,Klaar,Ready,
+presence.order.ageFlag,{age}+ · leeftijd controleren bij afgifte,{age}+ · check age at handover,Staff ticket
+presence.owner.counts,{going} komen · {present} aanwezig · {no} nee,{going} coming · {present} here · {no} declined,Agenda per event
+presence.owner.inside,Nu binnen,Inside now,
+presence.owner.settings.title,Bestellen,Ordering,
+presence.owner.settings.prepTrigger,Wanneer maken?,When to prepare?,
+presence.owner.settings.prepTimed,Op tijd (vóór het afhaaluur),On time (before pickup time),
+presence.owner.settings.prepArrival,"Bij aankomst (na ""Ik ben er"")","On arrival (after ""I'm here"")",
+presence.owner.settings.maxItems,Max. stuks per bestelling,Max. items per order,
+presence.owner.settings.who,Wie mag vooraf bestellen?,Who may order ahead?,
+presence.owner.settings.barNote,"In een café of bar tappen jullie op oogcontact. Vooraf bestellen is hier een optie, geen standaard.","In a café or bar you pour on eye contact. Ordering ahead is an option here, not a default.",
+qr.scan.title,Scannen,Scan,
+qr.scan.aim,Richt op de QR-code,Point at the QR code,
+qr.scan.typeCode,Of tik de code in,Or type the code,
+qr.scan.confirm,Bevestig code,Confirm code,
+qr.scan.torch,Lamp,Torch,
+qr.scan.noCamera,Geen camera beschikbaar. Tik de code in.,No camera available. Type the code.,
+qr.scan.denied,"Je gaf geen toegang tot de camera. Tik de code in, of zet de camera aan in de instellingen van je browser.","You didn't allow the camera. Type the code, or allow the camera in your browser settings.",
+qr.scan.notPrimo,Dit is geen Primo-code.,This isn't a Primo code.,
+qr.scan.otherVenue,Deze code hoort bij een andere zaak.,This code belongs to another venue.,
+qr.scan.expired,Deze bestelcode is niet (meer) geldig.,This order code is no longer valid.,
+qr.scan.tableForCustomer,Dit is de Primo-code van je zaak. Die scant de klant zelf.,This is your venue's Primo code. Customers scan it themselves.,
+qr.scan.next,Volgende scannen,Scan next,
+qr.myCode.title,Mijn code,My code,
+qr.myCode.intro,"Laat deze code scannen aan de toog: voor een stempel, om in te checken of om je bestelling op te halen.","Have this code scanned at the counter: for a stamp, to check in or to collect your order.",
+qr.myCode.privacy,"Deze code geldt alleen bij {venue} en toont niets anders dan je voornaam, niveau en stempels.","This code only works at {venue} and shows nothing but your first name, level and stamps.",
+qr.myCode.brighter,Zet je scherm wat feller als het niet lukt.,Turn up your screen brightness if it doesn't work.,
+qr.orderCode.show,Toon deze QR aan de toog,Show this QR at the counter,
+qr.orderCode.make,Maak mijn bestelcode,Create my order code,
+qr.ticket.accept,Accepteren,Accept,
+qr.ticket.refuse,Weigeren,Refuse,
+qr.ticket.refusedCustomer,Bestelling {code} is niet aangenomen. Vraag het aan de toog.,Order {code} wasn't accepted. Ask at the counter.,
+qr.ticket.confirmedCustomer,Bestelling {code} bevestigd aan de toog,Order {code} confirmed at the counter,
+qr.member.stamp,Stempel geven,Give a stamp,
+qr.member.checkin,Inchecken aan de toog,Check in at the counter,
+qr.checkin.scanTable,Scan de Primo-code,Scan the Primo code,
+qr.checkin.showMyCode,Of laat je code scannen aan de toog,Or have your code scanned at the counter,
+myVenues.title,Mijn zaken,My venues,
+myVenues.scan,Scan een zaak,Scan a venue,
+myVenues.addQ,{venue} toevoegen aan Mijn zaken?,Add {venue} to My venues?,
+myVenues.add,Toevoegen,Add,
+myVenues.notNow,Niet nu,Not now,
+myVenues.addFromPage,Voeg toe aan Mijn zaken,Add to My venues,
+myVenues.already,Je hebt {venue} al. Openen?,You already have {venue}. Open it?,
+myVenues.notActive,Deze zaak is (nog) niet actief op Primo.,This venue isn't active on Primo (yet).,
+myVenues.pin,Vastpinnen,Pin,
+myVenues.mute,Meldingen uit,Mute notifications,
+myVenues.remove,Verwijderen,Remove,
+myVenues.removeQ,{venue} verwijderen?,Remove {venue}?,
+myVenues.removeBody,"Je stempels ({n}), niveau en notities bij deze zaak worden gewist. Je herinneringen kan je bewaren of mee wissen.","Your stamps ({n}), level and notes at this venue will be deleted. You can keep or delete your memories.",
+myVenues.keepPhotos,Bewaar mijn foto's,Keep my photos,
+myVenues.removed,{venue} verwijderd,{venue} removed,
+myVenues.undo,Ongedaan maken,Undo,
+myVenues.sortRecent,Laatst bezocht,Recently visited,
+myVenues.sortName,Naam,Name,
+myVenues.sortNear,Dichtbij,Nearby,
+memories.title,Herinneringen,Memories,
+memories.add,Foto's toevoegen,Add photos,
+memories.private,Alleen jij ziet deze foto's.,Only you can see these photos.,
+memories.caption,Bijschrift (optioneel),Caption (optional),
+memories.full,Je album bij {venue} is vol. Verwijder er eerst een paar.,Your album at {venue} is full. Delete a few first.,
+memories.share,Deel met {venue},Share with {venue},
+memories.shareConsent,Iedereen op de foto is akkoord,Everyone in the photo agrees,
+memories.shareName,Toon als,Show as,
+memories.anon,Een klant,A customer,
+memories.withdraw,Delen intrekken,Stop sharing,
+memories.export,Download mijn herinneringen,Download my memories,
+memories.delete,Foto verwijderen,Delete photo,
+memories.venueInbox,Foto's van klanten,Photos from customers,Owner
+memories.useOnPage,Gebruik op onze pagina,Use on our page,Owner
+print.title,Drukwerk,Print kit,
+print.window,Raamsticker,Window sticker,
+print.windowLine,Scan & voeg ons toe,Scan & add us,
+print.counter,Toonbankkaart,Counter card,
+print.tables,Tafelnummers (optioneel),Table numbers (optional),
+print.poster,Affiche,Poster,
+print.flyer,Flyer,Flyer,
+print.invite,Uitnodiging,Invitation,
+print.stampCard,Papieren stempelkaart,Paper stamp card,
+print.scanLine,Scan met je camera of met de Primo-app,Scan with your camera or the Primo app,
+print.pdf,Download PDF (drukklaar),Download PDF (print-ready),
+print.png,Download beeld voor sociale media,Download image for social media,
+print.selfPrint,Print zelf (A4),Print yourself (A4),
+print.printShop,Naar de drukker,To the print shop,
+print.cmyk,Deze kleur valt buiten wat een drukker kan halen. We passen ze licht aan.,This colour is outside what a printer can reproduce. We'll adjust it slightly.,
+print.sourceCount,Je {item} bracht {n} nieuwe klanten deze maand,Your {item} brought {n} new customers this month,
+print.mirrored,Gespiegeld (voor binnenkant ruit),Mirrored (for inside the glass),
+promo.running,Lopende acties,Running actions,
+promo.new,Nieuwe actie,New action,
+promo.edit,Aanpassen,Edit,
+promo.editing,Actie aanpassen: {product},Edit action: {product},
+promo.stop,Stoppen,Stop,
+promo.stopQ,Actie op {product} stoppen? De sticker verdwijnt meteen bij je klanten.,Stop the action on {product}? The sticker disappears for your customers right away.,
+promo.stopped,Actie gestopt: {product},Action stopped: {product},
+promo.ended,Afgelopen,Ended,
+promo.restart,Opnieuw starten,Start again,
+promo.productField,Product: kies of typ zelf (bv. Winterbier),Product: pick or type (e.g. Winter beer),
+promo.newProduct,{product} staat nog niet op je kaart. Wat is de gewone prijs?,{product} isn't on your menu yet. What's the regular price?,
+promo.typePrice,Actieprijs,Sale price,
+promo.intro,Introductieprijs,Introductory price,
+promo.newNoPct,{product} is nieuw: korting in % mag pas na 30 dagen. Kies Actieprijs als introductieprijs.,{product} is new: a % discount is only allowed after 30 days. Use a sale price as introductory price.,
+promo.until,Loopt tot (optioneel),Runs until (optional),
+catalog.title,Kaart en prijzen,Menu and prices,
+catalog.add,Toevoegen aan de kaart,Add to the menu,
+catalog.removed,{product} van de kaart gehaald,{product} removed from the menu,
+catalog.exists,Dat product staat al op je kaart,That product is already on your menu,
+myPage.tab,Mijn pagina,My page,
+myPage.hero,Voorkant,Cover,
+myPage.heroHint,"Grote foto, naam, slogan","Big photo, name, slogan",
+myPage.pickPhoto,Kies een foto,Choose a photo,
+myPage.otherPhoto,Andere foto,Other photo,
+myPage.removePhoto,Weghalen,Remove,
+myPage.noPhoto,Zonder foto tonen we de getekende gevel in jouw kleuren.,Without a photo we show the drawn shop front in your colours.,
+myPage.nameOnPhoto,Naam op de foto (max 24),Name on the photo (max 24),
+myPage.slogan,"Slogan (optioneel, max 60)","Slogan (optional, max 60)",
+myPage.sticker,"Sticker (optioneel, max 14)","Sticker (optional, max 14)",
+myPage.story,Ons verhaal,Our story,
+myPage.storyTitle,Titel van dit blok,Title of this block,
+myPage.storyTip,"Tip: wie zijn jullie, sinds wanneer, wat maakt jullie anders, waar kom je voor?","Tip: who are you, since when, what makes you different, what do people come for?",
+myPage.gallery,Foto's,Photos,
+myPage.galleryAdd,Foto's toevoegen,Add photos,
+myPage.galleryLimit,Max. {n} foto's in jouw abonnement.,Max. {n} photos on your plan.,
+myPage.makeCover,Maak voorkant,Make cover,
+myPage.caption,Bijschrift,Caption,
+myPage.galleryEmpty,"Nog geen foto's. Tip: je toog, het terras, een vol huis, je beste bord.","No photos yet. Tip: your bar, the terrace, a full house, your best dish.",
+myPage.features,Kenmerken,Features,
+myPage.featuresHint,Tik aan wat klopt voor jouw zaak.,Tap what fits your venue.,
+myPage.ownFeature,Eigen kenmerk (max 24),Your own feature (max 24),
+myPage.hours,Openingsuren en contact,Opening hours and contact,
+myPage.open,Open,Open,
+myPage.closed,Dicht,Closed,
+myPage.assortment,Aanbod,Assortment,
+myPage.addList,Lijst toevoegen,Add list,
+myPage.preview,Bekijk als klant,View as customer,
+myPage.backToEdit,Terug naar bewerken,Back to editing,
+myPage.saved,Opgeslagen. Je klanten zien het meteen.,Saved. Your customers see it right away.,
+manage.running,Lopend,Running,
+manage.stop,Stoppen,Stop,
+manage.edit,Aanpassen,Edit,
+manage.cancelEdit,Annuleren,Cancel,
+live.whatNow,Wat gebeurt er nu? (max 50),What's happening now? (max 50),
+live.duration,Hoe lang zichtbaar?,How long visible?,
+live.d60,1 uur,1 hour,
+live.d180,3 uur,3 hours,
+live.dClose,Tot sluiting,Until closing,
+live.until,Verdwijnt om {time},Disappears at {time},
+live.stopQ,"Stoppen? Het verdwijnt meteen bij je klanten. De melding die al verstuurd is, kan niet terug.",Stop? It disappears for your customers right away. A notification already sent can't be recalled.,
+live.editNoPush,Een aanpassing stuurt geen nieuwe melding.,Editing doesn't send a new notification.,
+gig.edit,Optreden aanpassen: {name},Edit event: {name},
+gig.cancel,Afgelasten,Cancel,
+gig.cancelQ,"{name} afgelasten? De {n} mensen die ""Ik kom"" zeiden krijgen één bericht. Het blijft 24 uur als ""Afgelast"" in de agenda staan.","Cancel {name}? The {n} people who said ""I'm coming"" get one message. It stays in the calendar as ""Cancelled"" for 24 hours.",
+gig.reason,"Reden (optioneel, max 80)","Reason (optional, max 80)",
+gig.cancelled,Afgelast,Cancelled,
+gig.undo,Toch doorgaan,Go ahead after all,
+gig.delete,Verwijderen,Delete,
+gig.changedMsg,Gewijzigd: {name} is nu op {date} om {time},Changed: {name} is now on {date} at {time},
+gig.cancelledMsg,Afgelast: {name} op {date},Cancelled: {name} on {date},
+gig.onAgainMsg,Gaat toch door: {name} op {date},Going ahead after all: {name} on {date},
+gig.movedNote,"Verander je datum of uur, dan krijgen de {n} mensen die ""Ik kom"" zeiden één bericht.","If you change the date or time, the {n} people who said ""I'm coming"" get one message.",
+spot.off,Uit de spotlight halen,Take out of the spotlight,
+spot.offNote,Er staat nu niemand in de spotlight.,Nobody is in the spotlight right now.,
+presence.session.extended,Verlengd tot {time},Extended until {time},
+presence.session.rescan,Ik ben er nog,I'm still here,
+presence.session.expired,Je sessie bij {venue} is gestopt.,Your session at {venue} has ended.,
+presence.session.hours,Hoe lang blijft een klant ingecheckt?,How long does a customer stay checked in?,
+presence.order.where,Waar zit je? (optioneel),Where are you sitting? (optional),
+presence.order.wherePh,"Bv. aan het raam, rode jas","E.g. by the window, red coat",
+presence.order.whichTable,Aan welke tafel zit je?,Which table are you at?,
+presence.order.dontKnow,Weet ik niet,Don't know,
+presence.order.weBring,Bestel · we brengen het,Order · we'll bring it,
+presence.order.notFound,Niet gevonden,Not found,Staff
+presence.order.notFoundMsg,We konden je niet vinden. Je bestelling is geannuleerd. Vraag het gerust aan de toog.,We couldn't find you. Your order was cancelled. Feel free to ask at the counter.,
+presence.owner.tableNums,Tafelnummers gebruiken,Use table numbers,
+presence.owner.tableNumsHint,Alleen als je tafels genummerd zijn. Je klant kiest dan zijn tafel uit een lijst. Niemand hoeft een code op tafel te scannen.,Only if your tables are numbered. Customers then pick their table from a list. Nobody needs to scan a code on a table.,
+presence.owner.notWindow,"Dezelfde code mag overal hangen: op het raam, aan de toog en op tafels. Klanten kiezen zelf of ze inchecken.","The same code can go anywhere: window, counter and tables. Customers choose whether to check in.",
+primoCode.title,Primo-code,Primo code,
+primoCode.intro,"Dit is de vaste Primo-code van {venue}. Klanten scannen hem om je zaak toe te voegen en, als ze willen, om in te checken.","This is {venue}'s permanent Primo code. Customers scan it to add your venue and, if they want, to check in.",
+primoCode.created,"Deze code verandert nooit: dezelfde op je raamsticker, toonbankkaart, flyers en je welkomstpakket.","This code never changes: the same on your window sticker, counter card, flyers and welcome pack.",
+primoCode.printSelf,Zelf afdrukken,Print it yourself,
+primoCode.tableCards,8 tafelkaartjes (A4),8 table cards (A4),
+primoCode.pack,Welkomstpakket,Welcome pack,
+primoCode.packContents,2 raamstickers · 1 toonbankkaart · 10 tafelkaartjes · 50 papieren stempelkaarten,2 window stickers · 1 counter card · 10 table cards · 50 paper stamp cards,
+primoCode.packStatus.todo,Wordt gemaakt,Being made,
+primoCode.packStatus.ordered,Besteld bij de drukker,Ordered from the printer,
+primoCode.packStatus.ready,Klaar,Ready,
+primoCode.packStatus.delivered,Geleverd,Delivered,
+primoCode.reorder,Extra stickers bijbestellen,Order extra stickers,
+primoCode.today,Vandaag: {n} check-ins · gemiddeld {avg} binnen,Today: {n} check-ins · average stay {avg},
+primoCode.inactive,Deze zaak is niet meer actief op Primo.,This venue is no longer active on Primo.,
+presence.choice.title,Primo-code gescand,Primo code scanned,
+presence.choice.checkin,Ik ben binnen · inchecken,I'm inside · check in,
+presence.choice.addOnly,Alleen toevoegen aan Mijn zaken,Just add to My venues,
+presence.choice.open,"Nee, gewoon de pagina openen","No, just open the page",
+presence.choice.note,Inchecken is vrijblijvend. De zaak ziet dan je voornaam en hoe lang je er was.,Checking in is optional. The venue then sees your first name and how long you stayed.,
+presence.stillHere,Ik ben er nog,I'm still here,
+presence.stillHereExtend,Ik ben er nog · verleng met {h} uur,I'm still here · extend by {h} hours,
+presence.askTitle,Ben je er nog?,Are you still here?,
+presence.askPush,Ben je er nog bij {venue}? Tik op Ik ben er nog.,Still at {venue}? Tap I'm still here.,
+presence.gone,"Nee, ik ben weg","No, I've left",
+presence.paused,Inchecken gaat hier aan de toog.,Check-in here is done at the counter.,
+notify.vibrate,Trillen bij meldingen,Vibrate for notifications,
+primoCode.pinned,Jouw Primo-code,Your Primo code,
+primoCode.pinnedHint,Gemaakt bij je eerste aanmelding · {date},Made when you first signed up · {date},
+primoCode.forever,"Gemaakt bij je eerste aanmelding op Primo, {date}. Dit is je code voor altijd.","Made when you first signed up for Primo, {date}. This is your code for good.",
+invite.title,Uitnodigen,Invite,
+invite.intro,Maak een uitnodigingslink van je Primo-code en stuur hem via WhatsApp naar je contacten.,Make an invitation link from your Primo code and send it to your contacts via WhatsApp.,
+invite.counts,{opened} geopend · {joined} klant geworden · {visited} al langs geweest,{opened} opened · {joined} joined · {visited} already visited,
+invite.whatsapp,Deel via WhatsApp,Share via WhatsApp,
+invite.share,Deel…,Share…,
+invite.copy,Kopieer,Copy,
+invite.copied,Bericht met link gekopieerd,Message with link copied,
+invite.statusImage,Beeld voor je status,Image for your status,
+invite.new,Nieuwe uitnodigingslink,New invitation link,
+invite.name,"Naam (alleen voor jou, bv. ""Voetbalploeg"")","Name (only for you, e.g. ""Football team"")",
+invite.message,Je bericht (max 300),Your message (max 300),
+invite.gift,Welkomstcadeau (optioneel),Welcome gift (optional),
+invite.giftNone,Geen,None,
+invite.until,Geldig tot (optioneel),Valid until (optional),
+invite.make,Maak link,Create link,
+invite.bulkHint,"Massa versturen: WhatsApp laat je één bericht doorsturen naar enkele chats per keer, of zet het in een broadcastlijst of je status. Primo verstuurt zelf niets en leest je contacten niet. Stuur alleen naar mensen die je kent en die dit graag krijgen.","Sending to many: WhatsApp lets you forward a message to a few chats at a time, or use a broadcast list or your status. Primo sends nothing itself and doesn't read your contacts. Only send to people you know who'd like to get this.",
+invite.preview,Bekijk wat je vrienden zien,See what your friends see,
+invite.youAreInvited,Je bent uitgenodigd!,You're invited!,
+invite.join,Word klant van {venue},Become a customer of {venue},
+invite.joinNote,Gratis. Geen wachtwoord: je krijgt een link in je mailbox. Berichten van de zaak alleen als je dat zelf aanzet.,Free. No password: you'll get a link in your inbox. Messages from the venue only if you switch them on yourself.,
+invite.ended,Deze uitnodiging is afgelopen.,This invitation has ended.,
+invite.alreadyMember,Je bent al klant van {venue}.,You're already a customer of {venue}.,
+invite.welcomeGift,Welkomstcadeau,Welcome gift,
+invite.joinedOwner,{name} werd klant via een uitnodiging,{name} joined via an invitation,
+ownerMenu.groupMyPage,Mijn pagina,My page,Waterfall tab
+games.title,Spelen,Games,
+games.tabFriends,Met vrienden,With friends,
+games.tabDate,Voor een date,For a date,
+games.locked,Spelen werkt als je in de zaak bent.,Games work when you're at the venue.,
+games.play,Speel,Play,
+games.soon,Binnenkort,Coming soon,
+games.noStakes,"Geen inzet, geen alcohol in opdrachten. Na elk spel: het Strafrad.","No stakes, no alcohol in forfeits. After every game: the Forfeit wheel.",
+games.pong,Viltjes-Pong,Beer-mat Pong,
+games.pongDesc,Pong met een bierviltje. Eerst aan 5.,Pong with a beer mat. First to 5.,
+games.duel,Wie trekt eerst?,Quick draw,
+games.duelDesc,Waterpistolen. Wacht op TREK! Te vroeg = je eigen laars.,Water pistols. Wait for DRAW! Too early = your own boot.,
+games.draw,TREK!,DRAW!,
+games.wait,Wacht…,Wait…,
+games.ownBoot,{who} schoot in eigen laars!,{who} shot their own boot!,
+games.tell,Willem Tell,William Tell,
+games.tellDesc,"Gooi de tomaat op de appel, niet op de kop.","Throw the tomato at the apple, not the head.",
+games.tellHold,Jij houdt de kop: wieg!,You hold the head: sway!,
+games.tellThrow,Jij gooit: tik!,You throw: tap!,
+games.boing,BOING! Kop geraakt,BOING! Head hit,
+games.thumbs,Duim op je batje,Thumb on your paddle,
+games.wins,{who} wint!,{who} wins!,
+games.forfeit,Strafrad,Forfeit wheel,
+games.loserSpins,De verliezer draait aan het rad.,The loser spins the wheel.,
+games.spin,Draai,Spin,
+games.again,Nog een keer,Play again,
+games.ownForfeit,Eigen opdracht toevoegen,Add your own forfeit,
+games.noAlcohol,"Geen opdrachten met alcohol, dat houden we eruit.","No forfeits with alcohol, we keep that out.",
+games.dateCards,Date-kaarten,Date cards,
+games.dateTip,"Eerst antwoorden, dan doorvragen: ""Hoe kwam dat?""","Answer first, then ask a follow-up: ""How did that happen?""",
+games.nextQuestion,Volgende vraag,Next question,
+games.challenge,Uitdaging tussendoor,Challenge in between,
+games.backToQuestions,Terug naar de vragen,Back to the questions,
+games.oneP,Eén gsm in het midden. Neem je tijd: de beste gesprekken komen uit de vervolgvraag.,One phone in the middle. Take your time: the best conversations come from the follow-up question.,
+games.gremlin.name,Trakteer de Gremlin,Treat the Gremlin,
+games.gremlin.desc,"Elk 3 drankjes voor de gremlin. Wie hem doet overgeven, verliest.","Everyone has 3 drinks for the gremlin. Whoever makes him puke, loses.",
+games.gremlin.intro,"Iedereen krijgt 3 drankjes en 1 glas water. Om de beurt geef je de gremlin een drankje. Wie hem doet overgeven, verliest. Elk spel heeft de gremlin andere maagregels.","Everyone gets 3 drinks and 1 glass of water. Take turns giving the gremlin a drink. Whoever makes him puke, loses. Every game the gremlin has different stomach rules.",
+games.gremlin.players,Met hoeveel zijn jullie?,How many of you are playing?,
+games.gremlin.nausea,Misselijk {n}/10,Queasy {n}/10,
+games.gremlin.rule,nooit {b} na {a},never {b} after {a},
+games.gremlin.burp,Drie dezelfde na elkaar: boer!,Three the same in a row: burp!,
+games.gremlin.craves,Zin in {drink}.,Craving {drink}.,
+games.gremlin.turn,"Speler {n}, jouw beurt","Player {n}, your turn",
+games.gremlin.water,Glas water,Glass of water,
+games.gremlin.out,Je drankjes zijn op: jij bent veilig. Geef door.,Your drinks are gone: you are safe. Pass it on.,
+games.gremlin.puked,Speler {n} deed de gremlin overgeven!,Player {n} made the gremlin puke!,
+games.gremlin.allWin,Alle drankjes zijn op en de gremlin houdt het binnen. Iedereen wint!,All drinks are gone and the gremlin kept it down. Everyone wins!,
+games.gremlin.note,De drankjes zijn verzonnen. Geef de gsm door na elke beurt.,The drinks are made up. Pass the phone after every turn.,
+games.gremlin.drink1,Moerasmojito,Swamp Mojito,
+games.gremlin.drink2,Kersenkanon,Cherry Cannon,
+games.gremlin.drink3,IJsbergblub,Iceberg Blub,
+games.gremlin.drink4,Modderbrouwsel,Mud Brew,
+games.hunt.name,Zoek het voorwerp,Find the object,
+games.hunt.desc,De uitbater verstopte iets. Wie vindt het eerst?,The owner hid something. Who finds it first?,
+games.hunt.intro,Ergens in {venue} zit dit. Het beeld wordt elke 30 seconden duidelijker.,This is somewhere in {venue}. The picture gets clearer every 30 seconds.,
+games.hunt.code,Gevonden? Op of naast het voorwerp staat een codewoord.,Found it? There is a code word on or next to the object.,
+games.hunt.wrong,Dat is niet het codewoord. Zoek verder!,That is not the code word. Keep looking!,
+games.hunt.found,Gevonden in {min} min {sec} s.,Found in {min} min {sec} s.,
+games.hunt.off,De zaak heeft nu geen voorwerp verstopt. Kom later terug.,The venue has not hidden anything right now. Come back later.,
+games.hunt.owner.intro,"Kies iets wat goed zichtbaar in je zaak staat of hangt. Klanten zien eerst een wazig, ingezoomd stukje en moeten het vinden.",Pick something clearly visible in your venue. Customers first see a blurry close-up and have to find it.,
+games.hunt.owner.photo,Foto van het voorwerp,Photo of the object,
+games.hunt.owner.name,Wat is het? (alleen voor jou),What is it? (only for you),
+games.hunt.owner.hint1,Tip na 30 seconden,Tip after 30 seconds,
+games.hunt.owner.hint2,Tip na 60 seconden,Tip after 60 seconds,
+games.hunt.owner.codeLabel,Codewoord (zet het klein op of naast het voorwerp),Code word (put it small on or next to the object),
+games.hunt.owner.codeShort,Kies een codewoord van minstens 3 letters,Choose a code word of at least 3 letters,
+games.hunt.owner.saved,Opgeslagen. Je klanten kunnen zoeken.,Saved. Your customers can start looking.,
+games.casa.name,Primo Casanova,Primo Casanova,
+games.casa.sub,Flirten voor beginners,Flirting for beginners,
+games.casa.intro,"Je krijgt 9 situaties. Kies wat jij zou doen, en krijg meteen een tip.",You get 9 situations. Choose what you would do and get a tip right away.,
+games.casa.who,Je hebt een oogje op,You have your eye on,
+games.casa.woman,een vrouw,a woman,
+games.casa.man,een man,a man,
+games.casa.any,"iemand, maakt niet uit","someone, does not matter",
+games.casa.rules,Gouden regels,Golden rules,
+games.casa.openers,Openers voor vanavond,Openers for tonight,
+games.casa.rule1,"Nee is nee. Ook een stilte, wegkijken of kort antwoorden.","No means no. So does silence, looking away or short answers.",
+games.casa.rule2,"Nooit aandringen, niet volgen, niet blijven wachten.","Never push, never follow, never hang around waiting.",
+games.casa.rule3,Raak niemand aan zonder dat het duidelijk wederzijds is.,Do not touch anyone unless it is clearly mutual.,
+games.casa.rule4,Wees de persoon die je nuchter ook bent.,Be the person you are when sober.,
+games.casa.rule5,"Het doel is een leuk gesprek, niet ""scoren"". Een fijne babbel is al gewonnen.","The goal is a nice conversation, not ""scoring"". A good chat is already a win.",
+games.casa.note,Speel het alleen of samen met een vriend. Primo koppelt geen mensen.,Play alone or with a friend. Primo does not match people.,
+games.route.name,Een avond uit,A night out,
+games.route.intro,"Weet je niet wat te doen? Kies drie dingen, Primo stippelt een route uit langs zaken in de stad.",Not sure what to do? Pick three things and Primo plans a route past venues in town.,
+games.route.when,Wanneer,When,
+games.route.mood,Zin in,In the mood for,
+games.route.budget,Budget,Budget,
+games.route.make,Maak onze route,Make our route,
+games.route.share,Stuur naar je date,Send to your date,
+games.route.cards,Neem de date-kaarten mee,Bring the date cards,
+games.route.stamps,Bij elke stop check je in: drie stempels = een date-badge.,Check in at every stop: three stamps = a date badge.,
+games.crowd.name,IJsblokjes in de menigte,Ice cubes in the crowd,
+games.crowd.desc,"Koel wie het warm heeft. Raak je iemand anders, dan draait die zich om... en komt naar je toe.",Cool down whoever is too hot. Hit someone else and they turn around... and come for you.,
+games.crowd.hot,Warm!,Hot!,
+games.crowd.cool,"Ahh, fris!","Ahh, fresh!",
+games.crowd.hey,HÉ!,HEY!,
+games.crowd.sorry,Sorry!,Sorry!,
+games.crowd.hud,{score} punten · {cubes} ijsblokjes · {sec} s,{score} points · {cubes} ice cubes · {sec} s,
+games.crowd.ko,Knock-out! Iemand werd te boos.,Knock-out! Someone got too angry.,
+games.crowd.pass,Geef de gsm door: wie haalt meer?,Pass the phone: who scores more?,
+games.lastig.name,De lastige klant,The difficult customer,
+games.lastig.desc,"Bekogel wie niet naar huis wil met ijs, eieren of ingelegde eieren.","Pelt the ones who won't go home with ice, eggs or pickled eggs.",
+games.lastig.intro,"Sluitingstijd nadert. Aan je toog hangen klanten die al lang naar huis hadden moeten gaan. Bekogel ze tot ze vertrekken. Raak je een gewone klant, dan ben je die kwijt en krijg je een slechte review.",Closing time is near. Customers who should have gone home long ago are hanging on your bar. Pelt them until they leave. Hit a normal customer and you lose them and get a bad review.,
+games.lastig.pick,Waarmee gooi je?,What do you throw?,
+games.lastig.ice,IJsblokje,Ice cube,
+games.lastig.egg,Ei,Egg,
+games.lastig.pickled,Ingelegd ei,Pickled egg,
+games.lastig.leave,"Ik ga al, ik ga al!","I'm going, I'm going!",
+games.lastig.badReview,"Oei, een gewone klant. −1 ster","Oops, a normal customer. −1 star",
+games.lastig.won,Sluitingstijd! Zaak gered.,Closing time! Venue saved.,
+games.lastig.ownerMenu,Pauze: De lastige klant,Break: The difficult customer,
+weekend.title,Wat doen we vandaag?,What shall we do today?,
+weekend.sub,Een plan voor je weekend,A plan for your weekend,
+weekend.whoLabel,Met wie,With whom,
+weekend.who.couple,Met z'n twee,The two of us,
+weekend.who.solo,Alleen,On my own,
+weekend.who.kids,Met de kinderen,With the kids,
+weekend.who.friends,Met vrienden,With friends,
+weekend.whenLabel,Wanneer,When,
+weekend.when.morning,Ochtend,Morning,
+weekend.when.afternoon,Middag,Afternoon,
+weekend.when.evening,Avond,Evening,
+weekend.when.day,Hele dag,All day,
+weekend.ioLabel,Binnen of buiten,Indoors or outdoors,
+weekend.io.any,Maakt niet uit,Doesn't matter,
+weekend.io.out,Buiten,Outdoors,
+weekend.io.in,Binnen,Indoors,
+weekend.budget,Budget,Budget,
+weekend.free,Gratis,Free,
+weekend.make,Maak ons plan,Make our plan,
+weekend.surprise,Verras me,Surprise me,
+weekend.swap,Iets anders,Something else,
+weekend.share,Stuur het plan door,Send the plan,
+weekend.calendar,Zet in mijn agenda,Add to my calendar,
+weekend.empty,Niets gevonden voor deze keuze. Probeer een ander budget.,Nothing found for this choice. Try another budget.,
+weekend.owner.forWho,Voor wie,For whom,
+weekend.owner.show,Toon in Wat doen we vandaag?,Show in What shall we do today?,
+games.gremlin.drinks.g,Moerasmojito,Swamp Mojito,
+games.gremlin.drinks.r,Kersenkanon,Cherry Cannon,
+games.gremlin.drinks.b,IJsbergblub,Iceberg Blub,
+games.gremlin.drinks.m,Modderbrouwsel,Mud Brew,
+games.gremlin.drinks.y,Zonneslurp,Sun Slurp,
+games.gremlin.drinks.p,Paarse Pruttel,Purple Bubble,
+games.gremlin.drinks.k,Roze Ruis,Pink Fizz,
+games.gremlin.drinks.o,Oranje Orkaan,Orange Hurricane,
+games.gremlin.drinks.t,Muntmist,Mint Mist,
+games.gremlin.drinks.n,Nachtnevel,Night Fog,
+games.gremlin.drinks.w,Kokoskriebel,Coconut Tickle,
+games.gremlin.drinks.h,Hemelhikje,Sky Hiccup,
+games.gremlin.pile,Nog {n} op de stapel.,{n} left on the pile.,
+games.pop.wins,{name} wint!,{name} wins!,
+games.pop.draw,Gelijkspel!,Draw!,
+games.pop.toWheel,Naar het Strafrad,To the forfeit wheel,
+games.pop.task,Opdracht!,Your task!,
+games.pop.doIt,Doen we!,Let's do it!,
+games.pop.found,Gevonden!,Found it!,
+games.pop.puke,BLEEEH!,BLEEEH!,
+games.pop.ok,Top!,Great!,
+games.table.title,Speel samen aan tafel,Play together at the table,
+games.table.sub,Elk op je eigen gsm,Everyone on their own phone,
+games.table.start,Start een tafel,Start a table,
+games.table.join,Doe mee,Join,
+games.table.codeLabel,Of doe mee met een code,Or join with a code,
+games.table.name,Je naam aan deze tafel,Your name at this table,
+games.table.scanOrSay,Laat scannen of zeg de code,Let them scan or say the code,
+games.table.waiting,Wachten tot {name} het spel start…,Waiting for {name} to start the game…,
+games.table.which,Welk spel?,Which game?,
+games.table.startFor,Start voor {n} spelers,Start for {n} players,
+games.table.min2,Minstens 2 spelers.,At least 2 players.,
+games.table.close,Tafel sluiten,Close table,
+games.table.leave,Tafel verlaten,Leave table,
+games.table.yourTurn,Jouw beurt!,Your turn!,
+games.table.theirTurn,{name} is aan de beurt,It's {name}'s turn,
+games.table.onlyYours,Je ziet alleen je eigen drankjes.,You only see your own drinks.,
+games.table.again,Nog een keer,Again,
+games.table.notFound,Geen tafel gevonden met code {code}.,No table found with code {code}.,
+games.table.code4,Een tafelcode heeft 4 letters.,A table code has 4 letters.,
+games.table.full,Deze tafel is vol (6 spelers).,This table is full (6 players).,
+games.table.busy,Het spel is al bezig. Wacht op het volgende.,The game has started. Wait for the next one.,
+games.table.closed,De host heeft de tafel gesloten,The host closed the table,
+games.table.joined,{name} doet mee,{name} joined,
+games.table.youLose,BLEEEH! Jij verliest,BLEEEH! You lose,
+games.table.safe,Jij bent veilig!,You're safe!,
+games.table.checkinFirst,Check eerst in in de zaak,Check in at the venue first,
+games.darts.name,Toogdarts,Bar darts,
+games.darts.vs,Tegen wie?,Against whom?,
+games.darts.fons,"Fons, de vaste klant","Fons, the regular",
+games.darts.gremmie,Gremmie,Gremmie,
+games.darts.champ,De kampioen van de toog,The bar champion,
+games.darts.two,Met z'n twee,The two of us,
+games.darts.tap,Tik om te gooien,Tap to throw,
+games.darts.bull,Roos!,Bullseye!,
+games.darts.revenge,Revanche,Rematch,
+games.stack.name,Viltjestoren,Coaster tower,
+games.stack.count,{n} viltjes,{n} coasters,
+games.stack.record,Nieuw record!,New record!,
+games.stack.perfect,Perfect!,Perfect!,
+games.stack.hint,Tik om het viltje te laten vallen,Tap to drop the coaster,
+games.lie.name,Leugendetector,Lie detector,
+games.lie.write,Schrijf twee dingen die waar zijn over jezelf en één leugen. Duid aan welke de leugen is.,Write two true things about yourself and one lie. Mark which one is the lie.,
+games.lie.send,Lever in,Submit,
+games.lie.tells,{name} vertelt…,{name} tells…,
+games.lie.vote,Welke is de leugen? Tik om geheim te stemmen.,Which one is the lie? Tap to vote in secret.,
+games.lie.poker,Hou je pokerface! De anderen stemmen.,Keep a poker face! The others are voting.,
+games.lie.lie,LEUGEN,LIE,
+games.lie.result,Uitslag,Results,
+games.lie.min3,Vanaf 3 spelers,From 3 players,
+weekend.quest.title,Of liever een quest?,Or rather a quest?,
+weekend.quest.here,Ik ben er,I'm here,
+weekend.quest.check,Controleer,Check,
+weekend.quest.done,Gedaan!,Done!,
+weekend.quest.stamp,Stempel!,Stamp!,
+weekend.quest.finished,Quest voltooid!,Quest complete!,
+weekend.quest.notYet,Nog niet. Kijk nog eens goed rond.,Not yet. Have another good look around.,
+weekend.quest.again,Opnieuw spelen,Play again,
+weekend.quest.ownerTitle,Quest-vragen,Quest questions,
+promo.tag,Reclame van Primo,Advertisement from Primo,
+promo.text,"Achter elke zaak waar je graag komt, zit iemand die ooit begon met een droom. Met Primo Start zet jij je eerste stap.",Behind every place you love is someone who once started with a dream. With Primo Start you take your first step.,
+promo.motto,"Primo, een stap dichterbij.","Primo, one step closer.",
+promo.dream,Ik heb een droom,I have a dream,
+promo.business,Ik heb al een zaak,I already have a business,
+promo.later,Nu niet,Not now,
+promo.off,Niet meer tonen,Don't show again,
+promo.info,Bouw je droom met Primo,Build your dream with Primo,
+promo.owner,"Ken je een dromer? Met Primo Start kan een starter een stoel of tafel bij jou huren, of oefenen onder begeleiding van een school.","Know a dreamer? With Primo Start a starter can rent a chair or table from you, or practise under a school's supervision.",
+games.dtable.title,Samen op twee gsm's,Together on two phones,
+games.dtable.cards,Date-kaarten samen,Date cards together,
+games.dtable.golf,Zelfde golflengte,Same wavelength,
+games.dtable.ken,Hoe goed ken je mij?,How well do you know me?,
+games.dtable.asks,{a} vraagt aan {b},{a} asks {b},
+games.dtable.askedYou,{name} stelt jou deze vraag. Vertel!,{name} asks you this. Tell!,
+games.dtable.custom,Stuur je eigen vraag,Send your own question,
+games.dtable.sendTo,Stuur naar {name},Send to {name},
+games.dtable.secret,Kies geheim. {name} ziet je keuze pas als jullie allebei gekozen hebben.,Choose in secret. {name} only sees your choice once you have both chosen.,
+games.dtable.same,Zelfde golflengte!,Same wavelength!,
+games.dtable.opposite,Tegenpolen trekken elkaar aan…,Opposites attract…,
+games.dtable.onlyTwo,Date-spellen zijn voor precies 2 spelers.,Date games are for exactly 2 players.,
+games.table.nameNeeded,"Vul je naam in, zo weten de anderen tegen wie ze spelen.",Enter your name so the others know who they are playing against.,
+games.table.playingAs,Je speelt als {name},You are playing as {name},
+rules.title,Spelregels,Rules,
+rules.ok,Begrepen!,Got it!,
+promo.makeDream,Maak mijn droompagina,Make my dream page,
+promo.continueDream,Verder met mijn droompagina,Continue my dream page,
+dream.title,Jouw droompagina,Your dream page,
+dream.intro,"Zo zou jouw eigen Primo-pagina eruitzien. Vul in, kijk mee, en zet hem live wanneer je wil.","This is how your own Primo page could look. Fill it in, watch it change, and go live whenever you want.",
+dream.name,Je naam of je merknaam,Your name or brand,
+dream.trade,Je vak,Your trade,
+dream.slogan,Je slogan,Your slogan,
+dream.colour,Je kleur,Your colour,
+dream.work,Mijn werk,My work,
+dream.bookSoon,Boek een afspraak · zodra je live bent,Book an appointment · once you are live,
+dream.live,Zet mijn pagina live,Put my page live,
+dream.save,Bewaar als concept,Save as draft,
+dream.note,"Live zetten gebeurt op primoapp.org: daar maak je je account, zie je wat Primo Start kost en kies je wat bij je past. Je concept gaat mee.","Going live happens on primoapp.org: there you create your account, see what Primo Start costs and choose what suits you. Your draft comes along.",
+dream.sent,Een stap dichterbij!,One step closer!,
+buurt.title,Ontdek je buurt,Discover your area,
+buurt.search,"Zoek: bloemist, bakker, kapper…","Search: florist, baker, hairdresser…",
+buurt.none,Nog geen {vak} op Primo in de buurt.,No {vak} on Primo nearby yet.,
+buurt.inviteTitle,Jouw {vak} nog niet op Primo?,Your {vak} not on Primo yet?,
+buurt.inviteText,"Nodig hem of haar uit. Komt de zaak erbij, dan krijg jij een bericht.","Invite them. If they join, you get a message.",
+buurt.inviteBtn,Nodig uit via WhatsApp,Invite via WhatsApp,
+buurt.gift,Verras iemand,Surprise someone,
+buurt.open,Bekijk en bestel,View and order,
+dream.age,Hoe oud ben je?,How old are you?,
+dream.junior,Primo Start Junior,Primo Start Junior,
+dream.juniorNote,Je pagina toont alleen je voornaam en je gemeente. Een ouder of voogd bevestigt je pagina. Boekingen en betalingen kan je vanaf 18.,Your page only shows your first name and town. A parent or guardian confirms your page. Bookings and payments from 18.,
+dream.from18,Vanaf 18,From 18,
+weekend.parcours.title,Weekendparcours in Turnhout,Weekend routes in Turnhout,"weekend-scherm, kop boven de kaarten"
+weekend.parcours.stops,{n} stops · {km} te voet,{n} stops · {km} on foot,kaart
+weekend.parcours.start,Start met stempels,Start with stamps,knop
+weekend.parcours.startNote,Check in bij elke stop met de Primo-code van de zaak. Alle stops gehaald: {prize}.,Check in at each stop with the venue's Primo code. All stops done: {prize}.,onder de knop
+weekend.parcours.route,Wandelroute,Walking route,"knop, opent kaarten-app"
+weekend.parcours.share,Stuur het parcours door,Share the route,knop
+weekend.parcours.badge,De parcoursbadge in je portaal,The route badge in your portal,prijs
+weekend.parcours.done,Voltooid,Completed,kaart
+weekend.parcours.own,Of maak je eigen plan,Or make your own plan,kop boven de planner
+weekend.parcours.intro,"Zaterdag, geen plan? Kies een parcours, of stel zelf je plan samen.","Saturday, no plan? Pick a route, or build your own.","weekend-scherm, kaart bovenaan"
+host.menu,Jij achter de toog,You behind the counter,uitbatermenu Mijn pagina
+host.menuHint,"Je naam, je welkom, je tip","Your name, welcome, tip",uitbatermenu
+host.intro,"Klanten komen voor jou terug, niet alleen voor je kaart. Vertel wie er achter de toog staat.","Customers come back for you, not just your menu. Tell them who is behind the counter.",editor
+host.name,Je voornaam,Your first name,editor
+host.role,Wat ben je voor je klanten?,What are you to your customers?,editor
+host.since,Sinds wanneer,Since when,editor
+host.hello,Je welkom,Your welcome,editor
+host.pick,Jouw tip van het huis,Your house tip,editor
+host.pickWhy,Waarom die tip?,Why this tip?,editor
+host.note,Een briefje van jou,A note from you,editor
+host.facts,Drie dingen die klanten moeten weten,Three things customers should know,editor
+host.saved,Opgeslagen. Je klanten zien {naam} meteen.,Saved. Your customers see {naam} right away.,toast
+host.recommends,{naam} raadt aan,{naam} recommends,klant Nu
+host.orderIt,Bestel het,Order it,klant Nu
+host.meet,Maak kennis met {naam},Meet {naam},klant Over ons
+host.knows,{naam} weet dat je er bent,{naam} knows you are here,check-in toast
+plan.title,Je plan,Your plan,uitbater
+plan.trialCard,Gratis proef: nog {n} van {days} dagen,Free trial: {n} of {days} days left,uitbater start
+plan.won,Wat Primo je al opbracht,What Primo brought you so far,plan
+plan.pickNow,"Kies nu al: je betaalt pas na dag {days}, en alles blijft gewoon werken.","Choose now: you only pay after day {days}, and everything keeps working.",plan
+plan.founders,"Je bent een van de eerste 10 zaken. Kies je Pro tijdens je proef, dan betaal je €29 in plaats van €49, vast voor 24 maanden.","You are one of the first 10 venues. Choose Pro during your trial and pay €29 instead of €49, locked for 24 months.",plan
+plan.noChoice,Wat als ik niets kies?,What if I choose nothing?,plan
+plan.noChoiceText,"Na dag {days} blijft je pagina zichtbaar. Bestellingen, stempels en berichten gaan op pauze tot je een plan kiest. Je klanten en je cirkel blijven bewaard.","After day {days} your page stays visible. Orders, stamps and messages pause until you choose a plan. Your customers and circle are kept.",plan
+plan.provisional,"Voorlopige prijzen excl. btw, nog te bevestigen.","Provisional prices excl. VAT, to be confirmed.",plan
+plan.reminder,Nog {n} dagen gratis proef. Kies je plan voor dag {days} en hou de founders-prijs.,{n} days of free trial left. Choose your plan before day {days} and keep the founders price.,melding dag 21/27/30
+games.vs.who,Tegen wie?,Against whom?,spel kiezen
+games.vs.fons,"Fons, de vaste klant","Fons, the regular",NPC makkelijk
+games.vs.gremmie,Gremmie,Gremmie,NPC normaal
+games.vs.host,"{naam}, {rol}","{naam}, {rol}",NPC moeilijk = uitbater
+games.vs.two,Met z'n twee,The two of us,zelfde gsm
+games.vs.rematch,Revanche,Rematch,einde
+games.vs.other,Ander spel,Another game,einde
+looks.pick,Kies je Look,Choose your Look,uitbatermenu
+looks.pickHint,"Strak, Rosso, Couture, Rose Noir, …","Strak, Rosso, Couture, Rose Noir, …",uitbatermenu
+looks.intro,"Kies hoe je zaak eruitziet. Je klanten zien het meteen: kleuren, letters, knoppen, pop-ups en meldingen. De spelletjes blijven speels.","Choose how your business looks. Customers see it at once: colours, type, buttons, pop-ups and notifications. Games stay playful.",Kies je Look
+looks.group.stoer,Stoer,Bold,groep
+looks.group.elegant,Elegant,Elegant,groep
+looks.group.speels,Speels,Playful,groep
+looks.free,"Elke zaak kiest vrij. Primo stelt per categorie een Look voor, meer niet.",Every business chooses freely. Primo only suggests a Look per category.,voetnoot
+looks.on,Look {naam} staat aan,Look {naam} is on,toast
+looks.yourPhoto,Jouw foto,Your photo,label op de cover
+looks.workInView,Werk in beeld,Work in view,stoere Looks
+looks.delivered,Afgeleverd,Delivered,stoere Looks
+looks.group.rust,Rust,Calm,groep
+booking.kinds.tafel,Tafel,Table,reserveren
+booking.kinds.groep,Groep of feest,Group or party,reserveren
+booking.kinds.event,Quiz of optreden,Quiz or gig,reserveren
+booking.kinds.verhuur,Huren,Rent,reserveren
+booking.kinds.afspraak,Afspraak,Appointment,reserveren
+booking.kinds.sessie,Les of sessie,Class or session,reserveren
+booking.kinds.aanhuis,Aan huis,At home,reserveren
+booking.kinds.meerdaags,Meerdere dagen,Several days,reserveren
+booking.kinds.offerte,Plaatsbezoek en offerte,Site visit and quote,reserveren
+booking.whichDay,Welke dag,Which day,reserveren
+booking.whatTime,Hoe laat,What time,reserveren
+booking.legend,Veel plaats · Druk · Bijna vol,Plenty of room · Busy · Almost full,reserveren
+booking.last,laatste,last,reserveren
+booking.full,vol,full,reserveren
+booking.firstFree,Geef me de eerste vrije plek,Give me the first free slot,reserveren
+booking.waitlist,Zet me op de wachtlijst,Put me on the waiting list,reserveren
+booking.sendRequest,Verstuur aanvraag,Send request,reserveren
+booking.mine,Mijn reservaties,My bookings,reserveren
+booking.move,Verzetten,Reschedule,reserveren
+booking.toCalendar,Zet in mijn agenda,Add to my calendar,reserveren
+booking.allWays,Zo reserveren andere zaken op Primo,How other businesses take bookings on Primo,reserveren
+booking.settings,Reserveren instellen,Booking settings,reserveren
+booking.approve,Goedkeuren,Approve,reserveren
+booking.recur,Hoe vaak,How often,reserveren
+booking.duo,"Duo-afspraak: iemand komt mee, op hetzelfde uur","Duo appointment: someone joins, same time",reserveren
+booking.postcode,Je postcode,Your postcode,reserveren
+looks.glare,Glans en reflecties,Shine and reflections,Kies je Look
+looks.glareRandom,Willekeurig,Random,Kies je Look
+looks.glareCalm,"Rustig, om de beurt","Calm, one by one",Kies je Look
+looks.glareOff,Uit,Off,Kies je Look
+looks.background,Achtergrond,Background,Kies je Look
+looks.bgOff,Uit,Off,Kies je Look
+looks.bgHelp,"Je eigen voorkantfoto, wazig en zacht achter je hele app, met een doorschijnende laag erover zodat alles leesbaar blijft.","Your own cover photo, blurred behind the whole app, with a translucent layer on top so everything stays readable.",Kies je Look
+looks.edges,Randen,Edges,Kies je Look
+looks.edgeSpin,Draaiend licht,Running light,Kies je Look
+looks.edgePulse,Puls,Pulse,Kies je Look
+about.welcome,Welkom bij {naam}.,Welcome to {naam}.,Over ons
+about.since,Sinds,Since,Over ons
+about.address,Adres,Address,Over ons
+about.today,Vandaag,Today,Over ons
+about.openUntil,tot {uur},until {uur},Over ons
+about.closed,Dicht,Closed,Over ons
+about.us,Over ons,About us,Over ons
+about.me,Over mij · {naam},About me · {naam},Over ons
+about.myTip,Mijn tip,My tip,Over ons
+host.why,Over mij: waarom doe je dit?,About me: why do you do this?,Over ons
+looks.bgPhoto,"Mijn foto, wazig","My photo, blurred",Kies je Look

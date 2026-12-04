@@ -1,0 +1,58 @@
+[
+  {
+    "key": "toon",
+    "name_nl": "Toon",
+    "display": "Luckiest Guy",
+    "body": "Lilita One",
+    "licence": "Apache-2.0 / OFL-1.1"
+  },
+  {
+    "key": "rond",
+    "name_nl": "Rond en vriendelijk",
+    "display": "Fredoka",
+    "body": "Nunito",
+    "licence": "OFL-1.1"
+  },
+  {
+    "key": "strak",
+    "name_nl": "Strak",
+    "display": "Inter Tight",
+    "body": "Inter",
+    "licence": "OFL-1.1"
+  },
+  {
+    "key": "elegant",
+    "name_nl": "Elegant",
+    "display": "Playfair Display",
+    "body": "Lora",
+    "licence": "OFL-1.1"
+  },
+  {
+    "key": "retro",
+    "name_nl": "Retro",
+    "display": "Bungee",
+    "body": "Barlow",
+    "licence": "OFL-1.1"
+  },
+  {
+    "key": "hand",
+    "name_nl": "Handgeschreven",
+    "display": "Caveat",
+    "body": "Nunito",
+    "licence": "OFL-1.1"
+  },
+  {
+    "key": "ambacht",
+    "name_nl": "Ambacht",
+    "display": "Zilla Slab",
+    "body": "Source Sans 3",
+    "licence": "OFL-1.1"
+  },
+  {
+    "key": "industrieel",
+    "name_nl": "Industrieel",
+    "display": "Oswald",
+    "body": "Barlow",
+    "licence": "OFL-1.1"
+  }
+]

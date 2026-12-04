@@ -1,0 +1,250 @@
+{
+  "_comment": "Planning list, NOT an import. Drafted 2026-12-04 from a Google Maps scan of Turnhout. None of these venues are on Primo yet. In the app a parcours may only show published Primo venues (spec 16.7.25c). Opening hours change: check before use.",
+  "town": "Turnhout",
+  "parcours": [
+    {
+      "id": "gezin",
+      "name": "Zaterdag met de kinderen",
+      "audience": "Gezinnen",
+      "day": "zaterdag",
+      "distance": "± 3 km",
+      "duration": "± 6 uur",
+      "intro": "Markt, speelgoed, boeken, lunch, chocolade en het park.",
+      "stops": [
+        {
+          "position": 1,
+          "time": "09:30",
+          "venue": "Zaterdagmarkt",
+          "address": "Grote Markt, 2300 Turnhout",
+          "note": "Elke zaterdag 8u–12u30. Groenten, kaas en kraampjes.",
+          "task": "Tel samen vijf soorten fruit op de markt."
+        },
+        {
+          "position": 2,
+          "time": "10:30",
+          "venue": "Vrolijk Speelgoed",
+          "address": "Victoriestraat 45, 2300 Turnhout",
+          "note": "Speelgoedwinkel.",
+          "task": "Elk kind kiest één ding onder de 10 euro."
+        },
+        {
+          "position": 3,
+          "time": "11:15",
+          "venue": "Bibliotheek Turnhout",
+          "address": "Warandestraat 42, 2300 Turnhout",
+          "note": "Gratis jeugdafdeling.",
+          "task": "Zoek een boek met een dier op de kaft."
+        },
+        {
+          "position": 4,
+          "time": "12:30",
+          "venue": "Pique-Nique",
+          "address": "Vianenstraat 42, 2300 Turnhout",
+          "note": "Lunch.",
+          "task": "Lunch!"
+        },
+        {
+          "position": 5,
+          "time": "14:00",
+          "venue": "Chocolaterie Puur",
+          "address": "Sint-Antoniusstraat 21, 2300 Turnhout",
+          "note": "Chocolade.",
+          "task": "Eén praline per kind."
+        },
+        {
+          "position": 6,
+          "time": "15:30",
+          "venue": "Stadspark + Brasserie Stadspark",
+          "address": "Parklaan 56, 2300 Turnhout",
+          "note": "Speeltuin, daarna warme choco.",
+          "task": "Glij drie keer van de glijbaan."
+        }
+      ]
+    },
+    {
+      "id": "koppel",
+      "name": "Zaterdag met z'n twee",
+      "audience": "Koppels",
+      "day": "zaterdag",
+      "distance": "± 3 km",
+      "duration": "hele dag",
+      "intro": "Ontbijt, proeven, cadeautjes en uit eten.",
+      "stops": [
+        {
+          "position": 1,
+          "time": "09:30",
+          "venue": "Aroma",
+          "address": "Sint-Antoniusstraat 35, 2300 Turnhout",
+          "note": "Ontbijt, met tuin achteraan.",
+          "task": "Kies elk het ontbijt van de ander."
+        },
+        {
+          "position": 2,
+          "time": "11:00",
+          "venue": "Domus Casei",
+          "address": "Patersstraat 17, 2300 Turnhout",
+          "note": "Kaaswinkel.",
+          "task": "Kies samen een kaas voor vanavond."
+        },
+        {
+          "position": 3,
+          "time": "11:30",
+          "venue": "Bioshop Biodynamika",
+          "address": "Patersstraat 84, 2300 Turnhout",
+          "note": "Bio-winkel: thee, honing, verzorging.",
+          "task": "Koop een thee om samen te drinken."
+        },
+        {
+          "position": 4,
+          "time": "13:00",
+          "venue": "Chocolatier Guy Pas",
+          "address": "Herentalsstraat 16, 2300 Turnhout",
+          "note": "Chocolatier.",
+          "task": "Raad elkaars favoriete praline."
+        },
+        {
+          "position": 5,
+          "time": "14:00",
+          "venue": "Breek Koffiebar",
+          "address": "Herentalsstraat 11, 2300 Turnhout",
+          "note": "Koffie.",
+          "task": "Speel het date-spel op jullie twee gsm's."
+        },
+        {
+          "position": 6,
+          "time": "19:00",
+          "venue": "Bistrot Le Bon Vivant",
+          "address": "Vianenstraat 40, 2300 Turnhout",
+          "note": "Uit eten. Reserveer vooraf.",
+          "task": "Proost!"
+        },
+        {
+          "position": 7,
+          "time": "21:30",
+          "venue": "De Kolonisten",
+          "address": "Patersstraat 37, 2300 Turnhout",
+          "note": "Café.",
+          "task": "Afzakkertje."
+        }
+      ]
+    },
+    {
+      "id": "vrienden",
+      "name": "Zaterdag met vrienden",
+      "audience": "Vrienden en singles",
+      "day": "zaterdag",
+      "distance": "± 2 km",
+      "duration": "10u tot laat",
+      "intro": "Koffie, markt, spelen aan tafel en live muziek.",
+      "stops": [
+        {
+          "position": 1,
+          "time": "10:00",
+          "venue": "Roast",
+          "address": "Grote Markt 5, 2300 Turnhout",
+          "note": "Koffie aan de markt.",
+          "task": "Iedereen bestelt iets wat hij nog nooit dronk."
+        },
+        {
+          "position": 2,
+          "time": "10:45",
+          "venue": "Zaterdagmarkt",
+          "address": "Grote Markt, 2300 Turnhout",
+          "note": "Tot 12u30.",
+          "task": "Koop samen iets onder de 5 euro."
+        },
+        {
+          "position": 3,
+          "time": "13:00",
+          "venue": "Bardo",
+          "address": "Grote Markt 77, 2300 Turnhout",
+          "note": "Lunch.",
+          "task": "Lunch!"
+        },
+        {
+          "position": 4,
+          "time": "15:00",
+          "venue": "Café de Kazerne",
+          "address": "Grote Markt 4, 2300 Turnhout",
+          "note": "Café.",
+          "task": "Speel samen aan tafel: Leugendetector of Gremlin."
+        },
+        {
+          "position": 5,
+          "time": "17:30",
+          "venue": "LAMUSO",
+          "address": "Hoveniersstraat 1, 2300 Turnhout",
+          "note": "Live muziek. Check de agenda.",
+          "task": "Zing één refrein mee."
+        },
+        {
+          "position": 6,
+          "time": "21:30",
+          "venue": "Café Dépôt",
+          "address": "Grote Markt 16, 2300 Turnhout",
+          "note": "Open vanaf 19u30.",
+          "task": "Laatste stempel!"
+        }
+      ]
+    },
+    {
+      "id": "zondag",
+      "name": "Zondag voor iedereen",
+      "audience": "Iedereen",
+      "day": "zondag",
+      "distance": "± 3 km",
+      "duration": "± 9 uur",
+      "intro": "Op zondag is weinig open. Dit zijn zaken die dan wel open zijn.",
+      "stops": [
+        {
+          "position": 1,
+          "time": "09:00",
+          "venue": "Atelier Co-Pains",
+          "address": "Victoriestraat 49, 2300 Turnhout",
+          "note": "Koffiekoeken halen.",
+          "task": "Neem er één mee voor iemand anders."
+        },
+        {
+          "position": 2,
+          "time": "10:30",
+          "venue": "NŌM",
+          "address": "De Merodelei 3, 2300 Turnhout",
+          "note": "Brunch.",
+          "task": "Brunch!"
+        },
+        {
+          "position": 3,
+          "time": "12:30",
+          "venue": "Stadspark",
+          "address": "Parklaan, 2300 Turnhout",
+          "note": "Wandeling door het park.",
+          "task": "Een rondje rond de vijver."
+        },
+        {
+          "position": 4,
+          "time": "14:00",
+          "venue": "RISO",
+          "address": "Druivenstraat 18, 2300 Turnhout",
+          "note": "Koffie.",
+          "task": "Koffie."
+        },
+        {
+          "position": 5,
+          "time": "15:30",
+          "venue": "De Kolonisten",
+          "address": "Patersstraat 37, 2300 Turnhout",
+          "note": "Café, zondag tot 18u.",
+          "task": "Een spelletje aan tafel."
+        },
+        {
+          "position": 6,
+          "time": "18:00",
+          "venue": "Stadscafé Turnhout",
+          "address": "Gasthuisstraat 2, 2300 Turnhout",
+          "note": "Avondeten.",
+          "task": "Klaar!"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "key": "mango",
+    "name_nl": "Mango",
+    "background": "#FFB627",
+    "soft": "#FFF4D6",
+    "text_on_background": "#10142a",
+    "contrast": 10.36,
+    "body_text_on_background": true,
+    "primo_button": "#10203f",
+    "primo_button_text": "#ffffff"
+  },
+  {
+    "key": "lagune",
+    "name_nl": "Lagune",
+    "background": "#00A6A6",
+    "soft": "#E0F7F5",
+    "text_on_background": "#10142a",
+    "contrast": 6.06,
+    "body_text_on_background": true,
+    "primo_button": "#10203f",
+    "primo_button_text": "#ffffff"
+  },
+  {
+    "key": "framboos",
+    "name_nl": "Framboos",
+    "background": "#E8336D",
+    "soft": "#FFE3EC",
+    "text_on_background": "#10142a",
+    "contrast": 4.44,
+    "body_text_on_background": false,
+    "primo_button": "#10203f",
+    "primo_button_text": "#ffffff"
+  },
+  {
+    "key": "elektrisch",
+    "name_nl": "Elektrisch",
+    "background": "#3A4DFF",
+    "soft": "#E6E9FF",
+    "text_on_background": "#ffffff",
+    "contrast": 5.7,
+    "body_text_on_background": true,
+    "primo_button": "#ffffff",
+    "primo_button_text": "#10203f"
+  },
+  {
+    "key": "limoen",
+    "name_nl": "Limoen",
+    "background": "#A6E22E",
+    "soft": "#F1FBDD",
+    "text_on_background": "#10142a",
+    "contrast": 11.72,
+    "body_text_on_background": true,
+    "primo_button": "#10203f",
+    "primo_button_text": "#ffffff"
+  },
+  {
+    "key": "zonsondergang",
+    "name_nl": "Zonsondergang",
+    "background": "#FF6B35",
+    "soft": "#FFE6DC",
+    "text_on_background": "#10142a",
+    "contrast": 6.41,
+    "body_text_on_background": true,
+    "primo_button": "#10203f",
+    "primo_button_text": "#ffffff"
+  },
+  {
+    "key": "pruim",
+    "name_nl": "Pruim",
+    "background": "#7B2CBF",
+    "soft": "#F1E6FB",
+    "text_on_background": "#ffffff",
+    "contrast": 7.11,
+    "body_text_on_background": true,
+    "primo_button": "#ffffff",
+    "primo_button_text": "#10203f"
+  },
+  {
+    "key": "rustig",
+    "name_nl": "Rustig (crème)",
+    "background": "#F6F1E7",
+    "soft": "#FFFFFF",
+    "text_on_background": "#10142a",
+    "contrast": 16.14,
+    "body_text_on_background": true,
+    "primo_button": "#10203f",
+    "primo_button_text": "#ffffff"
+  }
+]

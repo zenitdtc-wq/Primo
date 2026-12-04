@@ -1,0 +1,22 @@
+{
+  "name": "primo-wire-tests",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test:wires": "playwright test",
+    "test:wires:app": "TARGET=app playwright test",
+    "wires:check": "node scripts/wires-check.mjs",
+    "testids": "node scripts/testids.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.7",
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^1.4.4",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}

@@ -1,0 +1,233 @@
+{
+  "_note": "Sample content for demo venues only. Every item is shown with the label 'Voorbeeld' and deleted on claim unless the owner keeps it. Per-category overrides live under 'categories' (key = category slug) and win over the type defaults.",
+  "horeca": {
+    "items": [
+      [
+        "Cappuccino",
+        3.4
+      ],
+      [
+        "Croque monsieur",
+        9.5
+      ],
+      [
+        "Dagsoep",
+        6.0
+      ],
+      [
+        "Huiswijn (glas)",
+        5.0
+      ],
+      [
+        "Pannenkoek met suiker",
+        6.5
+      ]
+    ],
+    "primeur": "Nieuw dit weekend: wintercocktail met kaneel en appel",
+    "lastMinute": "Vanavond nog 2 tafels vrij om 19u30"
+  },
+  "afspraak": {
+    "items": [
+      [
+        "Knippen",
+        28.0
+      ],
+      [
+        "Knippen + baard",
+        38.0
+      ],
+      [
+        "Kleuren",
+        65.0
+      ],
+      [
+        "Kinderen tot 12 jaar",
+        18.0
+      ]
+    ],
+    "primeur": "Nieuw: hoofdhuidmassage bij elke knipbeurt",
+    "lastMinute": "Vandaag om 14u nog een plekje vrij"
+  },
+  "capaciteit": {
+    "items": [
+      [
+        "Sauna dagticket",
+        32.0
+      ],
+      [
+        "Duo-sessie 2 uur",
+        55.0
+      ],
+      [
+        "Workshop (per persoon)",
+        45.0
+      ]
+    ],
+    "primeur": "Nieuw: avondsessie op vrijdag",
+    "lastMinute": "Zaterdag 18u nog 3 plaatsen"
+  },
+  "winkel": {
+    "items": [
+      [
+        "Volkorenbrood",
+        3.6
+      ],
+      [
+        "Croissant",
+        1.4
+      ],
+      [
+        "Taart van de week (6 pers.)",
+        22.0
+      ],
+      [
+        "Kerstbrood (op bestelling)",
+        14.0
+      ]
+    ],
+    "primeur": "Vraag vooraf aan: croissant met ijs, enkel zaterdag",
+    "lastMinute": "Vers uit de oven om 7u30"
+  },
+  "aan_huis": {
+    "items": [
+      [
+        "Ramen wassen (rijwoning)",
+        45.0
+      ],
+      [
+        "Pedicure aan huis",
+        40.0
+      ],
+      [
+        "Tuinonderhoud per uur",
+        38.0
+      ]
+    ],
+    "primeur": "Nieuw in uw buurt vanaf januari",
+    "lastMinute": "Donderdag nog plaats in uw straat"
+  },
+  "aanvraag": {
+    "items": [
+      [
+        "Offerte aanvragen",
+        0.0
+      ]
+    ],
+    "primeur": "Nu ook kleine klussen vanaf 1 uur",
+    "lastMinute": "Nog een vrije dag deze maand"
+  },
+  "categories": {
+    "algemene-winkel": {
+      "items": [
+        [
+          "Lavendelzeep (handgemaakt)",
+          4.5
+        ],
+        [
+          "Shampoo zonder sulfaat, 250 ml",
+          8.9
+        ],
+        [
+          "Kastanjehoning, 450 g",
+          9.5
+        ],
+        [
+          "Groene thee, los, 100 g",
+          6.2
+        ],
+        [
+          "Vitamine D3, 60 tabletten",
+          11.0
+        ]
+      ],
+      "inDeKijker": [
+        "Kastanjehoning, 450 g",
+        "Lavendelzeep (handgemaakt)"
+      ],
+      "actie": "2+1 op alle zeep, deze week",
+      "primeur": "Vraag vooraf aan: Manuka-honing, enkel op bestelling",
+      "lastMinute": "Nieuw binnen: verse muntthee",
+      "supplementClaim": "Vitamine D draagt bij tot de instandhouding van normale botten. (EU-claim, voorbeeld)"
+    },
+    "bloemist": {
+      "items": [
+        [
+          "Boeket van de week",
+          29.0
+        ],
+        [
+          "Rozen per stuk",
+          3.5
+        ],
+        [
+          "Rouwstuk (op bestelling)",
+          85.0
+        ],
+        [
+          "Bruidsboeket (op afspraak)",
+          120.0
+        ]
+      ],
+      "primeur": "Vraag vooraf aan: boeket voor Moederdag, ophalen zaterdag",
+      "lastMinute": "Vandaag vers binnen: tulpen"
+    },
+    "slager": {
+      "items": [
+        [
+          "Gehakt, 500 g",
+          6.9
+        ],
+        [
+          "Kalkoengebraad (op bestelling)",
+          24.0
+        ],
+        [
+          "Gourmetschotel per persoon",
+          14.5
+        ],
+        [
+          "Vol-au-vent, 1 portie",
+          8.5
+        ]
+      ],
+      "primeur": "Vraag vooraf aan: gourmet en fondue voor de feestdagen",
+      "lastMinute": "Vers vandaag: huisgemaakte worsten"
+    },
+    "kledingwinkel": {
+      "items": [
+        [
+          "Gebreide trui (nieuwe collectie)",
+          59.0
+        ],
+        [
+          "Jeans",
+          79.0
+        ],
+        [
+          "Sjaal",
+          25.0
+        ]
+      ],
+      "primeur": "Nieuwe collectie: laat een stuk opzijhangen om te passen",
+      "lastMinute": "Laatste maten: wintermantel"
+    },
+    "dagbladhandel": {
+      "items": [
+        [
+          "Tijdschrift van de week",
+          6.5
+        ],
+        [
+          "Wenskaart",
+          3.5
+        ],
+        [
+          "Reservatie: maandblad",
+          5.9
+        ]
+      ],
+      "primeur": "Reserveer je blad: komt donderdag binnen",
+      "lastMinute": "2+1 op wenskaarten deze week"
+    }
+  }
+}

@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "wires": [
+    {
+      "id": "W01",
+      "by": "uitbater",
+      "action": "Spotlight opslaan (Promotie → In de spotlight)",
+      "write": "save_spotlight → spotlights, artists",
+      "entity": "spotlight",
+      "effects": [
+        "Pop-up 'Vanavond live!' bij de volgende keer openen (niet als de klant X tikte op deze act)",
+        "Reel-slide 'Vanavond'",
+        "Portaal-item 'Vanavond' met 'Info en muziek'",
+        "Nu-tegel toont uur en naam",
+        "Agenda: act gemarkeerd"
+      ],
+      "notify": "Push 'Vanavond: {act}' aan leden met Evenementen aan (bundelregels §16.4.1)",
+      "max_delay_s": 60,
+      "spec": "§16.7.2",
+      "phase": "08d"
+    },
+    {
+      "id": "W02",
+      "by": "uitbater",
+      "action": "Uit de spotlight halen",
+      "write": "end_spotlight → spotlights.ended_at",
+      "entity": "spotlight",
+      "effects": [
+        "Pop-up, reel-slide en portaal-item weg",
+        "Nu-tegel toont het volgende optreden"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.2",
+      "phase": "08d"
+    },
+    {
+      "id": "W03",
+      "by": "uitbater",
+      "action": "Info en links van een act (spotlight of agenda)",
+      "write": "save_artist → artists",
+      "entity": "artist",
+      "effects": [
+        "Artiestenpagina: bio, genre, links met logokleur",
+        "Links openen via 'Je gaat naar …'"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.2",
+      "phase": "08d"
+    },
+    {
+      "id": "W04",
+      "by": "uitbater",
+      "action": "Reel-soorten aan/uit (Promotie → Reel)",
+      "write": "save_reel_prefs → venue_settings.reel",
+      "entity": "reel",
+      "effects": [
+        "Reel toont alleen de gekozen soorten",
+        "Aantal stipjes = aantal slides"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.11",
+      "phase": "08h"
+    },
+    {
+      "id": "W05",
+      "by": "uitbater",
+      "action": "Actie starten (Promotie → Acties)",
+      "write": "save_promo → promos (+ products bij nieuw product)",
+      "entity": "promo",
+      "effects": [
+        "Sticker op het product in Bestellen, reel-slide, 'Primeurs en aanbod'",
+        "Winkelmandje rekent de actie (server)",
+        "Nieuw product staat op de kaart"
+      ],
+      "notify": "Push 'Nieuwe actie' aan leden met Aanbiedingen aan (wekelijkse cap)",
+      "max_delay_s": 60,
+      "spec": "§6.1",
+      "phase": "06c"
+    },
+    {
+      "id": "W06",
+      "by": "uitbater",
+      "action": "Actie aanpassen",
+      "write": "save_promo (update) → promos",
+      "entity": "promo",
+      "effects": [
+        "Nieuwe sticker en prijs overal waar W05 toont"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§6.1",
+      "phase": "06c"
+    },
+    {
+      "id": "W07",
+      "by": "uitbater",
+      "action": "Actie stoppen",
+      "write": "stop_promo → promos.stopped_at",
+      "entity": "promo",
+      "effects": [
+        "Sticker weg in Bestellen, reel, aanbod",
+        "Open mandjes herrekend; reeds geplaatste bestellingen houden hun prijs"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§6.1",
+      "phase": "06c"
+    },
+    {
+      "id": "W08",
+      "by": "uitbater",
+      "action": "Product toevoegen / prijs wijzigen / weghalen (Kaart en prijzen)",
+      "write": "save_product / remove_product → products, product_price_history",
+      "entity": "product",
+      "effects": [
+        "Bestellen toont de nieuwe kaart en prijs",
+        "Weghalen stopt ook de acties op dat product (W07)"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§6.1",
+      "phase": "06c"
+    },
+    {
+      "id": "W09",
+      "by": "uitbater",
+      "action": "Live moment versturen",
+      "write": "send_live_moment → live_moments (until)",
+      "entity": "live",
+      "effects": [
+        "Portaal-item 'Live' tot het gekozen einde, met knop en link"
+      ],
+      "notify": "Push aan leden met Live momenten aan (max 1 per dag per zaak)",
+      "max_delay_s": 60,
+      "spec": "§16.5",
+      "phase": "08"
+    },
+    {
+      "id": "W10",
+      "by": "uitbater",
+      "action": "Live moment aanpassen",
+      "write": "update_live_moment → live_moments",
+      "entity": "live",
+      "effects": [
+        "Portaal-item met nieuwe tekst, knop, link of einde"
+      ],
+      "notify": "geen (nooit een tweede push)",
+      "max_delay_s": 60,
+      "spec": "§16.5",
+      "phase": "08"
+    },
+    {
+      "id": "W11",
+      "by": "uitbater",
+      "action": "Live moment stoppen / verlopen",
+      "write": "stop_live_moment → live_moments.stopped_at (of until verstreken)",
+      "entity": "live",
+      "effects": [
+        "Portaal-item weg"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.5",
+      "phase": "08"
+    },
+    {
+      "id": "W12",
+      "by": "uitbater",
+      "action": "Portaalbericht plaatsen of weghalen",
+      "write": "save_portal / remove_portal → portal_messages (max 3)",
+      "entity": "portal",
+      "effects": [
+        "Portaal toont het bericht met de gekozen knop, of niet meer"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.12",
+      "phase": "08i"
+    },
+    {
+      "id": "W13",
+      "by": "uitbater",
+      "action": "Optreden toevoegen (Agenda)",
+      "write": "save_gig → gigs, artists",
+      "entity": "gig",
+      "effects": [
+        "Agenda 'Wat is er te doen'",
+        "Reel 'Optredens' telt mee"
+      ],
+      "notify": "Inbox + gebundelde push 'Nieuw evenement' (Evenementen aan)",
+      "max_delay_s": 60,
+      "spec": "§16.7.6",
+      "phase": "08f"
+    },
+    {
+      "id": "W14",
+      "by": "uitbater",
+      "action": "Optreden aanpassen",
+      "write": "save_gig (update) → gigs",
+      "entity": "gig",
+      "effects": [
+        "Agenda toont nieuwe naam/datum/uur"
+      ],
+      "notify": "Alleen bij nieuwe datum/uur: push aan wie 'Ik kom' zei",
+      "max_delay_s": 60,
+      "spec": "§16.7.6",
+      "phase": "08f"
+    },
+    {
+      "id": "W15",
+      "by": "uitbater",
+      "action": "Optreden afgelasten / toch doorgaan",
+      "write": "cancel_gig / uncancel_gig → gigs.cancelled_at, reason",
+      "entity": "gig",
+      "effects": [
+        "Doorstreept met 'Afgelast' en reden, 24 uur, zonder 'Ik kom'",
+        "Als het de spotlight was: W02"
+      ],
+      "notify": "Push aan wie 'Ik kom' zei (afgelast / gaat toch door)",
+      "max_delay_s": 60,
+      "spec": "§16.7.6",
+      "phase": "08f"
+    },
+    {
+      "id": "W16",
+      "by": "uitbater",
+      "action": "Optreden verwijderen",
+      "write": "delete_gig → gigs, invite_answers",
+      "entity": "gig",
+      "effects": [
+        "Weg uit agenda en reel"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.6",
+      "phase": "08f"
+    },
+    {
+      "id": "W17",
+      "by": "uitbater",
+      "action": "Drukte-meter of tekstballon",
+      "write": "set_crowd → venue_live.crowd_level, bubble",
+      "entity": "crowd",
+      "effects": [
+        "Meter en ballon in de klant-app en de header-regel"
+      ],
+      "notify": "geen (behalve 'laat me weten als het rustiger is': 1 push)",
+      "max_delay_s": 10,
+      "spec": "§16.7.1",
+      "phase": "08c"
+    },
+    {
+      "id": "W18",
+      "by": "uitbater",
+      "action": "Mijn pagina: voorkant, verhaal, foto's, kenmerken, aanbod",
+      "write": "save_intro / save_gallery / save_features / save_lists → venue_intro, venue_gallery, venue_lists",
+      "entity": "page",
+      "effects": [
+        "Over ons-pagina toont het nieuwe blok",
+        "Zoeken in het aanbod vindt nieuwe items"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.14",
+      "phase": "08m"
+    },
+    {
+      "id": "W19",
+      "by": "uitbater",
+      "action": "Openingsuren en contact",
+      "write": "save_hours → opening_hours, venues",
+      "entity": "hours",
+      "effects": [
+        "Over ons 'Praktisch'",
+        "Header 'Open tot …'",
+        "'Tot sluiting' van live moments en het einde van check-ins"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.14",
+      "phase": "08m"
+    },
+    {
+      "id": "W20",
+      "by": "uitbater",
+      "action": "Skin, kleuren, lettertype, motieven",
+      "write": "save_look → venue_settings.look",
+      "entity": "look",
+      "effects": [
+        "Hele klant-app in de nieuwe look; tekstkleur automatisch leesbaar (contrast ≥ 4.5:1)"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.3, §16.7.5",
+      "phase": "05"
+    },
+    {
+      "id": "W21",
+      "by": "uitbater",
+      "action": "Pop-up teksten (titel, sticker, knop)",
+      "write": "save_popup_texts → venue_settings.popup",
+      "entity": "popup",
+      "effects": [
+        "Volgende pop-up toont de nieuwe teksten, passend (fit-regels)"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.4",
+      "phase": "08e"
+    },
+    {
+      "id": "W22",
+      "by": "uitbater",
+      "action": "Bestelinstellingen (vooraf, tafelnummers, sessieduur, max stuks)",
+      "write": "save_ordering → venue_settings.ordering",
+      "entity": "ordering",
+      "effects": [
+        "Bestellen toont alleen de toegestane wijzen",
+        "Tafellijst of 'Waar zit je?'",
+        "Nieuwe check-ins krijgen de nieuwe sessieduur"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W23",
+      "by": "uitbater",
+      "action": "Chat-instelling",
+      "write": "save_chat_mode → venue_settings.chat",
+      "entity": "chat",
+      "effects": [
+        "Chat aan, alleen reservaties of uit bij de klant"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.2",
+      "phase": "08e"
+    },
+    {
+      "id": "W24",
+      "by": "uitbater",
+      "action": "Uitnodiging maken, aanpassen, stoppen",
+      "write": "save_invite / stop_invite → venue_invites",
+      "entity": "invite",
+      "effects": [
+        "Link toont het nieuwe bericht en cadeau; gestopt → 'Deze uitnodiging is afgelopen'"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.23",
+      "phase": "08r"
+    },
+    {
+      "id": "W30",
+      "by": "personeel",
+      "action": "Bestelcode scannen → Accepteren",
+      "write": "accept_order → orders.status='making', visits, stamps",
+      "entity": "order",
+      "effects": [
+        "Klant: 'In de maak aan de toog'",
+        "+1 stempel en bezoek (max 1/dag)"
+      ],
+      "notify": "Inbox 'Bevestigd' (geen push als de app open is)",
+      "max_delay_s": 5,
+      "spec": "§5.4.1, §16.7.19",
+      "phase": "06b"
+    },
+    {
+      "id": "W31",
+      "by": "personeel",
+      "action": "Klaar",
+      "write": "order_ready → orders.status='ready'",
+      "entity": "order",
+      "effects": [
+        "Klant: 'Klaar! Haal het aan de toog'"
+      ],
+      "notify": "Push 'Je bestelling is klaar'",
+      "max_delay_s": 5,
+      "spec": "§5.4.1",
+      "phase": "06b"
+    },
+    {
+      "id": "W32",
+      "by": "personeel",
+      "action": "Weigeren / Niet gevonden",
+      "write": "refuse_order / not_found → orders, order_trust",
+      "entity": "order",
+      "effects": [
+        "Bestelling weg bij de klant",
+        "Niet gevonden telt als strike"
+      ],
+      "notify": "Push met de reden",
+      "max_delay_s": 5,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W33",
+      "by": "personeel",
+      "action": "Klantkaart scannen → Stempel geven / Inchecken",
+      "write": "give_stamp / staff_checkin → stamps, checkins",
+      "entity": "stamp",
+      "effects": [
+        "Stempelkaart en niveau bij de klant",
+        "Bij inchecken: W43-effecten"
+      ],
+      "notify": "Inbox '+1 stempel'; push alleen bij volle kaart of nieuw niveau",
+      "max_delay_s": 5,
+      "spec": "§16.7.19",
+      "phase": "03b"
+    },
+    {
+      "id": "W40",
+      "by": "klant",
+      "action": "Reserveren",
+      "write": "create_booking → bookings",
+      "entity": "booking",
+      "effects": [
+        "Uitbater: agenda, tegel 'Reservaties', 'Vandaag'"
+      ],
+      "notify": "Push aan de uitbater",
+      "max_delay_s": 10,
+      "spec": "§5",
+      "phase": "04"
+    },
+    {
+      "id": "W41",
+      "by": "klant",
+      "action": "Bestellen aan de toog (bestelcode)",
+      "write": "create_order(mode=counter) → orders.status='code'",
+      "entity": "order",
+      "effects": [
+        "Klant: QR + 4 cijfers",
+        "Uitbater: 'Wacht op scan' (geen push)"
+      ],
+      "notify": "geen",
+      "max_delay_s": 10,
+      "spec": "§5.4.1",
+      "phase": "06b"
+    },
+    {
+      "id": "W42",
+      "by": "klant",
+      "action": "Bestellen in de zaak",
+      "write": "create_order(mode=venue) → orders.status='making'",
+      "entity": "order",
+      "effects": [
+        "Uitbater: ticket 'Maken' met voornaam en 'Waar zit je?'",
+        "Geweigerd zonder actieve check-in"
+      ],
+      "notify": "Push/geluid op het toonbankscherm",
+      "max_delay_s": 5,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W43",
+      "by": "klant",
+      "action": "Inchecken (Primo-code → 'Ik ben binnen')",
+      "write": "check_in(code) → checkins, visits, memberships",
+      "entity": "checkin",
+      "effects": [
+        "Uitbater: 'Nu binnen' + aantal aanwezig bij het optreden",
+        "Wachtende vooraf-bestelling → 'Maken'",
+        "Zaak in Mijn zaken als ze er nog niet stond"
+      ],
+      "notify": "Inbox bij de uitbater (geen push)",
+      "max_delay_s": 10,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W44",
+      "by": "klant",
+      "action": "'Ik ben er nog'",
+      "write": "extend_checkin → checkins.expires_at",
+      "entity": "checkin",
+      "effects": [
+        "Uitbater: nieuwe resterende tijd",
+        "Geen tweede bezoek"
+      ],
+      "notify": "geen",
+      "max_delay_s": 10,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W45",
+      "by": "klant",
+      "action": "'Ik vertrek' / sessie verlopen",
+      "write": "check_out / job → checkins.ended_at",
+      "entity": "checkin",
+      "effects": [
+        "Uitbater: weg uit 'Nu binnen'",
+        "Bestellen in de zaak dicht"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W46",
+      "by": "klant",
+      "action": "'Ik kom' of X op een uitnodiging",
+      "write": "answer_invite → invite_answers",
+      "entity": "rsvp",
+      "effects": [
+        "Uitbater: 'x komen · y aanwezig · z nee' (nee alleen als aantal)",
+        "Pop-up van die act komt niet terug na X (ook niet op een ander toestel)"
+      ],
+      "notify": "geen",
+      "max_delay_s": 10,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W47",
+      "by": "klant",
+      "action": "Chatbericht",
+      "write": "send_message → messages",
+      "entity": "chat",
+      "effects": [
+        "Uitbater: chat-tegel en inbox"
+      ],
+      "notify": "Push aan de uitbater binnen chaturen",
+      "max_delay_s": 10,
+      "spec": "§16.2",
+      "phase": "08e"
+    },
+    {
+      "id": "W48",
+      "by": "klant",
+      "action": "Zaak toevoegen (Primo-code of uitnodiging)",
+      "write": "join_venue → memberships (joined_via, invite_id)",
+      "entity": "membership",
+      "effects": [
+        "Uitbater: ledenlijst; uitnodiging telt 'klant geworden'",
+        "Klant: zaak in Mijn zaken; welkomstcadeau in het portaal (1×)"
+      ],
+      "notify": "Inbox bij de uitbater",
+      "max_delay_s": 10,
+      "spec": "§16.7.20, §16.7.23",
+      "phase": "08p"
+    },
+    {
+      "id": "W49",
+      "by": "klant",
+      "action": "Zaak verwijderen",
+      "write": "leave_venue → memberships, stamps, notes",
+      "entity": "membership",
+      "effects": [
+        "Uitbater: klant weg uit de ledenlijst (zonder melding wie)"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§16.7.20",
+      "phase": "08p"
+    },
+    {
+      "id": "W50",
+      "by": "klant",
+      "action": "Herinnering delen met de zaak",
+      "write": "share_memento → mementos.shared_with_venue",
+      "entity": "memento",
+      "effects": [
+        "Uitbater: 'Foto's van klanten' (pas na zijn goedkeuring op de pagina)"
+      ],
+      "notify": "Inbox bij de uitbater",
+      "max_delay_s": 60,
+      "spec": "§16.7.20",
+      "phase": "08p"
+    },
+    {
+      "id": "W60",
+      "by": "systeem",
+      "action": "Einde check-in-venster",
+      "write": "job every 1 min → checkins",
+      "entity": "checkin",
+      "effects": [
+        "Klant: prompt 'Ben je er nog?' in de app",
+        "Na 15 min zonder antwoord: W45"
+      ],
+      "notify": "Trillende push met 'Ik ben er nog' (Android) / gewone push (iOS)",
+      "max_delay_s": 60,
+      "spec": "§16.7.18, §16.4.1",
+      "phase": "08o"
+    },
+    {
+      "id": "W61",
+      "by": "systeem",
+      "action": "Vooraf-bestelling 'op tijd'",
+      "write": "job → orders.status='making' op afhaaluur − bereidingstijd",
+      "entity": "order",
+      "effects": [
+        "Uitbater: ticket verschijnt bij 'Maken'"
+      ],
+      "notify": "geluid op het toonbankscherm",
+      "max_delay_s": 60,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W62",
+      "by": "systeem",
+      "action": "No-show en strikes",
+      "write": "job → order_trust",
+      "entity": "order",
+      "effects": [
+        "Klant: na 2 strikes in 90 dagen vooraf bestellen uit, met uitleg"
+      ],
+      "notify": "Inbox bij de klant",
+      "max_delay_s": 300,
+      "spec": "§16.7.18",
+      "phase": "08o"
+    },
+    {
+      "id": "W63",
+      "by": "systeem",
+      "action": "Ongelezen-teller",
+      "write": "unread_count()",
+      "entity": "notification",
+      "effects": [
+        "Belletje-teller en icoon-badge = aantal ongelezen"
+      ],
+      "notify": "—",
+      "max_delay_s": 10,
+      "spec": "§16.4.1",
+      "phase": "08k"
+    }
+  ]
+}

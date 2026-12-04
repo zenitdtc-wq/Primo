@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Ontdek Primo in 9 kaarten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.p-card:focus-visible{outline:3px solid #1B1A17;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){.p-inner{transition:none !important}}
+</style>
+</helmet>
+<section id="ontdek" style="background: #F6F1E7; color: #1B1A17; font-family: Inter, system-ui, sans-serif">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 34em">
+<p style="margin: 0; font-weight: 600; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B5A45">Ontdek Primo</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.02em">Negen vragen, negen kaarten.</h2>
+<p style="margin: 0; font-size: 17px; color: #3A3833">{{intro}}</p>
+<div style="display: inline-flex; gap: 4px; background: #E8DFCF; border-radius: 999px; padding: 4px; align-self: flex-start; margin-top: 6px">
+<button type="button" onClick="{{toZaak}}" aria-pressed="{{isZaak}}" style="{{zaakStyle}}">Ik heb een zaak</button>
+<button type="button" onClick="{{toStarter}}" aria-pressed="{{isStarter}}" style="{{starterStyle}}">Ik heb een droom</button>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="font-weight: 600; font-size: 15px">{{seenLabel}}</span>
+<button type="button" onClick="{{flipAll}}" style="font: inherit; font-weight: 600; font-size: 15px; background: #1B1A17; color: #F6F1E7; border: 0; border-radius: 999px; padding: 0 20px; min-height: 44px; cursor: pointer">{{allLabel}}</button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="9">
+<button type="button" class="p-card" onClick="{{c.flip}}" aria-pressed="{{c.open}}" style="font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; perspective: 1200px; height: 280px; border-radius: 18px">
+<div class="p-inner" style="{{c.innerStyle}}">
+<div style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #FFFFFF; border-radius: 18px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 0 #E1D6C3">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: {{accent}}">{{c.num}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 23px; line-height: 1.15">{{c.q}}</span>
+<span style="margin-top: auto; font-size: 13px; color: #6B5A45">Tik om om te draaien</span>
+</div>
+<div style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); background: #1B1A17; color: #F6F1E7; border-radius: 18px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; color: {{accent}}">{{c.title}}</span>
+<span style="font-size: 14px; line-height: 1.5">{{c.a}}</span>
+<span style="margin-top: auto; font-size: 13px; color: #D9CDB8">{{c.ex}}</span>
+</div>
+</div>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C2551F","options":["#C2551F","#A8780E","#2F7D67","#3D63C4"]},"$preview":{"width":1200,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'zaak', open: {}, seen: {} }; }
+  renderVals() {
+    const decks = {
+      zaak: [
+        ['Hoe volg ik een trend zonder risico?', 'Primeurs', 'Zet het nieuwe product eerst online. Je klanten vragen aan, jij ziet de teller, en pas dan koop je in of bak je.', 'Bv. de croissant met ijs, alleen gebakken als er aanvragen zijn.'],
+        ['Hoe wordt een klant mijn stamgast?', 'Eén scan', 'Hij scant de QR-code aan je toog. Meteen heeft hij je stamgastkaart, zonder app te downloaden.', 'Stempels, niveaus en een verjaardagstraktatie.'],
+        ['Hoe bereik ik mijn klanten zonder advertenties?', 'Rechtstreeks', 'Berichten gaan rechtstreeks naar je stamgasten, zonder algoritme dat beslist wie ze ziet.', 'Gericht: alleen wie kerstbrood aanvroeg.'],
+        ['Hoe vul ik een lege plek op het laatste moment?', 'Last-minute', 'Een annulering wordt meteen een bericht naar je stamgasten. Wie eerst tikt, heeft het plekje.', 'Bv. "Vandaag om 14u nog vrij".'],
+        ['Hoe gaat bestellen sneller op een drukke dag?', 'Bestelcode', 'Je klant toont één QR-code aan de toog. Jij scant en ziet de hele bestelling. Of hij bestelt vooraf met een afhaaluur.', 'Geen commissie op bestellingen.'],
+        ['Moeten mijn klanten een app downloaden?', 'Nee', 'Primo opent in de browser via een link of QR-code. Wie wil, zet jouw zaak op het beginscherm van zijn gsm.', 'Werkt op Android en iPhone.'],
+        ['Hoe ziet mijn app eruit?', 'Jouw Look', 'Kies een van negen Looks, met je eigen logo en kleur. Vanaf dag één ziet je app er afgewerkt uit.', 'Van Bistro tot Werkplaats.'],
+        ['Van wie zijn de klantgegevens?', 'Van jou', 'Primo verkoopt niets door. Je klanten zien zelf wat jij van hen ziet en kiezen wat ze ontvangen.', 'Geen advertentiepixels, geen tracking.'],
+        ['Wat kost het?', 'Eerlijk', 'Basis €25, Pro €49 per maand excl. btw. Starters gratis tot ze actief zijn. Geen commissie, maandelijks opzegbaar.', 'Eerste 10 zaken: 2 maanden gratis, daarna €29.']
+      ],
+      starter: [
+        ['Kan ik al beginnen zonder ondernemingsnummer?', 'Ja, als profiel', 'Toon wat je doet, met richtprijzen en foto\'s. Betaalde afspraken komen pas als je ingeschreven bent: Primo controleert je ondernemingsnummer.', 'Zo bouw je op zonder iets fout te doen.'],
+        ['Hoe heb ik klanten op mijn eerste dag?', 'Wachtlijst', 'Mensen tikken "Laat me weten als je start" bij elke dienst. De dag dat je start, krijgen ze allemaal tegelijk bericht.', 'Je ziet per dienst hoeveel mensen wachten en uit welke buurt.'],
+        ['Waar oefen ik mijn vak?', 'Oefenkansen', 'Via je school of opleiding: modellen voor een nagelstyliste, een proefshoot voor een fotograaf, een proefles voor een bijlesgever. Mensen schrijven zich in zoals voor een afspraak.', 'Altijd via een erkende school of opleiding.'],
+        ['Hoe toon ik wat ik kan?', 'Je droompagina', 'Tot 12 foto\'s van je werk, voor en na, een link naar je eigen video en een automatische diashow. Plus je verhaal in vijf stappen, met voorbeeldzinnen voor jouw vak.', 'Voor bloemisten, bakkers, fotografen en 100+ andere vakken.'],
+        ['Ik ben nog student. Kan dat?', 'Student-zelfstandige', 'Primo telt je omzet bij, ook van werk buiten de app, zodat je ziet waar je staat. In 2026 betaal je geen sociale bijdragen onder €8.687,40 netto belastbaar inkomen.', 'Indicatief. Check het met je sociaal verzekeringsfonds.'],
+        ['Ik heb nog geen eigen plek.', 'Werkplek huren of aan huis', 'Huur via Primo een stoel, kabine, keukenuren of een atelierbank bij een gevestigde zaak. Of werk bij mensen thuis, in je eigen werkgebied.', 'Altijd met een schriftelijke afspraak.'],
+        ['Wie helpt me op weg?', 'Meekijkaccount', 'Nodig je leerkracht, coach of VDAB-begeleider uit. Die ziet je vooruitgang, nooit de gegevens van je klanten. Jij kunt het altijd stopzetten.', 'Plus een startlijst: KBO, sociaal verzekeringsfonds, boekhouding.'],
+        ['Wat kost het mij?', 'Gratis om te starten', 'Gratis zolang je een idee hebt of oefent. Zodra je actief bent: €9 per maand excl. btw.', 'Geen commissie op je afspraken.'],
+        ['En als ik groei?', 'Je groeit mee', 'Je stamgasten, wachtlijst en reviews blijven. Je schakelt over naar Basis of Pro zonder opnieuw te beginnen.', 'Van eerste klant tot eigen zaak.']
+      ]
+    };
+    const mode = this.state.mode, data = decks[mode];
+    const open = this.state.open[mode] || {}, seen = this.state.seen[mode] || {};
+    const setMode = (m) => () => this.setState({ mode: m });
+    const setDeck = (o, sn) => this.setState({ open: { ...this.state.open, [mode]: o }, seen: { ...this.state.seen, [mode]: sn } });
+    const cards = data.map((d, i) => ({
+      num: String(i + 1).padStart(2, '0'), q: d[0], title: d[1], a: d[2], ex: d[3],
+      open: !!open[i],
+      innerStyle: 'position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(.2,.8,.3,1); transform: ' + (open[i] ? 'rotateY(180deg)' : 'none'),
+      flip: () => setDeck({ ...open, [i]: !open[i] }, { ...seen, [i]: true })
+    }));
+    const n = Object.keys(seen).length;
+    const allOpen = data.every((_, i) => open[i]);
+    const pill = (on) => 'font: inherit; font-weight: 600; font-size: 15px; border: 0; border-radius: 999px; padding: 0 18px; min-height: 44px; cursor: pointer; ' + (on ? 'background: #1B1A17; color: #F6F1E7' : 'background: transparent; color: #1B1A17');
+    return {
+      accent: this.props.accent ?? '#C2551F',
+      cards,
+      isZaak: mode === 'zaak', isStarter: mode === 'starter',
+      zaakStyle: pill(mode === 'zaak'), starterStyle: pill(mode === 'starter'),
+      toZaak: setMode('zaak'), toStarter: setMode('starter'),
+      intro: mode === 'zaak' ? 'Draai een kaart om en zie hoe Primo werkt voor jouw zaak.' : 'Een droom in elk vak, van nagelkunst tot bloemen. Zie hoe Primo je helpt hem te laten zien.',
+      seenLabel: n + ' van 9 ontdekt',
+      allLabel: allOpen ? 'Alles terugdraaien' : 'Alles omdraaien',
+      flipAll: () => {
+        const o = {}, sn = {};
+        data.forEach((_, i) => { o[i] = !allOpen; sn[i] = true; });
+        setDeck(o, allOpen ? seen : sn);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

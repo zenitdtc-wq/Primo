@@ -1,0 +1,168 @@
+{
+  "_note": "Examples and prompts for the Droompagina pitch helper (§7.10). Prices are indicative examples only.",
+  "by_business_type": {
+    "horeca": {
+      "droomzin": [
+        "Ik wil een koffiebar openen waar je je buren leert kennen.",
+        "Ik wil met mijn foodtruck de beste wafels van de Kempen bakken."
+      ],
+      "overmij": [
+        "Ik werk al vijf jaar in de horeca en volg nu een opleiding.",
+        "Koken is mijn hobby sinds mijn tiende."
+      ],
+      "waarom": [
+        "In mijn buurt is er geen plek om rustig te ontbijten.",
+        "Ik wil gerechten van mijn grootmoeder doorgeven."
+      ],
+      "aanbod": [
+        "Ontbijtplank vanaf €12 (richtprijs)",
+        "Wafel met seizoensfruit vanaf €5 (richtprijs)"
+      ],
+      "prompts": [
+        "Wat proeven mensen bij jou dat ze nergens anders vinden?",
+        "Welke sfeer wil je dat mensen voelen als ze binnenkomen?"
+      ]
+    },
+    "afspraak": {
+      "droomzin": [
+        "Ik wil nagelkunst maken waar mensen blij van worden.",
+        "Ik wil als fotograaf de mooiste dag van koppels vastleggen."
+      ],
+      "overmij": [
+        "Ik zit in mijn laatste jaar schoonheidszorg.",
+        "Ik fotografeer al drie jaar voor vrienden en familie."
+      ],
+      "waarom": [
+        "Ik wil dat iedereen zich even verwend voelt.",
+        "Ik zie schoonheid in kleine momenten."
+      ],
+      "aanbod": [
+        "Gellak vanaf €30 (richtprijs)",
+        "Fotoshoot van 1 uur vanaf €120 (richtprijs)"
+      ],
+      "prompts": [
+        "Welk werk ben je het trotst op, en waarom?",
+        "Wat doe jij anders dan de rest?"
+      ]
+    },
+    "capaciteit": {
+      "droomzin": [
+        "Ik wil yogalessen geven voor drukke ouders.",
+        "Ik wil workshops keramiek geven in een oude garage."
+      ],
+      "overmij": [
+        "Ik ben gecertificeerd yogadocent.",
+        "Ik maak al jaren keramiek voor mezelf."
+      ],
+      "waarom": [
+        "Iedereen verdient een uur rust per week.",
+        "Met je handen werken maakt je hoofd leeg."
+      ],
+      "aanbod": [
+        "Groepsles van 1 uur vanaf €12 (richtprijs)",
+        "Workshop van 3 uur vanaf €45 (richtprijs)"
+      ],
+      "prompts": [
+        "Hoe voelt iemand zich na jouw les of workshop?",
+        "Voor wie is jouw aanbod perfect?"
+      ]
+    },
+    "winkel": {
+      "droomzin": [
+        "Ik wil de eerste zero-waste bloemist van Turnhout worden.",
+        "Ik wil taarten bakken die je nooit vergeet."
+      ],
+      "overmij": [
+        "Ik volg een opleiding bloemsierkunst.",
+        "Ik bak elk weekend voor familiefeesten."
+      ],
+      "waarom": [
+        "Bloemen zonder plastic kunnen even mooi zijn.",
+        "Een taart is het middelpunt van elk feest."
+      ],
+      "aanbod": [
+        "Seizoensboeket vanaf €25 (richtprijs)",
+        "Verjaardagstaart voor 8 personen vanaf €35 (richtprijs)"
+      ],
+      "prompts": [
+        "Welk product maak jij dat mensen terug laat komen?",
+        "Waar haal je je ingrediënten of materialen?"
+      ]
+    },
+    "aan_huis": {
+      "droomzin": [
+        "Ik wil tuinen in de buurt weer laten bloeien.",
+        "Ik wil oudere mensen thuis een pedicure geven."
+      ],
+      "overmij": [
+        "Ik werk al jaren graag buiten.",
+        "Ik ben verzorgende en volg een opleiding pedicure."
+      ],
+      "waarom": [
+        "Niet iedereen heeft tijd of kracht voor zijn tuin.",
+        "Wie niet meer goed te been is, verdient ook verzorging."
+      ],
+      "aanbod": [
+        "Tuinonderhoud per uur vanaf €35 (richtprijs)",
+        "Pedicure aan huis vanaf €35 (richtprijs)"
+      ],
+      "prompts": [
+        "In welke gemeenten wil je werken?",
+        "Wat laat je achter na je bezoek?"
+      ]
+    },
+    "aanvraag": {
+      "droomzin": [
+        "Ik wil maatmeubelen maken uit gerecupereerd hout.",
+        "Ik wil kleine klussen oplossen zodat mensen niet maanden moeten wachten."
+      ],
+      "overmij": [
+        "Ik ben schrijnwerker in opleiding.",
+        "Ik klus al jaren voor buren en vrienden."
+      ],
+      "waarom": [
+        "Mooi hout verdient een tweede leven.",
+        "Een lekkende kraan mag geen maanden duren."
+      ],
+      "aanbod": [
+        "Op maat, prijs na offerte",
+        "Klusuur vanaf €40 (richtprijs)"
+      ],
+      "prompts": [
+        "Toon een voor- en na-foto van je beste werk.",
+        "Hoe snel kun je bij mensen zijn?"
+      ]
+    }
+  },
+  "gentle": {
+    "fillIn": [
+      "Ik maak ___ voor mensen die ___.",
+      "Ik word blij als een klant ___.",
+      "Ik leerde dit van ___.",
+      "Mijn eerste ___ maakte ik voor ___.",
+      "Ik wil dat mensen zich ___ voelen als ze bij mij komen."
+    ],
+    "photoQuestions": [
+      "Waar ben je trots op in deze foto?",
+      "Voor wie maakte je dit?",
+      "Hoe lang werkte je hieraan?"
+    ],
+    "strengthWords": [
+      "geduldig",
+      "precies",
+      "creatief",
+      "eerlijk",
+      "snel",
+      "rustig",
+      "vriendelijk",
+      "met oog voor detail",
+      "betrouwbaar",
+      "leergierig",
+      "grappig",
+      "zorgzaam",
+      "netjes",
+      "origineel",
+      "stipt"
+    ]
+  }
+}

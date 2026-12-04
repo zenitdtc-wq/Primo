@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "note": "Original questions written for Primo; inspired by research that follow-up questions and gradual self-disclosure make conversations better. Never copy published question lists.",
+  "rounds": [
+    {
+      "id": "opwarmen",
+      "title": {
+        "nl": "Opwarmen",
+        "en": "Warm-up"
+      },
+      "cards": [
+        {
+          "nl": "Welk gerecht zou je bestellen als niemand je kon zien eten?",
+          "en": "Which dish would you order if nobody could see you eat?"
+        },
+        {
+          "nl": "Wat is het kleinste ding dat je dag gisteren beter maakte?",
+          "en": "What's the smallest thing that made your day better yesterday?"
+        },
+        {
+          "nl": "Welke winkel in deze stad zou je blind terugvinden?",
+          "en": "Which shop in this town could you find blindfolded?"
+        },
+        {
+          "nl": "Als dit café een liedje was, welk liedje dan?",
+          "en": "If this café were a song, which song would it be?"
+        },
+        {
+          "nl": "Wat kan je verrassend goed dat niemand van je verwacht?",
+          "en": "What are you surprisingly good at that nobody expects?"
+        },
+        {
+          "nl": "Welk geluid maakt je meteen blij?",
+          "en": "Which sound makes you happy straight away?"
+        },
+        {
+          "nl": "Wat ligt er op je nachtkastje, eerlijk?",
+          "en": "What's on your bedside table, honestly?"
+        },
+        {
+          "nl": "Welk woord gebruik je te vaak?",
+          "en": "Which word do you use too often?"
+        },
+        {
+          "nl": "Op welke leeftijd zou je een week willen terugkeren, gewoon voor de lol?",
+          "en": "Which age would you go back to for one week, just for fun?"
+        },
+        {
+          "nl": "Wat is je favoriete manier om een regenachtige zondag te verspillen?",
+          "en": "What's your favourite way to waste a rainy Sunday?"
+        },
+        {
+          "nl": "Welk huisdier zou jij zijn, en waarom niet een kat?",
+          "en": "Which pet would you be, and why not a cat?"
+        },
+        {
+          "nl": "Wat is het raarste dat je ooit in een café hebt gezien?",
+          "en": "What's the strangest thing you've ever seen in a café?"
+        }
+      ]
+    },
+    {
+      "id": "verhalen",
+      "title": {
+        "nl": "Verhalen",
+        "en": "Stories"
+      },
+      "cards": [
+        {
+          "nl": "Vertel over een keer dat je verdwaald was, letterlijk of figuurlijk.",
+          "en": "Tell me about a time you were lost, literally or not."
+        },
+        {
+          "nl": "Wat was je eerste baantje, en wat heb je daar echt geleerd?",
+          "en": "What was your first job, and what did it really teach you?"
+        },
+        {
+          "nl": "Welke leraar of trainer zie je nog soms voor je?",
+          "en": "Which teacher or coach do you still picture sometimes?"
+        },
+        {
+          "nl": "Wat is het beste dat je ooit gegeten hebt, en met wie was je toen?",
+          "en": "What's the best thing you ever ate, and who were you with?"
+        },
+        {
+          "nl": "Welke regel thuis vond je vroeger stom en volg je nu stiekem toch?",
+          "en": "Which house rule did you find silly as a kid but secretly follow now?"
+        },
+        {
+          "nl": "Wanneer heb je het laatst zo gelachen dat je moest gaan zitten?",
+          "en": "When did you last laugh so hard you had to sit down?"
+        },
+        {
+          "nl": "Welk plan is ooit compleet mislukt maar werd toch een goed verhaal?",
+          "en": "Which plan failed completely but became a great story anyway?"
+        },
+        {
+          "nl": "Wat heb je ooit gewonnen, hoe klein ook?",
+          "en": "What have you ever won, however small?"
+        },
+        {
+          "nl": "Welk voorwerp heb je al het langst?",
+          "en": "Which object have you owned the longest?"
+        },
+        {
+          "nl": "Wat deed je op je achttiende verjaardag?",
+          "en": "What did you do on your eighteenth birthday?"
+        },
+        {
+          "nl": "Welke reis veranderde iets aan jou, al was het maar een dagtrip?",
+          "en": "Which trip changed something in you, even a day trip?"
+        },
+        {
+          "nl": "Wie in je familie lijkt het meest op jou, en vind je dat leuk?",
+          "en": "Who in your family is most like you, and do you like that?"
+        }
+      ]
+    },
+    {
+      "id": "dieper",
+      "title": {
+        "nl": "Dieper",
+        "en": "Deeper"
+      },
+      "cards": [
+        {
+          "nl": "Waarvoor wil je dat mensen je bellen om drie uur 's nachts?",
+          "en": "What would you want people to call you for at three in the morning?"
+        },
+        {
+          "nl": "Wat heb je dit jaar losgelaten?",
+          "en": "What have you let go of this year?"
+        },
+        {
+          "nl": "Waar ben je stiekem trots op maar zeg je zelden?",
+          "en": "What are you secretly proud of but rarely say?"
+        },
+        {
+          "nl": "Welke vraag hoop je dat ik vanavond niet stel?",
+          "en": "Which question do you hope I won't ask tonight?"
+        },
+        {
+          "nl": "Wanneer voel je je het meest jezelf?",
+          "en": "When do you feel most like yourself?"
+        },
+        {
+          "nl": "Welke raad gaf je jezelf vroeger die je nu zou terugnemen?",
+          "en": "Which advice did you give yourself that you'd now take back?"
+        },
+        {
+          "nl": "Wat maakt je ongeduldig, en wat zegt dat over jou?",
+          "en": "What makes you impatient, and what does that say about you?"
+        },
+        {
+          "nl": "Wie heeft jou ooit geholpen zonder dat die persoon het weet?",
+          "en": "Who once helped you without knowing it?"
+        },
+        {
+          "nl": "Wat is iets dat je wil leren voor je veertig bent, of vijftig, of zeventig?",
+          "en": "What's something you want to learn before forty, or fifty, or seventy?"
+        },
+        {
+          "nl": "Hoe ziet een gewone dinsdag eruit waar je echt gelukkig van wordt?",
+          "en": "What does an ordinary Tuesday look like that makes you truly happy?"
+        },
+        {
+          "nl": "Welke kleine gewoonte van een ander raakt je meer dan grote gebaren?",
+          "en": "Which small habit in someone touches you more than big gestures?"
+        },
+        {
+          "nl": "Wat zou je doen als je zeker wist dat het niet kon mislukken, maar niemand het zou zien?",
+          "en": "What would you do if you knew it couldn't fail, but nobody would ever see it?"
+        }
+      ]
+    },
+    {
+      "id": "samen",
+      "title": {
+        "nl": "Samen",
+        "en": "Together"
+      },
+      "cards": [
+        {
+          "nl": "Wat heb je vanavond over mij gemerkt dat je niet verwachtte?",
+          "en": "What did you notice about me tonight that you didn't expect?"
+        },
+        {
+          "nl": "Welk plekje in deze stad wil je mij nog laten zien?",
+          "en": "Which spot in this town do you still want to show me?"
+        },
+        {
+          "nl": "Als we samen een café openden, hoe zou het heten?",
+          "en": "If we opened a café together, what would it be called?"
+        },
+        {
+          "nl": "Wat zou een perfecte volgende afspraak zijn, in drie woorden?",
+          "en": "What would a perfect next date be, in three words?"
+        },
+        {
+          "nl": "Welk liedje moet er op onze playlist van vanavond?",
+          "en": "Which song belongs on tonight's playlist?"
+        },
+        {
+          "nl": "Waar hebben we vanavond het meest om gelachen?",
+          "en": "What did we laugh about most tonight?"
+        },
+        {
+          "nl": "Welk klein ritueel zou je met iemand willen hebben?",
+          "en": "Which small ritual would you like to share with someone?"
+        },
+        {
+          "nl": "Wat is iets dat je makkelijk deelt, en iets dat tijd nodig heeft?",
+          "en": "What's something you share easily, and something that needs time?"
+        },
+        {
+          "nl": "Wat wil je dat ik over jou weet, voor ik naar huis ga?",
+          "en": "What do you want me to know about you before I go home?"
+        },
+        {
+          "nl": "Welk avontuur van één dag zouden we kunnen doen, hier in de buurt?",
+          "en": "Which one-day adventure could we do around here?"
+        },
+        {
+          "nl": "Wat vond je vanavond het fijnste moment?",
+          "en": "What was your favourite moment tonight?"
+        },
+        {
+          "nl": "Wat is één ding dat je nog wil vragen, maar je durft het pas als ik eerst iets vertel?",
+          "en": "What's one thing you still want to ask, but only after I share something first?"
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "nl": "Beschrijf elkaar in drie woorden. Daarna mag je één woord terugnemen.",
+      "en": "Describe each other in three words. Then you may take one back."
+    },
+    {
+      "nl": "Raad wat de ander als volgende bestelt. Fout geraden? Jij haalt het aan de toog.",
+      "en": "Guess what the other will order next. Wrong? You fetch it at the counter."
+    },
+    {
+      "nl": "Vertel elk een waar en een verzonnen verhaal over je kindertijd. Raad welk echt is.",
+      "en": "Each tell one true and one made-up childhood story. Guess which is real."
+    },
+    {
+      "nl": "Maak samen in 60 seconden een tekening van dit café op één bierviltje.",
+      "en": "Together, draw this café on one beer mat in 60 seconds."
+    },
+    {
+      "nl": "Kies voor de ander een liedje voor de rit naar huis.",
+      "en": "Pick a song for the other's ride home."
+    },
+    {
+      "nl": "Ruil een geheim talent: leer de ander iets in twee minuten.",
+      "en": "Swap a hidden talent: teach each other something in two minutes."
+    }
+  ]
+}

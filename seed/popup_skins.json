@@ -1,0 +1,2664 @@
+[
+  {
+    "key": "cafe-toog",
+    "category_slug": "cafe",
+    "category_nl": "Café",
+    "style": "Speels",
+    "palette": {
+      "panel": "#7a3b1e",
+      "accent": "#ffcb21"
+    },
+    "texture": "bierschuim-druppels",
+    "motifs": [
+      "bierschuim",
+      "darts",
+      "muzieknoten"
+    ],
+    "sticker": "bierviltje",
+    "burst": "sterren",
+    "sound_set": "fizz",
+    "title_example_nl": "Vanavond live!"
+  },
+  {
+    "key": "cocktail-neon",
+    "category_slug": "bar-cocktailbar",
+    "category_nl": "Bar / cocktailbar",
+    "style": "Speels",
+    "palette": {
+      "panel": "#241a3d",
+      "accent": "#ff4fa3"
+    },
+    "texture": "neonlijnen",
+    "motifs": [
+      "cocktailglazen",
+      "citroenschijfjes",
+      "sterren"
+    ],
+    "sticker": "bierdop",
+    "burst": "sterren",
+    "sound_set": "fizz",
+    "title_example_nl": "Happy hour!"
+  },
+  {
+    "key": "tafelkleed",
+    "category_slug": "restaurant",
+    "category_nl": "Restaurant",
+    "style": "Speels",
+    "palette": {
+      "panel": "#9c2b2b",
+      "accent": "#f5e6c8"
+    },
+    "texture": "ruitjes-tafelkleed",
+    "motifs": [
+      "vorken",
+      "borden",
+      "kruidenblaadjes"
+    ],
+    "sticker": "menukaartje",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "Tafel vrij!"
+  },
+  {
+    "key": "brasserie-krijtbord",
+    "category_slug": "brasserie",
+    "category_nl": "Brasserie",
+    "style": "Speels",
+    "palette": {
+      "panel": "#2c3b33",
+      "accent": "#f2d16b"
+    },
+    "texture": "krijtbord",
+    "motifs": [
+      "koffiekopjes",
+      "vorken",
+      "mosselen"
+    ],
+    "sticker": "krijtbordje",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "Dagschotel!"
+  },
+  {
+    "key": "pizza-oven",
+    "category_slug": "pizzeria",
+    "category_nl": "Pizzeria",
+    "style": "Speels",
+    "palette": {
+      "panel": "#c2361f",
+      "accent": "#ffd36b"
+    },
+    "texture": "ovenvlammen-tegels",
+    "motifs": [
+      "pizzapunten",
+      "basilicum",
+      "tomaatjes"
+    ],
+    "sticker": "pizzapunt",
+    "burst": "vlammetjes",
+    "sound_set": "sizzle",
+    "title_example_nl": "Vers uit de oven!"
+  },
+  {
+    "key": "frituur-neon",
+    "category_slug": "snackbar-frituur",
+    "category_nl": "Snackbar / frituur",
+    "style": "Speels",
+    "palette": {
+      "panel": "#1b1f3a",
+      "accent": "#ffd23f"
+    },
+    "texture": "neonlijnen",
+    "motifs": [
+      "frietjes",
+      "sauspotjes",
+      "bliksems"
+    ],
+    "sticker": "frietzak",
+    "burst": "bliksems",
+    "sound_set": "sizzle",
+    "title_example_nl": "Frietjes klaar!"
+  },
+  {
+    "key": "broodjes-papier",
+    "category_slug": "broodjeszaak",
+    "category_nl": "Broodjeszaak",
+    "style": "Speels",
+    "palette": {
+      "panel": "#d98b2b",
+      "accent": "#2f6b3a"
+    },
+    "texture": "kraftpapier",
+    "motifs": [
+      "stokbroodjes",
+      "tomaatjes",
+      "slablaadjes"
+    ],
+    "sticker": "broodzakje",
+    "burst": "blaadjes",
+    "sound_set": "bel",
+    "title_example_nl": "Lunch klaar!"
+  },
+  {
+    "key": "tearoom-pastel",
+    "category_slug": "tearoom",
+    "category_nl": "Tearoom",
+    "style": "Speels",
+    "palette": {
+      "panel": "#e7a6b5",
+      "accent": "#7a3b55"
+    },
+    "texture": "polkadots",
+    "motifs": [
+      "theepotjes",
+      "taartpunten",
+      "suikerklontjes"
+    ],
+    "sticker": "theekopje",
+    "burst": "hartjes",
+    "sound_set": "chime",
+    "title_example_nl": "Taart van de dag!"
+  },
+  {
+    "key": "ijs-pastel",
+    "category_slug": "ijssalon",
+    "category_nl": "IJssalon",
+    "style": "Speels",
+    "palette": {
+      "panel": "#6fc6e0",
+      "accent": "#ff7eb6"
+    },
+    "texture": "druipranden-hagelslag",
+    "motifs": [
+      "ijshoorntjes",
+      "hagelslag",
+      "wafeltjes"
+    ],
+    "sticker": "ijshoorntje",
+    "burst": "hagelslag",
+    "sound_set": "pop",
+    "title_example_nl": "IJsweer!"
+  },
+  {
+    "key": "foodtruck-straat",
+    "category_slug": "foodtruck",
+    "category_nl": "Foodtruck",
+    "style": "Speels",
+    "palette": {
+      "panel": "#2b6fb3",
+      "accent": "#ffcb21"
+    },
+    "texture": "markiesstrepen",
+    "motifs": [
+      "wieltjes",
+      "vlaggetjes",
+      "frietjes"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "We staan er!"
+  },
+  {
+    "key": "traiteur-linnen",
+    "category_slug": "traiteur",
+    "category_nl": "Traiteur",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#5d4a7a",
+      "accent": "#e9d8a6"
+    },
+    "texture": "linnenstructuur",
+    "motifs": [
+      "schaaltjes",
+      "kruidenblaadjes",
+      "sterretjes"
+    ],
+    "sticker": "lintje",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Feestmenu!"
+  },
+  {
+    "key": "bakker-bloem",
+    "category_slug": "bakker",
+    "category_nl": "Bakker",
+    "style": "Speels",
+    "palette": {
+      "panel": "#c8823a",
+      "accent": "#fff4dc"
+    },
+    "texture": "bloemstof",
+    "motifs": [
+      "croissants",
+      "korenaren",
+      "broodjes"
+    ],
+    "sticker": "broodzakje",
+    "burst": "korenaren",
+    "sound_set": "bel",
+    "title_example_nl": "Vers uit de oven!"
+  },
+  {
+    "key": "patisserie-roze",
+    "category_slug": "patisserie-taartenmaker",
+    "category_nl": "Patisserie / taartenmaker",
+    "style": "Speels",
+    "palette": {
+      "panel": "#e58aa8",
+      "accent": "#fff1d6"
+    },
+    "texture": "spuitzak-toefjes",
+    "motifs": [
+      "taartpunten",
+      "kersen",
+      "spuitzakdotjes"
+    ],
+    "sticker": "taartdoos-lintje",
+    "burst": "hartjes",
+    "sound_set": "chime",
+    "title_example_nl": "Nieuwe taart!"
+  },
+  {
+    "key": "slager-tegels",
+    "category_slug": "slager",
+    "category_nl": "Slager",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#a3262a",
+      "accent": "#ffffff"
+    },
+    "texture": "witte-tegels-voegen",
+    "motifs": [
+      "worstjes",
+      "kruidenblaadjes",
+      "mesjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "Weekaanbieding!"
+  },
+  {
+    "key": "vis-golven",
+    "category_slug": "viswinkel",
+    "category_nl": "Viswinkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1d5f8a",
+      "accent": "#ffd36b"
+    },
+    "texture": "golven-ijsschilfers",
+    "motifs": [
+      "visjes",
+      "golfjes",
+      "citroenschijfjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "druppels",
+    "sound_set": "bel",
+    "title_example_nl": "Vers binnen!"
+  },
+  {
+    "key": "kaas-gaatjes",
+    "category_slug": "kaaswinkel",
+    "category_nl": "Kaaswinkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#e8b730",
+      "accent": "#5a3a12"
+    },
+    "texture": "kaasgaatjes",
+    "motifs": [
+      "kaaspunten",
+      "gaatjes",
+      "muisjes"
+    ],
+    "sticker": "kaaspunt",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "Nieuwe kaas!"
+  },
+  {
+    "key": "markt-kistjes",
+    "category_slug": "groente-en-fruit",
+    "category_nl": "Groente en fruit",
+    "style": "Speels",
+    "palette": {
+      "panel": "#3f8f3a",
+      "accent": "#ff6b3d"
+    },
+    "texture": "houten-kistjes",
+    "motifs": [
+      "appeltjes",
+      "wortels",
+      "blaadjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "blaadjes",
+    "sound_set": "bel",
+    "title_example_nl": "Vers van het veld!"
+  },
+  {
+    "key": "exotisch-kruiden",
+    "category_slug": "exotische-winkel",
+    "category_nl": "Exotische winkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#b5482a",
+      "accent": "#ffc13b"
+    },
+    "texture": "kruidenpatroon",
+    "motifs": [
+      "pepers",
+      "kruidenzakjes",
+      "zonnetjes"
+    ],
+    "sticker": "kruidenzakje",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "Nieuw binnen!"
+  },
+  {
+    "key": "deli-etiket",
+    "category_slug": "delicatessen",
+    "category_nl": "Delicatessen",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2e4a3a",
+      "accent": "#e8c66a"
+    },
+    "texture": "etiketranden",
+    "motifs": [
+      "olijven",
+      "potjes",
+      "blaadjes"
+    ],
+    "sticker": "etiket",
+    "burst": "fonkeltjes",
+    "sound_set": "bel",
+    "title_example_nl": "Proeverij!"
+  },
+  {
+    "key": "chocolade-glans",
+    "category_slug": "chocolatier",
+    "category_nl": "Chocolatier",
+    "style": "Speels",
+    "palette": {
+      "panel": "#4a2a1a",
+      "accent": "#e8b8c8"
+    },
+    "texture": "chocoladeblokjes",
+    "motifs": [
+      "pralines",
+      "cacaobonen",
+      "hartjes"
+    ],
+    "sticker": "pralinedoosje",
+    "burst": "hartjes",
+    "sound_set": "chime",
+    "title_example_nl": "Nieuwe praline!"
+  },
+  {
+    "key": "bio-kraft",
+    "category_slug": "bio-zero-waste-winkel",
+    "category_nl": "Bio / zero-waste winkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#6b8f3a",
+      "accent": "#f2e6c8"
+    },
+    "texture": "kraftpapier-blaadjes",
+    "motifs": [
+      "blaadjes",
+      "glazen potjes",
+      "druppels"
+    ],
+    "sticker": "gerecycled-label",
+    "burst": "blaadjes",
+    "sound_set": "bel",
+    "title_example_nl": "Nieuw in de bulk!"
+  },
+  {
+    "key": "thee-stoom",
+    "category_slug": "theezaak",
+    "category_nl": "Theezaak",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#3f6b4a",
+      "accent": "#e9d8a6"
+    },
+    "texture": "stoomkrullen",
+    "motifs": [
+      "theeblaadjes",
+      "theepotjes",
+      "stoomkrulletjes"
+    ],
+    "sticker": "theezakje",
+    "burst": "blaadjes",
+    "sound_set": "chime",
+    "title_example_nl": "Nieuwe melange!"
+  },
+  {
+    "key": "koffie-branding",
+    "category_slug": "koffiebranderij",
+    "category_nl": "Koffiebranderij",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#3b2418",
+      "accent": "#e0a45a"
+    },
+    "texture": "koffiebonen-strepen",
+    "motifs": [
+      "koffiebonen",
+      "stoomkrulletjes",
+      "kopjes"
+    ],
+    "sticker": "koffiezak",
+    "burst": "sterren",
+    "sound_set": "bel",
+    "title_example_nl": "Vers gebrand!"
+  },
+  {
+    "key": "wijn-kelder",
+    "category_slug": "wijnhandel",
+    "category_nl": "Wijnhandel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#5a1a2b",
+      "accent": "#e8c66a"
+    },
+    "texture": "houten-kisten",
+    "motifs": [
+      "druiventrosjes",
+      "kurken",
+      "wijnglazen"
+    ],
+    "sticker": "wijnetiket",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Proeverij!"
+  },
+  {
+    "key": "bier-etiket",
+    "category_slug": "speciaalbierwinkel",
+    "category_nl": "Speciaalbierwinkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#8a4a12",
+      "accent": "#ffd36b"
+    },
+    "texture": "hopranken",
+    "motifs": [
+      "hopbellen",
+      "flesjes",
+      "schuimkraagjes"
+    ],
+    "sticker": "bierdop",
+    "burst": "sterren",
+    "sound_set": "fizz",
+    "title_example_nl": "Nieuw bier!"
+  },
+  {
+    "key": "drank-kratten",
+    "category_slug": "drankhandelaar",
+    "category_nl": "Drankhandelaar",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1f4a7a",
+      "accent": "#ffcb21"
+    },
+    "texture": "kratten",
+    "motifs": [
+      "flesjes",
+      "bubbels",
+      "kratjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "bubbels",
+    "sound_set": "fizz",
+    "title_example_nl": "Feestpakket!"
+  },
+  {
+    "key": "kapper-roze",
+    "category_slug": "kapper",
+    "category_nl": "Kapper",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#d9577a",
+      "accent": "#ffd36b"
+    },
+    "texture": "zachte-scherven",
+    "motifs": [
+      "schaartjes",
+      "kammen",
+      "krulletjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuw bij ons"
+  },
+  {
+    "key": "barbershop",
+    "category_slug": "barbier",
+    "category_nl": "Barbier",
+    "style": "Speels",
+    "palette": {
+      "panel": "#1b1b1b",
+      "accent": "#d4a640"
+    },
+    "texture": "barberpaal",
+    "motifs": [
+      "scheermessen",
+      "snorren",
+      "barberpaal-strepen"
+    ],
+    "sticker": "schild",
+    "burst": "glansstrepen",
+    "sound_set": "shing-buzz",
+    "title_example_nl": "Stoel vrij!"
+  },
+  {
+    "key": "beauty-marmer",
+    "category_slug": "schoonheidssalon",
+    "category_nl": "Schoonheidssalon",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#f0c6c9",
+      "accent": "#8a4a5a"
+    },
+    "texture": "marmer",
+    "motifs": [
+      "fonkeltjes",
+      "druppels",
+      "blaadjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Nieuwe behandeling"
+  },
+  {
+    "key": "nagel-lak",
+    "category_slug": "nagelstudio",
+    "category_nl": "Nagelstudio",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#e64a8a",
+      "accent": "#ffe08a"
+    },
+    "texture": "lakspatten-nageltips",
+    "motifs": [
+      "nepnagels",
+      "nagellakflesjes",
+      "fonkeltjes"
+    ],
+    "sticker": "nagellakflesje",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuwe kleuren!"
+  },
+  {
+    "key": "pedicure-zacht",
+    "category_slug": "pedicure-manicure",
+    "category_nl": "Pedicure / manicure",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#9fd3c7",
+      "accent": "#2f6b5a"
+    },
+    "texture": "zachte-golven",
+    "motifs": [
+      "druppels",
+      "blaadjes",
+      "fonkeltjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "druppels",
+    "sound_set": "chime",
+    "title_example_nl": "Plaatsje vrij"
+  },
+  {
+    "key": "ontharing-zacht",
+    "category_slug": "ontharing",
+    "category_nl": "Ontharing",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#f5b8a0",
+      "accent": "#7a3b2a"
+    },
+    "texture": "zachte-scherven",
+    "motifs": [
+      "druppels",
+      "fonkeltjes",
+      "blaadjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Plaatsje vrij"
+  },
+  {
+    "key": "wimpers-lijn",
+    "category_slug": "wenkbrauwen-en-wimpers",
+    "category_nl": "Wenkbrauwen en wimpers",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#3a2a3f",
+      "accent": "#f2b8d0"
+    },
+    "texture": "wimperlijnen",
+    "motifs": [
+      "wimpers",
+      "fonkeltjes",
+      "oogjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Lash lift!"
+  },
+  {
+    "key": "makeup-penseel",
+    "category_slug": "visagie-make-up",
+    "category_nl": "Visagie / make-up",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#c94f6d",
+      "accent": "#ffd9c2"
+    },
+    "texture": "penseelstreken",
+    "motifs": [
+      "penseeltjes",
+      "lippenstiften",
+      "fonkeltjes"
+    ],
+    "sticker": "lippenstift-label",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Feestlook!"
+  },
+  {
+    "key": "wellness-stenen",
+    "category_slug": "wellnessmassage",
+    "category_nl": "Wellnessmassage",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#6b8f84",
+      "accent": "#f2e6c8"
+    },
+    "texture": "zachte-golven-stenen",
+    "motifs": [
+      "stenen",
+      "blaadjes",
+      "golfjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "blaadjes",
+    "sound_set": "chime",
+    "title_example_nl": "Even tot rust"
+  },
+  {
+    "key": "zon-stralen",
+    "category_slug": "zonnecentrum",
+    "category_nl": "Zonnecentrum",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#f29b2b",
+      "accent": "#fff1c2"
+    },
+    "texture": "zonnestralen",
+    "motifs": [
+      "zonnetjes",
+      "stralen",
+      "golfjes"
+    ],
+    "sticker": "zonnetje",
+    "burst": "sterren",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Zon vrij!"
+  },
+  {
+    "key": "tattoo-inkt",
+    "category_slug": "tattoo",
+    "category_nl": "Tattoo",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#141414",
+      "accent": "#e23a3a"
+    },
+    "texture": "inktspatten-flash",
+    "motifs": [
+      "zwaluwen",
+      "ankertjes",
+      "sterren"
+    ],
+    "sticker": "zwaluw-banner",
+    "burst": "sterren",
+    "sound_set": "needle-buzz",
+    "title_example_nl": "Flash day!"
+  },
+  {
+    "key": "piercing-chroom",
+    "category_slug": "piercing",
+    "category_nl": "Piercing",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#22262e",
+      "accent": "#9fe3ff"
+    },
+    "texture": "chroomstrepen",
+    "motifs": [
+      "ringetjes",
+      "sterren",
+      "fonkeltjes"
+    ],
+    "sticker": "ringlabel",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Walk-in vrij!"
+  },
+  {
+    "key": "sauna-hout",
+    "category_slug": "sauna",
+    "category_nl": "Sauna",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#8a5a2b",
+      "accent": "#f2d9a6"
+    },
+    "texture": "houtnerf-stoom",
+    "motifs": [
+      "stoomkrulletjes",
+      "houten emmertjes",
+      "druppels"
+    ],
+    "sticker": "houten-bordje",
+    "burst": "druppels",
+    "sound_set": "chime",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "wellness-water",
+    "category_slug": "wellnesscentrum",
+    "category_nl": "Wellnesscentrum",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2f8f9a",
+      "accent": "#e9f6f2"
+    },
+    "texture": "zachte-golven",
+    "motifs": [
+      "golfjes",
+      "blaadjes",
+      "druppels"
+    ],
+    "sticker": "rond-badge",
+    "burst": "druppels",
+    "sound_set": "chime",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "yoga-mat",
+    "category_slug": "yoga-pilates-studio",
+    "category_nl": "Yoga / pilates studio",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#8a7ab8",
+      "accent": "#f2e6c8"
+    },
+    "texture": "cirkels-lotus",
+    "motifs": [
+      "lotusbloemen",
+      "cirkels",
+      "blaadjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "blaadjes",
+    "sound_set": "chime",
+    "title_example_nl": "Les vrij"
+  },
+  {
+    "key": "fit-energie",
+    "category_slug": "personal-trainer",
+    "category_nl": "Personal trainer",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1f2a44",
+      "accent": "#7cff5a"
+    },
+    "texture": "energiestrepen",
+    "motifs": [
+      "halters",
+      "bliksems",
+      "hartslaglijntjes"
+    ],
+    "sticker": "schild",
+    "burst": "bliksems",
+    "sound_set": "pop",
+    "title_example_nl": "Sessie vrij!"
+  },
+  {
+    "key": "dans-spot",
+    "category_slug": "dansschool",
+    "category_nl": "Dansschool",
+    "style": "Speels",
+    "palette": {
+      "panel": "#4a1f6b",
+      "accent": "#ffcb21"
+    },
+    "texture": "spotlichtkegels",
+    "motifs": [
+      "muzieknoten",
+      "dansschoentjes",
+      "sterren"
+    ],
+    "sticker": "ticket",
+    "burst": "muzieknootjes",
+    "sound_set": "drum",
+    "title_example_nl": "Nieuwe les!"
+  },
+  {
+    "key": "kapper-onderweg",
+    "category_slug": "ambulante-kapper",
+    "category_nl": "Ambulante kapper",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#c95a7a",
+      "accent": "#ffd36b"
+    },
+    "texture": "wegstreepjes-zacht",
+    "motifs": [
+      "schaartjes",
+      "autootjes",
+      "kammen"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Ik kom langs"
+  },
+  {
+    "key": "pedicure-onderweg",
+    "category_slug": "pedicure-aan-huis",
+    "category_nl": "Pedicure aan huis",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#6fb3a3",
+      "accent": "#f2e6c8"
+    },
+    "texture": "wegstreepjes-zacht",
+    "motifs": [
+      "druppels",
+      "autootjes",
+      "blaadjes"
+    ],
+    "sticker": "rond-badge",
+    "burst": "druppels",
+    "sound_set": "chime",
+    "title_example_nl": "Ik kom langs"
+  },
+  {
+    "key": "beauty-onderweg",
+    "category_slug": "schoonheidsspecialist-aan-huis",
+    "category_nl": "Schoonheidsspecialist aan huis",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#d98a9a",
+      "accent": "#fff1d6"
+    },
+    "texture": "wegstreepjes-zacht",
+    "motifs": [
+      "fonkeltjes",
+      "autootjes",
+      "druppels"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Ik kom langs"
+  },
+  {
+    "key": "mode-rek",
+    "category_slug": "kledingwinkel",
+    "category_nl": "Kledingwinkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2b2b3f",
+      "accent": "#ff7a59"
+    },
+    "texture": "kleerhangerlijnen",
+    "motifs": [
+      "kleerhangers",
+      "knoopjes",
+      "sterretjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "sterren",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuwe collectie!"
+  },
+  {
+    "key": "maat-krijt",
+    "category_slug": "maatkleding",
+    "category_nl": "Maatkleding",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2f3b4f",
+      "accent": "#e8c66a"
+    },
+    "texture": "kleermakerskrijt-meetlint",
+    "motifs": [
+      "meetlinten",
+      "knoopjes",
+      "schaartjes"
+    ],
+    "sticker": "kledinglabel",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Pasmoment vrij"
+  },
+  {
+    "key": "bruid-kant",
+    "category_slug": "bruidsmode",
+    "category_nl": "Bruidsmode",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#f3e6ea",
+      "accent": "#a3576a"
+    },
+    "texture": "kantpatroon",
+    "motifs": [
+      "hartjes",
+      "kantbloemetjes",
+      "ringetjes"
+    ],
+    "sticker": "hartlabel",
+    "burst": "hartjes",
+    "sound_set": "chime",
+    "title_example_nl": "Pasmoment vrij"
+  },
+  {
+    "key": "naai-stiksels",
+    "category_slug": "naaister-retouches",
+    "category_nl": "Naaister / retouches",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#5a7ab8",
+      "accent": "#ffd36b"
+    },
+    "texture": "stiksellijnen",
+    "motifs": [
+      "naalden",
+      "knoopjes",
+      "klosjes"
+    ],
+    "sticker": "kledinglabel",
+    "burst": "knoopjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Snel klaar"
+  },
+  {
+    "key": "schoen-doos",
+    "category_slug": "schoenwinkel",
+    "category_nl": "Schoenwinkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#3b4a5a",
+      "accent": "#ff9b42"
+    },
+    "texture": "schoendoosstrepen",
+    "motifs": [
+      "schoentjes",
+      "veters",
+      "sterretjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "sterren",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuw binnen!"
+  },
+  {
+    "key": "schoenmaker-leer",
+    "category_slug": "schoenmaker-sleutelmaker",
+    "category_nl": "Schoenmaker / sleutelmaker",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#5a3a22",
+      "accent": "#e8c66a"
+    },
+    "texture": "leerstiksels",
+    "motifs": [
+      "sleutels",
+      "hamertjes",
+      "schoenzolen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Klaar terwijl u wacht"
+  },
+  {
+    "key": "juwelier-fluweel",
+    "category_slug": "juwelier",
+    "category_nl": "Juwelier",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1f2a4a",
+      "accent": "#e8c66a"
+    },
+    "texture": "fluweel-glinsters",
+    "motifs": [
+      "diamantjes",
+      "ringetjes",
+      "fonkeltjes"
+    ],
+    "sticker": "ringlabel",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Nieuwe collectie"
+  },
+  {
+    "key": "optiek-lenzen",
+    "category_slug": "opticien",
+    "category_nl": "Opticien",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2b6f8a",
+      "accent": "#f2e6c8"
+    },
+    "texture": "lenscirkels",
+    "motifs": [
+      "brilletjes",
+      "oogjes",
+      "cirkels"
+    ],
+    "sticker": "rond-badge",
+    "burst": "fonkeltjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Oogmeting vrij"
+  },
+  {
+    "key": "stof-rollen",
+    "category_slug": "textielverkoper-stoffen",
+    "category_nl": "Textielverkoper / stoffen",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#8a3b6b",
+      "accent": "#ffd36b"
+    },
+    "texture": "stofpatronen",
+    "motifs": [
+      "stofrolletjes",
+      "knoopjes",
+      "klosjes"
+    ],
+    "sticker": "kledinglabel",
+    "burst": "knoopjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuwe stoffen!"
+  },
+  {
+    "key": "banden-profiel",
+    "category_slug": "bandenzaak",
+    "category_nl": "Bandenzaak",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#22262e",
+      "accent": "#ffc61a"
+    },
+    "texture": "bandenprofiel",
+    "motifs": [
+      "bandenprofiel",
+      "moersleutels",
+      "bouten"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "ratchet",
+    "title_example_nl": "Winterbanden"
+  },
+  {
+    "key": "garage-olie",
+    "category_slug": "garage-onderhoud",
+    "category_nl": "Garage / onderhoud",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2a2f36",
+      "accent": "#ffc61a"
+    },
+    "texture": "olievlekken-plaatstaal",
+    "motifs": [
+      "olievlekken",
+      "moersleutels",
+      "tandwielen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "ratchet",
+    "title_example_nl": "Plaats vrij in de garage"
+  },
+  {
+    "key": "detailing-glans",
+    "category_slug": "car-detailing",
+    "category_nl": "Car detailing",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#14202e",
+      "accent": "#3fc1ff"
+    },
+    "texture": "glansreflecties",
+    "motifs": [
+      "druppels",
+      "sponzen",
+      "glansstreepjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "glansstrepen",
+    "sound_set": "spray",
+    "title_example_nl": "Glans-deal"
+  },
+  {
+    "key": "detailing-onderweg",
+    "category_slug": "mobiele-car-detailing",
+    "category_nl": "Mobiele car detailing",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#14202e",
+      "accent": "#3fc1ff"
+    },
+    "texture": "glansreflecties-weg",
+    "motifs": [
+      "druppels",
+      "busjes",
+      "glansstreepjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "glansstrepen",
+    "sound_set": "spray",
+    "title_example_nl": "Ik kom langs"
+  },
+  {
+    "key": "carwash-schuim",
+    "category_slug": "car-wash-handwas",
+    "category_nl": "Car wash (handwas)",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1f6fb3",
+      "accent": "#ffffff"
+    },
+    "texture": "schuimbellen",
+    "motifs": [
+      "zeepbellen",
+      "druppels",
+      "sponsjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "bubbels",
+    "sound_set": "spray",
+    "title_example_nl": "Wasbeurt vrij!"
+  },
+  {
+    "key": "fiets-ketting",
+    "category_slug": "fietsenmaker",
+    "category_nl": "Fietsenmaker",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2b3a2b",
+      "accent": "#ffc61a"
+    },
+    "texture": "kettingschakels",
+    "motifs": [
+      "fietswielen",
+      "kettingschakels",
+      "moersleutels"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "ratchet",
+    "title_example_nl": "Klaar in 1 dag"
+  },
+  {
+    "key": "taxi-ruit",
+    "category_slug": "taxi",
+    "category_nl": "Taxi",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1b1b1b",
+      "accent": "#ffcb21"
+    },
+    "texture": "dambordrand",
+    "motifs": [
+      "pijlen",
+      "wegstreepjes",
+      "pinnen"
+    ],
+    "sticker": "ticket",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Rit vrij"
+  },
+  {
+    "key": "ceremonie-lint",
+    "category_slug": "ceremonieel-vervoer",
+    "category_nl": "Ceremonieel vervoer",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f2a3a",
+      "accent": "#e8c66a"
+    },
+    "texture": "lintstrepen",
+    "motifs": [
+      "lintjes",
+      "wegstreepjes",
+      "ringetjes"
+    ],
+    "sticker": "lintje",
+    "burst": "fonkeltjes",
+    "sound_set": "chime",
+    "title_example_nl": "Datum vrij"
+  },
+  {
+    "key": "rijschool-weg",
+    "category_slug": "rijschool",
+    "category_nl": "Rijschool",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2b4a7a",
+      "accent": "#ffc61a"
+    },
+    "texture": "wegmarkering",
+    "motifs": [
+      "verkeersborden",
+      "wegstreepjes",
+      "stuurtjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Les vrij"
+  },
+  {
+    "key": "verhuur-plaat",
+    "category_slug": "verhuur-aanhangwagens",
+    "category_nl": "Verhuur aanhangwagens",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a3f46",
+      "accent": "#ff8a1a"
+    },
+    "texture": "traanplaat",
+    "motifs": [
+      "wieltjes",
+      "trekhaken",
+      "pijlen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Vrij dit weekend"
+  },
+  {
+    "key": "schoon-glans",
+    "category_slug": "schoonmaak",
+    "category_nl": "Schoonmaak",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f5f8a",
+      "accent": "#9fe3ff"
+    },
+    "texture": "schuim-glansstrepen",
+    "motifs": [
+      "zeepbellen",
+      "emmers",
+      "glansstreepjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "spray",
+    "title_example_nl": "Plaats vrij in de planning"
+  },
+  {
+    "key": "raam-wisser",
+    "category_slug": "raamwasser",
+    "category_nl": "Raamwasser",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2b6f9a",
+      "accent": "#e9f6ff"
+    },
+    "texture": "raamwisbogen",
+    "motifs": [
+      "raamwissers",
+      "druppels",
+      "glansstreepjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "spray",
+    "title_example_nl": "Ronde in uw straat"
+  },
+  {
+    "key": "tuin-gras",
+    "category_slug": "tuinonderhoud",
+    "category_nl": "Tuinonderhoud",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2f5f2f",
+      "accent": "#ffc61a"
+    },
+    "texture": "grassprieten",
+    "motifs": [
+      "grasblaadjes",
+      "schoffels",
+      "blaadjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij in de planning"
+  },
+  {
+    "key": "hovenier-plan",
+    "category_slug": "hovenier-tuinaanleg",
+    "category_nl": "Hovenier / tuinaanleg",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2f4f3a",
+      "accent": "#e8c66a"
+    },
+    "texture": "tuinplan-raster",
+    "motifs": [
+      "blaadjes",
+      "schoppen",
+      "tegeltjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Gratis plaatsbezoek"
+  },
+  {
+    "key": "elektro-schema",
+    "category_slug": "elektricien",
+    "category_nl": "Elektricien",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f2a44",
+      "accent": "#ffc61a"
+    },
+    "texture": "schemalijnen",
+    "motifs": [
+      "stekkers",
+      "bliksemschichtjes",
+      "schakelaars"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij deze week"
+  },
+  {
+    "key": "sanitair-buizen",
+    "category_slug": "loodgieter-sanitair",
+    "category_nl": "Loodgieter / sanitair",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f3a5f",
+      "accent": "#ffc61a"
+    },
+    "texture": "buizenplan",
+    "motifs": [
+      "buisbochten",
+      "druppels",
+      "moersleutels"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij deze week"
+  },
+  {
+    "key": "ketel-warmte",
+    "category_slug": "verwarming-ketelonderhoud",
+    "category_nl": "Verwarming / ketelonderhoud",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a2a22",
+      "accent": "#ff8a3d"
+    },
+    "texture": "warmtegolven",
+    "motifs": [
+      "vlammetjes",
+      "thermometers",
+      "buisbochten"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Onderhoud plannen"
+  },
+  {
+    "key": "schilder-spatten",
+    "category_slug": "schilder",
+    "category_nl": "Schilder",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2b3a4a",
+      "accent": "#ffc61a"
+    },
+    "texture": "verfspatten-tape",
+    "motifs": [
+      "verfrollers",
+      "kwasten",
+      "verfdruppels"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij in de planning"
+  },
+  {
+    "key": "klus-gaatjesbord",
+    "category_slug": "klusjesman",
+    "category_nl": "Klusjesman",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a3f46",
+      "accent": "#ff8a1a"
+    },
+    "texture": "gaatjesbord",
+    "motifs": [
+      "hamers",
+      "schroeven",
+      "duimstokken"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Klus vrij deze week"
+  },
+  {
+    "key": "dak-pannen",
+    "category_slug": "dakwerker",
+    "category_nl": "Dakwerker",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a2a2a",
+      "accent": "#ffc61a"
+    },
+    "texture": "dakpannen",
+    "motifs": [
+      "dakpannen",
+      "ladders",
+      "daklijnen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Gratis dakinspectie"
+  },
+  {
+    "key": "schrijnwerk-hout",
+    "category_slug": "schrijnwerker-maatmeubelen",
+    "category_nl": "Schrijnwerker / maatmeubelen",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#5a3a22",
+      "accent": "#e8c66a"
+    },
+    "texture": "houtnerf",
+    "motifs": [
+      "zaagjes",
+      "houtnerf",
+      "winkelhaken"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Opmeting vrij"
+  },
+  {
+    "key": "tegel-voegen",
+    "category_slug": "vloerder-tegelzetter",
+    "category_nl": "Vloerder / tegelzetter",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a4250",
+      "accent": "#ffc61a"
+    },
+    "texture": "tegelraster",
+    "motifs": [
+      "tegels",
+      "troffels",
+      "rasterlijnen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij in de planning"
+  },
+  {
+    "key": "slot-metaal",
+    "category_slug": "slotenmaker",
+    "category_nl": "Slotenmaker",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2a2f36",
+      "accent": "#ffc61a"
+    },
+    "texture": "geborsteld-metaal",
+    "motifs": [
+      "sleutels",
+      "sloten",
+      "schroeven"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Snel ter plaatse"
+  },
+  {
+    "key": "ongedierte-scan",
+    "category_slug": "ongediertebestrijding",
+    "category_nl": "Ongediertebestrijding",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f3a2f",
+      "accent": "#7cff5a"
+    },
+    "texture": "scanraster",
+    "motifs": [
+      "schildjes",
+      "vergrootglazen",
+      "vinkjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Inspectie vrij"
+  },
+  {
+    "key": "verhuis-dozen",
+    "category_slug": "verhuisfirma",
+    "category_nl": "Verhuisfirma",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#5a4a3a",
+      "accent": "#ffc61a"
+    },
+    "texture": "kartonstructuur-tape",
+    "motifs": [
+      "dozen",
+      "pijlen",
+      "tape"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Verhuisdatum vrij"
+  },
+  {
+    "key": "schoorsteen-roet",
+    "category_slug": "schoorsteenveger",
+    "category_nl": "Schoorsteenveger",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2a2a2a",
+      "accent": "#ff8a3d"
+    },
+    "texture": "roetwolkjes-baksteen",
+    "motifs": [
+      "schoorsteentjes",
+      "borstels",
+      "rookkrulletjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Ronde in uw buurt"
+  },
+  {
+    "key": "bouw-baksteen",
+    "category_slug": "kleine-bouwwerken",
+    "category_nl": "Kleine bouwwerken",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#5a3a2a",
+      "accent": "#ffc61a"
+    },
+    "texture": "baksteenverband",
+    "motifs": [
+      "bakstenen",
+      "troffels",
+      "waterpassen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Gratis plaatsbezoek"
+  },
+  {
+    "key": "loonwerk-veld",
+    "category_slug": "kleine-loonwerker-particulieren",
+    "category_nl": "Kleine loonwerker (particulieren)",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a4a22",
+      "accent": "#ffc61a"
+    },
+    "texture": "bandensporen-veld",
+    "motifs": [
+      "tractorwieltjes",
+      "grasblaadjes",
+      "pijlen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "mazout-levering",
+    "category_slug": "mazouthandelaar",
+    "category_nl": "Mazouthandelaar",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2a2f36",
+      "accent": "#ff8a1a"
+    },
+    "texture": "vloeistofgolven",
+    "motifs": [
+      "druppels",
+      "vlammetjes",
+      "meters"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Levering in uw buurt"
+  },
+  {
+    "key": "bloemist-papier",
+    "category_slug": "bloemist",
+    "category_nl": "Bloemist",
+    "style": "Speels",
+    "palette": {
+      "panel": "#3f8f5a",
+      "accent": "#ff7eb6"
+    },
+    "texture": "bloemenpapier",
+    "motifs": [
+      "bloemetjes",
+      "blaadjes",
+      "lintjes"
+    ],
+    "sticker": "lintje",
+    "burst": "bloemblaadjes",
+    "sound_set": "chime",
+    "title_example_nl": "Vers boeket!"
+  },
+  {
+    "key": "boek-ruggen",
+    "category_slug": "boekhandel",
+    "category_nl": "Boekhandel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#5a2a2a",
+      "accent": "#e8c66a"
+    },
+    "texture": "boekenruggen",
+    "motifs": [
+      "boekjes",
+      "bladzijden",
+      "brilletjes"
+    ],
+    "sticker": "boekenlegger",
+    "burst": "sterren",
+    "sound_set": "page",
+    "title_example_nl": "Nieuw boek!"
+  },
+  {
+    "key": "speelgoed-blokjes",
+    "category_slug": "speelgoedwinkel",
+    "category_nl": "Speelgoedwinkel",
+    "style": "Speels",
+    "palette": {
+      "panel": "#2f6fe0",
+      "accent": "#ffcb21"
+    },
+    "texture": "bouwblokjes",
+    "motifs": [
+      "blokjes",
+      "ballonnen",
+      "sterren"
+    ],
+    "sticker": "sterrenballon",
+    "burst": "confetti",
+    "sound_set": "pop",
+    "title_example_nl": "Nieuw speelgoed!"
+  },
+  {
+    "key": "wol-breisel",
+    "category_slug": "hobby-wol-en-brei",
+    "category_nl": "Hobby / wol en brei",
+    "style": "Speels",
+    "palette": {
+      "panel": "#b5486a",
+      "accent": "#ffd36b"
+    },
+    "texture": "breisteek",
+    "motifs": [
+      "bolletjes wol",
+      "breinaalden",
+      "knoopjes"
+    ],
+    "sticker": "wolbolletje",
+    "burst": "knoopjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuwe workshop!"
+  },
+  {
+    "key": "dieren-pootjes",
+    "category_slug": "dierenwinkel",
+    "category_nl": "Dierenwinkel",
+    "style": "Speels",
+    "palette": {
+      "panel": "#2f8f5a",
+      "accent": "#ffcb21"
+    },
+    "texture": "pootafdrukken",
+    "motifs": [
+      "pootjes",
+      "botjes",
+      "visjes"
+    ],
+    "sticker": "botje",
+    "burst": "pootjes",
+    "sound_set": "bubble",
+    "title_example_nl": "Nieuw voor je huisdier!"
+  },
+  {
+    "key": "tuincentrum-kas",
+    "category_slug": "tuincentrum-lokaal",
+    "category_nl": "Tuincentrum (lokaal)",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#3f6b3a",
+      "accent": "#ff9b42"
+    },
+    "texture": "kasruitjes-blaadjes",
+    "motifs": [
+      "blaadjes",
+      "gieters",
+      "bloempotjes"
+    ],
+    "sticker": "plantlabel",
+    "burst": "blaadjes",
+    "sound_set": "chime",
+    "title_example_nl": "Plantjesdag!"
+  },
+  {
+    "key": "platen-groeven",
+    "category_slug": "platenwinkel",
+    "category_nl": "Platenwinkel",
+    "style": "Speels",
+    "palette": {
+      "panel": "#141414",
+      "accent": "#ff4f4f"
+    },
+    "texture": "vinylgroeven",
+    "motifs": [
+      "vinylplaten",
+      "muzieknoten",
+      "sterren"
+    ],
+    "sticker": "platenlabel",
+    "burst": "muzieknootjes",
+    "sound_set": "scratch",
+    "title_example_nl": "Nieuwe platen!"
+  },
+  {
+    "key": "kring-hergebruik",
+    "category_slug": "kringwinkel-tweedehands",
+    "category_nl": "Kringwinkel / tweedehands",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2f6b6b",
+      "accent": "#ffcb21"
+    },
+    "texture": "hergebruikpijlen",
+    "motifs": [
+      "pijlkringetjes",
+      "prijskaartjes",
+      "hartjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "hartjes",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuw binnen!"
+  },
+  {
+    "key": "druk-raster",
+    "category_slug": "drukkerij-graveerwerk",
+    "category_nl": "Drukkerij / graveerwerk",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f2a3a",
+      "accent": "#ff4f7a"
+    },
+    "texture": "rasterpunten",
+    "motifs": [
+      "letters",
+      "drukrollen",
+      "rasterlijnen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Snel gedrukt"
+  },
+  {
+    "key": "trim-schuim",
+    "category_slug": "trimsalon",
+    "category_nl": "Trimsalon",
+    "style": "Speels",
+    "palette": {
+      "panel": "#6fb3d9",
+      "accent": "#ff7eb6"
+    },
+    "texture": "schuimbellen-pootjes",
+    "motifs": [
+      "pootjes",
+      "borsteltjes",
+      "zeepbellen"
+    ],
+    "sticker": "botje",
+    "burst": "pootjes",
+    "sound_set": "bubble",
+    "title_example_nl": "Plaatsje vrij!"
+  },
+  {
+    "key": "uitlaat-park",
+    "category_slug": "hondenuitlaatdienst-dierenoppas",
+    "category_nl": "Hondenuitlaatdienst / dierenoppas",
+    "style": "Speels",
+    "palette": {
+      "panel": "#4a8f3a",
+      "accent": "#ffcb21"
+    },
+    "texture": "pootafdrukken-pad",
+    "motifs": [
+      "pootjes",
+      "riempjes",
+      "botjes"
+    ],
+    "sticker": "botje",
+    "burst": "pootjes",
+    "sound_set": "bubble",
+    "title_example_nl": "Plaats in de groep!"
+  },
+  {
+    "key": "pension-hokjes",
+    "category_slug": "dierenpension",
+    "category_nl": "Dierenpension",
+    "style": "Speels",
+    "palette": {
+      "panel": "#8a5a2b",
+      "accent": "#ffcb21"
+    },
+    "texture": "pootafdrukken",
+    "motifs": [
+      "pootjes",
+      "huisjes",
+      "hartjes"
+    ],
+    "sticker": "huisje-label",
+    "burst": "hartjes",
+    "sound_set": "bubble",
+    "title_example_nl": "Plaats vrij!"
+  },
+  {
+    "key": "hondenschool-veld",
+    "category_slug": "hondenschool",
+    "category_nl": "Hondenschool",
+    "style": "Speels",
+    "palette": {
+      "panel": "#2f6f3a",
+      "accent": "#ffcb21"
+    },
+    "texture": "grasveld-pootjes",
+    "motifs": [
+      "pootjes",
+      "fluitjes",
+      "sterren"
+    ],
+    "sticker": "botje",
+    "burst": "sterren",
+    "sound_set": "bubble",
+    "title_example_nl": "Nieuwe cursus!"
+  },
+  {
+    "key": "feest-slingers",
+    "category_slug": "feestzaal",
+    "category_nl": "Feestzaal",
+    "style": "Speels",
+    "palette": {
+      "panel": "#4a1f6b",
+      "accent": "#ffcb21"
+    },
+    "texture": "slingers-confetti",
+    "motifs": [
+      "ballonnen",
+      "slingers",
+      "confetti"
+    ],
+    "sticker": "ticket",
+    "burst": "confetti",
+    "sound_set": "pop",
+    "title_example_nl": "Datum vrij!"
+  },
+  {
+    "key": "dj-equalizer",
+    "category_slug": "dj-muziek",
+    "category_nl": "DJ / muziek",
+    "style": "Speels",
+    "palette": {
+      "panel": "#141428",
+      "accent": "#3fffd1"
+    },
+    "texture": "equalizerbalken",
+    "motifs": [
+      "vinylplaten",
+      "muzieknoten",
+      "equalizerbalkjes"
+    ],
+    "sticker": "platenlabel",
+    "burst": "muzieknootjes",
+    "sound_set": "drum",
+    "title_example_nl": "Boek je DJ!"
+  },
+  {
+    "key": "foto-film",
+    "category_slug": "fotograaf",
+    "category_nl": "Fotograaf",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1b1b1b",
+      "accent": "#ffcb21"
+    },
+    "texture": "filmstrook",
+    "motifs": [
+      "camera's",
+      "lenzen",
+      "fonkeltjes"
+    ],
+    "sticker": "polaroid",
+    "burst": "fonkeltjes",
+    "sound_set": "shutter",
+    "title_example_nl": "Shoot vrij!"
+  },
+  {
+    "key": "tent-strepen",
+    "category_slug": "verhuur-feestmateriaal-tenten",
+    "category_nl": "Verhuur feestmateriaal / tenten",
+    "style": "Speels",
+    "palette": {
+      "panel": "#c2361f",
+      "accent": "#ffffff"
+    },
+    "texture": "tentstrepen",
+    "motifs": [
+      "tentjes",
+      "slingers",
+      "vlaggetjes"
+    ],
+    "sticker": "ticket",
+    "burst": "confetti",
+    "sound_set": "pop",
+    "title_example_nl": "Vrij dit weekend!"
+  },
+  {
+    "key": "kinderfeest",
+    "category_slug": "animatie-kinderfeestjes",
+    "category_nl": "Animatie / kinderfeestjes",
+    "style": "Speels",
+    "palette": {
+      "panel": "#ff6b9a",
+      "accent": "#ffe14a"
+    },
+    "texture": "ballonnen-confetti",
+    "motifs": [
+      "ballonnen",
+      "confetti",
+      "sterren"
+    ],
+    "sticker": "sterrenballon",
+    "burst": "confetti",
+    "sound_set": "pop",
+    "title_example_nl": "Feestje!"
+  },
+  {
+    "key": "wedding-kant",
+    "category_slug": "weddingplanner",
+    "category_nl": "Weddingplanner",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#f3e6ea",
+      "accent": "#a3576a"
+    },
+    "texture": "kantpatroon",
+    "motifs": [
+      "hartjes",
+      "ringetjes",
+      "bloemetjes"
+    ],
+    "sticker": "hartlabel",
+    "burst": "hartjes",
+    "sound_set": "chime",
+    "title_example_nl": "Datum vrij"
+  },
+  {
+    "key": "bijles-schrift",
+    "category_slug": "bijles",
+    "category_nl": "Bijles",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2f5f9a",
+      "accent": "#ffcb21"
+    },
+    "texture": "schriftlijntjes",
+    "motifs": [
+      "potloden",
+      "boekjes",
+      "lampjes"
+    ],
+    "sticker": "post-it",
+    "burst": "sterren",
+    "sound_set": "page",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "muziek-notenbalk",
+    "category_slug": "muziekles",
+    "category_nl": "Muziekles",
+    "style": "Speels",
+    "palette": {
+      "panel": "#3a2a5a",
+      "accent": "#ffcb21"
+    },
+    "texture": "notenbalk",
+    "motifs": [
+      "muzieknoten",
+      "sleutels",
+      "sterren"
+    ],
+    "sticker": "ticket",
+    "burst": "muzieknootjes",
+    "sound_set": "chime",
+    "title_example_nl": "Proefles!"
+  },
+  {
+    "key": "kook-tegels",
+    "category_slug": "kookles-workshops",
+    "category_nl": "Kookles / workshops",
+    "style": "Speels",
+    "palette": {
+      "panel": "#c2361f",
+      "accent": "#fff1d6"
+    },
+    "texture": "keukentegels",
+    "motifs": [
+      "pollepels",
+      "koksmutsjes",
+      "kruidenblaadjes"
+    ],
+    "sticker": "koksmuts-label",
+    "burst": "sterren",
+    "sound_set": "sizzle",
+    "title_example_nl": "Nieuwe workshop!"
+  },
+  {
+    "key": "coach-pad",
+    "category_slug": "coach-loopbaanbegeleiding",
+    "category_nl": "Coach / loopbaanbegeleiding",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f3a5f",
+      "accent": "#ffc61a"
+    },
+    "texture": "stijgende-pijlen",
+    "motifs": [
+      "pijlen",
+      "trapjes",
+      "lampjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Kennismaking vrij"
+  },
+  {
+    "key": "taal-ballonnen",
+    "category_slug": "taalles",
+    "category_nl": "Taalles",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2f6f8a",
+      "accent": "#ffcb21"
+    },
+    "texture": "tekstballonnen",
+    "motifs": [
+      "tekstballonnetjes",
+      "letters",
+      "vlaggetjes"
+    ],
+    "sticker": "post-it",
+    "burst": "sterren",
+    "sound_set": "pop-soft",
+    "title_example_nl": "Nieuwe groep!"
+  },
+  {
+    "key": "grafisch-raster",
+    "category_slug": "grafisch-ontwerper",
+    "category_nl": "Grafisch ontwerper",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f1f2e",
+      "accent": "#ff4f7a"
+    },
+    "texture": "ontwerpraster-hulplijnen",
+    "motifs": [
+      "penpunten",
+      "vormen",
+      "rasterlijnen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "web-code",
+    "category_slug": "webdesigner",
+    "category_nl": "Webdesigner",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#141a2a",
+      "accent": "#3fffa0"
+    },
+    "texture": "codehaakjes-raster",
+    "motifs": [
+      "codehaakjes",
+      "cursors",
+      "rasterlijnen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "it-printplaat",
+    "category_slug": "it-hulp-aan-huis",
+    "category_nl": "IT-hulp aan huis",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1a2a2a",
+      "accent": "#3fffa0"
+    },
+    "texture": "printplaatbanen",
+    "motifs": [
+      "stekkers",
+      "wifi-boogjes",
+      "tandwielen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Ik kom langs"
+  },
+  {
+    "key": "vertaal-ballonnen",
+    "category_slug": "vertaler",
+    "category_nl": "Vertaler",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2a2f4a",
+      "accent": "#ffc61a"
+    },
+    "texture": "tekstballonnen-lijn",
+    "motifs": [
+      "tekstballonnetjes",
+      "letters",
+      "pijlen"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Plaats vrij"
+  },
+  {
+    "key": "boekhoud-grafiek",
+    "category_slug": "boekhouder",
+    "category_nl": "Boekhouder",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#1f3a4f",
+      "accent": "#ffc61a"
+    },
+    "texture": "grafiekpapier",
+    "motifs": [
+      "grafieklijntjes",
+      "rekenmachientjes",
+      "vinkjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Afspraak vrij"
+  },
+  {
+    "key": "kine-zacht",
+    "category_slug": "kinesitherapeut",
+    "category_nl": "Kinesitherapeut",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2f6f8a",
+      "accent": "#e9f6f2"
+    },
+    "texture": "zachte-golven",
+    "motifs": [
+      "golfjes",
+      "cirkels",
+      "plusjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Afspraak vrij"
+  },
+  {
+    "key": "osteo-zacht",
+    "category_slug": "osteopaat",
+    "category_nl": "Osteopaat",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3a5f6f",
+      "accent": "#e9f6f2"
+    },
+    "texture": "zachte-golven",
+    "motifs": [
+      "golfjes",
+      "cirkels",
+      "plusjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Afspraak vrij"
+  },
+  {
+    "key": "dietist-blad",
+    "category_slug": "dietist",
+    "category_nl": "Diëtist",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#3f6b4a",
+      "accent": "#f2e6c8"
+    },
+    "texture": "blaadjes-lijn",
+    "motifs": [
+      "blaadjes",
+      "appeltjes",
+      "cirkels"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Afspraak vrij"
+  },
+  {
+    "key": "podo-zacht",
+    "category_slug": "podoloog",
+    "category_nl": "Podoloog",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#2f5f6f",
+      "accent": "#e9f6f2"
+    },
+    "texture": "zachte-golven",
+    "motifs": [
+      "voetafdrukjes",
+      "cirkels",
+      "plusjes"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Afspraak vrij"
+  },
+  {
+    "key": "krant-kolommen",
+    "category_slug": "dagbladhandel",
+    "category_nl": "Dagbladhandel / krantenwinkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2F6FE0",
+      "accent": "#FFCB21"
+    },
+    "texture": "krantenkolommen",
+    "motifs": [
+      "kranten",
+      "tijdschriften",
+      "wenskaarten"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "sterren",
+    "sound_set": "page",
+    "title_example_nl": "2+1 gratis!"
+  },
+  {
+    "key": "speeltuin-ballenbad",
+    "category_slug": "indoor-speeltuin",
+    "category_nl": "Indoor speeltuin",
+    "style": "Speels",
+    "palette": {
+      "panel": "#FF6B9A",
+      "accent": "#FFE14A"
+    },
+    "texture": "ballenbad-bollen",
+    "motifs": [
+      "glijbanen",
+      "ballenbad-ballen",
+      "sterren"
+    ],
+    "sticker": "sterrenballon",
+    "burst": "confetti",
+    "sound_set": "pop",
+    "title_example_nl": "Plaats vrij!"
+  },
+  {
+    "key": "speelpark-sprong",
+    "category_slug": "indoor-speelpark",
+    "category_nl": "Indoor speelpark (trampoline, klimmen)",
+    "style": "Speels",
+    "palette": {
+      "panel": "#3A4DFF",
+      "accent": "#7CFF5A"
+    },
+    "texture": "springlijnen",
+    "motifs": [
+      "trampolines",
+      "klimgrepen",
+      "sterren"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "pop",
+    "title_example_nl": "Springuur vrij!"
+  },
+  {
+    "key": "arcade-pixel",
+    "category_slug": "arcadehal",
+    "category_nl": "Arcadehal (familie, zonder kansspelen)",
+    "style": "Speels",
+    "palette": {
+      "panel": "#241A3D",
+      "accent": "#3FFFD1"
+    },
+    "texture": "pixelraster-neon",
+    "motifs": [
+      "joysticks",
+      "pixelsterren",
+      "tickets"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "drum",
+    "title_example_nl": "Toernooi vanavond!"
+  },
+  {
+    "key": "bowling-baan",
+    "category_slug": "bowling",
+    "category_nl": "Bowling",
+    "style": "Speels",
+    "palette": {
+      "panel": "#1F4A7A",
+      "accent": "#FFCB21"
+    },
+    "texture": "baanplanken",
+    "motifs": [
+      "kegels",
+      "bowlingballen",
+      "sterren"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "drum",
+    "title_example_nl": "Baan vrij!"
+  },
+  {
+    "key": "manege-western",
+    "category_slug": "manege",
+    "category_nl": "Manege / ruitersport",
+    "style": "Speels",
+    "palette": {
+      "panel": "#8A4A1E",
+      "accent": "#FFCB21"
+    },
+    "texture": "houten-omheining-hooi",
+    "motifs": [
+      "paardenkoppen",
+      "hoefijzers",
+      "cowboyhoeden",
+      "zadels"
+    ],
+    "sticker": "hoefijzer-label",
+    "burst": "hoefijzers",
+    "sound_set": "hoefgetrappel",
+    "title_example_nl": "Les vrij!"
+  },
+  {
+    "key": "apotheek-kruis",
+    "category_slug": "apotheek",
+    "category_nl": "Apotheek",
+    "style": "Vakwerk",
+    "palette": {
+      "panel": "#0F8A5F",
+      "accent": "#E9F6F2"
+    },
+    "texture": "groene-kruisen-raster",
+    "motifs": [
+      "groene kruisjes",
+      "pilletjes",
+      "thermometers",
+      "pleisters"
+    ],
+    "sticker": "werklabel",
+    "burst": "vinkje",
+    "sound_set": "click",
+    "title_example_nl": "Vannacht van wacht"
+  },
+  {
+    "key": "sportcafe-dartbord",
+    "category_slug": "sportcafe",
+    "category_nl": "Sportcafé (darts, biljart, pool)",
+    "style": "Speels",
+    "palette": {
+      "panel": "#1F4A7A",
+      "accent": "#FFCB21"
+    },
+    "texture": "dartbord-ringen",
+    "motifs": [
+      "dartborden",
+      "keuen",
+      "biljartballen"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "drum",
+    "title_example_nl": "Toernooi vrijdag!"
+  },
+  {
+    "key": "sporthal-parket",
+    "category_slug": "sporthal",
+    "category_nl": "Sporthal / sportcentrum",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#2F6FE0",
+      "accent": "#FFCB21"
+    },
+    "texture": "parketlijnen",
+    "motifs": [
+      "ballen",
+      "fluitjes",
+      "scoreborden"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "pop",
+    "title_example_nl": "Zaal vrij!"
+  },
+  {
+    "key": "voetbal-gras",
+    "category_slug": "sportclub",
+    "category_nl": "Sportclub / voetbalclub",
+    "style": "Speels",
+    "palette": {
+      "panel": "#3F8F3A",
+      "accent": "#FFFFFF"
+    },
+    "texture": "grasstroken-lijnen",
+    "motifs": [
+      "voetballen",
+      "doelnetten",
+      "sjaals"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "drum",
+    "title_example_nl": "Thuiswedstrijd!"
+  },
+  {
+    "key": "padel-glas",
+    "category_slug": "padel-tennis",
+    "category_nl": "Padel / tennis",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#14A88A",
+      "accent": "#FFCB21"
+    },
+    "texture": "glaswand-reflecties",
+    "motifs": [
+      "rackets",
+      "ballen",
+      "netten"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "pop",
+    "title_example_nl": "Terrein vrij!"
+  },
+  {
+    "key": "fitness-gym",
+    "category_slug": "fitness",
+    "category_nl": "Fitnesscentrum",
+    "style": "Speels",
+    "palette": {
+      "panel": "#1F2A44",
+      "accent": "#7CFF5A"
+    },
+    "texture": "energiestrepen-rubber",
+    "motifs": [
+      "halters",
+      "kettlebells",
+      "bliksems"
+    ],
+    "sticker": "schild",
+    "burst": "bliksems",
+    "sound_set": "pop",
+    "title_example_nl": "Les vrij!"
+  },
+  {
+    "key": "klimzaal-grepen",
+    "category_slug": "klimzaal",
+    "category_nl": "Klimzaal / boulderhal",
+    "style": "Speels",
+    "palette": {
+      "panel": "#FF6B35",
+      "accent": "#2F6FE0"
+    },
+    "texture": "klimwand-grepen",
+    "motifs": [
+      "klimgrepen",
+      "touwen",
+      "karabiners"
+    ],
+    "sticker": "ticket",
+    "burst": "sterren",
+    "sound_set": "pop",
+    "title_example_nl": "Nieuwe routes!"
+  },
+  {
+    "key": "zwembad-water",
+    "category_slug": "zwembad",
+    "category_nl": "Zwembad (openbaar of privé)",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#1D8FD6",
+      "accent": "#FFFFFF"
+    },
+    "texture": "water-caustics",
+    "motifs": [
+      "golfjes",
+      "zwembrillen",
+      "bubbels"
+    ],
+    "sticker": "rond-badge",
+    "burst": "druppels",
+    "sound_set": "bubble",
+    "title_example_nl": "Baan vrij!"
+  },
+  {
+    "key": "zwemschool-eend",
+    "category_slug": "zwemschool",
+    "category_nl": "Zwemschool",
+    "style": "Speels",
+    "palette": {
+      "panel": "#6FC6E0",
+      "accent": "#FFCB21"
+    },
+    "texture": "water-caustics-bubbels",
+    "motifs": [
+      "badeendjes",
+      "golfjes",
+      "zwemvleugeltjes"
+    ],
+    "sticker": "sterrenballon",
+    "burst": "druppels",
+    "sound_set": "bubble",
+    "title_example_nl": "Nieuwe reeks!"
+  },
+  {
+    "key": "winkel-schappen",
+    "category_slug": "algemene-winkel",
+    "category_nl": "Algemene winkel",
+    "style": "Vrolijk",
+    "palette": {
+      "panel": "#C98B2B",
+      "accent": "#3FAE49"
+    },
+    "texture": "schappen-etiketjes",
+    "motifs": [
+      "zeepbelletjes",
+      "honingdruppels",
+      "theeblaadjes"
+    ],
+    "sticker": "prijskaartje",
+    "burst": "zeepbelletjes",
+    "sound_set": "pop",
+    "title_example_nl": "Nieuw in de kijker!"
+  }
+]

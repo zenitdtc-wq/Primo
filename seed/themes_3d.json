@@ -1,0 +1,45 @@
+[
+  {
+    "key": "vlak",
+    "name_nl": "Vlak cartoon",
+    "allowed_styles": [
+      "Speels",
+      "Vrolijk",
+      "Vakwerk"
+    ]
+  },
+  {
+    "key": "klei",
+    "name_nl": "Klei",
+    "allowed_styles": [
+      "Speels",
+      "Vrolijk"
+    ]
+  },
+  {
+    "key": "glas",
+    "name_nl": "Glas",
+    "allowed_styles": [
+      "Speels",
+      "Vrolijk"
+    ]
+  },
+  {
+    "key": "papier",
+    "name_nl": "Papier",
+    "allowed_styles": [
+      "Speels",
+      "Vrolijk",
+      "Vakwerk"
+    ]
+  },
+  {
+    "key": "metaal",
+    "name_nl": "Metaal",
+    "allowed_styles": [
+      "Speels",
+      "Vrolijk",
+      "Vakwerk"
+    ]
+  }
+]
