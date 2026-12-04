@@ -6,7 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 export function PrimoHeader() {
   const intl = useIntl();
   const { locale, setLocale } = useLocale();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   return (
     <header className="primo-topbar">
@@ -14,6 +14,17 @@ export function PrimoHeader() {
         primo<span className="primo-brand-dot">.</span>
       </Link>
       <nav className="primo-topbar-actions">
+        <Link to="/sectoren" className="primo-btn primo-btn-secondary">
+          <FormattedMessage id="sectors.navLabel" />
+        </Link>
+        <Link to="/signup" className="primo-btn primo-btn-secondary">
+          <FormattedMessage id="landing.createHub" />
+        </Link>
+        {profile?.is_admin && (
+          <Link to="/admin" className="primo-btn primo-btn-secondary">
+            <FormattedMessage id="admin.navLabel" />
+          </Link>
+        )}
         <button
           type="button"
           className="primo-btn primo-btn-secondary"

@@ -218,7 +218,18 @@ textarea {
   border-radius: var(--radius-sm);
   border: 2.5px solid var(--primo-ink);
   background: linear-gradient(135deg, var(--skin-light), var(--skin-base) 52%, var(--skin-deep));
+  color: var(--skin-text);
   padding: 16px;
+}
+
+.primo-gloss .primo-display {
+  color: var(--skin-text);
+}
+
+.primo-stage[data-skin='werkplaats'] .primo-gloss .primo-display,
+.primo-stage[data-skin='garage'] .primo-gloss .primo-display,
+.primo-stage[data-skin='start'] .primo-gloss .primo-display {
+  text-shadow: 2px 2px 0 var(--primo-ink);
 }
 
 .primo-gloss::after {
@@ -528,4 +539,222 @@ textarea {
     gap: 20px;
     align-items: start;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phase 02 — Category Registry, Sectors, Discovery & Calm Admin
+ * --------------------------------------------------------------------------- */
+
+/* Sober tone (begrafenisondernemer, grafsteenhouwer): dignified, no playful shards/motifs (§4) */
+.primo-stage[data-tone='sober'] {
+  background: var(--skin-soft);
+}
+
+.primo-stage[data-tone='sober']::before {
+  display: none;
+}
+
+.primo-stage[data-tone='sober'] .primo-card {
+  box-shadow: 0 2px 10px rgba(16, 20, 42, 0.08);
+  border-width: 1.5px;
+}
+
+.primo-stage[data-tone='sober'] .primo-card-ribbon {
+  background: var(--primo-navy);
+  color: var(--primo-white);
+  box-shadow: none;
+}
+
+.primo-group-heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primo-ink);
+  border-bottom: 2px solid rgba(16, 20, 42, 0.14);
+  padding-bottom: 4px;
+}
+
+.primo-cat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 540px) {
+  .primo-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.primo-cat-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  text-align: left;
+  text-decoration: none;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  border: 2.5px solid var(--primo-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 0 var(--primo-ink);
+  cursor: pointer;
+}
+
+.primo-cat-option--selected {
+  background: var(--skin-soft);
+  box-shadow: 1px 1px 0 var(--primo-ink);
+  transform: translate(2px, 2px);
+}
+
+.primo-cat-option--excluded {
+  background: var(--err-bg);
+  color: var(--err-ink);
+  border-color: var(--err-ink);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.primo-cat-option-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.primo-cat-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--primo-ink);
+  flex-shrink: 0;
+}
+
+.primo-cat-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.primo-cat-refusal {
+  margin: 0;
+  font-size: 13px;
+  color: var(--err-ink);
+}
+
+.primo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--primo-ink);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.primo-badge--ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-color: var(--ok-ink);
+}
+
+.primo-badge--warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: var(--warn-ink);
+}
+
+.primo-badge--err {
+  background: var(--err-bg);
+  color: var(--err-ink);
+  border-color: var(--err-ink);
+}
+
+.primo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 2.5px solid var(--primo-ink);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--primo-ink);
+}
+
+.primo-chip--active {
+  background: var(--primo-ink);
+  color: var(--primo-white);
+  box-shadow: none;
+}
+
+.primo-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.primo-checkbox-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primo-ink);
+  flex-shrink: 0;
+}
+
+.primo-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.primo-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: var(--primo-white);
+}
+
+.primo-admin-table th,
+.primo-admin-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(16, 20, 42, 0.14);
+  vertical-align: top;
+}
+
+.primo-admin-table th {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  background: #f8fafc;
+}
+
+.primo-sector-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--primo-ink);
+  background: var(--skin-soft);
 }

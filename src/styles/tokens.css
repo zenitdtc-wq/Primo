@@ -68,3 +68,57 @@
   --skin-text: #ffffff;
   --accent-base: #ff6b35;
 }
+
+[data-skin='markt'] {
+  --skin-light: #9ce09a;
+  --skin-base: #58b368;
+  --skin-deep: #2f7d41;
+  --skin-soft: #eaf9ed;
+  --skin-text: #10142a;
+  --accent-base: #b5562b;
+}
+
+[data-skin='atelier'] {
+  --skin-light: #e7c6ff;
+  --skin-base: #c38dff;
+  --skin-deep: #7b4bb7;
+  --skin-soft: #f5ecff;
+  --skin-text: #10142a;
+  --accent-base: #5e7d63;
+}
+
+[data-skin='garage'] {
+  --skin-light: #6ab5eb;
+  --skin-base: #1f6ca8;
+  --skin-deep: #134770;
+  --skin-soft: #e6f4ff;
+  --skin-text: #ffffff;
+  --accent-base: #f6ad55;
+}
+
+[data-skin='ceremonie'] {
+  --skin-light: #f3d5a5;
+  --skin-base: #d8a45c;
+  --skin-deep: #9c6d2c;
+  --skin-soft: #fbf3e4;
+  --skin-text: #10142a;
+  --accent-base: #7d6b91;
+}
+
+[data-skin='start'] {
+  --skin-light: #8f7bff;
+  --skin-base: #5b3df5;
+  --skin-deep: #3920b8;
+  --skin-soft: #efecff;
+  --skin-text: #ffffff;
+  --accent-base: #ff6b35;
+}
+
+[data-skin='sereen'] {
+  --skin-light: #e2e8ee;
+  --skin-base: #d3dce4;
+  --skin-deep: #b6c4d1;
+  --skin-soft: #f4f6f8;
+  --skin-text: #10142a;
+  --accent-base: #4a6274;
+}

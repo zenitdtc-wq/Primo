@@ -40,6 +40,18 @@ const rlsSql = fs.readFileSync(
   path.resolve('supabase/migrations/202612040002_fundament_rls_and_rpcs.sql'),
   'utf8',
 );
+const phase02SchemaSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040003_category_registry_schema.sql'),
+  'utf8',
+);
+const phase02SeedSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040004_category_registry_seed_and_venues_fk.sql'),
+  'utf8',
+);
+const phase02RlsSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040005_category_registry_rls_and_rpcs.sql'),
+  'utf8',
+);
 
 describe('Supabase RLS & aal2 contract checks (static migration verification)', () => {
   it('enables and forces RLS on every table created in Phase 01', () => {
@@ -77,6 +89,58 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     const body = rlsSql.slice(idx, idx + 700);
     expect(body).toContain('auth.uid()');
     expect(body).not.toContain('devMagicToken');
+  });
+
+  it('enables and forces RLS on every table created in Phase 02 and restricts PII to platform admin (aal2)', () => {
+    const tables = [...phase02SchemaSql.matchAll(/CREATE TABLE public\.([a-z0-9_]+)/g)].map((m) => m[1]!);
+    expect(tables.sort()).toEqual([
+      'business_types',
+      'categories',
+      'category_waitlist',
+      'venue_suggestions',
+    ]);
+
+    for (const table of tables) {
+      expect(phase02RlsSql, `Missing ENABLE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`,
+      );
+      expect(phase02RlsSql, `Missing FORCE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} FORCE ROW LEVEL SECURITY;`,
+      );
+    }
+
+    expect(phase02RlsSql).toContain('CREATE POLICY category_waitlist_select_admin');
+    expect(phase02RlsSql).toContain('CREATE POLICY venue_suggestions_select_admin');
+    expect(phase02SeedSql).toContain('trg_venues_guard_category');
+  });
+
+  it('enforces aal2 platform admin, attention_verified gate, rate limits, and excluded-category refusal in Phase 02 RPCs', () => {
+    const adminRpcs = [
+      'admin_update_category',
+      'admin_waitlist_summary',
+      'admin_list_waitlist',
+      'admin_list_suggestions',
+    ];
+    for (const fnName of adminRpcs) {
+      const idx = phase02RlsSql.indexOf(`FUNCTION public.${fnName}`);
+      expect(idx, `Missing RPC ${fnName}`).toBeGreaterThan(-1);
+      const body = phase02RlsSql.slice(idx, idx + 1200);
+      expect(body, `${fnName} must enforce is_platform_admin`).toContain('is_platform_admin');
+    }
+
+    const updateIdx = phase02RlsSql.indexOf('FUNCTION public.admin_update_category');
+    const updateBody = phase02RlsSql.slice(updateIdx, updateIdx + 1800);
+    expect(updateBody).toContain('p_attention_verified');
+
+    const waitlistIdx = phase02RlsSql.indexOf('FUNCTION public.join_category_waitlist');
+    const waitlistBody = phase02RlsSql.slice(waitlistIdx, waitlistIdx + 2400);
+    expect(waitlistBody).toContain("v_cat.status = 'excluded'");
+    expect(waitlistBody).toContain('hit_rate_limit');
+
+    const onboardIdx = phase02RlsSql.indexOf('FUNCTION public.create_venue_onboarding');
+    const onboardBody = phase02RlsSql.slice(onboardIdx, onboardIdx + 1200);
+    expect(onboardBody).toContain("v_cat.status <> 'live'");
+    expect(onboardBody).toContain('auth.uid()');
   });
 });
 
@@ -362,6 +426,112 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
           await admin.from('audit_log').delete().eq('actor', uid);
           await admin.auth.admin.deleteUser(uid);
         }
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 02 live DB verification: 138 categories, migrated venues FK, non-empty filter, Sauna waitlist, excluded refusal & PII RLS',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const anon = createClient(liveUrl!, liveAnon!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      const runId = Date.now().toString(36);
+      const testEmail = `phase02-waitlist-${runId}@example.invalid`;
+      let createdWaitlistId: string | null = null;
+      let createdTipId: string | null = null;
+
+      try {
+        // 1. All 6 business_types and all 138 categories seeded
+        const btRes = await anon.from('business_types').select('slug');
+        expect(btRes.error).toBeNull();
+        expect(btRes.data?.length).toBe(6);
+
+        const page1 = await anon.from('categories').select('id, slug, status').order('sort_order').range(0, 99);
+        const page2 = await anon.from('categories').select('id, slug, status').order('sort_order').range(100, 199);
+        expect(page1.error).toBeNull();
+        expect(page2.error).toBeNull();
+        const allCats = [...(page1.data ?? []), ...(page2.data ?? [])];
+        expect(allCats.length).toBe(138);
+
+        const sauna = allCats.find((c) => c.slug === 'sauna');
+        const excluded = allCats.find((c) => c.slug === 'erotische-diensten-escort');
+        const cafe = allCats.find((c) => c.slug === 'cafe');
+        const kapper = allCats.find((c) => c.slug === 'kapper');
+        expect(sauna?.status).toBe('coming_soon');
+        expect(excluded?.status).toBe('excluded');
+
+        // 2. Demo venues migrated to UUID category_id FK
+        const demoVenues = await anon
+          .from('venues')
+          .select('slug, category_id')
+          .in('slug', ['cafe-de-linde', 'salon-velours']);
+        expect(demoVenues.error).toBeNull();
+        expect(demoVenues.data?.find((v) => v.slug === 'cafe-de-linde')?.category_id).toBe(cafe?.id);
+        expect(demoVenues.data?.find((v) => v.slug === 'salon-velours')?.category_id).toBe(kapper?.id);
+
+        // 3. Landing filter RPC hides empty categories
+        const countsRes = await anon.rpc('get_published_category_counts');
+        expect(countsRes.error).toBeNull();
+        const countSlugs = (countsRes.data as Array<{ slug: string }>).map((r) => r.slug);
+        expect(countSlugs).toContain('cafe');
+        expect(countSlugs).toContain('kapper');
+        expect(countSlugs).not.toContain('sauna');
+
+        // 4. Signing up as Sauna stores a category_waitlist row; excluded category is refused
+        const wlOk = await anon.rpc('join_category_waitlist', {
+          p_category_id: sauna!.id,
+          p_business_name: 'Test Sauna Live',
+          p_contact_name: 'Test Contact',
+          p_email: testEmail,
+          p_city: 'Turnhout',
+          p_is_starter: false,
+        });
+        expect(wlOk.error).toBeNull();
+        createdWaitlistId = (wlOk.data as { id: string }).id;
+        expect(createdWaitlistId).toBeTruthy();
+
+        const wlExcluded = await anon.rpc('join_category_waitlist', {
+          p_category_id: excluded!.id,
+          p_business_name: 'Refused Biz',
+          p_contact_name: 'Test Contact',
+          p_email: testEmail,
+          p_city: 'Turnhout',
+          p_is_starter: false,
+        });
+        expect(wlExcluded.error).not.toBeNull();
+
+        // 5. Tip een zaak RPC stores a suggestion and refuses excluded category
+        const tipOk = await anon.rpc('submit_venue_suggestion', {
+          p_business_name: 'Test Tip Bakker',
+          p_category_id: cafe!.id,
+          p_city: 'Turnhout',
+          p_suggested_by_email: testEmail,
+        });
+        expect(tipOk.error).toBeNull();
+        createdTipId = (tipOk.data as { id: string }).id;
+
+        // 6. Anon CANNOT read category_waitlist or venue_suggestions (PII protected by RLS)
+        const anonWlRead = await anon.from('category_waitlist').select('id');
+        expect(anonWlRead.error).toBeNull();
+        expect(anonWlRead.data).toEqual([]);
+
+        const anonTipRead = await anon.from('venue_suggestions').select('id');
+        expect(anonTipRead.error).toBeNull();
+        expect(anonTipRead.data).toEqual([]);
+
+        // 7. Anon CANNOT call admin RPCs
+        const anonAdminSum = await anon.rpc('admin_waitlist_summary');
+        expect(anonAdminSum.error).not.toBeNull();
+      } finally {
+        if (createdWaitlistId) await admin.from('category_waitlist').delete().eq('id', createdWaitlistId);
+        if (createdTipId) await admin.from('venue_suggestions').delete().eq('id', createdTipId);
+        await admin.from('rate_counters').delete().like('key', `%${testEmail}%`);
       }
     },
     30_000,

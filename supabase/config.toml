@@ -4,7 +4,7 @@ project_id = "primo"
 enabled = true
 port = 54321
 schemas = ["public"]
-max_rows = 100
+max_rows = 200
 
 [db]
 port = 54322

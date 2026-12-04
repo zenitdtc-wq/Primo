@@ -9,6 +9,10 @@ import { AuthCallbackPage } from '@/pages/AuthCallbackPage';
 import { VenueHubPage } from '@/pages/VenueHubPage';
 import { StudioPage } from '@/pages/StudioPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { SignupPage } from '@/pages/SignupPage';
+import { SectorsPage } from '@/pages/SectorsPage';
+import { SectorDetailPage } from '@/pages/SectorDetailPage';
+import { AdminPage } from '@/pages/AdminPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +34,10 @@ export function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/sectoren" element={<SectorsPage />} />
+                <Route path="/sectoren/:slug" element={<SectorDetailPage />} />
+                <Route path="/admin" element={<AdminPage />} />
                 <Route path="/v/:slug" element={<VenueHubPage />} />
                 <Route path="/studio/:slug" element={<StudioPage />} />
                 <Route path="/me" element={<ProfilePage />} />
