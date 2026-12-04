@@ -1,0 +1,41 @@
+project_id = "primo"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+max_rows = 100
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "https://primoapp.org"
+additional_redirect_urls = [
+  "http://localhost:5173/auth/callback",
+  "https://primoapp.org/auth/callback"
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 600
+
+[auth.email.template.magic_link]
+subject = "Je Primo-code: {{ .Token }}"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

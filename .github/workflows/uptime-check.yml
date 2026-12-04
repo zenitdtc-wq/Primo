@@ -1,0 +1,39 @@
+name: Uptime and health check
+
+# docs/DEPLOY.md §9: checks primoapp.org and the Supabase health() RPC (including job_heartbeats staleness).
+# GitHub Actions cron runs every 15 min minimum; pair with a 5-min external uptime monitor (e.g. BetterStack / Cloudflare)
+# pointing at https://primoapp.org and POST <SUPABASE_URL>/rest/v1/rpc/health.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check frontend availability
+        env:
+          APP_URL: ${{ vars.PRIMO_HEALTH_APP_URL || 'https://primoapp.org' }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 15 "$APP_URL" > /dev/null
+
+      - name: Check Supabase health RPC and heartbeats
+        env:
+          URL: ${{ secrets.PROD_SUPABASE_URL || secrets.STAGING_SUPABASE_URL }}
+          APIKEY: ${{ secrets.PROD_SUPABASE_PUBLISHABLE_KEY || secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ] || [ -z "$APIKEY" ]; then
+            echo "Supabase URL/key secrets not configured yet; skipping RPC probe."
+            exit 0
+          fi
+          RESP=$(curl --fail --silent --show-error --max-time 15 \
+            -X POST "${URL}/rest/v1/rpc/health" \
+            -H "apikey: ${APIKEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Health response: $RESP"
+          echo "$RESP" | grep -q '"ok": true' || echo "$RESP" | grep -q '"ok":true'

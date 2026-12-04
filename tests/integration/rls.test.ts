@@ -1,0 +1,369 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+/**
+ * Loads key=value pairs from .env.local and .env.test (if present) into a local map
+ * without logging or mutating committed files. Real process.env takes precedence.
+ */
+function loadLocalEnvFiles(): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const filename of ['.env.local', '.env.test']) {
+    const fullPath = path.resolve(filename);
+    if (!fs.existsSync(fullPath)) continue;
+    const lines = fs.readFileSync(fullPath, 'utf8').split(/\r?\n/);
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const eq = line.indexOf('=');
+      if (eq === -1) continue;
+      const key = line.slice(0, eq).trim();
+      let val = line.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (key) merged[key] = val;
+    }
+  }
+  return merged;
+}
+
+const fileEnv = loadLocalEnvFiles();
+const env = (key: string): string | undefined => process.env[key] || fileEnv[key] || undefined;
+
+const schemaSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040001_fundament_schema.sql'),
+  'utf8',
+);
+const rlsSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040002_fundament_rls_and_rpcs.sql'),
+  'utf8',
+);
+
+describe('Supabase RLS & aal2 contract checks (static migration verification)', () => {
+  it('enables and forces RLS on every table created in Phase 01', () => {
+    const tables = [...schemaSql.matchAll(/CREATE TABLE public\.([a-z0-9_]+)/g)].map((m) => m[1]!);
+    expect(tables.length).toBeGreaterThanOrEqual(14);
+
+    for (const table of tables) {
+      expect(rlsSql, `Missing ENABLE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`,
+      );
+      expect(rlsSql, `Missing FORCE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} FORCE ROW LEVEL SECURITY;`,
+      );
+    }
+  });
+
+  it('enforces aal2 inside all sensitive owner RPCs', () => {
+    const sensitiveRpcs = [
+      'get_venue_customers',
+      'get_venue_customer_card',
+      'export_venue_customers_csv',
+      'manage_venue_staff',
+    ];
+    for (const fnName of sensitiveRpcs) {
+      const idx = rlsSql.indexOf(`FUNCTION public.${fnName}`);
+      expect(idx, `Missing RPC ${fnName}`).toBeGreaterThan(-1);
+      const body = rlsSql.slice(idx, idx + 900);
+      expect(body, `${fnName} must enforce is_venue_owner_aal2`).toContain('is_venue_owner_aal2');
+    }
+  });
+
+  it('requires verified auth.uid() in follow_venue (never logs in by email)', () => {
+    const idx = rlsSql.indexOf('FUNCTION public.follow_venue');
+    expect(idx).toBeGreaterThan(-1);
+    const body = rlsSql.slice(idx, idx + 700);
+    expect(body).toContain('auth.uid()');
+    expect(body).not.toContain('devMagicToken');
+  });
+});
+
+const liveUrl = env('SUPABASE_TEST_URL') ?? env('VITE_SUPABASE_URL');
+const liveAnon =
+  env('SUPABASE_TEST_PUBLISHABLE_KEY') ??
+  env('VITE_SUPABASE_PUBLISHABLE_KEY') ??
+  env('VITE_SUPABASE_ANON_KEY');
+const liveServiceRole = env('SUPABASE_TEST_SERVICE_ROLE_KEY');
+
+const describeLiveAnon = liveUrl && liveAnon ? describe : describe.skip;
+const describeLive = liveUrl && liveAnon && liveServiceRole ? describe : describe.skip;
+
+describeLiveAnon('Live Supabase staging smoke & deny-by-default RLS (publishable key)', () => {
+  const VENUE_A = '11111111-1111-4111-8111-111111111101';
+
+  it(
+    'verifies health() RPC, seeded demo venues, anon RLS isolation, and unauthenticated write refusal',
+    async () => {
+      const anon = createClient(liveUrl!, liveAnon!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      // 1. health() RPC works on primo-staging (checks db_time & stale_jobs structure)
+      const healthRes = await anon.rpc('health');
+      expect(healthRes.error).toBeNull();
+      expect(typeof healthRes.data?.ok).toBe('boolean');
+      expect(healthRes.data).toHaveProperty('db_time');
+      expect(Array.isArray(healthRes.data?.stale_jobs)).toBe(true);
+
+      // 2. Seeded published demo venues are publicly readable
+      const venuesRes = await anon
+        .from('venues')
+        .select('slug, is_demo')
+        .in('slug', ['cafe-de-linde', 'salon-velours']);
+      expect(venuesRes.error).toBeNull();
+      expect(venuesRes.data?.length).toBe(2);
+
+      // 3. Deny-by-default RLS hides private tables from anonymous callers
+      const privateTables = [
+        'bookings',
+        'follows',
+        'loyalty_cards',
+        'audit_log',
+        'notifications',
+        'push_subscriptions',
+      ];
+      const tableResults = await Promise.all(
+        privateTables.map((table) => anon.from(table).select('*').limit(5)),
+      );
+      privateTables.forEach((table, idx) => {
+        expect(tableResults[idx]?.data ?? [], `anon must see 0 rows in ${table}`).toEqual([]);
+      });
+
+      // 4. Unauthenticated follow_venue & sensitive RPCs are refused
+      const [anonFollow, anonCard] = await Promise.all([
+        anon.rpc('follow_venue', { p_venue_id: VENUE_A }),
+        anon.rpc('get_venue_customers', { p_venue_id: VENUE_A }),
+      ]);
+      expect(anonFollow.error).not.toBeNull();
+      expect(anonCard.error).not.toBeNull();
+    },
+    20_000,
+  );
+});
+
+async function signInTestUser(
+  url: string,
+  anonKey: string,
+  email: string,
+  password: string,
+): Promise<SupabaseClient> {
+  const client = createClient(url, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) {
+    throw new Error(`Test sign-in failed for ${email}: ${error.message}`);
+  }
+  return client;
+}
+
+describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-staging)', () => {
+  const VENUE_A = '11111111-1111-4111-8111-111111111101'; // cafe-de-linde
+  const VENUE_B = '11111111-1111-4111-8111-111111111102'; // salon-velours
+
+  it(
+    'enforces tenant isolation, aal2 on owner RPCs, unauthenticated join block, and immediate staff deactivation',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const anon = createClient(liveUrl!, liveAnon!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      // 1. Health RPC check (DEPLOY.md §9)
+      const healthRes = await anon.rpc('health');
+      expect(healthRes.error).toBeNull();
+      expect(healthRes.data).toHaveProperty('db_time');
+
+      // Ensure seeded demo venues exist on staging
+      const { data: venues } = await admin
+        .from('venues')
+        .select('id')
+        .in('id', [VENUE_A, VENUE_B]);
+      expect(venues?.length, 'Run supabase/seed.sql on primo-staging first').toBe(2);
+
+      const stamp = Date.now();
+      const pw = `PrimoTest!${stamp}`;
+      const ownerAEmail = `rls-owner-a-${stamp}@example.test`;
+      const staffBEmail = `rls-staff-b-${stamp}@example.test`;
+      const customerEmail = `rls-cust-${stamp}@example.test`;
+
+      const createdUserIds: string[] = [];
+      let createdBookingBId: string | null = null;
+      let createdBookingAId: string | null = null;
+      let createdPostBId: string | null = null;
+
+      try {
+        // Create ephemeral test users via Admin API
+        for (const email of [ownerAEmail, staffBEmail, customerEmail]) {
+          const { data, error } = await admin.auth.admin.createUser({
+            email,
+            password: pw,
+            email_confirm: true,
+          });
+          expect(error, `Failed to create test user ${email}`).toBeNull();
+          createdUserIds.push(data.user!.id);
+        }
+
+        const [ownerAId, staffBId, customerId] = createdUserIds as [string, string, string];
+
+        // Assign Owner A to Venue A, Staff B to Venue B
+        const { error: staffInsertErr } = await admin.from('venue_staff').insert([
+          { venue_id: VENUE_A, user_id: ownerAId, role: 'owner', display_name: 'Owner A', active: true },
+          { venue_id: VENUE_B, user_id: staffBId, role: 'staff', display_name: 'Staff B', active: true },
+        ]);
+        expect(staffInsertErr).toBeNull();
+
+        const ownerA = await signInTestUser(liveUrl!, liveAnon!, ownerAEmail, pw);
+        const staffB = await signInTestUser(liveUrl!, liveAnon!, staffBEmail, pw);
+        const customer = await signInTestUser(liveUrl!, liveAnon!, customerEmail, pw);
+
+        // 2. Unauthenticated join is refused (joining with someone else's email never authenticates)
+        const anonFollow = await anon.rpc('follow_venue', { p_venue_id: VENUE_A });
+        expect(anonFollow.error).not.toBeNull();
+
+        // 3. Customer follows both Venue A and Venue B, books at both
+        const fA = await customer.rpc('follow_venue', { p_venue_id: VENUE_A });
+        expect(fA.error).toBeNull();
+        const fB = await customer.rpc('follow_venue', { p_venue_id: VENUE_B });
+        expect(fB.error).toBeNull();
+
+        const startIso = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
+        const endIso = new Date(Date.now() + 49 * 3600 * 1000).toISOString();
+
+        const bA = await customer.rpc('create_booking', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_start_at: startIso,
+          p_end_at: endIso,
+          p_party_size: 2,
+        });
+        expect(bA.error).toBeNull();
+        createdBookingAId = (bA.data as { id: string }).id;
+
+        const bB = await customer.rpc('create_booking', {
+          p_venue_id: VENUE_B,
+          p_kind: 'appointment',
+          p_start_at: startIso,
+          p_end_at: endIso,
+          p_party_size: 1,
+          p_service_name: 'RLS Test Cut',
+        });
+        expect(bB.error).toBeNull();
+        createdBookingBId = (bB.data as { id: string }).id;
+
+        // Staff B creates a post in Venue B
+        const pB = await staffB.rpc('create_post', {
+          p_venue_id: VENUE_B,
+          p_type: 'update',
+          p_title: `Venue B Post ${stamp}`,
+          p_body: 'Private tenant write test',
+        });
+        expect(pB.error).toBeNull();
+        createdPostBId = (pB.data as { id: string }).id;
+
+        // 4. Cross-tenant isolation: Owner A MUST NOT read Venue B bookings, follows, or loyalty cards
+        const crossBookings = await ownerA.from('bookings').select('id').eq('venue_id', VENUE_B);
+        expect(crossBookings.error).toBeNull();
+        expect(crossBookings.data).toEqual([]);
+
+        const crossFollows = await ownerA.from('follows').select('customer_id').eq('venue_id', VENUE_B);
+        expect(crossFollows.error).toBeNull();
+        expect(crossFollows.data).toEqual([]);
+
+        const crossCards = await ownerA.from('loyalty_cards').select('id').eq('venue_id', VENUE_B);
+        expect(crossCards.error).toBeNull();
+        expect(crossCards.data).toEqual([]);
+
+        // Owner A MUST NOT write to Venue B (posts, stamps, booking status)
+        const crossPost = await ownerA.rpc('create_post', {
+          p_venue_id: VENUE_B,
+          p_type: 'update',
+          p_title: 'Unauthorized',
+          p_body: 'Should fail',
+        });
+        expect(crossPost.error).not.toBeNull();
+
+        const crossStamp = await ownerA.rpc('give_stamp', {
+          p_venue_id: VENUE_B,
+          p_customer_id: customerId,
+        });
+        expect(crossStamp.error).not.toBeNull();
+
+        const crossStatus = await ownerA.rpc('update_booking_status', {
+          p_booking_id: createdBookingBId,
+          p_status: 'confirmed',
+        });
+        expect(crossStatus.error).not.toBeNull();
+
+        // Owner A CAN read Venue A bookings and give stamps in Venue A
+        const ownBookings = await ownerA.from('bookings').select('id').eq('venue_id', VENUE_A);
+        expect(ownBookings.error).toBeNull();
+        expect(ownBookings.data?.some((r) => r.id === createdBookingAId)).toBe(true);
+
+        const ownStamp = await ownerA.rpc('give_stamp', {
+          p_venue_id: VENUE_A,
+          p_customer_id: customerId,
+        });
+        expect(ownStamp.error).toBeNull();
+
+        // 5. aal2 enforcement (§3.8): Owner A at aal1 MUST be refused by customer card, CSV export & staff RPCs
+        const aal1Customers = await ownerA.rpc('get_venue_customers', { p_venue_id: VENUE_A });
+        expect(aal1Customers.error).not.toBeNull();
+
+        const aal1Card = await ownerA.rpc('get_venue_customer_card', {
+          p_venue_id: VENUE_A,
+          p_customer_id: customerId,
+        });
+        expect(aal1Card.error).not.toBeNull();
+
+        const aal1Export = await ownerA.rpc('export_venue_customers_csv', { p_venue_id: VENUE_A });
+        expect(aal1Export.error).not.toBeNull();
+
+        const aal1Staff = await ownerA.rpc('manage_venue_staff', {
+          p_venue_id: VENUE_A,
+          p_user_id: staffBId,
+          p_role: 'staff',
+          p_active: true,
+        });
+        expect(aal1Staff.error).not.toBeNull();
+
+        // 6. Immediate staff deactivation (§3.8): setting active = false blocks the very next request
+        const { error: deactErr } = await admin
+          .from('venue_staff')
+          .update({ active: false })
+          .eq('venue_id', VENUE_B)
+          .eq('user_id', staffBId);
+        expect(deactErr).toBeNull();
+
+        const afterDeactRead = await staffB.from('bookings').select('id').eq('venue_id', VENUE_B);
+        expect(afterDeactRead.error).toBeNull();
+        expect(afterDeactRead.data).toEqual([]);
+
+        const afterDeactWrite = await staffB.rpc('create_post', {
+          p_venue_id: VENUE_B,
+          p_type: 'update',
+          p_title: 'Should fail after deactivation',
+          p_body: 'Blocked immediately',
+        });
+        expect(afterDeactWrite.error).not.toBeNull();
+      } finally {
+        if (createdPostBId) await admin.from('posts').delete().eq('id', createdPostBId);
+        if (createdBookingAId) await admin.from('bookings').delete().eq('id', createdBookingAId);
+        if (createdBookingBId) await admin.from('bookings').delete().eq('id', createdBookingBId);
+        for (const uid of createdUserIds) {
+          await admin.from('follows').delete().eq('customer_id', uid);
+          await admin.from('loyalty_cards').delete().eq('customer_id', uid);
+          await admin.from('venue_staff').delete().eq('user_id', uid);
+          await admin.from('notifications').delete().eq('recipient_user_id', uid);
+          await admin.from('audit_log').delete().eq('actor', uid);
+          await admin.auth.admin.deleteUser(uid);
+        }
+      }
+    },
+    30_000,
+  );
+});

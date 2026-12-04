@@ -1,0 +1,531 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-size: clamp(15px, 0.95rem + 0.15vw, 17px);
+  line-height: 1.45;
+  color: var(--primo-ink);
+  background: var(--skin-base);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+ * Playful Flat-Cartoon Backdrop (docs/DESIGN_STANDARD.md §1)
+ * Never plain on plain: 3-tone shards + drifting motif pattern at 8–12% opacity
+ * --------------------------------------------------------------------------- */
+.primo-stage {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  background:
+    linear-gradient(125deg, var(--skin-light) 0%, var(--skin-light) 26%, transparent 26.2%),
+    linear-gradient(305deg, var(--skin-deep) 0%, var(--skin-deep) 24%, transparent 24.2%),
+    linear-gradient(180deg, var(--skin-base), var(--skin-base));
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+}
+
+.primo-stage::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.11;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2310142a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 24l6-10 6 10-10-4z'/%3E%3Ccircle cx='70' cy='24' r='9'/%3E%3Cpath d='M20 72c0-7 16-7 16 0v6H20z'/%3E%3Cpath d='M64 62l12 6-12 6z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  animation: primo-motif-drift 42s linear infinite;
+}
+
+@keyframes primo-motif-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 96px 96px;
+  }
+}
+
+.primo-shell {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.primo-shell--wide {
+  max-width: 960px;
+}
+
+/* Header bar with PRIMO• brand block */
+.primo-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.primo-brand-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  background: var(--primo-ink);
+  color: var(--primo-white);
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  padding: 8px 15px;
+  min-height: 44px;
+  border-radius: 14px;
+  border: var(--border-w) solid var(--primo-ink);
+  box-shadow: 3px 3px 0 rgba(16, 20, 42, 0.35);
+}
+
+.primo-brand-dot {
+  color: var(--primo-dot);
+  font-size: 26px;
+  line-height: 0.7;
+}
+
+.primo-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Flat-cartoon card with protruding title ribbon & optional corner sticker */
+.primo-card {
+  position: relative;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  border: var(--border-w) solid var(--primo-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--primo-ink);
+  padding: 28px 18px 20px;
+  margin-top: 12px;
+}
+
+.primo-card--calm {
+  margin-top: 0;
+  padding: 20px 18px;
+  border-width: 2px;
+  box-shadow: 0 12px 32px rgba(16, 20, 42, 0.14);
+}
+
+.primo-card-ribbon {
+  position: absolute;
+  top: -18px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 12px;
+  border: var(--border-w) solid var(--primo-ink);
+  box-shadow: 3px 3px 0 var(--primo-ink);
+  background:
+    linear-gradient(120deg, var(--skin-light) 0%, var(--skin-light) 32%, transparent 32.5%),
+    linear-gradient(300deg, var(--skin-deep) 0%, var(--skin-deep) 24%, transparent 24.5%),
+    var(--skin-base);
+  color: var(--skin-text);
+  font-family: var(--font-label);
+  font-size: clamp(16px, 4vw, 20px);
+  line-height: 1.15;
+  max-width: calc(100% - 32px);
+  word-break: break-word;
+}
+
+.primo-sticker {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 2.5px solid var(--primo-ink);
+  box-shadow: 2px 2px 0 var(--primo-ink);
+  background: var(--primo-dot);
+  color: var(--primo-ink);
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transform: rotate(5deg);
+  animation: primo-sticker-wobble 4.5s ease-in-out infinite;
+}
+
+@keyframes primo-sticker-wobble {
+  0%, 100% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.primo-display {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 7vw, 40px);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--primo-ink);
+  word-break: break-word;
+}
+
+.primo-heading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(20px, 4.5vw, 26px);
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Glass gloss highlight on hero/photo panels */
+.primo-gloss {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--primo-ink);
+  background: linear-gradient(135deg, var(--skin-light), var(--skin-base) 52%, var(--skin-deep));
+  padding: 16px;
+}
+
+.primo-gloss::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* Buttons (min tap target 44x44, text never overflows or ellipses) */
+.primo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 2.5px solid var(--primo-ink);
+  font-family: var(--font-label);
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 3px 3px 0 var(--primo-ink);
+  transition: transform 140ms ease;
+}
+
+.primo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--primo-ink);
+}
+
+.primo-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primo-btn-primary {
+  background: var(--primo-ink);
+  color: var(--primo-white);
+}
+
+.primo-btn-secondary {
+  background: var(--primo-white);
+  color: var(--primo-ink);
+}
+
+.primo-btn-accent {
+  background: var(--skin-soft);
+  color: var(--primo-ink);
+}
+
+.primo-btn-danger {
+  background: var(--err-bg);
+  color: var(--err-ink);
+}
+
+/* Calm form controls */
+.primo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primo-ink);
+}
+
+.primo-input,
+.primo-select,
+.primo-textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--primo-ink);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.primo-textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.primo-banner {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--primo-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.primo-banner--ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.primo-banner--warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.primo-banner--err {
+  background: var(--err-bg);
+  color: var(--err-ink);
+}
+
+.primo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.primo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.primo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.primo-list-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--primo-ink);
+  background: var(--skin-soft);
+  color: var(--primo-ink);
+}
+
+.primo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primo-tab {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 2.5px solid var(--primo-ink);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-family: var(--font-label);
+  cursor: pointer;
+}
+
+.primo-tab[aria-selected='true'] {
+  background: var(--primo-ink);
+  color: var(--primo-white);
+}
+
+/* Stamp grid */
+.primo-stamps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.primo-stamp-dot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2.5px solid var(--primo-ink);
+  background: var(--primo-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-label);
+  font-size: 16px;
+}
+
+.primo-stamp-dot--filled {
+  background: radial-gradient(circle at 30% 30%, var(--skin-light), var(--skin-base) 55%, var(--skin-deep));
+  color: var(--skin-text);
+  box-shadow: 2px 2px 0 var(--primo-ink);
+}
+
+/* Toonbank footer zone closing playful pages (docs/DESIGN_STANDARD.md §1) */
+.primo-toonbank {
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  border: var(--border-w) solid var(--primo-ink);
+  background: linear-gradient(180deg, var(--skin-soft), var(--primo-white));
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--primo-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Login screen with slowed pigeon video (design/landing/login.html, §11.2.0) */
+.primo-login-stage {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 88px;
+  background: #dde4e3;
+}
+
+.primo-login-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.2);
+  z-index: -2;
+}
+
+.primo-login-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(246, 241, 231, 0.2), rgba(246, 241, 231, 0.62));
+  z-index: -1;
+}
+
+.primo-login-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(246, 241, 231, 0.94);
+  color: #1b1a17;
+  border: 3px solid var(--primo-ink);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 5px 5px 0 var(--primo-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* OnePigeon navy badge (§11.2.0) */
+.onepigeon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--primo-navy);
+  color: #f2f5f9;
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  padding: 6px 16px 6px 9px;
+  min-height: 44px;
+  line-height: 1.1;
+  box-shadow: 0 4px 14px rgba(4, 25, 52, 0.22);
+}
+
+.onepigeon-pill--login {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.onepigeon-pill-kicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c9d3e0;
+}
+
+.onepigeon-pill-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+/* Reduced motion fallback (docs/DESIGN_STANDARD.md §5) */
+@media (prefers-reduced-motion: reduce) {
+  .primo-stage::before,
+  .primo-sticker {
+    animation: none !important;
+  }
+
+  .primo-btn {
+    transition: none;
+  }
+}
+
+/* Responsive two-column studio layout at tablet+ (PRIMO_SPEC.md §11.3) */
+@media (min-width: 768px) {
+  .primo-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+}

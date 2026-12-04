@@ -1,0 +1,70 @@
+:root {
+  /* Core Primo flat-cartoon tokens (docs/DESIGN_STANDARD.md + seed/color_schemes.json) */
+  --primo-ink: #10142a;
+  --primo-ink-soft: #2e334a;
+  --primo-navy: #041934;
+  --primo-dot: #ff6b35;
+  --primo-cream: #f6f1e7;
+  --primo-white: #ffffff;
+
+  /* 3-tone Mango default scheme (contrast >= 10:1 with --primo-ink) */
+  --skin-light: #ffe08a;
+  --skin-base: #ffb627;
+  --skin-deep: #d98200;
+  --skin-soft: #fff4d6;
+  --skin-text: #10142a;
+
+  /* Accent */
+  --accent-base: #c2551f;
+  --accent-light: #e77c45;
+  --accent-deep: #8c370e;
+
+  /* Status colors (paired with text/icons, never color alone) */
+  --ok-bg: #dcfce7;
+  --ok-ink: #14532d;
+  --warn-bg: #fef3c7;
+  --warn-ink: #78350f;
+  --err-bg: #fee2e2;
+  --err-ink: #7f1d1d;
+
+  /* Geometry */
+  --border-w: 3px;
+  --shadow-offset: 4px;
+  --radius-card: 20px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  /* Self-hosted fonts (LICENSES-THIRD-PARTY.md) */
+  --font-display: 'Luckiest Guy', 'Space Grotesk', system-ui, sans-serif;
+  --font-label: 'Lilita One', 'Space Grotesk', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Optional category skin overrides for Phase 01 demo venues & visual QA */
+[data-skin='bistro'] {
+  --skin-light: #ffcb6b;
+  --skin-base: #ffb627;
+  --skin-deep: #d98200;
+  --skin-soft: #fff4d6;
+  --skin-text: #10142a;
+  --accent-base: #e07a5f;
+}
+
+[data-skin='salon'] {
+  --skin-light: #4cd4d4;
+  --skin-base: #00a6a6;
+  --skin-deep: #007474;
+  --skin-soft: #e0f7f5;
+  --skin-text: #10142a;
+  --accent-base: #a35d6a;
+}
+
+[data-skin='werkplaats'] {
+  --skin-light: #6d7cff;
+  --skin-base: #3a4dff;
+  --skin-deep: #2230b8;
+  --skin-soft: #e6e9ff;
+  --skin-text: #ffffff;
+  --accent-base: #ff6b35;
+}

@@ -1,0 +1,72 @@
+name: Nightly Postgres backup to Cloudflare R2
+
+# docs/DEPLOY.md §9: nightly pg_dump to a private Cloudflare R2 bucket (30 days kept).
+# Required GitHub Actions Secrets:
+#   PROD_DATABASE_URL       - Postgres connection URI for pg_dump (read-only/backup role)
+#   R2_ENDPOINT             - https://<account-id>.r2.cloudflarestorage.com
+#   R2_BUCKET               - private R2 bucket name (e.g. primo-db-backups)
+#   R2_ACCESS_KEY_ID        - Cloudflare R2 S3 API access key
+#   R2_SECRET_ACCESS_KEY    - Cloudflare R2 S3 API secret key
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 15 client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-15 awscli
+
+      - name: Dump database
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DATABASE_URL" ]; then
+            echo "PROD_DATABASE_URL secret is not configured yet."
+            exit 1
+          fi
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          FILE="primo-${STAMP}.dump"
+          pg_dump --format=custom --no-owner --no-acl --file="$FILE" "$DATABASE_URL"
+          echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
+
+      - name: Upload to Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          aws s3 cp "$BACKUP_FILE" "s3://${R2_BUCKET}/daily/${BACKUP_FILE}" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --no-progress
+
+      - name: Prune backups older than 30 days
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          CUTOFF=$(date -u -d "30 days ago" +%Y-%m-%dT%H:%M:%SZ)
+          aws s3api list-objects-v2 \
+            --bucket "$R2_BUCKET" \
+            --prefix "daily/" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --query "Contents[?LastModified<='${CUTOFF}'].Key" \
+            --output text | tr '\t' '\n' | while read -r key; do
+              if [ -n "$key" ] && [ "$key" != "None" ]; then
+                echo "Deleting expired backup: $key"
+                aws s3 rm "s3://${R2_BUCKET}/${key}" --endpoint-url "$R2_ENDPOINT"
+              fi
+            done

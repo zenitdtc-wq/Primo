@@ -1,0 +1,351 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { useAuth } from '@/auth/AuthProvider';
+import { useLocale } from '@/i18n/LocaleProvider';
+import type { SupportedLocale } from '@/i18n/messages';
+import { PrimoHeader } from '@/components/PrimoHeader';
+
+interface FollowedVenue {
+  venue_id: string;
+  push_enabled: boolean;
+  venues: { name: string; slug: string } | null;
+}
+
+interface PushDevice {
+  id: string;
+  user_agent: string;
+  created_at: string;
+}
+
+export function ProfilePage() {
+  const intl = useIntl();
+  const navigate = useNavigate();
+  const { locale, setLocale } = useLocale();
+  const { user, profile, loading: authLoading, refreshAuth, signOut } = useAuth();
+
+  const [displayName, setDisplayName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [follows, setFollows] = useState<FollowedVenue[]>([]);
+  const [devices, setDevices] = useState<PushDevice[]>([]);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate('/login?next=/me', { replace: true });
+    }
+  }, [authLoading, user, navigate]);
+
+  useEffect(() => {
+    if (profile) {
+      setDisplayName(profile.display_name ?? '');
+      setBirthDate(profile.birth_date ?? '');
+    }
+  }, [profile]);
+
+  const loadAccountData = useCallback(async () => {
+    if (!isSupabaseConfigured || !user) return;
+
+    const [followsRes, devicesRes] = await Promise.all([
+      supabase
+        .from('follows')
+        .select('venue_id, push_enabled, venues(name, slug)')
+        .eq('customer_id', user.id),
+      supabase
+        .from('push_subscriptions')
+        .select('id, user_agent, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
+    ]);
+
+    setFollows((followsRes.data as unknown as FollowedVenue[] | null) ?? []);
+    setDevices((devicesRes.data as PushDevice[] | null) ?? []);
+  }, [user]);
+
+  useEffect(() => {
+    void loadAccountData();
+  }, [loadAccountData]);
+
+  const handleSaveProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setBusy(true);
+
+    const payload: Record<string, unknown> = {
+      display_name: displayName.trim(),
+      locale,
+    };
+    if (!profile?.birth_date_locked && birthDate) {
+      payload.birth_date = birthDate;
+    }
+
+    const { error } = await supabase.from('profiles').update(payload).eq('id', user.id);
+    setBusy(false);
+
+    if (error) {
+      setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
+      return;
+    }
+
+    await refreshAuth();
+    setStatusMsg(intl.formatMessage({ id: 'me.saved' }));
+  };
+
+  const handleLocaleChange = (next: SupportedLocale) => {
+    setLocale(next);
+  };
+
+  const handleToggleVenuePush = async (venueId: string, current: boolean) => {
+    if (!user) return;
+    const { error } = await supabase
+      .from('follows')
+      .update({ push_enabled: !current })
+      .eq('venue_id', venueId)
+      .eq('customer_id', user.id);
+
+    if (!error) {
+      await loadAccountData();
+    }
+  };
+
+  const handleRegisterDevice = async () => {
+    if (!user) return;
+    setErrorMsg(null);
+
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      setErrorMsg(intl.formatMessage({ id: 'me.pushUnsupported' }));
+      return;
+    }
+
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      setErrorMsg(intl.formatMessage({ id: 'pwa.pushDenied' }));
+      return;
+    }
+
+    // Store device record in push_subscriptions (full VAPID ServiceWorker push arrives in Phase 08).
+    const endpoint = `device://${window.location.host}/${user.id}/${Date.now()}`;
+    const { error } = await supabase.from('push_subscriptions').insert({
+      user_id: user.id,
+      endpoint,
+      keys: { p256dh: '', auth: '' },
+      user_agent: navigator.userAgent.slice(0, 180),
+    });
+
+    if (error) {
+      setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
+      return;
+    }
+
+    setStatusMsg(intl.formatMessage({ id: 'me.pushEnabled' }));
+    await loadAccountData();
+  };
+
+  const handleSignOutEverywhere = async () => {
+    await signOut('global');
+    navigate('/login', { replace: true });
+  };
+
+  const handleExportData = async () => {
+    setErrorMsg(null);
+    const { data, error } = await supabase.rpc('export_my_data');
+    if (error) {
+      setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
+      return;
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'primo-mijn-gegevens.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusMsg(intl.formatMessage({ id: 'me.exportDone' }));
+  };
+
+  const handleDeleteAccount = async () => {
+    setBusy(true);
+    setErrorMsg(null);
+    const { error } = await supabase.functions.invoke('account-delete');
+    setBusy(false);
+
+    if (error) {
+      // Fallback: anonymize DB profile/follows/bookings even if Edge Function is not yet deployed.
+      const { error: rpcErr } = await supabase.rpc('anonymize_my_account');
+      if (rpcErr) {
+        setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+    }
+
+    await signOut('global');
+    navigate('/', { replace: true });
+  };
+
+  return (
+    <div className="primo-stage" data-skin="salon">
+      <PrimoHeader />
+      <main className="primo-shell">
+        <section className="primo-card">
+          <div className="primo-card-ribbon">
+            <FormattedMessage id="me.title" />
+          </div>
+          <div className="primo-stack">
+            {statusMsg && (
+              <div className="primo-banner primo-banner--ok" role="status">
+                {statusMsg}
+              </div>
+            )}
+            {errorMsg && (
+              <div className="primo-banner primo-banner--err" role="alert">
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveProfile} className="primo-stack">
+              <h1 className="primo-heading">
+                <FormattedMessage id="me.profileSection" />
+              </h1>
+
+              <label className="primo-field">
+                <FormattedMessage id="common.name" />
+                <input
+                  type="text"
+                  className="primo-input"
+                  value={displayName}
+                  onChange={(ev) => setDisplayName(ev.target.value)}
+                />
+              </label>
+
+              <label className="primo-field">
+                <FormattedMessage id="me.language" />
+                <select
+                  className="primo-select"
+                  value={locale}
+                  onChange={(ev) => handleLocaleChange(ev.target.value as SupportedLocale)}
+                >
+                  <option value="nl-BE">{intl.formatMessage({ id: 'me.langNl' })}</option>
+                  <option value="en">{intl.formatMessage({ id: 'me.langEn' })}</option>
+                </select>
+              </label>
+
+              <label className="primo-field">
+                <FormattedMessage id="auth.birthDate" />
+                <input
+                  type="date"
+                  className="primo-input"
+                  value={birthDate}
+                  disabled={Boolean(profile?.birth_date_locked)}
+                  onChange={(ev) => setBirthDate(ev.target.value)}
+                />
+                <span style={{ fontSize: 12, fontWeight: 400 }}>
+                  <FormattedMessage
+                    id={profile?.birth_date_locked ? 'me.birthDateLocked' : 'me.birthDateOnceHint'}
+                  />
+                </span>
+              </label>
+
+              <button type="submit" className="primo-btn primo-btn-primary" disabled={busy}>
+                <FormattedMessage id="common.save" />
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section className="primo-card primo-card--calm primo-stack">
+          <h2 className="primo-heading">
+            <FormattedMessage id="me.venuesSection" />
+          </h2>
+          {follows.length === 0 ? (
+            <p style={{ margin: 0 }}>
+              <FormattedMessage id="me.noVenues" />
+            </p>
+          ) : (
+            <ul className="primo-list">
+              {follows.map((f) => (
+                <li key={f.venue_id} className="primo-list-item primo-row" style={{ justifyContent: 'space-between' }}>
+                  <span>
+                    <FormattedMessage
+                      id="me.pushForVenue"
+                      values={{ venue: f.venues?.name ?? intl.formatMessage({ id: 'common.yourVenue' }) }}
+                    />
+                  </span>
+                  <button
+                    type="button"
+                    className={f.push_enabled ? 'primo-btn primo-btn-primary' : 'primo-btn primo-btn-secondary'}
+                    onClick={() => void handleToggleVenuePush(f.venue_id, f.push_enabled)}
+                  >
+                    <FormattedMessage id={f.push_enabled ? 'common.yes' : 'common.no'} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="primo-card primo-card--calm primo-stack">
+          <h2 className="primo-heading">
+            <FormattedMessage id="me.devicesSection" />
+          </h2>
+          <p style={{ margin: 0 }}>
+            <FormattedMessage id="me.activeDevices" values={{ count: devices.length }} />
+          </p>
+          <div className="primo-row">
+            <button type="button" className="primo-btn primo-btn-secondary" onClick={() => void handleRegisterDevice()}>
+              <FormattedMessage id="me.pushEnable" />
+            </button>
+            <button type="button" className="primo-btn primo-btn-danger" onClick={() => void handleSignOutEverywhere()}>
+              <FormattedMessage id="me.signOutEverywhere" />
+            </button>
+          </div>
+        </section>
+
+        <section className="primo-card primo-card--calm primo-stack">
+          <h2 className="primo-heading">
+            <FormattedMessage id="me.dataSection" />
+          </h2>
+          <div className="primo-row">
+            <button type="button" className="primo-btn primo-btn-secondary" onClick={() => void handleExportData()}>
+              <FormattedMessage id="privacy.downloadData" />
+            </button>
+            {!confirmDelete ? (
+              <button type="button" className="primo-btn primo-btn-danger" onClick={() => setConfirmDelete(true)}>
+                <FormattedMessage id="privacy.deleteAccount" />
+              </button>
+            ) : (
+              <div className="primo-stack" style={{ width: '100%' }}>
+                <div className="primo-banner primo-banner--warn">
+                  <FormattedMessage id="privacy.deleteConfirm" />
+                </div>
+                <div className="primo-row">
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-danger"
+                    data-testid="confirm-yes"
+                    disabled={busy}
+                    onClick={() => void handleDeleteAccount()}
+                  >
+                    <FormattedMessage id="me.deleteConfirmButton" />
+                  </button>
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-secondary"
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    <FormattedMessage id="common.cancel" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
