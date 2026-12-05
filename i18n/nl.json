@@ -1927,17 +1927,21 @@
       "otherVenue": "Deze code hoort bij een andere zaak.",
       "expired": "Deze bestelcode is niet (meer) geldig.",
       "tableForCustomer": "Dit is de Primo-code van je zaak. Die scant de klant zelf.",
-      "next": "Volgende scannen"
+      "next": "Volgende scannen",
+      "soundOn": "Geluid aan",
+      "soundOff": "Geluid uit"
     },
     "myCode": {
       "title": "Mijn code",
       "intro": "Laat deze code scannen aan de toog: voor een stempel, om in te checken of om je bestelling op te halen.",
       "privacy": "Deze code geldt alleen bij {venue} en toont niets anders dan je voornaam, niveau en stempels.",
-      "brighter": "Zet je scherm wat feller als het niet lukt."
+      "brighter": "Zet je scherm wat feller als het niet lukt.",
+      "loginNeeded": "Meld je aan om jouw persoonlijke QR-code bij deze zaak te zien."
     },
     "orderCode": {
       "show": "Toon deze QR aan de toog",
-      "make": "Maak mijn bestelcode"
+      "make": "Maak mijn bestelcode",
+      "scannedLabel": "Bestelcode {code} gescand."
     },
     "ticket": {
       "accept": "Accepteren",
@@ -1947,11 +1951,23 @@
     },
     "member": {
       "stamp": "Stempel geven",
-      "checkin": "Inchecken aan de toog"
+      "checkin": "Inchecken aan de toog",
+      "stampsCount": "{stamps} / {required} stempels",
+      "stampAdded": "Stempel toegevoegd voor {name} ({stamps} stempels)."
     },
     "checkin": {
       "scanTable": "Scan de Primo-code",
       "showMyCode": "Of laat je code scannen aan de toog"
+    },
+    "print": {
+      "title": "QR-code & A6 drukwerk",
+      "downloadCounter": "Toonbankkaart (A6 PDF)",
+      "downloadPoster": "Stamgastposter (A6 PDF)",
+      "counterHeading": "Ben je er? Scan mij",
+      "counterSubtitle": "Open onze pagina of check in via Primo.",
+      "posterHeading": "Word stamgast",
+      "posterSubtitle": "Spaar stempels en blijf op de hoogte.",
+      "scanHint": "Scan met je camera of met de Primo-app"
     }
   },
   "myVenues": {

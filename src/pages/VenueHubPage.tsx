@@ -485,6 +485,13 @@ export function VenueHubPage() {
                     >
                       <FormattedMessage id={following ? 'hub.following' : 'hub.follow'} />
                     </button>
+                    <Link
+                      to={`/v/${venue.slug}/mijn-code`}
+                      className="primo-btn primo-btn-secondary"
+                      data-testid="hub-my-code"
+                    >
+                      <FormattedMessage id="qr.myCode.title" />
+                    </Link>
                     <Link to={`/studio/${venue.slug}`} className="primo-btn primo-btn-accent">
                       <FormattedMessage id="mvp.openStudio" />
                     </Link>

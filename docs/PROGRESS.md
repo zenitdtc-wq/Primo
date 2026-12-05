@@ -68,4 +68,29 @@ Each step records real command outputs, commits, migrations, and open items.
   1. Push migrations `0009`–`0012` to Remote (Matei pushes; never run `db push` from agent).
   2. Run `npm test` against staging/Remote with `.env.test` (`SUPABASE_TEST_URL`, `SUPABASE_TEST_PUBLISHABLE_KEY`, `SUPABASE_TEST_SERVICE_ROLE_KEY`) to confirm 0 skipped against Remote.
   3. Phase 04 live wire suite against staging (`W25`, `W34`, `W40`, `W51`) runs in **Step 6 (after 03d)**.
-  4. Merge `phase_four_plan` → `main` once Matei has pushed migrations and confirmed live tests green.
+  4. Merge `phase_four_plan` → `main` once Matei has pushed migrations and confirmed live tests green. *(Merged into `main` at `52bc0ec`.)*
+
+---
+
+## Step 3 — Phase 03b QR-motor en scanner
+
+- **Date:** 2026-12-05
+- **Branch:** `phase-03b` (branched from up-to-date `main` `52bc0ec`)
+- **Commit:** `feat(phase-03b): shared QR engine, lazy scanner, member card Mijn code & A6 print sheets`
+- **Migration ready for Remote (`0001`–`0012` untouched):**
+  - `202612040013_qr_member_codes.sql` (`member_codes` table + deny-by-default `ENABLE`+`FORCE ROW LEVEL SECURITY`, `generate_crockford_code()`, `get_or_create_my_member_code()`, `resolve_member_code_for_staff()` with `OTHER_VENUE` & privacy-minimal first name/level/stamps, `scan_member_stamp()`)
+- **Build bundle verification (§16.7.19):**
+  - First-page entry bundle `index-*.js`: **1,035.65 kB** (`Entry contains Scanner/jsQR: False` — 118 kB smaller than before 03b!)
+  - Separate lazy chunks: `Scanner-*.js` (**9.01 kB**), `jsQR-*.js` (**130.72 kB**), `printSheet-*.js` (**3.80 kB**)
+- **Real test results (Step 3):**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm run i18n:check`: `i18n OK: 2390 keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing Turnhout strings.`
+  - `npm test` (against local Docker Supabase `http://127.0.0.1:54321`, migrations `0001`–`0013` applied): **18 passed (18 files), 77 passed (77 tests), 0 skipped**
+  - `npm run build`: `✓ built in 4.89s`
+  - `cd e2e && npm run testids && npm run wires:check`: `120 test ids written to tests/TESTIDS.md`, `All 47 wires have a test.`
+  - Headless Playwright phone QA (`390×844` screenshots + `320×668` overflow check): `MyCode 320px overflow: 0px`, `Studio QR 320px overflow: 0px`; end-to-end member code `F6WC` → staff typed scan → `Stempel geven` verified live.
+- **Open items (Gate 3):**
+  1. Matei merges `phase-03b` → `main` and pushes `main` (which applies `202612040013_qr_member_codes.sql` via `supabase-deploy.yml` or manual `npx supabase db push`).
+  2. Physical phone check: scan a generated QR on iPhone + Android stock camera app (jsQR round-trip decode already verified automatically in unit tests).
+  3. Venue permanent `venues.primo_code` (`PR 7K4Q 2M`) and `/q/{code}` route come next in **Step 4 (Phase 03c)**; until then A6 print cards cleanly encode `primoapp.org/v/{slug}` and automatically switch to `primoapp.org/q/{code}?via=…` once `primoCode` is passed.
