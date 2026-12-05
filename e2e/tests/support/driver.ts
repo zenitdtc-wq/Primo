@@ -78,6 +78,7 @@ export interface Customer {
   bookGroup(o: { name: string; persons?: number }): Promise<void>;
   bookingScreenText(): Promise<string>;
   myBookingsText(): Promise<string>;
+  cancelMyBooking(): Promise<void>;
   orderPickup(o: { items: Record<string, number>; confirmAge?: boolean }): Promise<string>;
   checkIn(): Promise<void>;
   stillHere(): Promise<void>;

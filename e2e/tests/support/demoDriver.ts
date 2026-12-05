@@ -302,6 +302,7 @@ class Demo {
     },
     bookingScreenText: async () => { await this.open('client', 'book'); return this.text(); },
     myBookingsText: async () => { await this.open('client', 'mybook'); return this.text(); },
+    cancelMyBooking: async () => { throw new Error('Customer booking cancel wire runs against the real app (TARGET=app)'); },
     orderPickup: async () => { throw new Error('Pickup order with age check not in demo'); },
     checkIn: async () => { await this.view('client'); await this.closeDetail(); await click(this.p, '.here[data-act=checkin]'); await click(this.p, '[data-act=scanGo]'); },
     stillHere: async () => {

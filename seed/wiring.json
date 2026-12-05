@@ -359,7 +359,7 @@
       "id": "W25",
       "by": "uitbater",
       "action": "Reserveren instellen (annuleertermijn, soorten, venster)",
-      "write": "save_venue_booking_settings → venue_settings.booking",
+      "write": "save_venue_booking_settings → venue_settings.booking, venue_booking_windows",
       "entity": "booking_settings",
       "effects": [
         "Klant ziet de nieuwe annuleertermijn, reservatiesoorten en boekingsvenster"
@@ -617,6 +617,20 @@
       "notify": "Melding aan zaak en aan klant bij statuswijziging",
       "max_delay_s": 10,
       "spec": "§5.1, §9",
+      "phase": "04"
+    },
+    {
+      "id": "W52",
+      "by": "klant",
+      "action": "Reservatie verzetten of annuleren (Mijn reservaties)",
+      "write": "reschedule_booking / cancel_booking → bookings",
+      "entity": "booking",
+      "effects": [
+        "Uitbater ziet de verplaatste of geannuleerde reservatie meteen in de agenda (nooit twee boekingen)"
+      ],
+      "notify": "Melding aan zaak en klant bij wijziging of annulering",
+      "max_delay_s": 10,
+      "spec": "§5.0, §5.1, §5.2",
       "phase": "04"
     },
     {

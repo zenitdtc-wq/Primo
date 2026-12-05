@@ -143,6 +143,15 @@ test.describe('Klant → uitbater', () => {
     await owner.markReady(code);
     await within(ms, async () => /klaar/i.test(await customer.orderScreenText()), 'customer sees ready status');
   });
+
+  test(wire('W52').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo', 'Customer booking cancel/reschedule wire runs against the real app (TARGET=app)');
+    const { ms } = wire('W52');
+    await customer.book({ name: 'Annuleer Test', persons: 2 });
+    await within(ms, async () => (await owner.bookingsText()).includes('Annuleer Test'), 'booking appears in owner agenda');
+    await customer.cancelMyBooking();
+    await within(ms, async () => /geannuleerd/i.test(await owner.bookingsText()), 'owner agenda reflects cancelled booking');
+  });
 });
 
 test.describe('Systeem', () => {

@@ -114,6 +114,8 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
 
     const beforeCount = initialCount + 1;
     await page.getByTestId('booking-reschedule').first().click();
+    // Pick a different available slot when rescheduling (actual time move)
+    await page.getByTestId('booking-slot-grid').getByRole('radio').nth(4).click();
     await page.getByTestId('book-submit').click();
     await expect(page.getByRole('status')).toContainText(/verzet/i);
     await expect(page.getByTestId('booking-reschedule')).toHaveCount(beforeCount);

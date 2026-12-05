@@ -41,7 +41,7 @@ Lees samen met docs/PRIMO_SPEC.md. De machineleesbare versie staat in `seed/wiri
 | W22 | Bestelinstellingen (vooraf, tafelnummers, sessieduur, max stuks) | `save_ordering → venue_settings.ordering` | Bestellen toont alleen de toegestane wijzen<br>Tafellijst of 'Waar zit je?'<br>Nieuwe check-ins krijgen de nieuwe sessieduur | geen | 60 s | §16.7.18 · 08o |
 | W23 | Chat-instelling | `save_chat_mode → venue_settings.chat` | Chat aan, alleen reservaties of uit bij de klant | geen | 60 s | §16.2 · 08e |
 | W24 | Uitnodiging maken, aanpassen, stoppen | `save_invite / stop_invite → venue_invites` | Link toont het nieuwe bericht en cadeau; gestopt → 'Deze uitnodiging is afgelopen' | geen | 60 s | §16.7.23 · 08r |
-| W25 | Reserveren instellen (annuleertermijn, soorten, venster) | `save_venue_booking_settings → venue_settings.booking` | Klant ziet de nieuwe annuleertermijn, reservatiesoorten en boekingsvenster | geen | 60 s | §5.0, §5.1, §5.2 · 04 |
+| W25 | Reserveren instellen (annuleertermijn, soorten, venster) | `save_venue_booking_settings → venue_settings.booking, venue_booking_windows` | Klant ziet de nieuwe annuleertermijn, reservatiesoorten en boekingsvenster | geen | 60 s | §5.0, §5.1, §5.2 · 04 |
 
 ### Personeel → klant
 | ID | Actie | Schrijft (RPC → tabel) | Wat de andere kant ziet | Melding | Max | Spec · fase |
@@ -67,6 +67,7 @@ Lees samen met docs/PRIMO_SPEC.md. De machineleesbare versie staat in `seed/wiri
 | W49 | Zaak verwijderen | `leave_venue → memberships, stamps, notes` | Uitbater: klant weg uit de ledenlijst (zonder melding wie) | geen | 60 s | §16.7.20 · 08p |
 | W50 | Herinnering delen met de zaak | `share_memento → mementos.shared_with_venue` | Uitbater: 'Foto's van klanten' (pas na zijn goedkeuring op de pagina) | Inbox bij de uitbater | 60 s | §16.7.20 · 08p |
 | W51 | Afhaalbestelling plaatsen en status volgen (Horeca) | `create_order / update_order_status → orders, order_items` | Uitbater: bestelling in wachtrij met afhaalcode en eventuele 16+/18+ ID-check<br>Klant: status (Aanvaard / In voorbereiding / Klaar) | Melding aan zaak en klant bij statuswijziging | 10 s | §5.1, §9 · 04 |
+| W52 | Reservatie verzetten of annuleren (Mijn reservaties) | `reschedule_booking / cancel_booking → bookings` | Uitbater ziet de verplaatste of geannuleerde reservatie meteen in de agenda (nooit twee boekingen) | Melding aan zaak en klant bij wijziging of annulering | 10 s | §5.0, §5.1, §5.2 · 04 |
 
 ### Systeem
 | ID | Actie | Schrijft (RPC → tabel) | Wat de andere kant ziet | Melding | Max | Spec · fase |
