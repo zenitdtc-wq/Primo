@@ -9,22 +9,29 @@ import {
   formatBrusselsTime,
 } from '@/lib/datetime';
 import {
+  addDaysYmd,
+  brusselsYmdFromDate,
   buildBookingIcs,
   formatPriceCents,
   groupSlotsByDayPart,
+  isRangeBookingKind,
   mapBookingErrorToI18nKey,
   mergeExtraFieldSchemas,
+  resolveBookingWindow,
   type AvailableSlotRow,
   type BookableStaffRow,
   type BookingKind,
   type BookingKindOption,
   type BookingStatus,
+  type BookingWindowKind,
   type CustomerSeriesRow,
   type DayAvailabilityRow,
   type ServiceRow,
   type SlotWithStatusRow,
   type VenueBookingSettings,
+  type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
+import { BookingMonthCalendar } from '@/components/booking/BookingMonthCalendar';
 
 export interface HubBookingSummary {
   id: string;
@@ -52,6 +59,7 @@ interface BookingFlowProps {
     city: string | null;
   };
   settings: VenueBookingSettings;
+  bookingWindows?: VenueBookingWindowRow[];
   services: ServiceRow[];
   bookableStaff: BookableStaffRow[];
   customerSeries: CustomerSeriesRow[];
@@ -65,21 +73,8 @@ interface BookingFlowProps {
   onSuccess: (createdOrUpdated: HubBookingSummary) => void;
 }
 
-function addDaysYmd(baseYmd: string, offset: number): string {
-  const [y, m, d] = baseYmd.split('-').map(Number);
-  const dt = new Date(Date.UTC(y!, m! - 1, d! + offset));
-  return dt.toISOString().slice(0, 10);
-}
-
 function todayBrusselsYmd(): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Brussels',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  return `${get('year')}-${get('month')}-${get('day')}`;
+  return brusselsYmdFromDate(new Date());
 }
 
 function buildFallbackDays(startYmd: string, count: number): DayAvailabilityRow[] {
@@ -118,6 +113,7 @@ const WISH_OPTIONS = [
 export function BookingFlow({
   venue,
   settings,
+  bookingWindows = [],
   services,
   bookableStaff,
   customerSeries,
@@ -173,12 +169,9 @@ export function BookingFlow({
   }, [availableKinds, selectedKind]);
 
   const todayYmd = useMemo(() => todayBrusselsYmd(), []);
-  const maxDateYmd = useMemo(
-    () => addDaysYmd(todayYmd, Math.max(1, settings.booking_window_days)),
-    [todayYmd, settings.booking_window_days],
-  );
-
   const [selectedDate, setSelectedDate] = useState<string>(() => addDaysYmd(todayYmd, 1));
+  const [selectedEndDate, setSelectedEndDate] = useState<string | null>(null);
+  const [monthOpen, setMonthOpen] = useState(false);
   const [bookingTime, setBookingTime] = useState('19:00');
   const [partySize, setPartySize] = useState<number>(
     reschedulingBooking?.party_size ?? (selectedKind === 'group' ? 10 : 2),
@@ -267,6 +260,32 @@ export function BookingFlow({
   const isAppointment = selectedKind === 'appointment';
   const isGroup = selectedKind === 'group';
 
+  const effectiveWindowKind: BookingWindowKind = useMemo(() => {
+    if (isAppointment && effectiveLocation === 'at_customer') return 'home';
+    return selectedKind;
+  }, [isAppointment, effectiveLocation, selectedKind]);
+
+  const effectiveWindow = useMemo(
+    () => resolveBookingWindow(bookingWindows, effectiveWindowKind, settings.lead_time_min),
+    [bookingWindows, effectiveWindowKind, settings.lead_time_min],
+  );
+
+  const maxDateYmd = useMemo(
+    () => addDaysYmd(todayYmd, Math.max(1, effectiveWindow.max_days_ahead)),
+    [todayYmd, effectiveWindow.max_days_ahead],
+  );
+
+  const isSelectedDateInStrip = useMemo(
+    () => daysSummary.some((d) => d.day === selectedDate),
+    [daysSummary, selectedDate],
+  );
+
+  useEffect(() => {
+    if (selectedDate > maxDateYmd) {
+      setSelectedDate(addDaysYmd(todayYmd, 1));
+    }
+  }, [selectedDate, maxDateYmd, todayYmd]);
+
   const loadDaysSummary = useCallback(async () => {
     if (!isSupabaseConfigured || !hasOpeningHours) {
       setDaysSummary(buildFallbackDays(todayYmd, 14));
@@ -276,11 +295,12 @@ export function BookingFlow({
     const { data, error: err } = await supabase.rpc('available_days_summary', {
       p_venue_id: venue.id,
       p_date_from: todayYmd,
-      p_days: Math.min(14, settings.booking_window_days),
+      p_days: Math.min(14, effectiveWindow.max_days_ahead),
       p_service_id: isAppointment && selectedServiceId ? selectedServiceId : null,
       p_party_size: isAppointment ? 1 : partySize,
       p_staff_id: isAppointment && selectedStaffId ? selectedStaffId : null,
       p_location: effectiveLocation,
+      p_kind: effectiveWindowKind,
     });
 
     if (err || !Array.isArray(data) || data.length === 0) {
@@ -299,7 +319,8 @@ export function BookingFlow({
     venue.id,
     todayYmd,
     hasOpeningHours,
-    settings.booking_window_days,
+    effectiveWindow.max_days_ahead,
+    effectiveWindowKind,
     isAppointment,
     selectedServiceId,
     partySize,
@@ -325,6 +346,7 @@ export function BookingFlow({
       p_party_size: isAppointment ? 1 : partySize,
       p_staff_id: isAppointment && selectedStaffId ? selectedStaffId : null,
       p_location: effectiveLocation,
+      p_kind: effectiveWindowKind,
     });
 
     if (!statusRes.error && Array.isArray(statusRes.data)) {
@@ -392,6 +414,7 @@ export function BookingFlow({
     partySize,
     selectedStaffId,
     effectiveLocation,
+    effectiveWindowKind,
   ]);
 
   useEffect(() => {
@@ -421,6 +444,7 @@ export function BookingFlow({
       p_party_size: isAppointment ? 1 : partySize,
       p_staff_id: isAppointment && selectedStaffId ? selectedStaffId : null,
       p_location: effectiveLocation,
+      p_kind: effectiveWindowKind,
     });
 
     if (err || !Array.isArray(data) || data.length === 0) {
@@ -1036,18 +1060,60 @@ export function BookingFlow({
             </span>
           </div>
 
-          {settings.booking_window_days > 14 && (
-            <label className="primo-field">
-              <FormattedMessage id="booking.laterDates" />
-              <input
-                type="date"
-                className="primo-input"
-                min={todayYmd}
-                max={maxDateYmd}
-                value={selectedDate}
-                onChange={(ev) => setSelectedDate(ev.target.value)}
-              />
-            </label>
+          {effectiveWindow.max_days_ahead > 14 && (
+            <div className="primo-stack" style={{ gap: 8 }}>
+              <div className="primo-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                <button
+                  type="button"
+                  className="primo-btn primo-btn-secondary"
+                  data-testid="booking-pick-date-open"
+                  aria-expanded={monthOpen}
+                  onClick={() => setMonthOpen((open) => !open)}
+                >
+                  <FormattedMessage id="booking.pickDate" />
+                  {!isSelectedDateInStrip && selectedDate && (
+                    <>
+                      {' · '}
+                      {formatBrusselsDate(new Date(`${selectedDate}T12:00:00Z`), locale)}
+                      {isRangeBookingKind(effectiveWindowKind) && selectedEndDate
+                        ? ` – ${formatBrusselsDate(new Date(`${selectedEndDate}T12:00:00Z`), locale)}`
+                        : ''}
+                    </>
+                  )}
+                </button>
+                {!isSelectedDateInStrip && selectedDate && (
+                  <span className="primo-badge" data-testid="booking-selected-far-date">
+                    {formatBrusselsDate(new Date(`${selectedDate}T12:00:00Z`), locale)}
+                  </span>
+                )}
+              </div>
+
+              {monthOpen && (
+                <BookingMonthCalendar
+                  venueId={venue.id}
+                  kind={effectiveWindowKind}
+                  todayYmd={todayYmd}
+                  maxDateYmd={maxDateYmd}
+                  selectedDate={selectedDate}
+                  selectedEndDate={selectedEndDate}
+                  hasOpeningHours={hasOpeningHours}
+                  serviceId={isAppointment && selectedServiceId ? selectedServiceId : null}
+                  partySize={isAppointment ? 1 : partySize}
+                  staffId={isAppointment && selectedStaffId ? selectedStaffId : null}
+                  location={effectiveLocation}
+                  onSelectDate={(ymd) => {
+                    setSelectedDate(ymd);
+                    setWaitlistSlot(null);
+                  }}
+                  onSelectRange={(startYmd, endYmd) => {
+                    setSelectedDate(startYmd);
+                    setSelectedEndDate(endYmd);
+                    setWaitlistSlot(null);
+                  }}
+                  onClose={() => setMonthOpen(false)}
+                />
+              )}
+            </div>
           )}
         </div>
 

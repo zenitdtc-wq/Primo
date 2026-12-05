@@ -209,7 +209,7 @@ export function mapBookingErrorToI18nKey(
   if (upper.includes('OUTSIDE_GRID')) {
     return 'errors.outsideGrid';
   }
-  if (upper.includes('OUTSIDE_BOOKING_WINDOW')) {
+  if (upper.includes('OUTSIDE_BOOKING_WINDOW') || upper.includes('RANGE_TOO_LARGE')) {
     return 'errors.outsideWindow';
   }
   if (upper.includes('OUTSIDE_SERVICE_AREA')) {
@@ -568,7 +568,7 @@ export function defaultBookingSettings(businessType: string): VenueBookingSettin
   if (businessType === 'appointment') {
     return {
       enabled_kinds: ['appointment'],
-      booking_window_days: 30,
+      booking_window_days: 60,
       lead_time_min: 60,
       free_cancel_hours: 24,
       auto_confirm: true,
@@ -600,7 +600,7 @@ export function defaultBookingSettings(businessType: string): VenueBookingSettin
   }
   return {
     enabled_kinds: ['table', 'group'],
-    booking_window_days: 14,
+    booking_window_days: 30,
     lead_time_min: 30,
     free_cancel_hours: 24,
     auto_confirm: true,
@@ -1003,4 +1003,301 @@ export function buildBookingIcs(input: {
   }
   lines.push('END:VEVENT', 'END:VCALENDAR');
   return lines.join('\r\n');
+}
+
+// ===========================================================================
+// Phase 04b — Booking Window per kind (14–365 days) & "Kies een datum" (§5.0)
+// ===========================================================================
+
+export type BookingWindowKind =
+  | 'table'
+  | 'group'
+  | 'event'
+  | 'appointment'
+  | 'session'
+  | 'home'
+  | 'rental'
+  | 'multi_day'
+  | 'quote_visit'
+  | 'model_slot';
+
+export const BOOKING_WINDOW_CHOICES = [14, 30, 90, 180, 365] as const;
+export type BookingWindowChoice = (typeof BOOKING_WINDOW_CHOICES)[number];
+
+export const BOOKING_WINDOW_SPEC_DEFAULTS: Readonly<Record<BookingWindowKind, number>> = {
+  table: 30,
+  group: 365,
+  event: 180,
+  appointment: 60,
+  session: 90,
+  home: 90,
+  rental: 180,
+  multi_day: 365,
+  quote_visit: 60,
+  model_slot: 60,
+};
+
+export interface VenueBookingWindowRow {
+  id: string;
+  venue_id: string;
+  kind: BookingWindowKind | null;
+  max_days_ahead: number;
+  min_lead_minutes: number;
+}
+
+export interface EffectiveBookingWindow {
+  max_days_ahead: number;
+  min_lead_minutes: number;
+  source: 'kind_override' | 'venue_default' | 'spec_default';
+}
+
+export type MonthDayAvailabilityStatus =
+  | 'closed'
+  | 'full'
+  | 'busy'
+  | 'plenty'
+  | 'outside_window';
+
+export interface MonthDayAvailabilityRow {
+  date: string; // YYYY-MM-DD
+  status: MonthDayAvailabilityStatus;
+  total_slots?: number;
+  free_slots?: number;
+}
+
+export function normalizeBookingWindowKind(kind: string | null | undefined): BookingWindowKind | null {
+  const k = (kind ?? '').trim().toLowerCase();
+  switch (k) {
+    case 'table':
+    case 'tafel':
+      return 'table';
+    case 'group':
+    case 'groep':
+    case 'groep_feest':
+    case 'groep of feest':
+    case 'feest':
+      return 'group';
+    case 'event':
+    case 'evenement':
+      return 'event';
+    case 'appointment':
+    case 'afspraak':
+      return 'appointment';
+    case 'session':
+    case 'sessie':
+    case 'les':
+      return 'session';
+    case 'home':
+    case 'aan_huis':
+    case 'aan huis':
+      return 'home';
+    case 'rental':
+    case 'huren':
+      return 'rental';
+    case 'multi_day':
+    case 'meerdaags':
+    case 'meerdere dagen':
+      return 'multi_day';
+    case 'quote_visit':
+    case 'visit':
+    case 'offerte-bezoek':
+    case 'offerte_bezoek':
+    case 'offerte':
+      return 'quote_visit';
+    case 'model_slot':
+    case 'modelplek':
+      return 'model_slot';
+    default:
+      return null;
+  }
+}
+
+export function isRangeBookingKind(kind: string | null | undefined): boolean {
+  const norm = normalizeBookingWindowKind(kind);
+  return norm === 'rental' || norm === 'multi_day';
+}
+
+/**
+ * Resolves the effective booking window using the exact §5.0 fallback order:
+ * 1) kind override row in venue_booking_windows
+ * 2) venue default row (kind === null) in venue_booking_windows
+ * 3) spec default per kind
+ */
+export function resolveBookingWindow(
+  windows: ReadonlyArray<Pick<VenueBookingWindowRow, 'kind' | 'max_days_ahead' | 'min_lead_minutes'>>,
+  kind: string | null | undefined,
+  fallbackLeadMinutes = 0,
+): EffectiveBookingWindow {
+  const norm = normalizeBookingWindowKind(kind);
+
+  if (norm) {
+    const override = windows.find((w) => normalizeBookingWindowKind(w.kind) === norm);
+    if (override) {
+      return {
+        max_days_ahead: override.max_days_ahead,
+        min_lead_minutes: Math.max(0, override.min_lead_minutes),
+        source: 'kind_override',
+      };
+    }
+  }
+
+  const venueDefault = windows.find((w) => w.kind === null);
+  if (venueDefault) {
+    return {
+      max_days_ahead: venueDefault.max_days_ahead,
+      min_lead_minutes: Math.max(0, venueDefault.min_lead_minutes),
+      source: 'venue_default',
+    };
+  }
+
+  return {
+    max_days_ahead: norm ? BOOKING_WINDOW_SPEC_DEFAULTS[norm] : 30,
+    min_lead_minutes: Math.max(0, fallbackLeadMinutes),
+    source: 'spec_default',
+  };
+}
+
+export function brusselsYmdFromDate(date: Date = new Date(), timeZone = 'Europe/Brussels'): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+export function addDaysYmd(baseYmd: string, offset: number): string {
+  const [y, m, d] = baseYmd.split('-').map(Number);
+  const dt = new Date(Date.UTC(y!, m! - 1, d! + offset));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * DST-safe check (Europe/Brussels) for whether a candidate slot timestamp is allowed
+ * given min_lead_minutes and max_days_ahead.
+ */
+export function isSlotWithinBookingWindow(
+  slotStartIso: string,
+  nowIso: string,
+  maxDaysAhead: number,
+  minLeadMinutes: number,
+  timeZone = 'Europe/Brussels',
+): { ok: boolean; reason?: 'IN_PAST' | 'OUTSIDE_BOOKING_WINDOW' } {
+  const slotDate = new Date(slotStartIso);
+  const nowDate = new Date(nowIso);
+  const leadMs = Math.max(0, minLeadMinutes) * 60_000;
+
+  if (slotDate.getTime() < nowDate.getTime() + leadMs || slotDate.getTime() <= nowDate.getTime()) {
+    return { ok: false, reason: 'IN_PAST' };
+  }
+
+  const todayYmd = brusselsYmdFromDate(nowDate, timeZone);
+  const slotYmd = brusselsYmdFromDate(slotDate, timeZone);
+  const maxYmd = addDaysYmd(todayYmd, Math.max(1, maxDaysAhead));
+
+  if (slotYmd > maxYmd) {
+    return { ok: false, reason: 'OUTSIDE_BOOKING_WINDOW' };
+  }
+
+  return { ok: true };
+}
+
+export interface MonthCalendarCell {
+  date: string; // YYYY-MM-DD
+  dayNumber: number;
+  inCurrentMonth: boolean;
+}
+
+export interface MonthGrid {
+  year: number;
+  month: number; // 1..12
+  from: string;
+  to: string;
+  cells: MonthCalendarCell[];
+}
+
+/**
+ * Builds a Monday-first calendar grid for (year, month 1..12).
+ * Always spans at most 42 days (matching day_availability's 42-day limit).
+ */
+export function buildMonthGrid(year: number, month1Based: number): MonthGrid {
+  const firstOfMonth = new Date(Date.UTC(year, month1Based - 1, 1));
+  const lastOfMonth = new Date(Date.UTC(year, month1Based, 0));
+  // Convert JS getUTCDay() (0=Sun..6=Sat) to Monday-first offset (0=Mon..6=Sun)
+  const leading = (firstOfMonth.getUTCDay() + 6) % 7;
+  const daysInMonth = lastOfMonth.getUTCDate();
+  const totalVisible = Math.ceil((leading + daysInMonth) / 7) * 7;
+  const cellCount = Math.min(42, totalVisible);
+
+  const firstYmd = `${String(year).padStart(4, '0')}-${String(month1Based).padStart(2, '0')}-01`;
+  const startYmd = addDaysYmd(firstYmd, -leading);
+
+  const cells: MonthCalendarCell[] = [];
+  for (let i = 0; i < cellCount; i += 1) {
+    const ymd = addDaysYmd(startYmd, i);
+    const cellMonth = Number(ymd.slice(5, 7));
+    const cellYear = Number(ymd.slice(0, 4));
+    cells.push({
+      date: ymd,
+      dayNumber: Number(ymd.slice(8, 10)),
+      inCurrentMonth: cellYear === year && cellMonth === month1Based,
+    });
+  }
+
+  return {
+    year,
+    month: month1Based,
+    from: cells[0]!.date,
+    to: cells[cells.length - 1]!.date,
+    cells,
+  };
+}
+
+export interface WeekendChip {
+  date: string; // YYYY-MM-DD
+  label: string; // e.g. "Za 27 dec"
+}
+
+/**
+ * Returns quick-pick chips for upcoming Saturdays within [todayYmd, maxDateYmd].
+ */
+export function getNextWeekendChips(
+  todayYmd: string,
+  maxDateYmd: string,
+  locale: 'nl-BE' | 'en' = 'nl-BE',
+  count = 4,
+): WeekendChip[] {
+  const chips: WeekendChip[] = [];
+  const base = new Date(`${todayYmd}T12:00:00Z`);
+  // 6 = Saturday
+  const dow = base.getUTCDay();
+  let offset = (6 - dow + 7) % 7;
+  if (offset === 0) {
+    // Today is Saturday; include today if in window
+    offset = 0;
+  }
+
+  for (let i = 0; i < count; i += 1) {
+    const ymd = addDaysYmd(todayYmd, offset + i * 7);
+    if (ymd > maxDateYmd) break;
+    const dt = new Date(`${ymd}T12:00:00Z`);
+    const parts = new Intl.DateTimeFormat(locale, {
+      timeZone: 'Europe/Brussels',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }).formatToParts(dt);
+    const wd = (parts.find((p) => p.type === 'weekday')?.value ?? '').replace(/\.$/, '');
+    const day = parts.find((p) => p.type === 'day')?.value ?? '';
+    const mon = (parts.find((p) => p.type === 'month')?.value ?? '').replace(/\.$/, '');
+    const capWd = wd ? wd.charAt(0).toUpperCase() + wd.slice(1) : '';
+    chips.push({
+      date: ymd,
+      label: `${capWd} ${day} ${mon}`.trim(),
+    });
+  }
+
+  return chips;
 }

@@ -37,3 +37,35 @@ Each step records real command outputs, commits, migrations, and open items.
      - Phase 04b (`venue_booking_windows`, `day_availability`, `"Kies een datum"` month view, weekend chips, 14–365d + separate group window) is now required by `prompts/04_horeca_afspraak.md` "Done when" and not yet implemented.
      - Migrations `202612040009`–`202612040011` (and the upcoming 04b migration) are not yet pushed to Remote, and live RLS/DB tests currently show 5 skipped without `SUPABASE_TEST_*` env vars.
      - Phase 04 commits are currently WIP (`0ec8c3b`) and earlier phases `03b`, `03c`, `03d` are not yet merged into `main` (Phase 04 wire verification is deferred to Step 6 after `03d` per the doorloop order).
+
+---
+
+## Step 2 — Finish Phase 04 with Booking Window + "Kies een datum" (04b)
+
+- **Date:** 2026-12-05
+- **Branch:** `phase_four_plan`
+- **Remote migration verification (read-only from `G:\primo IDE`):** `202612040001`–`202612040008` confirmed present on Remote (`rwjqiouoltgaxpnubito` · production).
+- **Commits added in Step 2:**
+  - `c9f37ff` (on `main`) & `c8cb662` (on `phase_four_plan`): `docs(prompts): add 04b booking window build prompt`
+  - `feat(phase-04): booking window per kind (14–365 days) + "Kies een datum" month view` (latest commit on `phase_four_plan`)
+- **Migrations ready for Remote (`supabase/migrations/` — `0001`–`0011` untouched):**
+  - `202612040009_horeca_afspraak_schema.sql`
+  - `202612040010_horeca_afspraak_engine.sql`
+  - `202612040011_horeca_afspraak_rls_and_rpcs.sql`
+  - `202612040012_booking_windows_and_month_view.sql` (NEW — `venue_booking_windows` + deny-by-default RLS + `audit_log` trigger, `booking_window_for()`, `day_availability()` max 42d, `available_slots_at()`/`day_slots_with_status()`/`available_days_summary()`/`first_available_slot()`/`create_booking()`/`reschedule_booking()` window & lead-time enforcement)
+- **Real test results (Step 2):**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm run i18n:check`: `i18n OK: 2376 keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing Turnhout strings.`
+  - `npm test` (default env without `.env.test`): **15 passed (15 files), 61 passed | 6 skipped (67 tests)**
+  - `npm test` (against local Docker Supabase `http://127.0.0.1:54321`): **15 passed (15 files), 67 passed (67 tests), 0 skipped**
+  - `npm run build`: `✓ built in 2.34s`
+  - `cd e2e && npm run testids && npm run wires:check`: `120 test ids written to tests/TESTIDS.md`, `All 47 wires have a test.`
+  - Live `TARGET=app` Playwright against local Docker Supabase:
+    - Phase 04 wires (`W25`, `W34`, `W40`, `W51`): **4 passed (15.2s)**
+    - `e2e/tests/booking-app.spec.ts` (`R1`–`R6`, incl. `R6` 90-day `"Kies een datum"` month view + 1 `day_availability` call/month): **6 passed (14.2s)**
+- **Open items (Gate 2):**
+  1. Push migrations `0009`–`0012` to Remote (Matei pushes; never run `db push` from agent).
+  2. Run `npm test` against staging/Remote with `.env.test` (`SUPABASE_TEST_URL`, `SUPABASE_TEST_PUBLISHABLE_KEY`, `SUPABASE_TEST_SERVICE_ROLE_KEY`) to confirm 0 skipped against Remote.
+  3. Phase 04 live wire suite against staging (`W25`, `W34`, `W40`, `W51`) runs in **Step 6 (after 03d)**.
+  4. Merge `phase_four_plan` → `main` once Matei has pushed migrations and confirmed live tests green.

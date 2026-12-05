@@ -151,4 +151,90 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
     await ownerCtx.close();
     await custCtx.close();
   });
+
+  test('R6 · 90-day window: open "Kies een datum", jump 2 months ahead, 1 day_availability call, book last Saturday', async ({
+    browser,
+  }) => {
+    const ownerCtx = await browser.newContext({
+      baseURL: base,
+      storageState: process.env.OWNER_STATE,
+      viewport: { width: 390, height: 844 },
+    });
+    const custCtx = await browser.newContext({
+      baseURL: base,
+      storageState: process.env.CUSTOMER_STATE,
+      viewport: { width: 390, height: 844 },
+    });
+
+    const op = await ownerCtx.newPage();
+    const cp = await custCtx.newPage();
+
+    // 1. Owner sets 90-day booking window in Reserveren instellen
+    await op.goto(`/studio/${horecaSlug}`);
+    await op.getByRole('tab', { name: /Reserveren instellen/i }).click();
+    await op.getByTestId('settings-window-90').click();
+    await op.getByTestId('settings-save').click();
+    await expect(op.getByRole('status')).toContainText(/opgeslagen/i);
+
+    // 2. Customer opens "Kies een datum" and jumps two months ahead
+    const dayAvailRequests: string[] = [];
+    cp.on('request', (req) => {
+      if (req.method() === 'POST' && req.url().includes('/rpc/day_availability')) {
+        dayAvailRequests.push(req.url());
+      }
+    });
+
+    await cp.goto(`/v/${horecaSlug}`);
+    await cp.getByTestId('booking-pick-date-open').click();
+    await expect(cp.getByTestId('booking-month-calendar')).toBeVisible();
+    await expect(cp.getByTestId('booking-month-next')).toBeEnabled();
+
+    const callsAfterMonth0 = dayAvailRequests.length;
+    expect(callsAfterMonth0).toBe(1);
+
+    await cp.getByTestId('booking-month-next').click();
+    await expect.poll(() => dayAvailRequests.length).toBe(2);
+    await cp.getByTestId('booking-month-next').click();
+    await expect.poll(() => dayAvailRequests.length).toBe(3);
+
+    // 3. Find the last Saturday of month +2 within 90 days
+    const todayYmd = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Brussels',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const [curY, curM, curD] = todayYmd.split('-').map(Number);
+    const maxYmd = new Date(Date.UTC(curY!, curM! - 1, curD! + 90)).toISOString().slice(0, 10);
+    const totalM = curY! * 12 + (curM! - 1) + 2;
+    const targetY = Math.floor(totalM / 12);
+    const targetM = (totalM % 12) + 1;
+    const lastDom = new Date(Date.UTC(targetY, targetM, 0)).getUTCDate();
+    let targetSat = '';
+    for (let d = lastDom; d >= 1; d -= 1) {
+      const ymd = `${String(targetY).padStart(4, '0')}-${String(targetM).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      if (ymd <= maxYmd && new Date(`${ymd}T12:00:00Z`).getUTCDay() === 6) {
+        targetSat = ymd;
+        break;
+      }
+    }
+    expect(targetSat).toBeTruthy();
+
+    const satCell = cp.getByTestId(`booking-cal-day-${targetSat}`);
+    await expect(satCell).toBeEnabled();
+    await expect(satCell.locator('.primo-avail-dot')).toBeVisible();
+
+    // Pick that Saturday -> returns to slot list and books
+    await satCell.click();
+    await expect(cp.getByTestId('booking-month-calendar')).toBeHidden();
+    await expect(cp.getByTestId('booking-selected-far-date')).toBeVisible();
+
+    await cp.getByTestId('book-name').fill('Zaterdag R6');
+    await expect(cp.getByTestId('book-submit')).toBeEnabled();
+    await cp.getByTestId('book-submit').click();
+    await expect(cp.getByRole('status')).toContainText(/bevestigd|aanvraag/i);
+
+    await ownerCtx.close();
+    await custCtx.close();
+  });
 });

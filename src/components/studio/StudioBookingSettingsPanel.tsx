@@ -1,35 +1,112 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
-import type { BookingKindOption, VenueBookingSettings } from '@/lib/bookingCore';
+import {
+  BOOKING_WINDOW_CHOICES,
+  BOOKING_WINDOW_SPEC_DEFAULTS,
+  type BookingKindOption,
+  type BookingWindowKind,
+  type VenueBookingSettings,
+  type VenueBookingWindowRow,
+} from '@/lib/bookingCore';
 
 interface StudioBookingSettingsPanelProps {
   venueId: string;
   businessType: string;
   settings: VenueBookingSettings;
+  bookingWindows?: VenueBookingWindowRow[];
   onSaved: () => Promise<void>;
+}
+
+const WINDOW_KIND_LABEL_KEYS: Record<BookingWindowKind, string> = {
+  table: 'booking.kinds.tafel',
+  group: 'booking.kinds.groep',
+  event: 'booking.kinds.event',
+  appointment: 'booking.kinds.afspraak',
+  session: 'booking.kinds.sessie',
+  home: 'booking.kinds.aanhuis',
+  rental: 'booking.kinds.verhuur',
+  multi_day: 'booking.kinds.meerdaags',
+  quote_visit: 'booking.kinds.offerte',
+  model_slot: 'booking.kinds.modelplek',
+};
+
+interface KindWindowOverrideDraft {
+  enabled: boolean;
+  max_days_ahead: number;
+  min_lead_minutes: number;
 }
 
 export function StudioBookingSettingsPanel({
   venueId,
   businessType,
   settings,
+  bookingWindows = [],
   onSaved,
 }: StudioBookingSettingsPanelProps) {
   const intl = useIntl();
-  const [draft, setDraft] = useState<VenueBookingSettings>(settings);
+  const venueDefaultWindow = useMemo(
+    () => bookingWindows.find((w) => w.kind === null) ?? null,
+    [bookingWindows],
+  );
+  const [draft, setDraft] = useState<VenueBookingSettings>(() => ({
+    ...settings,
+    booking_window_days: venueDefaultWindow?.max_days_ahead ?? settings.booking_window_days,
+    lead_time_min: venueDefaultWindow?.min_lead_minutes ?? settings.lead_time_min,
+  }));
+  const [kindOverrides, setKindOverrides] = useState<Record<string, KindWindowOverrideDraft>>({});
   const [postcodesText, setPostcodesText] = useState(settings.home_service_postcodes.join(', '));
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setDraft(settings);
+    setDraft({
+      ...settings,
+      booking_window_days: venueDefaultWindow?.max_days_ahead ?? settings.booking_window_days,
+      lead_time_min: venueDefaultWindow?.min_lead_minutes ?? settings.lead_time_min,
+    });
     setPostcodesText(settings.home_service_postcodes.join(', '));
-  }, [settings]);
+    const map: Record<string, KindWindowOverrideDraft> = {};
+    for (const row of bookingWindows) {
+      if (row.kind) {
+        map[row.kind] = {
+          enabled: true,
+          max_days_ahead: row.max_days_ahead,
+          min_lead_minutes: row.min_lead_minutes,
+        };
+      }
+    }
+    setKindOverrides(map);
+  }, [settings, bookingWindows, venueDefaultWindow]);
 
   const isHoreca = businessType === 'horeca';
   const isAppointment = businessType === 'appointment';
+
+  const offeredWindowKinds: BookingWindowKind[] = useMemo(() => {
+    const base: BookingWindowKind[] = [];
+    for (const k of draft.enabled_kinds) {
+      if (!base.includes(k)) base.push(k);
+    }
+    if (isAppointment && !base.includes('appointment')) base.push('appointment');
+    if (isAppointment && postcodesText.trim().length > 0 && !base.includes('home')) {
+      base.push('home');
+    }
+    if (isHoreca && !base.includes('table')) base.unshift('table');
+    return base;
+  }, [draft.enabled_kinds, isAppointment, isHoreca, postcodesText]);
+
+  const setKindOverride = (kind: BookingWindowKind, next: KindWindowOverrideDraft | null) => {
+    setKindOverrides((prev) => {
+      const copy = { ...prev };
+      if (!next) {
+        delete copy[kind];
+      } else {
+        copy[kind] = next;
+      }
+      return copy;
+    });
+  };
 
   const toggleKind = (kind: BookingKindOption) => {
     setDraft((prev) => {
@@ -60,12 +137,48 @@ export function StudioBookingSettingsPanel({
       p_venue_id: venueId,
       p_booking: payload,
     });
-    setSaving(false);
 
     if (err) {
+      setSaving(false);
       setError(intl.formatMessage({ id: 'errors.forbidden' }));
       return;
     }
+
+    // Persist per-kind booking window overrides (and delete cleared overrides)
+    const allKindsToSync = new Set<string>([
+      ...offeredWindowKinds,
+      ...bookingWindows.filter((w) => w.kind !== null).map((w) => w.kind as string),
+    ]);
+
+    for (const kind of allKindsToSync) {
+      const ov = kindOverrides[kind];
+      const existing = bookingWindows.find((w) => w.kind === kind);
+      if (ov?.enabled) {
+        const { error: ovErr } = await supabase.rpc('save_venue_booking_window', {
+          p_venue_id: venueId,
+          p_kind: kind,
+          p_max_days_ahead: ov.max_days_ahead,
+          p_min_lead_minutes: Math.max(0, ov.min_lead_minutes),
+        });
+        if (ovErr) {
+          setSaving(false);
+          setError(intl.formatMessage({ id: 'errors.forbidden' }));
+          return;
+        }
+      } else if (existing) {
+        const { error: delErr } = await supabase.rpc('delete_venue_booking_window', {
+          p_venue_id: venueId,
+          p_kind: kind,
+        });
+        if (delErr) {
+          setSaving(false);
+          setError(intl.formatMessage({ id: 'errors.forbidden' }));
+          return;
+        }
+      }
+    }
+
+    setSaving(false);
     setFeedback(intl.formatMessage({ id: 'settings.saved' }));
     await onSaved();
   };
@@ -124,12 +237,13 @@ export function StudioBookingSettingsPanel({
             <span>
               <FormattedMessage id="studio.bookingWindow" />
             </span>
-            <div className="primo-kbar">
-              {[14, 30, 90].map((days) => (
+            <div className="primo-kbar" role="group">
+              {BOOKING_WINDOW_CHOICES.map((days) => (
                 <button
                   key={days}
                   type="button"
                   className="primo-kchip"
+                  data-testid={`settings-window-${days}`}
                   aria-pressed={draft.booking_window_days === days}
                   onClick={() => setDraft((p) => ({ ...p, booking_window_days: days }))}
                 >
@@ -166,13 +280,31 @@ export function StudioBookingSettingsPanel({
             <input
               type="number"
               min={0}
-              max={1440}
+              max={10080}
               className="primo-input"
+              data-testid="settings-lead-time"
               value={draft.lead_time_min}
               onChange={(ev) =>
                 setDraft((p) => ({ ...p, lead_time_min: Math.max(0, Number(ev.target.value) || 0) }))
               }
             />
+            <div className="primo-kbar" style={{ marginTop: 4 }}>
+              {[
+                { mins: 0, labelId: 'settings.leadNone' },
+                { mins: 120, labelId: 'settings.lead2h' },
+                { mins: 1440, labelId: 'settings.leadTomorrow' },
+              ].map((preset) => (
+                <button
+                  key={preset.mins}
+                  type="button"
+                  className="primo-kchip"
+                  aria-pressed={draft.lead_time_min === preset.mins}
+                  onClick={() => setDraft((p) => ({ ...p, lead_time_min: preset.mins }))}
+                >
+                  <FormattedMessage id={preset.labelId} />
+                </button>
+              ))}
+            </div>
           </label>
           <label className="primo-field">
             <FormattedMessage id="settings.slotStep" />
@@ -186,6 +318,80 @@ export function StudioBookingSettingsPanel({
               <option value={60}>60 min</option>
             </select>
           </label>
+        </div>
+
+        {/* §5.0 Per-kind booking window overrides */}
+        <div
+          className="primo-stack"
+          data-testid="settings-window-overrides"
+          style={{
+            gap: 10,
+            padding: 12,
+            borderRadius: 14,
+            background: 'rgba(16, 20, 42, 0.04)',
+          }}
+        >
+          <span style={{ fontWeight: 700, fontSize: 14 }}>
+            <FormattedMessage id="settings.windowPerKind" />
+          </span>
+          {offeredWindowKinds.map((kind) => {
+            const ov = kindOverrides[kind];
+            const effectiveDefaultDays = venueDefaultWindow
+              ? draft.booking_window_days
+              : BOOKING_WINDOW_SPEC_DEFAULTS[kind];
+            return (
+              <div key={kind} className="primo-stack" style={{ gap: 6 }}>
+                <div className="primo-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+                  <span style={{ fontWeight: 600, fontSize: 13 }}>
+                    <FormattedMessage id={WINDOW_KIND_LABEL_KEYS[kind]} />
+                    {' — '}
+                    {ov?.enabled ? (
+                      <FormattedMessage
+                        id="settings.windowDaysValue"
+                        values={{ days: ov.max_days_ahead }}
+                      />
+                    ) : (
+                      <FormattedMessage
+                        id="settings.windowDefaultLabel"
+                        values={{ days: effectiveDefaultDays }}
+                      />
+                    )}
+                  </span>
+                  {ov?.enabled && (
+                    <button
+                      type="button"
+                      className="primo-btn primo-btn-secondary"
+                      data-testid={`settings-kind-reset-${kind}`}
+                      style={{ padding: '4px 10px', fontSize: 12 }}
+                      onClick={() => setKindOverride(kind, null)}
+                    >
+                      <FormattedMessage id="settings.useDefault" />
+                    </button>
+                  )}
+                </div>
+                <div className="primo-kbar" role="group">
+                  {BOOKING_WINDOW_CHOICES.map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      className="primo-kchip"
+                      data-testid={`settings-kind-window-${kind}-${days}`}
+                      aria-pressed={ov?.enabled === true && ov.max_days_ahead === days}
+                      onClick={() =>
+                        setKindOverride(kind, {
+                          enabled: true,
+                          max_days_ahead: days,
+                          min_lead_minutes: ov?.min_lead_minutes ?? draft.lead_time_min,
+                        })
+                      }
+                    >
+                      {days}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="primo-grid-2">

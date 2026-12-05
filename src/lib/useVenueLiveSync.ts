@@ -6,6 +6,7 @@ const SYNC_TABLES = [
   'orders',
   'products',
   'venue_settings',
+  'venue_booking_windows',
   'booking_waitlist',
 ] as const;
 

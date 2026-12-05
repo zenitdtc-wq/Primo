@@ -1096,6 +1096,120 @@ textarea {
   margin: 4px 0;
 }
 
+/* Month calendar ("Kies een datum" — §5.0) */
+.primo-month-cal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md, 16px);
+  border: 2.5px solid var(--primo-ink);
+  background: var(--primo-white);
+  box-shadow: 3px 3px 0 var(--primo-ink);
+}
+
+.primo-month-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.primo-month-nav {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.primo-month-title {
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--primo-ink);
+  min-width: 120px;
+  text-align: center;
+}
+
+.primo-month-weekends {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.primo-month-weekends-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primo-ink-soft);
+}
+
+.primo-month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.primo-month-weekday {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primo-ink-soft);
+  text-transform: uppercase;
+}
+
+.primo-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.primo-cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 42px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 2px solid var(--primo-ink);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primo-cal-day--muted {
+  opacity: 0.3;
+  border-color: transparent;
+}
+
+.primo-cal-day--disabled {
+  background: rgba(16, 20, 42, 0.06);
+  color: rgba(16, 20, 42, 0.42);
+  border-color: rgba(16, 20, 42, 0.16);
+  cursor: not-allowed;
+}
+
+.primo-cal-day--selected {
+  background: var(--primo-ink);
+  color: var(--primo-white);
+  border-color: var(--primo-ink);
+}
+
+.primo-cal-day--in-range {
+  background: var(--skin-soft);
+  color: var(--primo-ink);
+}
+
+.primo-cal-day-num {
+  line-height: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .primo-drawer {
     animation: none;

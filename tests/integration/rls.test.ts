@@ -259,6 +259,19 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase04RlsSql).toContain('FUNCTION public.get_venue_bookable_staff(');
     expect(phase04RlsSql).toContain('FUNCTION public.get_venue_bookings_with_meta(');
     expect(phase04RlsSql).toContain('FUNCTION public.save_venue_booking_settings(');
+
+    // Phase 04b: venue_booking_windows RLS, audit_log trigger, booking_window_for & day_availability
+    const phase04bSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612040012_booking_windows_and_month_view.sql'),
+      'utf8',
+    );
+    expect(phase04bSql).toContain('ALTER TABLE public.venue_booking_windows ENABLE ROW LEVEL SECURITY;');
+    expect(phase04bSql).toContain('ALTER TABLE public.venue_booking_windows FORCE ROW LEVEL SECURITY;');
+    expect(phase04bSql).toContain('CREATE TRIGGER trg_venue_booking_windows_audit');
+    expect(phase04bSql).toContain('FUNCTION public.booking_window_for(');
+    expect(phase04bSql).toContain('FUNCTION public.day_availability(');
+    expect(phase04bSql).toContain('OUTSIDE_BOOKING_WINDOW');
+    expect(phase04bSql).toContain('RANGE_TOO_LARGE');
   });
 });
 
@@ -1094,6 +1107,201 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (createdProductId) await admin.from('products').delete().eq('id', createdProductId);
         if (createdTableId) await admin.from('resources').delete().eq('id', createdTableId);
         for (const uid of createdUserIds) {
+          await admin.from('notifications').delete().eq('recipient_user_id', uid);
+          await admin.from('audit_log').delete().eq('actor', uid);
+          await admin.auth.admin.deleteUser(uid);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 04b live DB verification: tafel=90 books last Saturday of month +2, day 91 refused with OUTSIDE_BOOKING_WINDOW, non-editor blocked',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      const stamp = Date.now().toString(36);
+      const ownerEmail = `p04b-owner-${stamp}@example.invalid`;
+      const custEmail = `p04b-cust-${stamp}@example.invalid`;
+      const password = `Primo!${stamp}Zz9`;
+      const createdUserIds: string[] = [];
+      const createdBookingIds: string[] = [];
+
+      const signIn = async (email: string) => {
+        const client = createClient(liveUrl!, liveAnon!, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        expect(error).toBeNull();
+        return client;
+      };
+
+      const addDays = (baseYmd: string, offset: number): string => {
+        const [y, m, d] = baseYmd.split('-').map(Number);
+        return new Date(Date.UTC(y!, m! - 1, d! + offset)).toISOString().slice(0, 10);
+      };
+
+      try {
+        const uOwner = await admin.auth.admin.createUser({
+          email: ownerEmail,
+          password,
+          email_confirm: true,
+        });
+        const uCust = await admin.auth.admin.createUser({
+          email: custEmail,
+          password,
+          email_confirm: true,
+        });
+        expect(uOwner.error).toBeNull();
+        expect(uCust.error).toBeNull();
+        const ownerId = uOwner.data.user!.id;
+        const custId = uCust.data.user!.id;
+        createdUserIds.push(ownerId, custId);
+
+        const staffIns = await admin.from('venue_staff').insert({
+          venue_id: VENUE_A,
+          user_id: ownerId,
+          role: 'owner',
+          display_name: 'Owner 04b',
+          active: true,
+        });
+        expect(staffIns.error).toBeNull();
+
+        const owner = await signIn(ownerEmail);
+        const cust = await signIn(custEmail);
+
+        // 1. Non-editor customer CANNOT write venue_booking_windows (direct RLS or RPC)
+        const directCustWrite = await cust.from('venue_booking_windows').insert({
+          venue_id: VENUE_A,
+          kind: 'table',
+          max_days_ahead: 365,
+          min_lead_minutes: 0,
+        });
+        expect(directCustWrite.error).not.toBeNull();
+
+        const rpcCustWrite = await cust.rpc('save_venue_booking_window', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_max_days_ahead: 365,
+          p_min_lead_minutes: 0,
+        });
+        expect(rpcCustWrite.error).not.toBeNull();
+
+        // 2. Owner sets table window to 90 days (0 min lead) -> audited in audit_log
+        const setWin = await owner.rpc('save_venue_booking_window', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_max_days_ahead: 90,
+          p_min_lead_minutes: 0,
+        });
+        expect(setWin.error).toBeNull();
+        expect(setWin.data?.max_days_ahead).toBe(90);
+
+        const winCheck = await cust.rpc('booking_window_for', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+        });
+        expect(winCheck.error).toBeNull();
+        expect(winCheck.data?.[0]?.max_days_ahead).toBe(90);
+
+        // 3. Compute last Saturday of month +2 (within 90 days) in Europe/Brussels
+        const todayYmd = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Europe/Brussels',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date());
+        const maxYmd = addDays(todayYmd, 90);
+        const [curY, curM] = todayYmd.split('-').map(Number);
+        const totalM = curY! * 12 + (curM! - 1) + 2;
+        const targetY = Math.floor(totalM / 12);
+        const targetM = (totalM % 12) + 1;
+        const lastDom = new Date(Date.UTC(targetY, targetM, 0)).getUTCDate();
+        let targetSat = '';
+        for (let d = lastDom; d >= 1; d -= 1) {
+          const ymd = `${String(targetY).padStart(4, '0')}-${String(targetM).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          if (ymd <= maxYmd && new Date(`${ymd}T12:00:00Z`).getUTCDay() === 6) {
+            targetSat = ymd;
+            break;
+          }
+        }
+        expect(targetSat).toBeTruthy();
+
+        // 4. day_availability loads month +2 in one call and enforces 42-day max range
+        const monthFrom = `${String(targetY).padStart(4, '0')}-${String(targetM).padStart(2, '0')}-01`;
+        const monthTo = `${String(targetY).padStart(4, '0')}-${String(targetM).padStart(2, '0')}-${String(lastDom).padStart(2, '0')}`;
+        const dayAvail = await cust.rpc('day_availability', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_from: monthFrom,
+          p_to: monthTo,
+        });
+        expect(dayAvail.error).toBeNull();
+        const satRow = (dayAvail.data as Array<{ date: string; status: string }>).find(
+          (r) => r.date === targetSat,
+        );
+        expect(satRow).toBeDefined();
+        expect(['plenty', 'busy']).toContain(satRow?.status);
+
+        const tooWide = await cust.rpc('day_availability', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_from: todayYmd,
+          p_to: addDays(todayYmd, 45),
+        });
+        expect(tooWide.error?.message).toContain('RANGE_TOO_LARGE');
+
+        // 5. Book an available slot on that last Saturday of month +2 -> succeeds!
+        const satSlots = await cust.rpc('available_slots', {
+          p_venue_id: VENUE_A,
+          p_service_id: null,
+          p_date_from: targetSat,
+          p_date_to: targetSat,
+          p_party_size: 2,
+        });
+        expect(satSlots.error).toBeNull();
+        expect((satSlots.data as Array<{ slot_start: string }>).length).toBeGreaterThan(0);
+
+        const firstSatSlot = (satSlots.data as Array<{ slot_start: string; slot_end: string }>)[0]!;
+        const satBk = await cust.rpc('create_booking', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_start_at: firstSatSlot.slot_start,
+          p_end_at: firstSatSlot.slot_end,
+          p_party_size: 2,
+          p_customer_name: 'Month View Sat Guest',
+        });
+        expect(satBk.error).toBeNull();
+        createdBookingIds.push(satBk.data.id);
+
+        // 6. Day 91 is outside the 90-day window -> available_slots returns 0 & create_booking raises OUTSIDE_BOOKING_WINDOW
+        const day91 = addDays(todayYmd, 91);
+        const day91Slots = await cust.rpc('available_slots', {
+          p_venue_id: VENUE_A,
+          p_service_id: null,
+          p_date_from: day91,
+          p_date_to: day91,
+          p_party_size: 2,
+        });
+        expect(day91Slots.error).toBeNull();
+        expect(day91Slots.data).toEqual([]);
+
+        const day91Bk = await cust.rpc('create_booking', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_start_at: `${day91}T18:00:00.000Z`,
+          p_party_size: 2,
+        });
+        expect(day91Bk.error).not.toBeNull();
+        expect(day91Bk.error?.message).toContain('OUTSIDE_BOOKING_WINDOW');
+      } finally {
+        for (const id of createdBookingIds) await admin.from('bookings').delete().eq('id', id);
+        await admin.from('venue_booking_windows').delete().eq('venue_id', VENUE_A);
+        for (const uid of createdUserIds) {
+          await admin.from('venue_staff').delete().eq('user_id', uid);
           await admin.from('notifications').delete().eq('recipient_user_id', uid);
           await admin.from('audit_log').delete().eq('actor', uid);
           await admin.auth.admin.deleteUser(uid);

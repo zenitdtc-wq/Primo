@@ -17,6 +17,7 @@ import {
   type ProductVariantRow,
   type ServiceRow,
   type VenueBookingSettings,
+  type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { PrimoHeader } from '@/components/PrimoHeader';
@@ -72,6 +73,7 @@ export function VenueHubPage() {
   const [settings, setSettings] = useState<VenueBookingSettings>(() =>
     mergeBookingSettings('horeca', null),
   );
+  const [bookingWindows, setBookingWindows] = useState<VenueBookingWindowRow[]>([]);
   const [categorySchema, setCategorySchema] = useState<Record<string, unknown> | null>(null);
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
@@ -129,6 +131,7 @@ export function VenueHubPage() {
       portfolioRes,
       staffRes,
       categoryRes,
+      windowsRes,
     ] = await Promise.all([
       supabase
         .from('posts')
@@ -186,6 +189,10 @@ export function VenueHubPage() {
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      supabase
+        .from('venue_booking_windows')
+        .select('id, venue_id, kind, max_days_ahead, min_lead_minutes')
+        .eq('venue_id', v.id),
     ]);
 
     setPosts((postsRes.data as PostRow[] | null) ?? []);
@@ -205,6 +212,9 @@ export function VenueHubPage() {
     setCategorySchema(
       (categoryRes.data as { extra_fields_schema?: Record<string, unknown> } | null)
         ?.extra_fields_schema ?? null,
+    );
+    setBookingWindows(
+      Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
     );
 
     if (userId) {
@@ -379,6 +389,7 @@ export function VenueHubPage() {
     <BookingFlow
       venue={venue}
       settings={settings}
+      bookingWindows={bookingWindows}
       services={services}
       bookableStaff={bookableStaff}
       customerSeries={mySeries}

@@ -23,6 +23,7 @@ import {
   type StaffMemberRow,
   type StudioBookingMetaRow,
   type VenueBookingSettings,
+  type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { PrimoHeader } from '@/components/PrimoHeader';
@@ -89,6 +90,7 @@ export function StudioPage() {
   const [settings, setSettings] = useState<VenueBookingSettings>(() =>
     mergeBookingSettings('horeca', null),
   );
+  const [bookingWindows, setBookingWindows] = useState<VenueBookingWindowRow[]>([]);
   const [membership, setMembership] = useState<StaffRow | null>(null);
   const [bookings, setBookings] = useState<StudioBookingMetaRow[]>([]);
   const [waitlist, setWaitlist] = useState<BookingWaitlistRow[]>([]);
@@ -172,6 +174,7 @@ export function StudioPage() {
       closuresRes,
       staffAvailRes,
       staffAbsRes,
+      windowsRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -252,6 +255,10 @@ export function StudioPage() {
         .eq('venue_id', v.id)
         .order('start_at', { ascending: false })
         .limit(20),
+      supabase
+        .from('venue_booking_windows')
+        .select('id, venue_id, kind, max_days_ahead, min_lead_minutes')
+        .eq('venue_id', v.id),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -308,6 +315,9 @@ export function StudioPage() {
     setOpeningHours((hoursRes.data as OpeningHourRow[] | null) ?? []);
     setClosures((closuresRes.data as ClosureRow[] | null) ?? []);
     setStaffAvailability((staffAvailRes.data as StaffAvailabilityRow[] | null) ?? []);
+    setBookingWindows(
+      Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
+    );
     setStaffAbsences((staffAbsRes.data as StaffAbsenceRow[] | null) ?? []);
     setLoading(false);
   }, [slug, userId]);
@@ -462,6 +472,7 @@ export function StudioPage() {
       venueId={venue.id}
       businessType={businessType}
       settings={settings}
+      bookingWindows={bookingWindows}
       onSaved={loadStudio}
     />
   );

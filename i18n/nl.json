@@ -362,7 +362,8 @@
       "sessie": "Les of sessie",
       "aanhuis": "Aan huis",
       "meerdaags": "Meerdere dagen",
-      "offerte": "Plaatsbezoek en offerte"
+      "offerte": "Plaatsbezoek en offerte",
+      "modelplek": "Modelplek"
     },
     "whichDay": "Welke dag",
     "whatTime": "Hoe laat",
@@ -418,7 +419,14 @@
     "rescheduleHint": "Kies een nieuwe dag en uur. Je oude plek komt vrij zodra je opslaat.",
     "groupRequestHint": "Voor groepen of feesten stuurt Primo een aanvraag. De zaak bevestigt persoonlijk.",
     "firstFreeFound": "Eerste vrije plek geselecteerd.",
-    "firstFreeNone": "Geen vrije plek gevonden binnen het boekingsvenster."
+    "firstFreeNone": "Geen vrije plek gevonden binnen het boekingsvenster.",
+    "pickDate": "Kies een datum",
+    "monthPrev": "Vorige maand",
+    "monthNext": "Volgende maand",
+    "nextWeekends": "Komende weekends",
+    "pickStartDate": "Kies eerst de startdatum.",
+    "pickEndDate": "Kies nu de einddatum.",
+    "availOutsideWindow": "Buiten boekingsvenster"
   },
   "status": {
     "table": {
@@ -2652,6 +2660,13 @@
     "allowDuo": "Duo-afspraak toestaan",
     "allowRecurrence": "Herhalende afspraken aanbieden",
     "enabledKinds": "Beschikbare soorten reservaties",
-    "confirmMode": "Bevestiging"
+    "confirmMode": "Bevestiging",
+    "windowPerKind": "Per soort aanpassen",
+    "windowDefaultLabel": "Standaard: {days} dagen",
+    "windowDaysValue": "{days} dagen",
+    "useDefault": "Standaard gebruiken",
+    "leadNone": "Direct",
+    "lead2h": "Minstens 2 uur vooraf",
+    "leadTomorrow": "Ten vroegste morgen"
   }
 }

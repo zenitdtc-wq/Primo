@@ -362,7 +362,8 @@
       "sessie": "Class or session",
       "aanhuis": "At home",
       "meerdaags": "Several days",
-      "offerte": "Site visit and quote"
+      "offerte": "Site visit and quote",
+      "modelplek": "Model slot"
     },
     "whichDay": "Which day",
     "whatTime": "What time",
@@ -418,7 +419,14 @@
     "rescheduleHint": "Choose a new day and time. Your previous slot is freed once you save.",
     "groupRequestHint": "For groups or parties Primo sends a request. The venue confirms personally.",
     "firstFreeFound": "First available slot selected.",
-    "firstFreeNone": "No available slot found within the booking window."
+    "firstFreeNone": "No available slot found within the booking window.",
+    "pickDate": "Pick a date",
+    "monthPrev": "Previous month",
+    "monthNext": "Next month",
+    "nextWeekends": "Next weekends",
+    "pickStartDate": "Pick the start date first.",
+    "pickEndDate": "Now pick the end date.",
+    "availOutsideWindow": "Outside booking window"
   },
   "status": {
     "table": {
@@ -2652,6 +2660,13 @@
     "allowDuo": "Allow duo appointments",
     "allowRecurrence": "Offer recurring appointments",
     "enabledKinds": "Enabled booking kinds",
-    "confirmMode": "Confirmation"
+    "confirmMode": "Confirmation",
+    "windowPerKind": "Customise per kind",
+    "windowDefaultLabel": "Default: {days} days",
+    "windowDaysValue": "{days} days",
+    "useDefault": "Use default",
+    "leadNone": "Immediate",
+    "lead2h": "At least 2 hours ahead",
+    "leadTomorrow": "Earliest tomorrow"
   }
 }

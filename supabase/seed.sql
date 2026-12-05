@@ -160,7 +160,7 @@ VALUES
     '11111111-1111-4111-8111-111111111101',
     '{
       "enabled_kinds": ["table", "group"],
-      "booking_window_days": 14,
+      "booking_window_days": 30,
       "lead_time_min": 30,
       "free_cancel_hours": 24,
       "auto_confirm": true,
