@@ -7,7 +7,8 @@
     "test:wires:app": "cross-env TARGET=app playwright test",
     "wires:check": "node scripts/wires-check.mjs",
     "testids": "node scripts/testids.mjs",
-    "auth:record": "node scripts/make-auth-states.mjs"
+    "auth:record": "node scripts/make-auth-states.mjs",
+    "auth:states": "node scripts/make-states.mjs"
   },
   "keywords": [],
   "author": "",
