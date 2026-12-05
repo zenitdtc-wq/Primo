@@ -14,6 +14,7 @@ import { SectorsPage } from '@/pages/SectorsPage';
 import { SectorDetailPage } from '@/pages/SectorDetailPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { MyCodePage } from '@/pages/MyCodePage';
+import { PrimoCodeResolvePage } from '@/pages/PrimoCodeResolvePage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +42,7 @@ export function App() {
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/v/:slug" element={<VenueHubPage />} />
                 <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
+                <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
                 <Route path="/studio/:slug" element={<StudioPage />} />
                 <Route path="/me" element={<ProfilePage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

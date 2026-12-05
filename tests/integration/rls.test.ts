@@ -284,6 +284,24 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase03bSql).toContain('FUNCTION public.resolve_member_code_for_staff(');
     expect(phase03bSql).toContain('FUNCTION public.scan_member_stamp(');
     expect(phase03bSql).toContain('OTHER_VENUE');
+
+    // Phase 03c: venues.primo_code immutability, reserved_primo_codes, welcome_packs RLS & aal2 admin RPCs
+    const phase03cSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612040014_primo_code_and_welcome_pack.sql'),
+      'utf8',
+    );
+    expect(phase03cSql).toContain('ALTER TABLE public.reserved_primo_codes ENABLE ROW LEVEL SECURITY;');
+    expect(phase03cSql).toContain('ALTER TABLE public.reserved_primo_codes FORCE ROW LEVEL SECURITY;');
+    expect(phase03cSql).toContain('ALTER TABLE public.welcome_packs ENABLE ROW LEVEL SECURITY;');
+    expect(phase03cSql).toContain('ALTER TABLE public.welcome_packs FORCE ROW LEVEL SECURITY;');
+    expect(phase03cSql).toContain('ALTER TABLE public.primo_code_scans ENABLE ROW LEVEL SECURITY;');
+    expect(phase03cSql).toContain('ALTER TABLE public.primo_code_scans FORCE ROW LEVEL SECURITY;');
+    expect(phase03cSql).toContain('PRIMO_CODE_IMMUTABLE');
+    expect(phase03cSql).toContain('PRIMO_CODE_RESERVED');
+    expect(phase03cSql).toContain('FUNCTION public.allocate_unique_primo_code(');
+    expect(phase03cSql).toContain('FUNCTION public.resolve_primo_code(');
+    expect(phase03cSql).toContain('FUNCTION public.admin_list_welcome_packs(');
+    expect(phase03cSql).toContain('FUNCTION public.admin_update_welcome_pack(');
   });
 });
 
@@ -1420,6 +1438,146 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
           await admin.from('venue_staff').delete().eq('user_id', uid);
           await admin.from('audit_log').delete().eq('actor', uid);
           await admin.auth.admin.deleteUser(uid);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 03c live DB verification (§16.7.22): onboarding creates unique code + welcome pack, collision retry, immutability, rename/slug keeps QR working, delete reserves code',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const anon = createClient(liveUrl!, liveAnon!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      const stamp = Date.now().toString(36);
+      const ownerEmail = `p03c-owner-${stamp}@example.invalid`;
+      const password = `Primo!${stamp}Pc9`;
+      let ownerId: string | null = null;
+      let createdVenueId: string | null = null;
+      let createdCode: string | null = null;
+
+      try {
+        // 1. Existing seeded venues have unique 6-char Crockford codes (no 0/O/1/I/L/U)
+        const seededVenues = await admin
+          .from('venues')
+          .select('id, slug, primo_code')
+          .in('id', [VENUE_A, VENUE_B]);
+        expect(seededVenues.error).toBeNull();
+        expect(seededVenues.data?.length).toBe(2);
+        const codeA = seededVenues.data![0]!.primo_code;
+        const codeB = seededVenues.data![1]!.primo_code;
+        expect(codeA).toMatch(/^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$/);
+        expect(codeB).toMatch(/^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$/);
+        expect(codeA).not.toBe(codeB);
+
+        // 2. Collision retry: forcing an already-used code as first candidate retries & returns a fresh unique code
+        const retryRes = await admin.rpc('allocate_unique_primo_code', {
+          p_forced_first_candidate: codeA,
+        });
+        expect(retryRes.error).toBeNull();
+        expect(retryRes.data).toMatch(/^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$/);
+        expect(retryRes.data).not.toBe(codeA);
+
+        // 3. Signup RPC creates venue + permanent primo_code + 'todo' welcome_pack in one transaction
+        const uOwner = await admin.auth.admin.createUser({
+          email: ownerEmail,
+          password,
+          email_confirm: true,
+        });
+        expect(uOwner.error).toBeNull();
+        ownerId = uOwner.data.user!.id;
+
+        const ownerClient = createClient(liveUrl!, liveAnon!, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        const signInRes = await ownerClient.auth.signInWithPassword({ email: ownerEmail, password });
+        expect(signInRes.error).toBeNull();
+
+        const cafeCat = await anon.from('categories').select('id').eq('slug', 'cafe').single();
+        expect(cafeCat.error).toBeNull();
+
+        const onboardRes = await ownerClient.rpc('create_venue_onboarding', {
+          p_category_id: cafeCat.data!.id,
+          p_name: `Bar Primo ${stamp}`,
+          p_city: 'Turnhout',
+        });
+        expect(onboardRes.error).toBeNull();
+        createdVenueId = (onboardRes.data as { id: string }).id;
+        createdCode = (onboardRes.data as { primo_code: string }).primo_code;
+        expect(createdCode).toMatch(/^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$/);
+
+        const wpCheck = await admin
+          .from('welcome_packs')
+          .select('status')
+          .eq('venue_id', createdVenueId)
+          .single();
+        expect(wpCheck.error).toBeNull();
+        expect(wpCheck.data?.status).toBe('todo');
+
+        // Non-admin cannot access admin_list_welcome_packs
+        const nonAdminPacks = await ownerClient.rpc('admin_list_welcome_packs');
+        expect(nonAdminPacks.error).not.toBeNull();
+
+        // 4. Immutability trigger refuses changing venues.primo_code
+        const mutateCode = await admin
+          .from('venues')
+          .update({ primo_code: 'ZZZZZZ' })
+          .eq('id', createdVenueId);
+        expect(mutateCode.error).not.toBeNull();
+        expect(mutateCode.error?.message).toContain('PRIMO_CODE_IMMUTABLE');
+
+        // 5. Publish, rename venue AND change slug -> printed QR (/q/:code) STILL resolves to the new name & slug!
+        const renamedSlug = `nieuwe-naam-${stamp}`;
+        const renameRes = await admin
+          .from('venues')
+          .update({ status: 'published', name: `Nieuwe Naam ${stamp}`, slug: renamedSlug })
+          .eq('id', createdVenueId)
+          .select('primo_code, slug, name')
+          .single();
+        expect(renameRes.error).toBeNull();
+        expect(renameRes.data?.primo_code).toBe(createdCode);
+
+        const resolveActive = await anon.rpc('resolve_primo_code', {
+          p_code: `PR ${createdCode.slice(0, 4)} ${createdCode.slice(4, 6)}`,
+          p_via: 'raam',
+        });
+        expect(resolveActive.error).toBeNull();
+        expect(resolveActive.data?.state).toBe('active');
+        expect(resolveActive.data?.slug).toBe(renamedSlug);
+        expect(resolveActive.data?.name).toBe(`Nieuwe Naam ${stamp}`);
+
+        // 6. Deleting the venue reserves its code forever -> /q/:code returns 'inactive' & code cannot be reused
+        const delRes = await admin.from('venues').delete().eq('id', createdVenueId);
+        expect(delRes.error).toBeNull();
+        createdVenueId = null;
+
+        const resolveDeleted = await anon.rpc('resolve_primo_code', { p_code: createdCode });
+        expect(resolveDeleted.error).toBeNull();
+        expect(resolveDeleted.data?.state).toBe('inactive');
+
+        const reuseAttempt = await admin.from('venues').insert({
+          slug: `reuse-${stamp}`,
+          name: 'Reuse Attempt',
+          business_type: 'horeca',
+          primo_code: createdCode,
+        });
+        expect(reuseAttempt.error).not.toBeNull();
+        expect(reuseAttempt.error?.message).toContain('PRIMO_CODE_RESERVED');
+
+        // Unknown code returns 'not_found'
+        const unknownRes = await anon.rpc('resolve_primo_code', { p_code: '999999' });
+        expect(unknownRes.data?.state).toBe('not_found');
+      } finally {
+        if (createdVenueId) await admin.from('venues').delete().eq('id', createdVenueId);
+        if (createdCode) await admin.from('reserved_primo_codes').delete().eq('code', createdCode);
+        if (ownerId) {
+          await admin.from('audit_log').delete().eq('actor', ownerId);
+          await admin.auth.admin.deleteUser(ownerId);
         }
       }
     },

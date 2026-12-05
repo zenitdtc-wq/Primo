@@ -18,8 +18,12 @@ import {
 } from '@/lib/categories';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { MfaGate } from '@/components/MfaGate';
+import {
+  AdminWelcomePacksPanel,
+  type AdminWelcomePackRow,
+} from '@/components/admin/AdminWelcomePacksPanel';
 
-type AdminTab = 'categories' | 'waitlists' | 'suggestions';
+type AdminTab = 'categories' | 'waitlists' | 'suggestions' | 'welcome_packs';
 
 const LOOK_OPTIONS = [
   'bistro',
@@ -59,6 +63,7 @@ export function AdminPage() {
   const [selectedWaitlistCat, setSelectedWaitlistCat] = useState<WaitlistSummaryRow | null>(null);
   const [waitlistEntries, setWaitlistEntries] = useState<WaitlistEntryRow[]>([]);
   const [suggestions, setSuggestions] = useState<VenueSuggestionRow[]>([]);
+  const [welcomePacks, setWelcomePacks] = useState<AdminWelcomePackRow[]>([]);
 
   const [loadingData, setLoadingData] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -79,10 +84,11 @@ export function AdminPage() {
     setLoadingData(true);
     setError(null);
     try {
-      const [cats, wlSumRes, suggRes] = await Promise.all([
+      const [cats, wlSumRes, suggRes, packsRes] = await Promise.all([
         fetchAllCategories(),
         supabase.rpc('admin_waitlist_summary'),
         supabase.rpc('admin_list_suggestions', { p_limit: 20, p_offset: 0 }),
+        supabase.rpc('admin_list_welcome_packs'),
       ]);
 
       setCategories(cats);
@@ -106,6 +112,9 @@ export function AdminPage() {
 
       if (!suggRes.error) {
         setSuggestions((suggRes.data as VenueSuggestionRow[] | null) ?? []);
+      }
+      if (!packsRes.error && Array.isArray(packsRes.data)) {
+        setWelcomePacks(packsRes.data as AdminWelcomePackRow[]);
       }
     } catch {
       setError(intl.formatMessage({ id: 'errors.generic' }));
@@ -239,6 +248,16 @@ export function AdminPage() {
                     onClick={() => setTab('suggestions')}
                   >
                     <FormattedMessage id="admin.suggestions" /> ({suggestions.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'welcome_packs'}
+                    className={`primo-chip${tab === 'welcome_packs' ? ' primo-chip--active' : ''}`}
+                    data-testid="admin-tab-welcome-packs"
+                    onClick={() => setTab('welcome_packs')}
+                  >
+                    <FormattedMessage id="primoCode.adminTitle" /> ({welcomePacks.length})
                   </button>
                 </div>
 
@@ -590,6 +609,9 @@ export function AdminPage() {
                       </div>
                     )}
                   </div>
+                )}
+                {tab === 'welcome_packs' && (
+                  <AdminWelcomePacksPanel packs={welcomePacks} onReload={loadAdminData} />
                 )}
               </div>
             </MfaGate>

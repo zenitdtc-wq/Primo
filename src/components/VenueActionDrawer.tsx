@@ -9,13 +9,15 @@ export interface DrawerMenuItem {
 interface VenueActionMenuProps {
   items: DrawerMenuItem[];
   onSelect: (id: string) => void;
+  /** Optional pinned row rendered at the very top of the Primo-knop menu (e.g. "Jouw Primo-code", §16.7.22). */
+  pinnedHeader?: (closeMenu: () => void) => ReactNode;
 }
 
 /**
  * Compact action menu exposing the TESTIDS.md contract (`primo-button`, `menu-item-${id}`)
  * without pulling in Phase 08e's full 4-group customizer.
  */
-export function VenueActionMenu({ items, onSelect }: VenueActionMenuProps) {
+export function VenueActionMenu({ items, onSelect, pinnedHeader }: VenueActionMenuProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -31,6 +33,7 @@ export function VenueActionMenu({ items, onSelect }: VenueActionMenuProps) {
       </button>
       {open && (
         <div className="primo-action-dropdown" role="menu">
+          {pinnedHeader && pinnedHeader(() => setOpen(false))}
           {items.map((item) => (
             <button
               key={item.id}
