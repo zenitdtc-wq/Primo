@@ -91,6 +91,30 @@ Each step records real command outputs, commits, migrations, and open items.
   - `cd e2e && npm run testids && npm run wires:check`: `120 test ids written to tests/TESTIDS.md`, `All 47 wires have a test.`
   - Headless Playwright phone QA (`390×844` screenshots + `320×668` overflow check): `MyCode 320px overflow: 0px`, `Studio QR 320px overflow: 0px`; end-to-end member code `F6WC` → staff typed scan → `Stempel geven` verified live.
 - **Open items (Gate 3):**
-  1. Matei merges `phase-03b` → `main` and pushes `main` (which applies `202612040013_qr_member_codes.sql` via `supabase-deploy.yml` or manual `npx supabase db push`).
+  1. Matei merges `phase-03b` → `main` and pushes `main` (which applies `202612040013_qr_member_codes.sql` via `supabase-deploy.yml` or manual `npx supabase db push`). *(Merged into `main` at `bd489d5`.)*
   2. Physical phone check: scan a generated QR on iPhone + Android stock camera app (jsQR round-trip decode already verified automatically in unit tests).
   3. Venue permanent `venues.primo_code` (`PR 7K4Q 2M`) and `/q/{code}` route come next in **Step 4 (Phase 03c)**; until then A6 print cards cleanly encode `primoapp.org/v/{slug}` and automatically switch to `primoapp.org/q/{code}?via=…` once `primoCode` is passed.
+
+---
+
+## Step 4 — Phase 03c Primo-code van de zaak en welkomstpakket
+
+- **Date:** 2026-12-05
+- **Branch:** `phase-03c` (branched from up-to-date `main` `bd489d5`)
+- **Commit:** `feat(phase-03c): permanent venue Primo-code, /q/:code route, pinned studio panel & print-ready CMYK welcome pack`
+- **Migration ready for Remote (`0001`–`0013` untouched):**
+  - `202612040014_primo_code_and_welcome_pack.sql` (`venues.primo_code char(6) unique not null` + backfill, `reserved_primo_codes` + `BEFORE INSERT`/`BEFORE UPDATE` immutability/`AFTER DELETE` reserve triggers, `welcome_packs` + `venue_settings.checkin` + cookieless `primo_code_scans`, upgraded `create_venue_onboarding()` with collision retry, `resolve_primo_code()`, `save_venue_checkin_settings()`, `request_welcome_pack_reorder()`, aal2 `admin_list_welcome_packs()` & `admin_update_welcome_pack()`)
+- **Print-ready Welcome Pack PDF (`src/qr/welcomePackPdf.ts`, lazy chunk 12.94 kB):**
+  - 6-page print PDF (raamsticker buiten, mirrored raamsticker binnenkant glas, A6 toonbankkaart, A4 8× A7 tafelkaartjes, 85×55 mm papieren stempelkaart, A4 teamgids), plus single-item PDFs & print-shop CSV export
+  - Matches every spec print rule: **3 mm bleed** (`/BleedBox` & `/TrimBox`), registration **crop marks** (`1 1 1 1 K`), **DeviceCMYK only** (0 RGB operators), **embedded Type 3 vector font** (`/Subtype /Type3`, `/CharProcs`), **100% K pure black vector QR** (`0 0 0 1 k`) with 4-module white quiet zone, `primoapp.org/q/{code}?via=…`
+- **Real test results (Step 4):**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm run i18n:check`: `i18n OK: 2412 keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing Turnhout strings.`
+  - `npm test` (against local Docker Supabase `http://127.0.0.1:54321`, migrations `0001`–`0014` applied): **19 passed (19 files), 81 passed (81 tests), 0 skipped**
+  - `npm run build`: `✓ built in 2.84s` (`welcomePackPdf`: 12.94 kB, `printSheet`: 3.80 kB, `Scanner`: 9.01 kB, `jsQR`: 130.72 kB — all lazy chunks)
+  - `cd e2e && npm run testids && npm run wires:check`: `120 test ids written to tests/TESTIDS.md`, `All 47 wires have a test.`
+  - Headless Playwright phone QA (`390×844` screenshots + `320×668` overflow check): `/q/:code 320px overflow: 0px`, `Studio Primo-code 320px overflow: 0px`
+- **Open items (Gate 4):**
+  1. Matei merges `phase-03c` → `main` and pushes `main` (which applies `202612040014_primo_code_and_welcome_pack.sql` via `supabase-deploy.yml` or manual `npx supabase db push`).
+  2. Live `"Nu binnen"` list is honestly labelled `"Binnenkort"` per `prompts/03c_primo_code_welkomstpakket.md` until Phase 08o.

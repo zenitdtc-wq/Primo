@@ -4,7 +4,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { formatBrusselsDateTime } from '@/lib/datetime';
+import { formatBrusselsDate, formatBrusselsDateTime } from '@/lib/datetime';
 import {
   mapBookingErrorToI18nKey,
   mergeBookingSettings,
@@ -36,6 +36,12 @@ import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCa
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
+import {
+  StudioPrimoCodePanel,
+  type VenueCheckinSettings,
+  type VenueWelcomePackState,
+} from '@/components/studio/StudioPrimoCodePanel';
+import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 
 type StudioTab =
   | 'bookings'
@@ -45,6 +51,7 @@ type StudioTab =
   | 'resources'
   | 'settings'
   | 'qr'
+  | 'primoCode'
   | 'posts'
   | 'customers'
   | 'staff';
@@ -77,6 +84,9 @@ interface StudioVenue {
   slug: string;
   business_type?: string;
   look_slug?: string | null;
+  accent_color?: string | null;
+  primo_code?: string | null;
+  created_at?: string | null;
 }
 
 export function StudioPage() {
@@ -94,6 +104,17 @@ export function StudioPage() {
     mergeBookingSettings('horeca', null),
   );
   const [bookingWindows, setBookingWindows] = useState<VenueBookingWindowRow[]>([]);
+  const [welcomePack, setWelcomePack] = useState<VenueWelcomePackState>({
+    status: 'todo',
+    delivery_method: null,
+    delivered_at: null,
+    reorder_requested_at: null,
+  });
+  const [checkinSettings, setCheckinSettings] = useState<VenueCheckinSettings>({
+    session_hours: 3,
+    checkin_via_code_paused: false,
+    table_numbers_enabled: false,
+  });
   const [membership, setMembership] = useState<StaffRow | null>(null);
   const [bookings, setBookings] = useState<StudioBookingMetaRow[]>([]);
   const [waitlist, setWaitlist] = useState<BookingWaitlistRow[]>([]);
@@ -132,7 +153,7 @@ export function StudioPage() {
 
     const { data: vData } = await supabase
       .from('venues')
-      .select('id, name, slug, business_type, look_slug')
+      .select('id, name, slug, business_type, look_slug, accent_color, primo_code, created_at')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -178,6 +199,7 @@ export function StudioPage() {
       staffAvailRes,
       staffAbsRes,
       windowsRes,
+      welcomePackRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -196,7 +218,7 @@ export function StudioPage() {
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')
         .eq('venue_id', v.id),
-      supabase.from('venue_settings').select('booking').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, checkin').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('booking_waitlist')
         .select('*')
@@ -262,6 +284,11 @@ export function StudioPage() {
         .from('venue_booking_windows')
         .select('id, venue_id, kind, max_days_ahead, min_lead_minutes')
         .eq('venue_id', v.id),
+      supabase
+        .from('welcome_packs')
+        .select('status, delivery_method, delivered_at, reorder_requested_at')
+        .eq('venue_id', v.id)
+        .maybeSingle(),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -308,6 +335,21 @@ export function StudioPage() {
         (settingsRes.data as { booking?: Partial<VenueBookingSettings> } | null)?.booking,
       ),
     );
+    const rawCheckin = (settingsRes.data as { checkin?: Partial<VenueCheckinSettings> } | null)?.checkin;
+    setCheckinSettings({
+      session_hours: Number(rawCheckin?.session_hours ?? 3),
+      checkin_via_code_paused: Boolean(rawCheckin?.checkin_via_code_paused ?? false),
+      table_numbers_enabled: Boolean(rawCheckin?.table_numbers_enabled ?? false),
+    });
+    if (welcomePackRes.data) {
+      const wp = welcomePackRes.data as VenueWelcomePackState;
+      setWelcomePack({
+        status: wp.status ?? 'todo',
+        delivery_method: wp.delivery_method ?? null,
+        delivered_at: wp.delivered_at ?? null,
+        reorder_requested_at: wp.reorder_requested_at ?? null,
+      });
+    }
     setWaitlist((waitlistRes.data as BookingWaitlistRow[] | null) ?? []);
     setOrders((ordersRes.data as OrderRow[] | null) ?? []);
     setProducts((productsRes.data as ProductRow[] | null) ?? []);
@@ -586,6 +628,16 @@ export function StudioPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={tab === 'primoCode'}
+                    className="primo-tab"
+                    data-testid="studio-tab-primo-code"
+                    onClick={() => setTab('primoCode')}
+                  >
+                    <FormattedMessage id="primoCode.title" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={tab === 'posts'}
                     className="primo-tab"
                     onClick={() => setTab('posts')}
@@ -619,6 +671,63 @@ export function StudioPage() {
                 <VenueActionMenu
                   items={ownerMenuItems}
                   onSelect={(id) => setDrawer(id as StudioDrawerMode)}
+                  pinnedHeader={
+                    venue.primo_code
+                      ? (closeMenu) => (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="primo-btn primo-btn-accent"
+                            data-testid="primo-code-pinned"
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 10,
+                              textAlign: 'left',
+                              padding: '8px 10px',
+                              marginBottom: 4,
+                            }}
+                            onClick={() => {
+                              closeMenu();
+                              setDrawer(null);
+                              setTab('primoCode');
+                            }}
+                          >
+                            <span
+                              style={{
+                                width: 42,
+                                height: 42,
+                                flexShrink: 0,
+                                borderRadius: 6,
+                                overflow: 'hidden',
+                                background: '#FFFFFF',
+                                border: '1.5px solid var(--primo-ink)',
+                              }}
+                              aria-hidden="true"
+                              dangerouslySetInnerHTML={{
+                                __html: qrSvg(buildVenueQrUrl(venue.primo_code!, 'toog'), 170),
+                              }}
+                            />
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <strong style={{ fontSize: 13 }}>
+                                <FormattedMessage id="primoCode.pinned" /> ·{' '}
+                                {formatPrimoShortCode(venue.primo_code!)}
+                              </strong>
+                              <span style={{ fontSize: 11, fontWeight: 500 }}>
+                                <FormattedMessage
+                                  id="primoCode.pinnedHint"
+                                  values={{
+                                    date: venue.created_at
+                                      ? formatBrusselsDate(venue.created_at, locale)
+                                      : '',
+                                  }}
+                                />
+                              </span>
+                            </span>
+                          </button>
+                        )
+                      : undefined
+                  }
                 />
               </div>
             </section>
@@ -672,6 +781,22 @@ export function StudioPage() {
                 venueSlug={venue.slug}
                 venueName={venue.name}
                 skinSlug={venue.look_slug || (isAppointment ? 'salon' : 'bistro')}
+                primoCode={venue.primo_code ?? null}
+              />
+            )}
+
+            {tab === 'primoCode' && venue.primo_code && (
+              <StudioPrimoCodePanel
+                venueId={venue.id}
+                venueName={venue.name}
+                venueSlug={venue.slug}
+                primoCode={venue.primo_code}
+                createdAt={venue.created_at ?? new Date().toISOString()}
+                skinSlug={venue.look_slug || (isAppointment ? 'salon' : 'bistro')}
+                accentColor={venue.accent_color || '#E07A5F'}
+                welcomePack={welcomePack}
+                checkinSettings={checkinSettings}
+                onReload={loadStudio}
               />
             )}
 
