@@ -54,7 +54,7 @@ describe('src/data/realtime.ts (docs/WIRING.md §3 mapping & invalidation)', () 
       ]);
     }
 
-    for (const settingsEntity of ['ordering', 'chat']) {
+    for (const settingsEntity of ['ordering', 'booking_settings', 'chat']) {
       expect(queryKeysForEntity(settingsEntity, VENUE_ID)).toEqual([
         ['venue', VENUE_ID, 'settings'],
         ['venue', VENUE_ID, 'state'],

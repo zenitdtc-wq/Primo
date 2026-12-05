@@ -132,6 +132,7 @@ export function queryKeysForEntity(
         ['venue', venueId, 'state'],
       ];
     case 'ordering':
+    case 'booking_settings':
     case 'chat':
       return [
         ['venue', venueId, 'settings'],

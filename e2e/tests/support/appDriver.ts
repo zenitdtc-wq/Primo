@@ -195,6 +195,10 @@ function customer(u: UI, venue: string): Customer {
     },
     bookingScreenText: async () => { await u.open('book'); return u.text(); },
     myBookingsText: async () => { await u.open('mybook'); return u.text(); },
+    cancelMyBooking: async () => {
+      await u.open('mybook');
+      await u.p.locator(t('booking-cancel')).first().click();
+    },
     orderPickup: async ({ items, confirmAge = false }) => {
       await u.open('order');
       for (const [name, q] of Object.entries(items)) {

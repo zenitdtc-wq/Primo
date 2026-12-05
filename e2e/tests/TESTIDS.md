@@ -7,6 +7,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `book-plus`
 - `book-submit`
 - `booking-approve`
+- `booking-cancel`
 - `booking-kind-group`
 - `booking-row`
 - `chat-input`

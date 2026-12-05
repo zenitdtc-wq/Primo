@@ -147,6 +147,36 @@ Each step records real command outputs, commits, migrations, and open items.
     - `e2e/tests/wiring-03d.spec.ts` (W17 online ≤ 10 s + offline→reconnect ≤ 5 s, `/dev/wires` event + invalidated TanStack Query keys + Vergelijk + 320 px 0 px overflow): **2 passed (6.9s)**
     - `POST /api/test/expire-checkin?venue=cafe-de-linde`: **200 OK** (and `404` in production)
 - **Open items (Gate 5):**
-  1. Matei merges `phase-03d` → `main` and pushes `main` (which applies `202612040015_wiring_events_and_public_state.sql` via `supabase-deploy.yml` or manual `npx supabase db push`).
+  1. Matei merges `phase-03d` → `main` and pushes `main` (which applies `202612040015_wiring_events_and_public_state.sql` via `supabase-deploy.yml` or manual `npx supabase db push`). *(Merged into `main` at `ca5adb5`.)*
   2. To run `npm run test:wires:app` against **staging** (`https://staging.primoapp.org`), set `PRIMO_URL`, `PRIMO_VENUE`, `PRIMO_APPOINTMENT_VENUE`, `OWNER_STATE`, `CUSTOMER_STATE`, `PRIMO_INVITE_URL`, and record `.auth/owner.json` & `.auth/customer.json` via `npm run auth:record -- owner` / `customer` (no service-role key in frontend).
   3. Phase 04 wires (`W25`, `W34`, `W40`, `W51`) run next in **Step 6 (Phase 04 wires)**.
+
+---
+
+## Step 6 — Phase 04 wires (`phase-04-wires`)
+
+- **Date:** 2026-12-05
+- **Branch:** `phase-04-wires` (branched from up-to-date `main` `ca5adb5`)
+- **Commit:** `feat(phase-04-wires): verify W25/W34/W40/W51, add W52 booking cancel/reschedule wire & map booking_settings`
+- **Migrations added:** None (all Phase 04 tables/triggers/RPCs already live in `0009`–`0015`)
+- **Draden bijgewerkt:** `W25`, `W34`, `W40`, `W51`, `W52`
+  - Added missing Phase 04 customer → owner wire **W52** (`Reservatie verzetten of annuleren`, `reschedule_booking / cancel_booking → bookings`) to `seed/wiring.json`, `docs/WIRING.md`, `e2e/tests/support/{driver,demoDriver,appDriver}.ts`, and `e2e/tests/wires/staff-and-customer.spec.ts`.
+  - Updated `W25` write metadata to include `venue_booking_windows` and mapped `'booking_settings'` explicitly in `src/data/realtime.ts` (`['venue', id, 'settings']`, `['venue', id, 'state']`).
+  - Updated `R4` in `e2e/tests/booking-app.spec.ts` to select a new time slot during reschedule so `Verzetten` moves to a genuinely different slot even when earlier tests filled the default slot.
+- **Real test results (Step 6):**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm run i18n:check`: `i18n OK: 2434 keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing Turnhout strings.`
+  - `npm test` (against local Docker Supabase `http://127.0.0.1:54321`, migrations `0001`–`0015` applied): **21 passed (21 files), 91 passed (91 tests), 0 skipped**
+  - `cd e2e && npm run testids && npm run wires:check`: `121 test ids written to tests/TESTIDS.md`, `All 47 wires have a test.`
+  - Real `npm run test:wires:app` (via `cross-env` against local Vite + local Docker Supabase):
+    - `W25 · Reserveren instellen (annuleertermijn, soorten, venster)`: **1 passed (2.0s)**
+    - `W34 · Reservatie goedkeuren of status wijzigen`: **1 passed (3.3s)**
+    - `W40 · Reserveren`: **1 passed (2.8s)**
+    - `W51 · Afhaalbestelling plaatsen en status volgen (Horeca)`: **1 passed (4.1s)**
+    - `W52 · Reservatie verzetten of annuleren (Mijn reservaties)`: **1 passed (3.8s)**
+    - `e2e/tests/booking-app.spec.ts` (`R1`–`R6`): **6 passed (14.3s)**
+    - `venue_events` emitted: `{"booking:created":7,"ordering:updated":6,"booking:updated":5,"order:updated":2,"order:created":1}`
+- **Open items (Gate 6):**
+  1. Matei merges `phase-04-wires` → `main` and pushes `main` (no new DB migrations required).
+  2. Next step after merge is **Step 7 — Phase 05 Looks (`phase-05`)**.
