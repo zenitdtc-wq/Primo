@@ -311,6 +311,9 @@
     "stampCard": "Spaarkaart",
     "stamps": "{count} van {total}",
     "reward": "Beloning: {reward}",
+    "tabNow": "Nu",
+    "tabAbout": "Over ons",
+    "stampsRemaining": "nog {remaining} stempels",
     "showQr": "Toon mijn QR-code",
     "onlyAppointment": "Enkel op afspraak",
     "area": "Werkgebied"
@@ -753,6 +756,7 @@
     "catalog": "Assortiment",
     "services": "Diensten",
     "staff": "Team",
+    "crowdMeter": "Drukte-meter",
     "hours": "Openingsuren",
     "closures": "Sluitingsdagen",
     "resources": "Tafels, stoelen & ruimtes",
@@ -2706,5 +2710,25 @@
     "leadNone": "Direct",
     "lead2h": "Minstens 2 uur vooraf",
     "leadTomorrow": "Ten vroegste morgen"
+  },
+  "devWires": {
+    "title": "Bedrading (/dev/wires)",
+    "testVenue": "Testzaak",
+    "compare": "Vergelijk",
+    "clearLog": "Log wissen",
+    "compareResult": "Server vs klantscherm",
+    "realtimeLog": "Live Realtime-log",
+    "noRealtimeYet": "Nog geen Realtime-berichten ontvangen. Voer een actie uit of klik op Test.",
+    "allWires": "Alle draden ({count})",
+    "testAction": "Test op de testzaak",
+    "colField": "Veld",
+    "colServer": "Server (venue_public_state)",
+    "colClient": "Klant (surfaces.ts)",
+    "colId": "ID",
+    "colAction": "Actie",
+    "colLastEvent": "Entity / Laatste event",
+    "colMax": "Max",
+    "colTest": "Test",
+    "invalidatedLabel": "Ongeldig gemaakt:"
   }
 }

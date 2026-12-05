@@ -302,6 +302,20 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase03cSql).toContain('FUNCTION public.resolve_primo_code(');
     expect(phase03cSql).toContain('FUNCTION public.admin_list_welcome_packs(');
     expect(phase03cSql).toContain('FUNCTION public.admin_update_welcome_pack(');
+
+    // Phase 03d: venue_events append-only RLS, emit_venue_event, set_crowd & venue_public_state
+    const phase03dSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612040015_wiring_events_and_public_state.sql'),
+      'utf8',
+    );
+    expect(phase03dSql).toContain('ALTER TABLE public.venue_events ENABLE ROW LEVEL SECURITY;');
+    expect(phase03dSql).toContain('ALTER TABLE public.venue_events FORCE ROW LEVEL SECURITY;');
+    expect(phase03dSql).toContain('ALTER TABLE public.venue_live ENABLE ROW LEVEL SECURITY;');
+    expect(phase03dSql).toContain('ALTER TABLE public.venue_live FORCE ROW LEVEL SECURITY;');
+    expect(phase03dSql).toContain('REVOKE INSERT, UPDATE, DELETE ON public.venue_events FROM anon, authenticated;');
+    expect(phase03dSql).toContain('FUNCTION public.emit_venue_event(');
+    expect(phase03dSql).toContain('FUNCTION public.set_crowd(');
+    expect(phase03dSql).toContain('FUNCTION public.venue_public_state(');
   });
 });
 
@@ -1578,6 +1592,108 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (ownerId) {
           await admin.from('audit_log').delete().eq('actor', ownerId);
           await admin.auth.admin.deleteUser(ownerId);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 03d live DB verification: venue_events append-only RLS, set_crowd -> emit_venue_event in same tx, and venue_public_state',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const anon = createClient(liveUrl!, liveAnon!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      const stamp = Date.now();
+      const pw = `Primo03d!${stamp}`;
+      const ownerAEmail = `p03d-owner-a-${stamp}@example.test`;
+      const staffBEmail = `p03d-staff-b-${stamp}@example.test`;
+      const createdUsers: string[] = [];
+
+      try {
+        for (const email of [ownerAEmail, staffBEmail]) {
+          const { data, error } = await admin.auth.admin.createUser({
+            email,
+            password: pw,
+            email_confirm: true,
+          });
+          expect(error).toBeNull();
+          createdUsers.push(data.user!.id);
+        }
+        const [ownerAId, staffBId] = createdUsers as [string, string];
+
+        await admin.from('venue_staff').insert([
+          { venue_id: VENUE_A, user_id: ownerAId, role: 'owner', display_name: 'Owner 03d', active: true },
+          { venue_id: VENUE_B, user_id: staffBId, role: 'staff', display_name: 'Staff B 03d', active: true },
+        ]);
+
+        const ownerA = await signInTestUser(liveUrl!, liveAnon!, ownerAEmail, pw);
+        const staffB = await signInTestUser(liveUrl!, liveAnon!, staffBEmail, pw);
+
+        // 1. Anon and cross-tenant staff cannot read Venue A's venue_events
+        const anonEv = await anon.from('venue_events').select('id').eq('venue_id', VENUE_A);
+        expect(anonEv.data).toEqual([]);
+
+        // 2. Owner A updates crowd meter via set_crowd -> emits venue_events row in same transaction
+        const crowdRes = await ownerA.rpc('set_crowd', {
+          p_venue_id: VENUE_A,
+          p_level: 3,
+          p_bubble: `Live test ${stamp}`,
+        });
+        expect(crowdRes.error).toBeNull();
+        expect((crowdRes.data as { crowd_level: number }).crowd_level).toBe(3);
+
+        const ownEvents = await ownerA
+          .from('venue_events')
+          .select('id, entity, action')
+          .eq('venue_id', VENUE_A)
+          .eq('entity', 'crowd')
+          .order('at', { ascending: false })
+          .limit(1);
+        expect(ownEvents.error).toBeNull();
+        expect(ownEvents.data?.length).toBe(1);
+        expect(ownEvents.data?.[0]?.action).toBe('updated');
+        const eventId = ownEvents.data![0]!.id;
+
+        // Cross-tenant Staff B sees 0 events for Venue A
+        const crossEvents = await staffB.from('venue_events').select('id').eq('venue_id', VENUE_A);
+        expect(crossEvents.error).toBeNull();
+        expect(crossEvents.data).toEqual([]);
+
+        // 3. Append-only enforcement: authenticated owner CANNOT update or delete venue_events
+        const updAttempt = await ownerA
+          .from('venue_events')
+          .update({ action: 'tampered' })
+          .eq('id', eventId);
+        expect(updAttempt.error).not.toBeNull();
+
+        const delAttempt = await ownerA.from('venue_events').delete().eq('id', eventId);
+        expect(delAttempt.error).not.toBeNull();
+
+        // 4. venue_public_state returns full customer payload including live crowd level
+        const pubState = await anon.rpc('venue_public_state', { p_venue_id: VENUE_A });
+        expect(pubState.error).toBeNull();
+        const st = pubState.data as {
+          venue: { slug: string };
+          crowd: { level: number; label: string; bubble: string };
+          products: unknown[];
+        };
+        expect(st.venue.slug).toBe('cafe-de-linde');
+        expect(st.crowd.level).toBe(3);
+        expect(st.crowd.label).toBe('Vol');
+        expect(st.crowd.bubble).toBe(`Live test ${stamp}`);
+        expect(Array.isArray(st.products)).toBe(true);
+
+        // Restore seeded crowd level to 1 (Gezellig)
+        await ownerA.rpc('set_crowd', { p_venue_id: VENUE_A, p_level: 1, p_bubble: '' });
+      } finally {
+        for (const uid of createdUsers) {
+          await admin.from('venue_staff').delete().eq('user_id', uid);
+          await admin.auth.admin.deleteUser(uid);
         }
       }
     },

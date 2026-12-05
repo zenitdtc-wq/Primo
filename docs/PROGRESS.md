@@ -116,5 +116,37 @@ Each step records real command outputs, commits, migrations, and open items.
   - `cd e2e && npm run testids && npm run wires:check`: `120 test ids written to tests/TESTIDS.md`, `All 47 wires have a test.`
   - Headless Playwright phone QA (`390×844` screenshots + `320×668` overflow check): `/q/:code 320px overflow: 0px`, `Studio Primo-code 320px overflow: 0px`
 - **Open items (Gate 4):**
-  1. Matei merges `phase-03c` → `main` and pushes `main` (which applies `202612040014_primo_code_and_welcome_pack.sql` via `supabase-deploy.yml` or manual `npx supabase db push`).
+  1. Matei merges `phase-03c` → `main` and pushes `main` (which applies `202612040014_primo_code_and_welcome_pack.sql` via `supabase-deploy.yml` or manual `npx supabase db push`). *(Merged into `main` at `b7c32fb`.)*
   2. Live `"Nu binnen"` list is honestly labelled `"Binnenkort"` per `prompts/03c_primo_code_welkomstpakket.md` until Phase 08o.
+
+---
+
+## Step 5 — Phase 03d Bedrading: elke actie komt door
+
+- **Date:** 2026-12-05
+- **Branch:** `phase-03d` (branched from up-to-date `main` `b7c32fb`)
+- **Commit:** `feat(phase-03d): venue_events, emit_venue_event, venue_public_state, surfaces.ts, realtime.ts, /dev/wires & Windows cross-env e2e`
+- **Migration ready for Remote (`0001`–`0014` untouched):**
+  - `202612040015_wiring_events_and_public_state.sql` (`venue_events` append-only table with `ENABLE`+`FORCE ROW LEVEL SECURITY` + `REVOKE INSERT, UPDATE, DELETE` from `anon, authenticated`; `venue_live` crowd meter table; `emit_venue_event(venue_id, entity, entity_id, action)` inserting row + Realtime broadcast on `venue:{venue_id}`; `set_crowd(venue_id, level, bubble)` RPC; automatic same-transaction event triggers on `bookings`, `orders`, `products`, `venue_settings`, `venue_booking_windows`, `loyalty_cards`, `opening_hours`, `posts`; single-answer `venue_public_state(venue_id)` RPC)
+- **App, e2e & CI additions:**
+  - `src/logic/surfaces.ts` + unit tests (`reelSlides`, `portalItems`, `popupFor`, `nowTiles`, `orderModes`, `priceLine` with 30-day Omnibus reference price)
+  - `src/data/realtime.ts` + unit tests (exact `docs/WIRING.md` §3 entity → TanStack Query key map, `venue:{id}` broadcast + `postgres_changes`, reconnect on `online`, resume on `visibilitychange`, 60 s fallback poll, observable ring-buffer log)
+  - `src/pages/DevWiresPage.tsx` (`/dev/wires` dev/staging only — verified **0 chunks** and **absent** from production `dist/assets/index-*.js`), `functions/api/test/expire-checkin.ts` (staging-only `POST /api/test/expire-checkin`, hard `404` in production) + Vite dev mirror
+  - Windows `cross-env` for `e2e/package.json` `test:wires:app`, interactive `e2e/scripts/make-auth-states.mjs` (`npm run auth:record`), updated `e2e/README.md`, `.github/workflows/ci.yml`
+  - Deduplicated duplicate `W51` entry in `seed/wiring.json` (46 distinct wires, all covered by `wires:check`)
+- **Real test results (Step 5):**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0
+  - `npm run i18n:check`: `i18n OK: 2434 keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing Turnhout strings.`
+  - `npm run build`: `✓ built in 2.39s` (`DevWires chunks: 0 | Entry has DevWires: False | Entry has jsQR: False`)
+  - `npm test` (against local Docker Supabase `http://127.0.0.1:54321`, migrations `0001`–`0015` applied): **21 passed (21 files), 91 passed (91 tests), 0 skipped**
+  - `cd e2e && npm run testids && npm run wires:check`: `120 test ids written to tests/TESTIDS.md`, `All 46 wires have a test.`
+  - Real `npm run test:wires:app` (via `cross-env` against local Vite + local Docker Supabase) for phases ≤ 03d:
+    - `W17 · Drukte-meter of tekstballon`: **1 passed (2.0s)**
+    - `W33 · Klantkaart scannen → Stempel geven / Inchecken`: **1 passed (2.4s)**
+    - `e2e/tests/wiring-03d.spec.ts` (W17 online ≤ 10 s + offline→reconnect ≤ 5 s, `/dev/wires` event + invalidated TanStack Query keys + Vergelijk + 320 px 0 px overflow): **2 passed (6.9s)**
+    - `POST /api/test/expire-checkin?venue=cafe-de-linde`: **200 OK** (and `404` in production)
+- **Open items (Gate 5):**
+  1. Matei merges `phase-03d` → `main` and pushes `main` (which applies `202612040015_wiring_events_and_public_state.sql` via `supabase-deploy.yml` or manual `npx supabase db push`).
+  2. To run `npm run test:wires:app` against **staging** (`https://staging.primoapp.org`), set `PRIMO_URL`, `PRIMO_VENUE`, `PRIMO_APPOINTMENT_VENUE`, `OWNER_STATE`, `CUSTOMER_STATE`, `PRIMO_INVITE_URL`, and record `.auth/owner.json` & `.auth/customer.json` via `npm run auth:record -- owner` / `customer` (no service-role key in frontend).
+  3. Phase 04 wires (`W25`, `W34`, `W40`, `W51`) run next in **Step 6 (Phase 04 wires)**.

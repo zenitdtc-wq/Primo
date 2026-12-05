@@ -20,17 +20,35 @@ npm run test:wires           # against the demo
 npx playwright show-report test-report
 ```
 
-Against the app (staging, never production):
+Against the app (staging or local dev, never production):
 
+Bash / macOS / Linux:
 ```bash
 PRIMO_URL=https://staging.primoapp.org \
-PRIMO_VENUE=test-cafe \
+PRIMO_VENUE=cafe-de-linde \
+PRIMO_APPOINTMENT_VENUE=salon-velours \
 OWNER_STATE=.auth/owner.json CUSTOMER_STATE=.auth/customer.json \
 PRIMO_INVITE_URL="https://staging.primoapp.org/q/XXXXXX?i=XXXXX" \
 npm run test:wires:app
 ```
 
-`OWNER_STATE` and `CUSTOMER_STATE` are Playwright storage-state files of two logged-in test accounts on the seeded test venue (make them once with `npx playwright codegen --save-storage=.auth/owner.json`). The app needs a test-only endpoint `POST /api/test/expire-checkin` on staging for W60.
+Windows PowerShell:
+```powershell
+$env:PRIMO_URL = "https://staging.primoapp.org"
+$env:PRIMO_VENUE = "cafe-de-linde"
+$env:PRIMO_APPOINTMENT_VENUE = "salon-velours"
+$env:OWNER_STATE = ".auth/owner.json"
+$env:CUSTOMER_STATE = ".auth/customer.json"
+$env:PRIMO_INVITE_URL = "https://staging.primoapp.org/q/XXXXXX?i=XXXXX"
+npm run test:wires:app
+```
+
+`OWNER_STATE` and `CUSTOMER_STATE` are Playwright storage-state files of two logged-in test accounts on the seeded test venue (never committed; `e2e/.auth/` is gitignored). Record them interactively once (no service-role key required):
+```bash
+npm run auth:record -- owner
+npm run auth:record -- customer
+```
+The app exposes a staging-only endpoint `POST /api/test/expire-checkin` (returns `404` in production) for W60.
 
 ## How it is built
 
