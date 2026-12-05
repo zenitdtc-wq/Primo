@@ -1210,6 +1210,144 @@ textarea {
   line-height: 1;
 }
 
+/* Shared QR Card & Scanner (§16.7.19) */
+.primo-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-md, 16px);
+  border: 2.5px solid var(--primo-ink);
+  background: #ffffff;
+  color: #10142a;
+  box-shadow: 4px 4px 0 var(--primo-ink);
+  max-width: 100%;
+}
+
+.primo-qr-card-label {
+  font-family: var(--font-label);
+  font-weight: 800;
+  font-size: 14px;
+  text-align: center;
+  color: #10142a;
+}
+
+.primo-qr-frame {
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.primo-qr-short-code {
+  font-family: var(--font-label);
+  font-weight: 900;
+  font-size: 24px;
+  letter-spacing: 0.14em;
+  color: #10142a;
+  text-align: center;
+}
+
+.primo-qr-hint {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--primo-ink-soft);
+}
+
+.primo-scanner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md, 16px);
+  border: 2.5px solid var(--primo-ink);
+  background: var(--primo-white);
+}
+
+.primo-scanner-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #10142a;
+  border: 2px solid var(--primo-ink);
+}
+
+.primo-scanner-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primo-scanner-reticle {
+  position: absolute;
+  inset: 16% 20%;
+  pointer-events: none;
+}
+
+.primo-scanner-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: #ffffff;
+  border-style: solid;
+  border-width: 0;
+}
+
+.primo-scanner-corner--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 4px;
+  border-left-width: 4px;
+  border-top-left-radius: 8px;
+}
+
+.primo-scanner-corner--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 4px;
+  border-right-width: 4px;
+  border-top-right-radius: 8px;
+}
+
+.primo-scanner-corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 4px;
+  border-left-width: 4px;
+  border-bottom-left-radius: 8px;
+}
+
+.primo-scanner-corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 4px;
+  border-right-width: 4px;
+  border-bottom-right-radius: 8px;
+}
+
+.primo-scanner-aim-label {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 20, 42, 0.82);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .primo-drawer {
     animation: none;

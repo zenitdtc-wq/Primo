@@ -1927,17 +1927,21 @@
       "otherVenue": "This code belongs to another venue.",
       "expired": "This order code is no longer valid.",
       "tableForCustomer": "This is your venue's Primo code. Customers scan it themselves.",
-      "next": "Scan next"
+      "next": "Scan next",
+      "soundOn": "Sound on",
+      "soundOff": "Sound off"
     },
     "myCode": {
       "title": "My code",
       "intro": "Have this code scanned at the counter: for a stamp, to check in or to collect your order.",
       "privacy": "This code only works at {venue} and shows nothing but your first name, level and stamps.",
-      "brighter": "Turn up your screen brightness if it doesn't work."
+      "brighter": "Turn up your screen brightness if it doesn't work.",
+      "loginNeeded": "Sign in to view your personal QR code for this venue."
     },
     "orderCode": {
       "show": "Show this QR at the counter",
-      "make": "Create my order code"
+      "make": "Create my order code",
+      "scannedLabel": "Order code {code} scanned."
     },
     "ticket": {
       "accept": "Accept",
@@ -1947,11 +1951,23 @@
     },
     "member": {
       "stamp": "Give a stamp",
-      "checkin": "Check in at the counter"
+      "checkin": "Check in at the counter",
+      "stampsCount": "{stamps} / {required} stamps",
+      "stampAdded": "Stamp added for {name} ({stamps} stamps)."
     },
     "checkin": {
       "scanTable": "Scan the Primo code",
       "showMyCode": "Or have your code scanned at the counter"
+    },
+    "print": {
+      "title": "QR code & A6 print sheets",
+      "downloadCounter": "Counter card (A6 PDF)",
+      "downloadPoster": "Membership poster (A6 PDF)",
+      "counterHeading": "Here already? Scan me",
+      "counterSubtitle": "Open our page or check in with Primo.",
+      "posterHeading": "Become a regular",
+      "posterSubtitle": "Collect stamps and stay in the loop.",
+      "scanHint": "Scan with your camera or the Primo app"
     }
   },
   "myVenues": {

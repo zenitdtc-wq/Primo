@@ -35,6 +35,7 @@ import { StudioMenuEditorPanel } from '@/components/studio/StudioMenuEditorPanel
 import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCatalogPanel';
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
+import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 
 type StudioTab =
   | 'bookings'
@@ -43,6 +44,7 @@ type StudioTab =
   | 'catalog'
   | 'resources'
   | 'settings'
+  | 'qr'
   | 'posts'
   | 'customers'
   | 'staff';
@@ -74,6 +76,7 @@ interface StudioVenue {
   name: string;
   slug: string;
   business_type?: string;
+  look_slug?: string | null;
 }
 
 export function StudioPage() {
@@ -129,7 +132,7 @@ export function StudioPage() {
 
     const { data: vData } = await supabase
       .from('venues')
-      .select('id, name, slug, business_type')
+      .select('id, name, slug, business_type, look_slug')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -573,6 +576,16 @@ export function StudioPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={tab === 'qr'}
+                    className="primo-tab"
+                    data-testid="studio-tab-qr"
+                    onClick={() => setTab('qr')}
+                  >
+                    <FormattedMessage id="qr.scan.title" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={tab === 'posts'}
                     className="primo-tab"
                     onClick={() => setTab('posts')}
@@ -652,6 +665,15 @@ export function StudioPage() {
             )}
 
             {tab === 'settings' && drawer !== 'settings' && settingsElement}
+
+            {tab === 'qr' && (
+              <StudioQrPanel
+                venueId={venue.id}
+                venueSlug={venue.slug}
+                venueName={venue.name}
+                skinSlug={venue.look_slug || (isAppointment ? 'salon' : 'bistro')}
+              />
+            )}
 
             {tab === 'posts' && (
               <section className="primo-card primo-card--calm primo-stack">

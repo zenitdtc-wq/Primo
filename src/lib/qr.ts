@@ -1,27 +1,13 @@
-import qrcode from 'qrcode-generator';
-import jsQR from 'jsqr';
+import { qrSvg } from '@/qr/generate';
 
 /**
  * Bundled QR code generator (never CDN — DEPLOY.md §9, OPEN_CHECKS #31).
- * Always black on white with a 4-module quiet zone (AGENTS.md hard rule).
+ * Delegates to the shared Phase 03b QR engine (`src/qr/generate.ts`):
+ * EC level M, quiet zone 4 modules, dark #10142A on white.
+ *
+ * NOTE: jsQR is intentionally NOT statically imported here so it never enters
+ * the first-page bundle (§16.7.19). Scanning loads jsQR lazily inside src/qr/Scanner.tsx.
  */
-export function generateQrSvg(payload: string, cellSize = 6, marginModules = 4): string {
-  const qr = qrcode(0, 'M');
-  qr.addData(payload);
-  qr.make();
-  const marginPx = cellSize * Math.max(4, marginModules);
-  const rawSvg = qr.createSvgTag({ cellSize, margin: marginPx, scalable: true });
-  return rawSvg.replace('<svg ', '<svg role="img" style="background:#ffffff;color:#000000" ');
-}
-
-/**
- * Bundled QR code decoder (never CDN — DEPLOY.md §9, OPEN_CHECKS #31).
- */
-export function decodeQrFromImageData(
-  data: Uint8ClampedArray,
-  width: number,
-  height: number,
-): string | null {
-  const result = jsQR(data, width, height, { inversionAttempts: 'dontInvert' });
-  return result?.data ?? null;
+export function generateQrSvg(payload: string, size = 220): string {
+  return qrSvg(payload, size);
 }

@@ -272,6 +272,18 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase04bSql).toContain('FUNCTION public.day_availability(');
     expect(phase04bSql).toContain('OUTSIDE_BOOKING_WINDOW');
     expect(phase04bSql).toContain('RANGE_TOO_LARGE');
+
+    // Phase 03b: member_codes RLS + privacy-minimal staff resolve & stamp RPCs
+    const phase03bSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612040013_qr_member_codes.sql'),
+      'utf8',
+    );
+    expect(phase03bSql).toContain('ALTER TABLE public.member_codes ENABLE ROW LEVEL SECURITY;');
+    expect(phase03bSql).toContain('ALTER TABLE public.member_codes FORCE ROW LEVEL SECURITY;');
+    expect(phase03bSql).toContain('FUNCTION public.get_or_create_my_member_code(');
+    expect(phase03bSql).toContain('FUNCTION public.resolve_member_code_for_staff(');
+    expect(phase03bSql).toContain('FUNCTION public.scan_member_stamp(');
+    expect(phase03bSql).toContain('OTHER_VENUE');
   });
 });
 
@@ -1303,6 +1315,109 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         for (const uid of createdUserIds) {
           await admin.from('venue_staff').delete().eq('user_id', uid);
           await admin.from('notifications').delete().eq('recipient_user_id', uid);
+          await admin.from('audit_log').delete().eq('actor', uid);
+          await admin.auth.admin.deleteUser(uid);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 03b live DB verification: member_codes RLS, cross-venue OTHER_VENUE block, privacy-minimal card & stamp increment',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      const stamp = Date.now().toString(36);
+      const cust1Email = `p03b-c1-${stamp}@example.invalid`;
+      const cust2Email = `p03b-c2-${stamp}@example.invalid`;
+      const staffAEmail = `p03b-sa-${stamp}@example.invalid`;
+      const staffBEmail = `p03b-sb-${stamp}@example.invalid`;
+      const password = `Primo!${stamp}Qr7`;
+      const createdUserIds: string[] = [];
+
+      const signIn = async (email: string) => {
+        const client = createClient(liveUrl!, liveAnon!, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        expect(error).toBeNull();
+        return client;
+      };
+
+      try {
+        const [uC1, uC2, uSA, uSB] = await Promise.all([
+          admin.auth.admin.createUser({ email: cust1Email, password, email_confirm: true }),
+          admin.auth.admin.createUser({ email: cust2Email, password, email_confirm: true }),
+          admin.auth.admin.createUser({ email: staffAEmail, password, email_confirm: true }),
+          admin.auth.admin.createUser({ email: staffBEmail, password, email_confirm: true }),
+        ]);
+        const c1Id = uC1.data.user!.id;
+        const c2Id = uC2.data.user!.id;
+        const saId = uSA.data.user!.id;
+        const sbId = uSB.data.user!.id;
+        createdUserIds.push(c1Id, c2Id, saId, sbId);
+
+        await admin.from('profiles').update({ display_name: 'Lotte Peeters' }).eq('id', c1Id);
+        await admin.from('venue_staff').insert([
+          { venue_id: VENUE_A, user_id: saId, role: 'staff', display_name: 'Staff A', active: true },
+          { venue_id: VENUE_B, user_id: sbId, role: 'staff', display_name: 'Staff B', active: true },
+        ]);
+
+        const c1 = await signIn(cust1Email);
+        const c2 = await signIn(cust2Email);
+        const staffA = await signIn(staffAEmail);
+        const staffB = await signIn(staffBEmail);
+
+        // 1. Customer 1 gets a stable member code for Venue A
+        const mc1 = await c1.rpc('get_or_create_my_member_code', { p_venue_id: VENUE_A });
+        expect(mc1.error).toBeNull();
+        expect(mc1.data?.token.length).toBeGreaterThanOrEqual(16);
+        expect(mc1.data?.short_code.trim().length).toBe(4);
+
+        // Idempotent second call returns identical token & short_code
+        const mc1Again = await c1.rpc('get_or_create_my_member_code', { p_venue_id: VENUE_A });
+        expect(mc1Again.data?.token).toBe(mc1.data?.token);
+        expect(mc1Again.data?.short_code).toBe(mc1.data?.short_code);
+
+        // 2. Customer 2 CANNOT read Customer 1's member_codes row (RLS deny-by-default)
+        const c2Read = await c2.from('member_codes').select('*').eq('id', mc1.data.id);
+        expect(c2Read.error).toBeNull();
+        expect(c2Read.data).toEqual([]);
+
+        // 3. Staff of Venue B CANNOT resolve Venue A's token -> OTHER_VENUE
+        const crossVenue = await staffB.rpc('resolve_member_code_for_staff', {
+          p_venue_id: VENUE_B,
+          p_value: mc1.data.token,
+        });
+        expect(crossVenue.error).not.toBeNull();
+        expect(crossVenue.error?.message).toContain('OTHER_VENUE');
+
+        // 4. Staff of Venue A resolves by short_code -> privacy-minimal first name ONLY ("Lotte", never surname/email)
+        const resolved = await staffA.rpc('resolve_member_code_for_staff', {
+          p_venue_id: VENUE_A,
+          p_value: mc1.data.short_code,
+        });
+        expect(resolved.error).toBeNull();
+        expect(resolved.data?.[0]?.first_name).toBe('Lotte');
+        expect(resolved.data?.[0]?.stamps).toBe(0);
+        expect(JSON.stringify(resolved.data?.[0])).not.toContain('Peeters');
+        expect(JSON.stringify(resolved.data?.[0])).not.toContain(cust1Email);
+
+        // 5. Staff gives a stamp -> increments from 0 to 1
+        const stampRes = await staffA.rpc('scan_member_stamp', {
+          p_venue_id: VENUE_A,
+          p_customer_id: c1Id,
+        });
+        expect(stampRes.error).toBeNull();
+        expect(stampRes.data).toBe(1);
+      } finally {
+        for (const uid of createdUserIds) {
+          await admin.from('member_codes').delete().eq('customer_id', uid);
+          await admin.from('loyalty_cards').delete().eq('customer_id', uid);
+          await admin.from('venue_staff').delete().eq('user_id', uid);
           await admin.from('audit_log').delete().eq('actor', uid);
           await admin.auth.admin.deleteUser(uid);
         }
