@@ -384,18 +384,12 @@ export function resolveLookCssVars(
   },
 ): Record<string, string> {
   const customHex = options?.accentColor ? normalizeHex(options.accentColor) : null;
-  // Premium looks keep their signature accent unless an explicit valid custom hex override is given
-  const activeAccent =
-    !look.premium && customHex
-      ? customHex
-      : look.premium && customHex && normalizeHex(look.accentDefault) && customHex !== normalizeHex(look.accentDefault)
-        ? customHex
-        : look.tokens.accent;
+  // Premium & Rust Looks always keep their signature --p-accent from looks.json (§14.1b, §14.1c)
+  const activeAccent = !look.premium && customHex ? customHex : look.tokens.accent;
 
-  const computedOnAccent =
-    activeAccent === look.tokens.accent && look.premium
-      ? look.tokens.onAccent
-      : computeOnAccent(activeAccent).color;
+  const computedOnAccent = look.premium
+    ? look.tokens.onAccent
+    : computeOnAccent(activeAccent).color;
 
   // §14.3: Accent used as text only when >= 4.5:1 on surface; otherwise falls back to --p-text
   const accentText = resolveAccentText(activeAccent, look.tokens.surface, look.tokens.text).color;
