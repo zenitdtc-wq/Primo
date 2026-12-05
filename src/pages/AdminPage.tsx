@@ -22,20 +22,12 @@ import {
   AdminWelcomePacksPanel,
   type AdminWelcomePackRow,
 } from '@/components/admin/AdminWelcomePacksPanel';
+import { AdminLooksOverviewPanel } from '@/components/admin/AdminLooksOverviewPanel';
+import { ALL_LOOKS } from '@/lib/looks';
 
-type AdminTab = 'categories' | 'waitlists' | 'suggestions' | 'welcome_packs';
+type AdminTab = 'categories' | 'waitlists' | 'suggestions' | 'welcome_packs' | 'looks';
 
-const LOOK_OPTIONS = [
-  'bistro',
-  'salon',
-  'markt',
-  'atelier',
-  'garage',
-  'werkplaats',
-  'ceremonie',
-  'start',
-  'sereen',
-] as const;
+const LOOK_OPTIONS = ALL_LOOKS.map((l) => l.slug);
 
 export function AdminPage() {
   const intl = useIntl();
@@ -258,6 +250,17 @@ export function AdminPage() {
                     onClick={() => setTab('welcome_packs')}
                   >
                     <FormattedMessage id="primoCode.adminTitle" /> ({welcomePacks.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'looks'}
+                    className={`primo-chip${tab === 'looks' ? ' primo-chip--active' : ''}`}
+                    data-testid="admin-tab-looks"
+                    onClick={() => setTab('looks')}
+                  >
+                    <FormattedMessage id="admin.looksOverview" /> (
+                    {categories.filter((c) => c.status !== 'excluded').length})
                   </button>
                 </div>
 
@@ -613,6 +616,7 @@ export function AdminPage() {
                 {tab === 'welcome_packs' && (
                   <AdminWelcomePacksPanel packs={welcomePacks} onReload={loadAdminData} />
                 )}
+                {tab === 'looks' && <AdminLooksOverviewPanel categories={categories} />}
               </div>
             </MfaGate>
           )}

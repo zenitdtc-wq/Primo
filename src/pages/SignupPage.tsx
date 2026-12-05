@@ -15,6 +15,7 @@ import {
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { WaitlistForm } from '@/components/WaitlistForm';
+import { CategoryHubPreview } from '@/components/looks/CategoryHubPreview';
 
 export function SignupPage() {
   const intl = useIntl();
@@ -197,6 +198,12 @@ export function SignupPage() {
                     ✓ <FormattedMessage id="sectors.statusLive" />
                   </span>
                 </div>
+
+                <CategoryHubPreview
+                  category={selected}
+                  customBusinessName={businessName}
+                  testId="onboarding-phone-preview"
+                />
 
                 {selected.slug === 'wellnessmassage' && (
                   <div className="primo-banner primo-banner--warn" role="note" data-testid="massage-notice">

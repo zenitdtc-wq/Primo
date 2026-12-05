@@ -158,4 +158,37 @@ test.describe('Phase 05 — Looks on real Primo app (Step 0 + A + B)', () => {
     expect(errors).toEqual([]);
     await ctx.close();
   });
+
+  test('Step E · Category phone previews render on /sectoren/:slug with zero overflow at 320px width', async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({
+      baseURL: base,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    for (const sector of ['bakker', 'elektricien', 'nagelstudio'] as const) {
+      await page.goto(`/sectoren/${sector}`, { waitUntil: 'networkidle' });
+      const frame = page.getByTestId('sector-phone-preview');
+      await expect(frame).toBeVisible();
+      await expect(frame).not.toContainText(/\[NAAM|\[Naam/);
+      if (shotsDir) {
+        await page.screenshot({ path: `${shotsDir}/sector-${sector}.png`, fullPage: false });
+      }
+    }
+
+    // 320px narrow phone check (DESIGN_STANDARD.md §7)
+    await page.setViewportSize({ width: 320, height: 667 });
+    await page.goto('/v/sample-werkplaats', { waitUntil: 'networkidle' });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, 'Zero horizontal overflow at 320px').toBeLessThanOrEqual(1);
+
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
 });

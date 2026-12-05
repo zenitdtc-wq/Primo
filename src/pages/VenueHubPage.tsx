@@ -798,7 +798,6 @@ export function VenueHubPage() {
                     className="primo-hub-tab"
                     data-testid="page-tab-now"
                     aria-selected={pageView === 'now'}
-                    aria-pressed={pageView === 'now'}
                     onClick={() => setPageView('now')}
                   >
                     <FormattedMessage id="hub.tabNow" />
@@ -809,7 +808,6 @@ export function VenueHubPage() {
                     className="primo-hub-tab"
                     data-testid="page-tab-about"
                     aria-selected={pageView === 'about'}
-                    aria-pressed={pageView === 'about'}
                     onClick={() => setPageView('about')}
                   >
                     <FormattedMessage id="hub.tabAbout" />
