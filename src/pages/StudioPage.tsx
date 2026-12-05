@@ -42,6 +42,7 @@ import {
   type VenueWelcomePackState,
 } from '@/components/studio/StudioPrimoCodePanel';
 import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
+import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 
 type StudioTab =
   | 'bookings'
@@ -115,6 +116,8 @@ export function StudioPage() {
     checkin_via_code_paused: false,
     table_numbers_enabled: false,
   });
+  const [crowdLevel, setCrowdLevel] = useState<CrowdLevel>(1);
+  const [openScannerImmediately, setOpenScannerImmediately] = useState(false);
   const [membership, setMembership] = useState<StaffRow | null>(null);
   const [bookings, setBookings] = useState<StudioBookingMetaRow[]>([]);
   const [waitlist, setWaitlist] = useState<BookingWaitlistRow[]>([]);
@@ -200,6 +203,7 @@ export function StudioPage() {
       staffAbsRes,
       windowsRes,
       welcomePackRes,
+      liveRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -289,6 +293,11 @@ export function StudioPage() {
         .select('status, delivery_method, delivered_at, reorder_requested_at')
         .eq('venue_id', v.id)
         .maybeSingle(),
+      supabase
+        .from('venue_live')
+        .select('crowd_level, bubble')
+        .eq('venue_id', v.id)
+        .maybeSingle(),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -349,6 +358,10 @@ export function StudioPage() {
         delivered_at: wp.delivered_at ?? null,
         reorder_requested_at: wp.reorder_requested_at ?? null,
       });
+    }
+    const liveRow = liveRes.data as { crowd_level?: number } | null;
+    if (liveRow && typeof liveRow.crowd_level === 'number') {
+      setCrowdLevel(Math.max(0, Math.min(3, liveRow.crowd_level)) as CrowdLevel);
     }
     setWaitlist((waitlistRes.data as BookingWaitlistRow[] | null) ?? []);
     setOrders((ordersRes.data as OrderRow[] | null) ?? []);
@@ -743,7 +756,52 @@ export function StudioPage() {
               </div>
             )}
 
-            {tab === 'bookings' && drawer !== 'agenda' && agendaElement}
+            {tab === 'bookings' && drawer !== 'agenda' && (
+              <>
+                <section className="primo-card primo-card--calm primo-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                  <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span style={{ fontWeight: 700, fontSize: 13 }}>
+                      <FormattedMessage id="studio.crowdMeter" />:
+                    </span>
+                    <div className="primo-kbar" role="group">
+                      {([0, 1, 2, 3] as const).map((lvl) => (
+                        <button
+                          key={lvl}
+                          type="button"
+                          className="primo-kchip"
+                          data-testid={`crowd-level-${lvl}`}
+                          aria-pressed={crowdLevel === lvl}
+                          onClick={async () => {
+                            setCrowdLevel(lvl);
+                            const { error: cErr } = await supabase.rpc('set_crowd', {
+                              p_venue_id: venue.id,
+                              p_level: lvl,
+                            });
+                            if (cErr) {
+                              setError(intl.formatMessage({ id: 'errors.forbidden' }));
+                            }
+                          }}
+                        >
+                          {crowdLabelFor(lvl)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-primary"
+                    data-testid="scan-open"
+                    onClick={() => {
+                      setOpenScannerImmediately(true);
+                      setTab('qr');
+                    }}
+                  >
+                    <FormattedMessage id="qr.scan.title" />
+                  </button>
+                </section>
+                {agendaElement}
+              </>
+            )}
 
             {tab === 'orders' && isHoreca && drawer !== 'orders' && ordersElement}
 
@@ -782,6 +840,7 @@ export function StudioPage() {
                 venueName={venue.name}
                 skinSlug={venue.look_slug || (isAppointment ? 'salon' : 'bistro')}
                 primoCode={venue.primo_code ?? null}
+                initialScannerOpen={openScannerImmediately}
               />
             )}
 

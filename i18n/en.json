@@ -311,6 +311,9 @@
     "stampCard": "Loyalty card",
     "stamps": "{count} of {total}",
     "reward": "Reward: {reward}",
+    "tabNow": "Now",
+    "tabAbout": "About us",
+    "stampsRemaining": "{remaining} stamps left",
     "showQr": "Show my QR code",
     "onlyAppointment": "By appointment only",
     "area": "Service area"
@@ -753,6 +756,7 @@
     "catalog": "Range",
     "services": "Services",
     "staff": "Team",
+    "crowdMeter": "Crowd meter",
     "hours": "Opening hours",
     "closures": "Closing days",
     "resources": "Tables, chairs & rooms",
@@ -2706,5 +2710,25 @@
     "leadNone": "Immediate",
     "lead2h": "At least 2 hours ahead",
     "leadTomorrow": "Earliest tomorrow"
+  },
+  "devWires": {
+    "title": "Wiring (/dev/wires)",
+    "testVenue": "Test venue",
+    "compare": "Compare",
+    "clearLog": "Clear log",
+    "compareResult": "Server vs customer screen",
+    "realtimeLog": "Live Realtime log",
+    "noRealtimeYet": "No Realtime events yet. Perform an action or click Test.",
+    "allWires": "All wires ({count})",
+    "testAction": "Test on test venue",
+    "colField": "Field",
+    "colServer": "Server (venue_public_state)",
+    "colClient": "Client (surfaces.ts)",
+    "colId": "ID",
+    "colAction": "Action",
+    "colLastEvent": "Entity / Last event",
+    "colMax": "Max",
+    "colTest": "Test",
+    "invalidatedLabel": "Invalidated:"
   }
 }

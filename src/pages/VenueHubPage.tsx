@@ -20,6 +20,7 @@ import {
   type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
+import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { VenueActionDrawer, VenueActionMenu, type DrawerMenuItem } from '@/components/VenueActionDrawer';
 import { BookingFlow, type HubBookingSummary } from '@/components/booking/BookingFlow';
@@ -57,7 +58,7 @@ interface LoyaltyProgramRow {
   reward_text: string;
 }
 
-type HubDrawerMode = null | 'book' | 'order' | 'mybook';
+type HubDrawerMode = null | 'book' | 'order' | 'mybook' | 'stamps';
 
 export function VenueHubPage() {
   const { slug = '' } = useParams();
@@ -74,6 +75,9 @@ export function VenueHubPage() {
     mergeBookingSettings('horeca', null),
   );
   const [bookingWindows, setBookingWindows] = useState<VenueBookingWindowRow[]>([]);
+  const [crowdLevel, setCrowdLevel] = useState<CrowdLevel>(1);
+  const [crowdBubble, setCrowdBubble] = useState<string>('');
+  const [pageView, setPageView] = useState<'now' | 'about'>('now');
   const [categorySchema, setCategorySchema] = useState<Record<string, unknown> | null>(null);
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
@@ -132,6 +136,7 @@ export function VenueHubPage() {
       staffRes,
       categoryRes,
       windowsRes,
+      liveRes,
     ] = await Promise.all([
       supabase
         .from('posts')
@@ -193,6 +198,11 @@ export function VenueHubPage() {
         .from('venue_booking_windows')
         .select('id, venue_id, kind, max_days_ahead, min_lead_minutes')
         .eq('venue_id', v.id),
+      supabase
+        .from('venue_live')
+        .select('crowd_level, bubble')
+        .eq('venue_id', v.id)
+        .maybeSingle(),
     ]);
 
     setPosts((postsRes.data as PostRow[] | null) ?? []);
@@ -216,6 +226,11 @@ export function VenueHubPage() {
     setBookingWindows(
       Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
     );
+    const liveRow = liveRes.data as { crowd_level?: number; bubble?: string } | null;
+    if (liveRow && typeof liveRow.crowd_level === 'number') {
+      setCrowdLevel(Math.max(0, Math.min(3, liveRow.crowd_level)) as CrowdLevel);
+      setCrowdBubble(liveRow.bubble ?? '');
+    }
 
     if (userId) {
       const [followRes, cardRes, bookingsRes, waitlistRes, seriesRes, ordersRes] =
@@ -383,6 +398,7 @@ export function VenueHubPage() {
       ? [{ id: 'order', labelId: 'horeca.orderCollectTitle' }]
       : []),
     { id: 'mybook', labelId: 'booking.mine' },
+    ...(program ? [{ id: 'stamps', labelId: 'hub.stampCard' }] : []),
   ];
 
   const bookingElement = venue && (
@@ -460,7 +476,7 @@ export function VenueHubPage() {
           <>
             <section className="primo-card">
               <div className="primo-card-ribbon" data-testid="header-status">
-                {venue.name}
+                {venue.name} · {crowdLabelFor(crowdLevel)}
               </div>
               {venue.is_demo && (
                 <span className="primo-sticker">
@@ -468,6 +484,34 @@ export function VenueHubPage() {
                 </span>
               )}
               <div className="primo-stack">
+                <div className="primo-kbar" role="tablist" style={{ marginTop: 4 }}>
+                  <button
+                    type="button"
+                    role="tab"
+                    className="primo-kchip"
+                    data-testid="page-tab-now"
+                    aria-selected={pageView === 'now'}
+                    aria-pressed={pageView === 'now'}
+                    onClick={() => setPageView('now')}
+                  >
+                    <FormattedMessage id="hub.tabNow" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    className="primo-kchip"
+                    data-testid="page-tab-about"
+                    aria-selected={pageView === 'about'}
+                    aria-pressed={pageView === 'about'}
+                    onClick={() => setPageView('about')}
+                  >
+                    <FormattedMessage id="hub.tabAbout" />
+                  </button>
+                </div>
+                <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }} data-testid="hub-crowd-gauge">
+                  <span className="primo-badge">{crowdLabelFor(crowdLevel)}</span>
+                  {crowdBubble && <span style={{ fontSize: 13 }}>{crowdBubble}</span>}
+                </div>
                 {venue.tagline && <p style={{ margin: 0 }}>{venue.tagline}</p>}
                 {venue.show_address && venue.address && (
                   <p style={{ margin: 0, fontSize: 14, color: 'var(--primo-ink-soft)' }}>
@@ -513,6 +557,18 @@ export function VenueHubPage() {
               <div className="primo-banner primo-banner--err" role="alert">
                 {error}
               </div>
+            )}
+
+            {pageView === 'about' && (
+              <section className="primo-card primo-card--calm primo-stack" data-testid="page-about">
+                <h2 className="primo-heading">
+                  <FormattedMessage id="hub.tabAbout" /> · {venue.name}
+                </h2>
+                {venue.tagline && <p style={{ margin: 0 }}>{venue.tagline}</p>}
+                {venue.show_address && venueAddress && (
+                  <p style={{ margin: 0, fontWeight: 600 }}>{venueAddress}</p>
+                )}
+              </section>
             )}
 
             {program && (
@@ -674,9 +730,11 @@ export function VenueHubPage() {
                       ? 'horeca.orderCollectTitle'
                       : drawer === 'mybook'
                         ? 'booking.mine'
-                        : venue.business_type === 'appointment'
-                          ? 'mvp.bookingKindAppointment'
-                          : 'mvp.bookingKindTable'
+                        : drawer === 'stamps'
+                          ? 'hub.stampCard'
+                          : venue.business_type === 'appointment'
+                            ? 'mvp.bookingKindAppointment'
+                            : 'mvp.bookingKindTable'
                   }
                 />
               }
@@ -685,6 +743,37 @@ export function VenueHubPage() {
               {drawer === 'book' && bookingElement}
               {drawer === 'order' && menuOrderElement}
               {drawer === 'mybook' && myBookingsElement}
+              {drawer === 'stamps' && program && (
+                <div className="primo-stack" data-testid="drawer-stamps-panel">
+                  <div className="primo-stamps">
+                    {Array.from({ length: program.stamps_required }, (_, idx) => {
+                      const filled = idx < stamps;
+                      return (
+                        <div
+                          key={idx}
+                          className={
+                            filled ? 'primo-stamp-dot primo-stamp-dot--filled' : 'primo-stamp-dot'
+                          }
+                        >
+                          {filled ? '★' : idx + 1}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p style={{ margin: 0, fontWeight: 700 }}>
+                    <FormattedMessage
+                      id="hub.stamps"
+                      values={{ count: stamps, total: program.stamps_required }}
+                    />
+                    {' · '}
+                    <FormattedMessage
+                      id="hub.stampsRemaining"
+                      values={{ remaining: Math.max(0, program.stamps_required - stamps) }}
+                    />
+                  </p>
+                  <p style={{ margin: 0, fontSize: 14 }}>{program.reward_text}</p>
+                </div>
+              )}
             </VenueActionDrawer>
           </>
         )}

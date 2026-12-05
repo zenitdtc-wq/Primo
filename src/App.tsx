@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
@@ -15,6 +16,13 @@ import { SectorDetailPage } from '@/pages/SectorDetailPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { MyCodePage } from '@/pages/MyCodePage';
 import { PrimoCodeResolvePage } from '@/pages/PrimoCodeResolvePage';
+
+// Dev & staging only: never bundled or mounted in production builds (docs/WIRING.md §4, prompts/03d_bedrading.md)
+const ENABLE_DEV_WIRES =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_WIRES === 'true';
+const LazyDevWiresPage = ENABLE_DEV_WIRES
+  ? lazy(() => import('@/pages/DevWiresPage'))
+  : null;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +53,16 @@ export function App() {
                 <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
                 <Route path="/studio/:slug" element={<StudioPage />} />
                 <Route path="/me" element={<ProfilePage />} />
+                {LazyDevWiresPage && (
+                  <Route
+                    path="/dev/wires"
+                    element={
+                      <Suspense fallback={null}>
+                        <LazyDevWiresPage />
+                      </Suspense>
+                    }
+                  />
+                )}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>

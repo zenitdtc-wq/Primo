@@ -26,6 +26,8 @@ interface StudioQrPanelProps {
   skinSlug: string;
   /** Permanent 6-char Primo-code once Phase 03c adds venues.primo_code; optional fallback for 03b. */
   primoCode?: string | null;
+  /** Start with scanner immediately open (e.g. when launched from Studio home shortcut). */
+  initialScannerOpen?: boolean;
 }
 
 export function StudioQrPanel({
@@ -34,9 +36,10 @@ export function StudioQrPanel({
   venueName,
   skinSlug,
   primoCode = null,
+  initialScannerOpen = false,
 }: StudioQrPanelProps) {
   const intl = useIntl();
-  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(initialScannerOpen);
   const [scanErrorKey, setScanErrorKey] = useState<string | null>(null);
   const [scannedMember, setScannedMember] = useState<ResolvedMemberCard | null>(null);
   const [scannedOrderCode, setScannedOrderCode] = useState<string | null>(null);

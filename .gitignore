@@ -5,7 +5,9 @@ dist/
 !.env.example
 *.zip
 e2e/test-results/
+e2e/test-report/
 e2e/playwright-report/
+e2e/.auth/
 .DS_Store
 Thumbs.db
 supabase/.temp/
