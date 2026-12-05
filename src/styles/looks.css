@@ -1,0 +1,1085 @@
+/* ===========================================================================
+ * Phase 05 — Primo Looks Theme System (PRIMO_SPEC.md §14, §14.1b, §14.1c, §14.3)
+ *
+ * Every hub component reads ONLY --p-* custom properties set by LookProvider.
+ * Premium & Rust Looks ([data-no-cartoon="true"]) remove all cartoon outlines,
+ * offset shadows, shard backgrounds, starburst stickers, and comic fonts
+ * everywhere except inside .primo-game-surface (TH2, TH3).
+ * =========================================================================== */
+
+.primo-look-root {
+  --p-bg: #1f1a17;
+  --p-text: #f4ece1;
+  --p-muted: #c9bba8;
+  --p-surface: #2b2420;
+  --p-surface-2: #332a25;
+  --p-line: #3d332c;
+  --p-accent: #e07a5f;
+  --p-accent-text: #e07a5f;
+  --p-on-accent: #1f1a17;
+  --p-header: #1f1a17;
+  --p-on-header: #f4ece1;
+  --p-radius: 14px;
+  --p-radius-button: 14px;
+  --p-font-heading: 'Fraunces', Georgia, serif;
+  --p-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --p-align: left;
+  --p-cover-bg: #3a2a22;
+  --p-cover-height: 104px;
+  --p-cover-placeholder: none;
+  --p-shadow: none;
+  --p-texture: none;
+  --p-heading-case: none;
+  --p-heading-style: normal;
+  --p-heading-weight: 700;
+  --p-edge-color: var(--p-accent);
+
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  background-color: var(--p-bg);
+  color: var(--p-text);
+  font-family: var(--p-font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+.primo-look-root[data-embedded='true'] {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+
+/* Optional subtle paper/linen texture for Rust Looks (§14.1c) */
+.primo-look-root[data-has-texture='true'] {
+  background-image: var(--p-texture);
+  background-size: 16px 16px, 24px 24px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Premium & Rust translucent photo + veil background layers (§14.1b, TH6)
+ * --------------------------------------------------------------------------- */
+.primo-bglay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.primo-look-root[data-embedded='true'] .primo-bglay {
+  position: absolute;
+}
+
+.primo-bglay .primo-bgph {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(16px) saturate(1.18);
+  transform: scale(1.06);
+}
+
+.primo-bglay .primo-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--p-bg);
+  opacity: 0.56;
+}
+
+.primo-look-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.primo-look-root[data-embedded='true'] .primo-look-content {
+  min-height: 100%;
+}
+
+/* Desktop framing (§14.3): centred max-width 480px, cover 160px */
+.primo-hub-column {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 640px) {
+  .primo-look-root:not([data-embedded='true']) {
+    --p-cover-height: 160px;
+  }
+
+  .primo-look-root:not([data-embedded='true']) .primo-hub-column {
+    margin-top: 12px;
+    margin-bottom: 24px;
+    border-radius: var(--p-radius);
+    overflow: hidden;
+    border: 1px solid var(--p-line);
+    background: var(--p-bg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Hub Header (W20 target [data-testid="header"] uses --p-header / --p-on-header)
+ * --------------------------------------------------------------------------- */
+.primo-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: var(--p-header);
+  color: var(--p-on-header);
+  border-bottom: 1px solid var(--p-line);
+}
+
+.primo-hub-header-status {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.primo-hub-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.primo-hub-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: var(--p-radius-button);
+  border: 1px solid var(--p-line);
+  background: var(--p-surface);
+}
+
+.primo-hub-tab {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--p-radius-button);
+  background: transparent;
+  color: var(--p-muted);
+  font-family: var(--p-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primo-hub-tab[aria-selected='true'] {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Cover (venue photo with focal point OR Look CSS/SVG motif)
+ * --------------------------------------------------------------------------- */
+.primo-hub-cover {
+  position: relative;
+  height: var(--p-cover-height);
+  flex: none;
+  overflow: hidden;
+  background: var(--p-cover-bg);
+}
+
+.primo-hub-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primo-hub-cover-placeholder {
+  position: absolute;
+  inset: 0;
+  background: var(--p-cover-placeholder);
+}
+
+/* Standard Look motifs matching design/looks/reference/*.html */
+.primo-motif-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.primo-motif-bistro-outer {
+  position: absolute;
+  right: 36px;
+  bottom: 0;
+  width: 150px;
+  height: 140px;
+  border-radius: 75px 75px 0 0;
+  background: var(--p-accent);
+}
+
+.primo-motif-bistro-inner {
+  position: absolute;
+  right: 70px;
+  bottom: 0;
+  width: 82px;
+  height: 96px;
+  border-radius: 41px 41px 0 0;
+  background: color-mix(in srgb, var(--p-bg) 72%, var(--p-cover-bg));
+}
+
+.primo-motif-markt-stripes {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 22px,
+    var(--p-accent) 22px 36px
+  );
+  opacity: 0.85;
+}
+
+.primo-motif-salon-ring {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 150px;
+  height: 150px;
+  margin-left: -75px;
+  border-radius: 50%;
+  border: 2px solid var(--p-accent);
+}
+
+.primo-motif-salon-disc {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  width: 90px;
+  height: 90px;
+  margin-left: -45px;
+  border-radius: 50%;
+  background: var(--p-accent);
+  opacity: 0.25;
+}
+
+.primo-motif-garage-bar-1 {
+  position: absolute;
+  left: -40px;
+  top: 60px;
+  width: 560px;
+  height: 26px;
+  background: var(--p-accent);
+  transform: rotate(-12deg);
+}
+
+.primo-motif-garage-bar-2 {
+  position: absolute;
+  left: -40px;
+  top: 110px;
+  width: 560px;
+  height: 8px;
+  background: var(--p-accent);
+  opacity: 0.5;
+  transform: rotate(-12deg);
+}
+
+.primo-motif-atelier-leaf {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 90px;
+  height: 130px;
+  margin-left: -45px;
+  border-radius: 0 90px 0 90px;
+  background: var(--p-accent);
+}
+
+.primo-motif-atelier-vein {
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  width: 2px;
+  height: 108px;
+  margin-left: -1px;
+  background: var(--p-cover-bg);
+  transform: rotate(35deg);
+}
+
+.primo-motif-ceremonie-ring-l,
+.primo-motif-ceremonie-ring-r {
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid var(--p-accent);
+}
+
+.primo-motif-ceremonie-ring-l {
+  margin-left: -78px;
+}
+
+.primo-motif-ceremonie-ring-r {
+  margin-left: -18px;
+}
+
+.primo-motif-sereen-rule {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 120px;
+  height: 2px;
+  margin-left: -60px;
+  background: var(--p-accent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Hub Body & Section Rhythm (matching design/looks/reference/*.html & §14.3)
+ * --------------------------------------------------------------------------- */
+.primo-hub-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 14px;
+  align-items: stretch;
+}
+
+.primo-hub-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.primo-look-root[data-align='center'] .primo-hub-identity {
+  align-items: center;
+  text-align: center;
+}
+
+.primo-hub-starter-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #7a4b00;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.primo-hub-category {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.primo-hub-title {
+  margin: 0;
+  font-family: var(--p-font-heading);
+  font-size: 30px;
+  line-height: 1.06;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  color: var(--p-text);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.primo-hub-tagline {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--p-muted);
+  max-width: 340px;
+}
+
+/* Primary + Secondary CTAs */
+.primo-hub-ctas {
+  display: flex;
+  gap: 10px;
+}
+
+.primo-hub-btn {
+  position: relative;
+  overflow: hidden;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: var(--p-radius-button);
+  font-family: var(--p-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  white-space: normal;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.primo-hub-btn--primary {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border: 1.5px solid transparent;
+}
+
+.primo-hub-btn--secondary {
+  background: transparent;
+  color: var(--p-text);
+  border: 1.5px solid var(--p-line);
+  font-size: 14px;
+}
+
+.primo-hub-btn--outline-accent {
+  background: transparent;
+  color: var(--p-text);
+  border: 1.5px solid var(--p-accent);
+  font-size: 14px;
+  min-height: 44px;
+  flex: none;
+  align-self: flex-start;
+  padding: 6px 16px;
+}
+
+.primo-look-root[data-align='center'] .primo-hub-btn--outline-accent {
+  align-self: center;
+}
+
+/* Cards & Surfaces inside Hub */
+.primo-hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 15px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+  text-align: left;
+}
+
+.primo-look-root[data-align='center'] .primo-hub-card--aligned {
+  text-align: center;
+  align-items: center;
+}
+
+.primo-hub-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-accent-text);
+}
+
+.primo-hub-section-title {
+  margin: 0 0 6px;
+  font-family: var(--p-font-heading);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  color: var(--p-text);
+  text-align: var(--p-align);
+}
+
+.primo-hub-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--p-line);
+  overflow: hidden;
+}
+
+.primo-hub-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--p-accent);
+}
+
+.primo-hub-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.primo-hub-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--p-line);
+}
+
+.primo-hub-row-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--p-text);
+}
+
+.primo-hub-row-sub {
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.primo-hub-row-price {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--p-text);
+}
+
+.primo-hub-info-line {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--p-text);
+  text-align: var(--p-align);
+}
+
+.primo-hub-info-line .primo-hub-info-label {
+  color: var(--p-muted);
+}
+
+.primo-hub-info-line .primo-hub-info-sep {
+  color: var(--p-line);
+  margin: 0 6px;
+}
+
+.primo-hub-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--p-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Over ons introduction blocks (§14.1b, TH7) */
+.primo-about-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.primo-about-fact {
+  padding: 10px 8px;
+  border-radius: var(--p-radius);
+  border: 1px solid var(--p-line);
+  background: var(--p-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.primo-about-fact-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--p-muted);
+}
+
+.primo-about-fact-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-text);
+}
+
+.primo-about-quote {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--p-accent);
+  background: var(--p-surface-2);
+  border-radius: 0 var(--p-radius) var(--p-radius) 0;
+  font-size: 14px;
+  color: var(--p-text);
+}
+
+.primo-monogram {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--p-font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ===========================================================================
+ * Legacy .primo-* controls nested inside .primo-look-root inherit --p-* tokens
+ * so BookingFlow, HorecaMenuAndOrder, MyBookingsPanel, Drawer & Menu match
+ * every Look automatically without hard-coded colors or fonts (§14.3).
+ * =========================================================================== */
+.primo-look-root .primo-card,
+.primo-look-root .primo-card--calm {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+  margin-top: 0;
+  padding: 16px;
+}
+
+.primo-look-root .primo-card-ribbon {
+  position: static;
+  display: block;
+  padding: 0 0 8px;
+  margin-bottom: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--p-line);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--p-text);
+  font-family: var(--p-font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  max-width: 100%;
+}
+
+.primo-look-root .primo-heading {
+  font-family: var(--p-font-heading);
+  color: var(--p-text);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+}
+
+.primo-look-root .primo-btn {
+  border-radius: var(--p-radius-button);
+  font-family: var(--p-font-body);
+  font-weight: 600;
+  border: 1.5px solid var(--p-line);
+  box-shadow: none;
+}
+
+.primo-look-root .primo-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.primo-look-root .primo-btn-primary {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border-color: transparent;
+}
+
+.primo-look-root .primo-btn-secondary {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-color: var(--p-line);
+}
+
+.primo-look-root .primo-btn-accent {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border-color: var(--p-line);
+}
+
+.primo-look-root .primo-brand-btn {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1.5px solid var(--p-line);
+  border-radius: var(--p-radius-button);
+  box-shadow: none;
+  font-family: var(--p-font-heading);
+  font-size: 17px;
+  padding: 6px 12px;
+  min-height: 40px;
+}
+
+.primo-look-root .primo-brand-dot {
+  color: var(--p-accent-text);
+}
+
+.primo-look-root .primo-field,
+.primo-look-root .primo-label {
+  color: var(--p-text);
+}
+
+.primo-look-root .primo-input,
+.primo-look-root .primo-select,
+.primo-look-root .primo-textarea {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-list-item {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+}
+
+.primo-look-root .primo-badge {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius-button);
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-kchip,
+.primo-look-root .primo-slot-chip,
+.primo-look-root .primo-day-chip {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius-button);
+  box-shadow: none;
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-kchip[aria-pressed='true'],
+.primo-look-root .primo-slot-chip--selected,
+.primo-look-root .primo-day-chip[aria-selected='true'] {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border-color: transparent;
+}
+
+.primo-look-root .primo-stamp-dot {
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-stamp-dot--filled {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.primo-look-root .primo-sticker {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: var(--p-radius-button);
+  border: 1px solid var(--p-line);
+  box-shadow: none;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  font-family: var(--p-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  transform: none;
+  animation: none;
+}
+
+/* Action menu & slide-in drawer inside LookProvider */
+.primo-look-root .primo-action-dropdown {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+}
+
+.primo-look-root .primo-drawer-backdrop {
+  backdrop-filter: blur(8px);
+}
+
+.primo-look-root .primo-drawer {
+  background: var(--p-bg);
+  color: var(--p-text);
+  border-left: 1px solid var(--p-line);
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-drawer-head {
+  border-bottom: 1px solid var(--p-line);
+}
+
+/* ===========================================================================
+ * No-Cartoon Rules for Premium & Rust Looks (§14.1b, §14.1c, TH2)
+ * =========================================================================== */
+.primo-look-root[data-no-cartoon='true'] *:not(.primo-game-surface):not(.primo-game-surface *) {
+  -webkit-text-stroke-width: 0px;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-hub-btn,
+.primo-look-root[data-no-cartoon='true'] .primo-btn,
+.primo-look-root[data-no-cartoon='true'] .primo-brand-btn {
+  box-shadow: none;
+  text-shadow: none;
+  font-family: var(--p-font-heading);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-hub-card,
+.primo-look-root[data-no-cartoon='true'] .primo-card {
+  box-shadow: var(--p-shadow);
+}
+
+/* Frosted translucent cards when photo background + veil is active (§14.1b, TH6) */
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-card,
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-card,
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact {
+  background: color-mix(in srgb, var(--p-surface) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Games ALWAYS keep their cartoon style under every Look (§14.1b, TH3) */
+.primo-game-surface {
+  font-family: var(--font-body);
+  color: var(--primo-ink);
+  background: var(--skin-soft);
+  border: 3px solid var(--primo-ink);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--primo-ink);
+}
+
+.primo-game-surface .primo-game-title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* ===========================================================================
+ * Per-Look Premium & Rust Signatures (§14.1b, §14.1c)
+ * =========================================================================== */
+
+/* Strak: Ken Burns cover zoom, blue edge */
+.primo-look-root[data-th='strak'] {
+  --p-edge-color: #2b6cf0;
+}
+
+.primo-look-root[data-th='strak'] .primo-hub-cover-img,
+.primo-look-root[data-th='strak'] .primo-hub-cover-placeholder {
+  animation: primo-ken-burns 18s ease-in-out infinite alternate;
+}
+
+@keyframes primo-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+/* Rosso: racing red edge, angled primary button, accent bar */
+.primo-look-root[data-th='rosso'] {
+  --p-edge-color: #d7141a;
+}
+
+.primo-look-root[data-th='rosso'] .primo-hub-btn--primary {
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+.primo-look-root[data-th='rosso'] .primo-hub-cover::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #d7141a;
+}
+
+/* Werf: animated hazard stripe under cover, bold spec-sheet feel */
+.primo-look-root[data-th='werf'] {
+  --p-edge-color: #111111;
+}
+
+.primo-look-root[data-th='werf'] .primo-hub-cover::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ffcd00 0 10px,
+    #111111 10px 20px
+  );
+  background-size: 28px 28px;
+  animation: primo-hazard-scroll 6s linear infinite;
+}
+
+@keyframes primo-hazard-scroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 28px 0;
+  }
+}
+
+/* Couture: editorial hairline, gold edge */
+.primo-look-root[data-th='couture'] {
+  --p-edge-color: #b8985a;
+}
+
+.primo-look-root[data-th='couture'] .primo-hub-title {
+  letter-spacing: 0.01em;
+}
+
+/* Rose Noir: gold gradient button, arched cover frame, rose glow */
+.primo-look-root[data-th='rosenoir'] {
+  --p-edge-color: #f6d7b0;
+}
+
+.primo-look-root[data-th='rosenoir'] .primo-hub-cover {
+  margin: 12px 20px 0;
+  border-radius: 120px 120px 14px 14px;
+  border: 1px solid rgba(246, 215, 176, 0.28);
+}
+
+/* Champagne: slow satin glow, warm gold edge */
+.primo-look-root[data-th='champagne'] {
+  --p-edge-color: #b89464;
+}
+
+/* Zen: red initial seal, gentle float cover, seal-red edge */
+.primo-look-root[data-th='zen'] {
+  --p-edge-color: #b93b2f;
+}
+
+.primo-zen-seal {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  border: 1.5px solid #b93b2f;
+  background: rgba(185, 59, 47, 0.12);
+  color: #b93b2f;
+  font-family: var(--p-font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primo-look-root[data-th='zen'] .primo-hub-cover {
+  animation: primo-zen-float 9s ease-in-out infinite;
+}
+
+@keyframes primo-zen-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Wabi: arch cover, clay edge */
+.primo-look-root[data-th='wabi'] {
+  --p-edge-color: #9a5b3a;
+}
+
+.primo-look-root[data-th='wabi'] .primo-hub-cover {
+  margin: 12px 20px 0;
+  border-radius: 110px 110px 10px 10px;
+}
+
+/* Matcha: soft 3D cover tilt, sage edge */
+.primo-look-root[data-th='matcha'] {
+  --p-edge-color: #56703c;
+}
+
+.primo-look-root[data-th='matcha'] .primo-hub-cover {
+  margin: 12px 20px 0;
+  border-radius: 18px;
+  box-shadow: var(--p-shadow);
+  transform: perspective(700px) rotateX(2deg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Dynamic Single-Element Edge ([data-edge="spin"|"pulse"]) & Glare (§14.1b, TH6)
+ * --------------------------------------------------------------------------- */
+.primo-look-root[data-edge='spin'] .edge-on {
+  outline: 2px solid var(--p-edge-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--p-edge-color) 42%, transparent);
+}
+
+.primo-look-root[data-edge='pulse'] .edge-on {
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--p-edge-color) 36%, transparent);
+  animation: primo-edge-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes primo-edge-pulse {
+  0%, 100% {
+    box-shadow: inset 0 0 8px color-mix(in srgb, var(--p-edge-color) 20%, transparent);
+  }
+  50% {
+    box-shadow: inset 0 0 18px color-mix(in srgb, var(--p-edge-color) 48%, transparent);
+  }
+}
+
+.primo-look-root[data-no-cartoon='true'][data-glare='random'] .primo-hub-btn--primary::after,
+.primo-look-root[data-no-cartoon='true'][data-glare='calm'] .primo-hub-btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: primo-glare-sweep 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes primo-glare-sweep {
+  0%, 72%, 100% {
+    transform: translateX(-120%);
+  }
+  88% {
+    transform: translateX(120%);
+  }
+}
+
+/* Reduced motion fallback (§14.1b, §14.1c, DESIGN_STANDARD.md §5) */
+@media (prefers-reduced-motion: reduce) {
+  .primo-look-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .primo-look-root[data-th='matcha'] .primo-hub-cover {
+    transform: none;
+  }
+}

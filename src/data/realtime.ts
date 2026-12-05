@@ -214,6 +214,7 @@ export function invalidateForVenueEvent(
 
 const POSTGRES_ENTITY_TABLES: ReadonlyArray<{ table: string; entity: VenueEventEntity }> = [
   { table: 'venue_live', entity: 'crowd' },
+  { table: 'venues', entity: 'look' },
   { table: 'bookings', entity: 'booking' },
   { table: 'orders', entity: 'order' },
   { table: 'products', entity: 'product' },

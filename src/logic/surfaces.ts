@@ -34,8 +34,25 @@ export interface PublicVenueInfo {
   business_type: string;
   look_slug: string;
   accent_color: string;
+  cover_url?: string | null;
+  cover_focal_x?: number;
+  cover_focal_y?: number;
+  tone?: 'normal' | 'sober';
   primo_code: string;
   is_demo: boolean;
+}
+
+export interface PublicLookSettings {
+  slug: string;
+  accent_color: string;
+  scheme?: string | null;
+  glare?: 'random' | 'calm' | 'off';
+  background?: 'foto' | 'off';
+  edges?: 'spin' | 'pulse' | 'off';
+  premium?: boolean;
+  no_cartoon?: boolean;
+  show_primeurs?: boolean;
+  starter_badge?: boolean;
 }
 
 export interface PublicSpotlight {
@@ -112,6 +129,7 @@ export interface PublicPost {
 
 export interface VenuePublicState {
   venue: PublicVenueInfo;
+  look?: PublicLookSettings;
   crowd: {
     level: CrowdLevel;
     label: string;
@@ -246,10 +264,14 @@ export function reelSlides(
   _member?: MemberSurfaceContext,
 ): ReelSlide[] {
   const prefs = state.reel_prefs ?? {};
+  const showPrimeurs =
+    state.look?.show_primeurs !== false &&
+    state.venue.look_slug !== 'sereen' &&
+    state.venue.tone !== 'sober';
   const enabled = (kind: string) => prefs[kind] !== false;
   const slides: ReelSlide[] = [];
 
-  if (state.spotlight && !state.spotlight.ended_at && enabled('spotlight')) {
+  if (showPrimeurs && state.spotlight && !state.spotlight.ended_at && enabled('spotlight')) {
     slides.push({
       id: `spotlight:${state.spotlight.id}`,
       kind: 'spotlight',
@@ -259,7 +281,7 @@ export function reelSlides(
     });
   }
 
-  if (enabled('promo')) {
+  if (showPrimeurs && enabled('promo')) {
     for (const promo of state.promos ?? []) {
       if (promo.stopped_at) continue;
       slides.push({
@@ -360,7 +382,12 @@ export function portalItems(
     });
   }
 
-  if (state.loyalty_program && member?.userId) {
+  const showPrimeurs =
+    state.look?.show_primeurs !== false &&
+    state.venue.look_slug !== 'sereen' &&
+    state.venue.tone !== 'sober';
+
+  if (showPrimeurs && state.loyalty_program && member?.userId) {
     const stamps = Math.max(0, member.stamps ?? 0);
     const remaining = Math.max(0, state.loyalty_program.stamps_required - stamps);
     items.push({
@@ -444,7 +471,12 @@ export function nowTiles(
     });
   }
 
-  if (state.loyalty_program) {
+  const showPrimeurs =
+    state.look?.show_primeurs !== false &&
+    state.venue.look_slug !== 'sereen' &&
+    state.venue.tone !== 'sober';
+
+  if (showPrimeurs && state.loyalty_program) {
     const stamps = Math.max(0, member?.stamps ?? 0);
     const remaining = Math.max(0, state.loyalty_program.stamps_required - stamps);
     tiles.push({
