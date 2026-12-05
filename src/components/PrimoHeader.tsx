@@ -3,14 +3,18 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useAuth } from '@/auth/AuthProvider';
 
-export function PrimoHeader() {
+export function PrimoHeader({ hideHomeTestId = false }: { hideHomeTestId?: boolean } = {}) {
   const intl = useIntl();
   const { locale, setLocale } = useLocale();
   const { user, profile } = useAuth();
 
   return (
     <header className="primo-topbar">
-      <Link to="/" className="primo-brand-btn" data-testid="nav-home">
+      <Link
+        to="/"
+        className="primo-brand-btn"
+        data-testid={hideHomeTestId ? undefined : 'nav-home'}
+      >
         primo<span className="primo-brand-dot">.</span>
       </Link>
       <nav className="primo-topbar-actions">

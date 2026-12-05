@@ -22,6 +22,7 @@ Absolute Vite aliases (`@/…`), no magic plugins. GitHub is the only source; mi
 4. Every interactive element gets the `data-testid` from e2e/tests/TESTIDS.md.
 5. Finish with: `npm run typecheck`, `npm run lint`, `cd e2e && npm run wires:check && npm run test:wires:app`. Paste the real output. Never say a test passed if you did not run it.
 6. End each phase with a short report: what changed, what you did NOT do, open questions.
+- Follow the phase order of README.md. Never start a phase whose earlier phases are not merged into main, unless Matei explicitly says so.
 
 ## Hard rules
 - No fake data presented as real. Demo content is always labelled "Voorbeeld".

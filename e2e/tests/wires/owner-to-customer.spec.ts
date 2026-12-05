@@ -185,4 +185,10 @@ test.describe('Uitbater → klant', () => {
     await owner.stopInvite('Voetbalploeg');
     await within(ms, async () => /afgelopen/i.test(await customer.inviteLandingText()), 'stopped invite says it has ended');
   });
+
+  test(wire('W25').title, async ({ owner, customer }) => {
+    const { ms } = wire('W25');
+    await owner.setBookingCancelHours(48);
+    await within(ms, async () => /48\s*uur/i.test(await customer.bookingScreenText()), 'customer sees 48h cancellation window');
+  });
 });

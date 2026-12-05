@@ -15,6 +15,7 @@ Sessions and slots with limited places: sauna, car wash, yoga, workshops, pensio
 - Waitlist per full session with auto-offer of a freed place.
 - Per-night mode (pension) and per-date mode (hall) using the same engine.
 - Venue: sessions calendar with fill rate, attendee list, check-in. Customer: pick date, see free places, book N.
+- Booking window and "Kies een datum" month view from §5.0 (venue_booking_windows, per-kind override, server-side check in available_slots/day_availability); no hard-coded day limits.
 
 ## Do not
 - Payments or subscriptions billing.
@@ -22,6 +23,7 @@ Sessions and slots with limited places: sauna, car wash, yoga, workshops, pensio
 ## Done when
 - [ ] Every wire in docs/WIRING.md whose phase is this one has a passing test in tests/wires/, and the report lists "Draden bijgewerkt: W.., W.." (add new wires to seed/wiring.json and docs/WIRING.md if you made new owner/customer interactions).
 - [ ] All acceptance tests listed in §5.3 pass.
+- [ ] With the window for this kind set to 365 days, a customer can pick a date 11 months ahead via "Kies een datum"; a date beyond the window is refused by the server.
 
 ## Report when done
 - Design checklist of docs/DESIGN_STANDARD.md §7 with phone screenshots

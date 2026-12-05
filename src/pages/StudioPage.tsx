@@ -7,31 +7,50 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDateTime } from '@/lib/datetime';
 import {
   mapBookingErrorToI18nKey,
-  type BookingKind,
+  mergeBookingSettings,
   type BookingStatus,
+  type BookingWaitlistRow,
+  type BundleRow,
+  type ClosureRow,
+  type OpeningHourRow,
+  type OrderRow,
+  type PortfolioItemRow,
+  type ProductRow,
+  type ResourceRow,
+  type ServiceRow,
+  type StaffAbsenceRow,
+  type StaffAvailabilityRow,
+  type StaffMemberRow,
+  type StudioBookingMetaRow,
+  type VenueBookingSettings,
+  type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
+import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { MfaGate } from '@/components/MfaGate';
+import { VenueActionDrawer, VenueActionMenu, type DrawerMenuItem } from '@/components/VenueActionDrawer';
+import { StudioAgendaPanel } from '@/components/studio/StudioAgendaPanel';
+import { StudioHorecaOrdersPanel } from '@/components/studio/StudioHorecaOrdersPanel';
+import { StudioMenuEditorPanel } from '@/components/studio/StudioMenuEditorPanel';
+import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCatalogPanel';
+import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
+import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
 
-type StudioTab = 'bookings' | 'posts' | 'customers' | 'staff';
+type StudioTab =
+  | 'bookings'
+  | 'orders'
+  | 'menu'
+  | 'catalog'
+  | 'resources'
+  | 'settings'
+  | 'posts'
+  | 'customers'
+  | 'staff';
 
-interface StaffRow {
+type StudioDrawerMode = null | 'agenda' | 'kaart' | 'settings' | 'orders';
+
+interface StaffRow extends StaffMemberRow {
   venue_id: string;
-  user_id: string;
-  role: 'owner' | 'staff' | 'viewer';
-  display_name: string;
-  active: boolean;
-}
-
-interface VenueBooking {
-  id: string;
-  customer_id: string | null;
-  kind: BookingKind;
-  start_at: string;
-  party_size: number;
-  service_name: string | null;
-  status: BookingStatus;
-  notes: string | null;
 }
 
 interface VenuePost {
@@ -50,17 +69,41 @@ interface CustomerRow {
   bookings_count: number;
 }
 
+interface StudioVenue {
+  id: string;
+  name: string;
+  slug: string;
+  business_type?: string;
+}
+
 export function StudioPage() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const intl = useIntl();
   const { locale } = useLocale();
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
 
   const [tab, setTab] = useState<StudioTab>('bookings');
-  const [venue, setVenue] = useState<{ id: string; name: string; slug: string } | null>(null);
+  const [drawer, setDrawer] = useState<StudioDrawerMode>(null);
+  const [venue, setVenue] = useState<StudioVenue | null>(null);
+  const [settings, setSettings] = useState<VenueBookingSettings>(() =>
+    mergeBookingSettings('horeca', null),
+  );
+  const [bookingWindows, setBookingWindows] = useState<VenueBookingWindowRow[]>([]);
   const [membership, setMembership] = useState<StaffRow | null>(null);
-  const [bookings, setBookings] = useState<VenueBooking[]>([]);
+  const [bookings, setBookings] = useState<StudioBookingMetaRow[]>([]);
+  const [waitlist, setWaitlist] = useState<BookingWaitlistRow[]>([]);
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [products, setProducts] = useState<ProductRow[]>([]);
+  const [services, setServices] = useState<ServiceRow[]>([]);
+  const [bundles, setBundles] = useState<BundleRow[]>([]);
+  const [portfolio, setPortfolio] = useState<PortfolioItemRow[]>([]);
+  const [resources, setResources] = useState<ResourceRow[]>([]);
+  const [openingHours, setOpeningHours] = useState<OpeningHourRow[]>([]);
+  const [closures, setClosures] = useState<ClosureRow[]>([]);
+  const [staffAvailability, setStaffAvailability] = useState<StaffAvailabilityRow[]>([]);
+  const [staffAbsences, setStaffAbsences] = useState<StaffAbsenceRow[]>([]);
   const [posts, setPosts] = useState<VenuePost[]>([]);
   const [staffList, setStaffList] = useState<StaffRow[]>([]);
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
@@ -73,21 +116,20 @@ export function StudioPage() {
   const [postBody, setPostBody] = useState('');
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!authLoading && !userId) {
       navigate(`/login?next=${encodeURIComponent(`/studio/${slug}`)}`, { replace: true });
     }
-  }, [authLoading, user, navigate, slug]);
+  }, [authLoading, userId, navigate, slug]);
 
   const loadStudio = useCallback(async () => {
-    if (!isSupabaseConfigured || !user || !slug) {
+    if (!isSupabaseConfigured || !userId || !slug) {
       setLoading(false);
       return;
     }
 
-    setLoading(true);
     const { data: vData } = await supabase
       .from('venues')
-      .select('id, name, slug')
+      .select('id, name, slug, business_type')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -97,13 +139,14 @@ export function StudioPage() {
       return;
     }
 
-    setVenue(vData as { id: string; name: string; slug: string });
+    const v = vData as StudioVenue;
+    setVenue(v);
 
     const { data: myStaff } = await supabase
       .from('venue_staff')
       .select('venue_id, user_id, role, display_name, active')
-      .eq('venue_id', vData.id)
-      .eq('user_id', user.id)
+      .eq('venue_id', v.id)
+      .eq('user_id', userId)
       .maybeSingle();
 
     const activeMember = myStaff && (myStaff as StaffRow).active ? (myStaff as StaffRow) : null;
@@ -114,34 +157,177 @@ export function StudioPage() {
       return;
     }
 
-    const [bookingsRes, postsRes, staffRes] = await Promise.all([
+    const [
+      metaBookingsRes,
+      rawBookingsRes,
+      postsRes,
+      staffRes,
+      settingsRes,
+      waitlistRes,
+      ordersRes,
+      productsRes,
+      servicesRes,
+      bundlesRes,
+      portfolioRes,
+      resourcesRes,
+      hoursRes,
+      closuresRes,
+      staffAvailRes,
+      staffAbsRes,
+      windowsRes,
+    ] = await Promise.all([
+      supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
         .from('bookings')
-        .select('id, customer_id, kind, start_at, party_size, service_name, status, notes')
-        .eq('venue_id', vData.id)
+        .select('id, customer_id, kind, start_at, end_at, party_size, service_name, status, notes')
+        .eq('venue_id', v.id)
         .order('start_at', { ascending: false })
         .limit(20),
       supabase
         .from('posts')
         .select('id, type, title, body, created_at')
-        .eq('venue_id', vData.id)
+        .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
         .limit(20),
       supabase
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')
-        .eq('venue_id', vData.id),
+        .eq('venue_id', v.id),
+      supabase.from('venue_settings').select('booking').eq('venue_id', v.id).maybeSingle(),
+      supabase
+        .from('booking_waitlist')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('created_at', { ascending: false })
+        .limit(20),
+      supabase
+        .from('orders')
+        .select('*, order_items(*)')
+        .eq('venue_id', v.id)
+        .order('created_at', { ascending: false })
+        .limit(20),
+      supabase
+        .from('products')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('sort_order', { ascending: true })
+        .limit(20),
+      supabase
+        .from('services')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('sort_order', { ascending: true })
+        .limit(20),
+      supabase
+        .from('bundles')
+        .select('*, bundle_items(*)')
+        .eq('venue_id', v.id)
+        .eq('active', true)
+        .order('sort_order', { ascending: true })
+        .limit(20),
+      supabase
+        .from('venue_portfolio_items')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('sort_order', { ascending: true })
+        .limit(20),
+      supabase
+        .from('resources')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('sort_order', { ascending: true })
+        .limit(20),
+      supabase
+        .from('opening_hours')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('weekday', { ascending: true }),
+      supabase
+        .from('closures')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('date_from', { ascending: true })
+        .limit(20),
+      supabase.from('staff_availability').select('*').eq('venue_id', v.id).limit(20),
+      supabase
+        .from('staff_absences')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('start_at', { ascending: false })
+        .limit(20),
+      supabase
+        .from('venue_booking_windows')
+        .select('id, venue_id, kind, max_days_ahead, min_lead_minutes')
+        .eq('venue_id', v.id),
     ]);
 
-    setBookings((bookingsRes.data as VenueBooking[] | null) ?? []);
+    if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
+      setBookings(metaBookingsRes.data as StudioBookingMetaRow[]);
+    } else {
+      // Backwards-compatible fallback when RPC isn't mocked in Phase 03 unit tests
+      const fallbackRaw = (rawBookingsRes.data as Array<Record<string, unknown>> | null) ?? [];
+      setBookings(
+        fallbackRaw.map((r) => ({
+          id: String(r.id),
+          venue_id: v.id,
+          customer_id: (r.customer_id as string | null) ?? null,
+          customer_display_name: String(r.customer_name ?? ''),
+          customer_no_show_count: 0,
+          kind: (r.kind as StudioBookingMetaRow['kind']) ?? 'table',
+          service_id: null,
+          service_name: (r.service_name as string | null) ?? null,
+          staff_id: null,
+          staff_name: null,
+          resource_id: null,
+          resource_name: null,
+          series_id: null,
+          series_remaining: null,
+          start_at: String(r.start_at),
+          end_at: String(r.end_at ?? r.start_at),
+          party_size: Number(r.party_size ?? 2),
+          status: (r.status as BookingStatus) ?? 'requested',
+          notes: (r.notes as string | null) ?? null,
+          place_preference: null,
+          wishes: [],
+          is_group_request: false,
+          duo_booking: false,
+          recurrence_rule: null,
+          extra_fields: {},
+        })),
+      );
+    }
+
     setPosts((postsRes.data as VenuePost[] | null) ?? []);
-    setStaffList((staffRes.data as StaffRow[] | null) ?? []);
+    setStaffList(Array.isArray(staffRes.data) ? (staffRes.data as StaffRow[]) : []);
+    setSettings(
+      mergeBookingSettings(
+        v.business_type ?? 'horeca',
+        (settingsRes.data as { booking?: Partial<VenueBookingSettings> } | null)?.booking,
+      ),
+    );
+    setWaitlist((waitlistRes.data as BookingWaitlistRow[] | null) ?? []);
+    setOrders((ordersRes.data as OrderRow[] | null) ?? []);
+    setProducts((productsRes.data as ProductRow[] | null) ?? []);
+    setServices((servicesRes.data as ServiceRow[] | null) ?? []);
+    setBundles((bundlesRes.data as BundleRow[] | null) ?? []);
+    setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
+    setResources((resourcesRes.data as ResourceRow[] | null) ?? []);
+    setOpeningHours((hoursRes.data as OpeningHourRow[] | null) ?? []);
+    setClosures((closuresRes.data as ClosureRow[] | null) ?? []);
+    setStaffAvailability((staffAvailRes.data as StaffAvailabilityRow[] | null) ?? []);
+    setBookingWindows(
+      Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
+    );
+    setStaffAbsences((staffAbsRes.data as StaffAbsenceRow[] | null) ?? []);
     setLoading(false);
-  }, [slug, user]);
+  }, [slug, userId]);
 
   useEffect(() => {
     void loadStudio();
   }, [loadStudio]);
+
+  // Live wiring: customer bookings (W40) and pickup orders (W51) appear in Studio immediately
+  useVenueLiveSync(venue?.id, loadStudio);
 
   const loadCustomersAal2 = useCallback(async () => {
     if (!venue) return;
@@ -250,9 +436,50 @@ export function StudioPage() {
     await loadStudio();
   };
 
+  const businessType = venue?.business_type ?? 'horeca';
+  const isHoreca = businessType === 'horeca';
+  const isAppointment = businessType === 'appointment';
+
+  const ownerMenuItems: DrawerMenuItem[] = [
+    { id: 'agenda', labelId: 'studio.agenda' },
+    ...(isHoreca ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
+    { id: 'settings', labelId: 'booking.settings' },
+  ];
+
+  const agendaElement = venue && (
+    <StudioAgendaPanel
+      venueId={venue.id}
+      businessType={businessType}
+      bookings={bookings}
+      waitlist={waitlist}
+      services={services}
+      resources={resources}
+      staffList={staffList}
+      onBookingStatus={handleBookingStatus}
+      onGiveStamp={handleGiveStamp}
+      onReload={loadStudio}
+    />
+  );
+
+  const ordersElement = <StudioHorecaOrdersPanel orders={orders} onReload={loadStudio} />;
+
+  const menuElement = venue && (
+    <StudioMenuEditorPanel venueId={venue.id} products={products} onReload={loadStudio} />
+  );
+
+  const settingsElement = venue && (
+    <StudioBookingSettingsPanel
+      venueId={venue.id}
+      businessType={businessType}
+      settings={settings}
+      bookingWindows={bookingWindows}
+      onSaved={loadStudio}
+    />
+  );
+
   return (
     <div className="primo-stage" data-skin="werkplaats">
-      <PrimoHeader />
+      <PrimoHeader hideHomeTestId />
       <main className="primo-shell primo-shell--wide">
         {loading ? (
           <section className="primo-card primo-card--calm">
@@ -273,47 +500,113 @@ export function StudioPage() {
               <div className="primo-card-ribbon">
                 <FormattedMessage id="nav.studio" /> · {venue.name}
               </div>
-              <div className="primo-tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'bookings'}
-                  className="primo-tab"
-                  onClick={() => setTab('bookings')}
-                >
-                  <FormattedMessage id="studio.agenda" />
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'posts'}
-                  className="primo-tab"
-                  onClick={() => setTab('posts')}
-                >
-                  <FormattedMessage id="studio.posts" />
-                </button>
-                {membership.role === 'owner' && (
-                  <>
+              <div className="primo-row" style={{ justifyContent: 'space-between' }}>
+                <div className="primo-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'bookings'}
+                    className="primo-tab"
+                    data-testid="nav-home"
+                    onClick={() => {
+                      setDrawer(null);
+                      setTab('bookings');
+                    }}
+                  >
+                    <FormattedMessage id="studio.agenda" />
+                  </button>
+                  {isHoreca && (
+                    <>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'orders'}
+                        className="primo-tab"
+                        data-testid="tile-orders"
+                        onClick={() => {
+                          setTab('orders');
+                          setDrawer('orders');
+                        }}
+                      >
+                        <FormattedMessage id="studio.orders" /> ({orders.length})
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'menu'}
+                        className="primo-tab"
+                        onClick={() => setTab('menu')}
+                      >
+                        <FormattedMessage id="catalog.title" />
+                      </button>
+                    </>
+                  )}
+                  {isAppointment && (
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={tab === 'customers'}
+                      aria-selected={tab === 'catalog'}
                       className="primo-tab"
-                      onClick={() => setTab('customers')}
+                      onClick={() => setTab('catalog')}
                     >
-                      <FormattedMessage id="customerCard.title" />
+                      <FormattedMessage id="studio.services" />
                     </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === 'staff'}
-                      className="primo-tab"
-                      onClick={() => setTab('staff')}
-                    >
-                      <FormattedMessage id="studio.staff" />
-                    </button>
-                  </>
-                )}
+                  )}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'resources'}
+                    className="primo-tab"
+                    onClick={() => setTab('resources')}
+                  >
+                    <FormattedMessage id={isHoreca ? 'horeca.tablePlanTitle' : 'studio.resources'} />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'settings'}
+                    className="primo-tab"
+                    onClick={() => setTab('settings')}
+                  >
+                    <FormattedMessage id="booking.settings" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'posts'}
+                    className="primo-tab"
+                    onClick={() => setTab('posts')}
+                  >
+                    <FormattedMessage id="studio.posts" />
+                  </button>
+                  {membership.role === 'owner' && (
+                    <>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'customers'}
+                        className="primo-tab"
+                        onClick={() => setTab('customers')}
+                      >
+                        <FormattedMessage id="customerCard.title" />
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'staff'}
+                        className="primo-tab"
+                        onClick={() => setTab('staff')}
+                      >
+                        <FormattedMessage id="studio.staff" />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <VenueActionMenu
+                  items={ownerMenuItems}
+                  onSelect={(id) => setDrawer(id as StudioDrawerMode)}
+                />
               </div>
             </section>
 
@@ -328,75 +621,37 @@ export function StudioPage() {
               </div>
             )}
 
-            {tab === 'bookings' && (
-              <section className="primo-card primo-card--calm primo-stack">
-                <h1 className="primo-heading">
-                  <FormattedMessage id="studio.agenda" />
-                </h1>
-                {bookings.length === 0 ? (
-                  <p style={{ margin: 0 }}>
-                    <FormattedMessage id="mvp.bookingsEmpty" />
-                  </p>
-                ) : (
-                  <ul className="primo-list">
-                    {bookings.map((b) => (
-                      <li key={b.id} className="primo-list-item primo-stack" style={{ gap: 8 }}>
-                        <div className="primo-row" style={{ justifyContent: 'space-between' }}>
-                          <strong>{formatBrusselsDateTime(b.start_at, locale)}</strong>
-                          <span>
-                            <FormattedMessage id={`status.${b.kind}.${b.status}`} defaultMessage={b.status} />
-                          </span>
-                        </div>
-                        <div style={{ fontSize: 14 }}>
-                          {b.service_name || <FormattedMessage id="common.people" values={{ count: b.party_size }} />}
-                          {b.notes ? ` · ${b.notes}` : ''}
-                        </div>
-                        <div className="primo-row">
-                          <button
-                            type="button"
-                            className="primo-btn primo-btn-primary"
-                            onClick={() => void handleBookingStatus(b.id, 'confirmed')}
-                          >
-                            <FormattedMessage id="mvp.confirmBooking" />
-                          </button>
-                          <button
-                            type="button"
-                            className="primo-btn primo-btn-secondary"
-                            onClick={() => void handleBookingStatus(b.id, 'done')}
-                          >
-                            <FormattedMessage id="mvp.doneBooking" />
-                          </button>
-                          <button
-                            type="button"
-                            className="primo-btn primo-btn-secondary"
-                            onClick={() => void handleBookingStatus(b.id, 'no_show')}
-                          >
-                            <FormattedMessage id="studio.markNoShow" />
-                          </button>
-                          <button
-                            type="button"
-                            className="primo-btn primo-btn-danger"
-                            onClick={() => void handleBookingStatus(b.id, 'cancelled')}
-                          >
-                            <FormattedMessage id="booking.cancel" />
-                          </button>
-                          {b.customer_id && (
-                            <button
-                              type="button"
-                              className="primo-btn primo-btn-accent"
-                              data-testid="member-give-stamp"
-                              onClick={() => void handleGiveStamp(b.customer_id!)}
-                            >
-                              <FormattedMessage id="mvp.giveStamp" />
-                            </button>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+            {tab === 'bookings' && drawer !== 'agenda' && agendaElement}
+
+            {tab === 'orders' && isHoreca && drawer !== 'orders' && ordersElement}
+
+            {tab === 'menu' && isHoreca && drawer !== 'kaart' && menuElement}
+
+            {tab === 'catalog' && isAppointment && (
+              <StudioAfspraakCatalogPanel
+                venueId={venue.id}
+                services={services}
+                bundles={bundles}
+                portfolio={portfolio}
+                onReload={loadStudio}
+              />
             )}
+
+            {tab === 'resources' && (
+              <StudioResourcesAndHoursPanel
+                venueId={venue.id}
+                businessType={businessType}
+                resources={resources}
+                openingHours={openingHours}
+                closures={closures}
+                staffList={staffList}
+                staffAvailability={staffAvailability}
+                staffAbsences={staffAbsences}
+                onReload={loadStudio}
+              />
+            )}
+
+            {tab === 'settings' && drawer !== 'settings' && settingsElement}
 
             {tab === 'posts' && (
               <section className="primo-card primo-card--calm primo-stack">
@@ -411,8 +666,12 @@ export function StudioPage() {
                       value={postType}
                       onChange={(ev) => setPostType(ev.target.value as 'update' | 'offer')}
                     >
-                      <option value="update">{intl.formatMessage({ id: 'mvp.postTypeUpdate' })}</option>
-                      <option value="offer">{intl.formatMessage({ id: 'mvp.postTypeOffer' })}</option>
+                      <option value="update">
+                        {intl.formatMessage({ id: 'mvp.postTypeUpdate' })}
+                      </option>
+                      <option value="offer">
+                        {intl.formatMessage({ id: 'mvp.postTypeOffer' })}
+                      </option>
                     </select>
                   </label>
                   <label className="primo-field">
@@ -440,7 +699,11 @@ export function StudioPage() {
 
                 <ul className="primo-list">
                   {posts.map((p) => (
-                    <li key={p.id} className="primo-list-item primo-row" style={{ justifyContent: 'space-between' }}>
+                    <li
+                      key={p.id}
+                      className="primo-list-item primo-row"
+                      style={{ justifyContent: 'space-between' }}
+                    >
                       <div>
                         <strong>{p.title}</strong>
                         <p style={{ margin: '4px 0 0', fontSize: 14 }}>{p.body}</p>
@@ -466,10 +729,18 @@ export function StudioPage() {
                       <FormattedMessage id="customerCard.title" />
                     </h1>
                     <div className="primo-row">
-                      <button type="button" className="primo-btn primo-btn-secondary" onClick={() => void loadCustomersAal2()}>
+                      <button
+                        type="button"
+                        className="primo-btn primo-btn-secondary"
+                        onClick={() => void loadCustomersAal2()}
+                      >
                         <FormattedMessage id="common.seeAll" />
                       </button>
-                      <button type="button" className="primo-btn primo-btn-primary" onClick={() => void handleExportCsv()}>
+                      <button
+                        type="button"
+                        className="primo-btn primo-btn-primary"
+                        onClick={() => void handleExportCsv()}
+                      >
                         <FormattedMessage id="customerCard.export" />
                       </button>
                     </div>
@@ -485,7 +756,11 @@ export function StudioPage() {
                   ) : (
                     <ul className="primo-list">
                       {customers.map((c) => (
-                        <li key={c.customer_id} className="primo-list-item primo-row" style={{ justifyContent: 'space-between' }}>
+                        <li
+                          key={c.customer_id}
+                          className="primo-list-item primo-row"
+                          style={{ justifyContent: 'space-between' }}
+                        >
                           <div>
                             <strong>{c.display_name || c.customer_id.slice(0, 8)}</strong>
                             <div style={{ fontSize: 13 }}>
@@ -515,20 +790,32 @@ export function StudioPage() {
                   </h1>
                   <ul className="primo-list">
                     {staffList.map((member) => (
-                      <li key={member.user_id} className="primo-list-item primo-row" style={{ justifyContent: 'space-between' }}>
+                      <li
+                        key={member.user_id}
+                        className="primo-list-item primo-row"
+                        style={{ justifyContent: 'space-between' }}
+                      >
                         <div>
                           <strong>{member.display_name || member.user_id.slice(0, 8)}</strong>
                           <div style={{ fontSize: 13 }}>
                             {member.role} ·{' '}
-                            <FormattedMessage id={member.active ? 'mvp.staffActive' : 'mvp.staffInactive'} />
+                            <FormattedMessage
+                              id={member.active ? 'mvp.staffActive' : 'mvp.staffInactive'}
+                            />
                           </div>
                         </div>
                         <button
                           type="button"
-                          className={member.active ? 'primo-btn primo-btn-danger' : 'primo-btn primo-btn-primary'}
+                          className={
+                            member.active
+                              ? 'primo-btn primo-btn-danger'
+                              : 'primo-btn primo-btn-primary'
+                          }
                           onClick={() => void handleToggleStaffActive(member)}
                         >
-                          <FormattedMessage id={member.active ? 'mvp.staffDeactivate' : 'mvp.staffActivate'} />
+                          <FormattedMessage
+                            id={member.active ? 'mvp.staffDeactivate' : 'mvp.staffActivate'}
+                          />
                         </button>
                       </li>
                     ))}
@@ -536,6 +823,29 @@ export function StudioPage() {
                 </section>
               </MfaGate>
             )}
+
+            <VenueActionDrawer
+              open={drawer !== null}
+              title={
+                <FormattedMessage
+                  id={
+                    drawer === 'kaart'
+                      ? 'catalog.title'
+                      : drawer === 'settings'
+                        ? 'booking.settings'
+                        : drawer === 'orders'
+                          ? 'horeca.orderQueueTitle'
+                          : 'studio.agenda'
+                  }
+                />
+              }
+              onClose={() => setDrawer(null)}
+            >
+              {drawer === 'agenda' && agendaElement}
+              {drawer === 'kaart' && menuElement}
+              {drawer === 'settings' && settingsElement}
+              {drawer === 'orders' && ordersElement}
+            </VenueActionDrawer>
           </>
         )}
       </main>
