@@ -197,6 +197,36 @@ export function mapBookingErrorToI18nKey(
   if (upper.includes('SERVICE_NOT_FOUND')) {
     return 'errors.serviceNotFound';
   }
+  if (upper.includes('AGE_CONFIRMATION_REQUIRED')) {
+    return 'errors.ageRequired';
+  }
+  if (upper.includes('RETURNING_ONLY')) {
+    return 'booking.returningOnly';
+  }
+  if (upper.includes('NO_SHOW_LIMIT')) {
+    return 'errors.noShowLimit';
+  }
+  if (upper.includes('OUTSIDE_GRID')) {
+    return 'errors.outsideGrid';
+  }
+  if (upper.includes('OUTSIDE_BOOKING_WINDOW')) {
+    return 'errors.outsideWindow';
+  }
+  if (upper.includes('OUTSIDE_SERVICE_AREA')) {
+    return 'errors.outsideServiceArea';
+  }
+  if (upper.includes('SERIES_EXHAUSTED')) {
+    return 'errors.seriesExhausted';
+  }
+  if (upper.includes('MAX_PARTY_EXCEEDED')) {
+    return 'errors.maxPartyExceeded';
+  }
+  if (upper.includes('ORDER_COLLECT_DISABLED')) {
+    return 'errors.orderCollectDisabled';
+  }
+  if (upper.includes('OUT_OF_STOCK')) {
+    return 'errors.outOfStock';
+  }
   if (upper.includes('FORBIDDEN') || code === '42501') {
     return 'errors.forbidden';
   }
@@ -476,4 +506,501 @@ export function computeAvailableSlots(input: ComputeAvailableSlotsInput): Availa
   }
 
   return slots;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 04 — Horeca + Afspraak types & pure domain helpers (§5.0, §5.1, §5.2, §9)
+// ---------------------------------------------------------------------------
+
+export type AgeRestriction = 'none' | '16' | '18';
+
+export type OrderStatus =
+  | 'placed'
+  | 'accepted'
+  | 'preparing'
+  | 'ready'
+  | 'picked_up'
+  | 'rejected'
+  | 'cancelled';
+
+export type BookingKindOption = 'table' | 'group' | 'appointment';
+
+export interface SlotLengthRule {
+  max_party: number;
+  duration_min: number;
+}
+
+export interface VenueBookingSettings {
+  enabled_kinds: BookingKindOption[];
+  booking_window_days: number;
+  lead_time_min: number;
+  free_cancel_hours: number;
+  auto_confirm: boolean;
+  max_per_slot: number | null;
+  waitlist_enabled: boolean;
+  reminder_24h_enabled: boolean;
+  no_show_block_threshold: number;
+  // Horeca (§5.1)
+  table_reservations_enabled: boolean;
+  max_party_size: number;
+  slot_step_min: number;
+  slot_length_by_party: SlotLengthRule[];
+  deposit_enabled: boolean;
+  order_collect_enabled: boolean;
+  pickup_lead_time_min: number;
+  pickup_slot_step_min: number;
+  live_menu_enabled: boolean;
+  show_allergens: boolean;
+  age_confirm_enabled: boolean;
+  safe_home_partner_url: string;
+  // Afspraak (§5.2)
+  allow_staff_choice: boolean;
+  series_enabled: boolean;
+  extra_fields_enabled: boolean;
+  portfolio_enabled: boolean;
+  returning_customers_only: boolean;
+  allow_duo_booking: boolean;
+  allow_recurrence: boolean;
+  home_service_postcodes: string[];
+}
+
+export function defaultBookingSettings(businessType: string): VenueBookingSettings {
+  if (businessType === 'appointment') {
+    return {
+      enabled_kinds: ['appointment'],
+      booking_window_days: 30,
+      lead_time_min: 60,
+      free_cancel_hours: 24,
+      auto_confirm: true,
+      max_per_slot: null,
+      waitlist_enabled: true,
+      reminder_24h_enabled: true,
+      no_show_block_threshold: 2,
+      table_reservations_enabled: false,
+      max_party_size: 2,
+      slot_step_min: 15,
+      slot_length_by_party: [],
+      deposit_enabled: false,
+      order_collect_enabled: false,
+      pickup_lead_time_min: 20,
+      pickup_slot_step_min: 15,
+      live_menu_enabled: false,
+      show_allergens: false,
+      age_confirm_enabled: false,
+      safe_home_partner_url: '',
+      allow_staff_choice: true,
+      series_enabled: true,
+      extra_fields_enabled: true,
+      portfolio_enabled: true,
+      returning_customers_only: false,
+      allow_duo_booking: false,
+      allow_recurrence: true,
+      home_service_postcodes: [],
+    };
+  }
+  return {
+    enabled_kinds: ['table', 'group'],
+    booking_window_days: 14,
+    lead_time_min: 30,
+    free_cancel_hours: 24,
+    auto_confirm: true,
+    max_per_slot: null,
+    waitlist_enabled: true,
+    reminder_24h_enabled: true,
+    no_show_block_threshold: 2,
+    table_reservations_enabled: true,
+    max_party_size: 8,
+    slot_step_min: 30,
+    slot_length_by_party: [
+      { max_party: 2, duration_min: 90 },
+      { max_party: 4, duration_min: 120 },
+      { max_party: 8, duration_min: 150 },
+    ],
+    deposit_enabled: false,
+    order_collect_enabled: true,
+    pickup_lead_time_min: 20,
+    pickup_slot_step_min: 15,
+    live_menu_enabled: true,
+    show_allergens: true,
+    age_confirm_enabled: true,
+    safe_home_partner_url: '',
+    allow_staff_choice: false,
+    series_enabled: false,
+    extra_fields_enabled: false,
+    portfolio_enabled: false,
+    returning_customers_only: false,
+    allow_duo_booking: false,
+    allow_recurrence: false,
+    home_service_postcodes: [],
+  };
+}
+
+export function mergeBookingSettings(
+  businessType: string,
+  saved: Partial<VenueBookingSettings> | null | undefined,
+): VenueBookingSettings {
+  const base = defaultBookingSettings(businessType);
+  if (!saved || typeof saved !== 'object') return base;
+  return {
+    ...base,
+    ...saved,
+    enabled_kinds:
+      Array.isArray(saved.enabled_kinds) && saved.enabled_kinds.length > 0
+        ? saved.enabled_kinds
+        : base.enabled_kinds,
+    slot_length_by_party: Array.isArray(saved.slot_length_by_party)
+      ? saved.slot_length_by_party
+      : base.slot_length_by_party,
+    home_service_postcodes: Array.isArray(saved.home_service_postcodes)
+      ? saved.home_service_postcodes
+      : base.home_service_postcodes,
+    deposit_enabled: false, // Honest UI: deposits require online payments (later phase)
+  };
+}
+
+export type AvailabilityTier = 'closed' | 'full' | 'almost_full' | 'busy' | 'plenty';
+
+export interface DayAvailabilityRow {
+  day: string; // YYYY-MM-DD
+  is_closed: boolean;
+  total_slots: number;
+  free_slots: number;
+  availability_tier: AvailabilityTier;
+}
+
+export type SlotStatus = 'free' | 'last' | 'full' | 'past';
+export type DayPart = 'morning' | 'lunch' | 'afternoon' | 'evening';
+
+export interface SlotWithStatusRow {
+  slot_start: string;
+  slot_end: string;
+  slot_status: SlotStatus;
+  day_part: DayPart;
+  remaining_capacity: number;
+  available_staff_ids: string[];
+  recommended_staff_id: string | null;
+  available_resource_ids: string[];
+  recommended_resource_id: string | null;
+}
+
+export interface ProductRow {
+  id: string;
+  venue_id: string;
+  name: string;
+  description: string;
+  image_url: string | null;
+  category: string;
+  base_price_cents: number;
+  unit: 'piece' | 'kg' | 'l' | 'pack';
+  stock_mode: 'none' | 'tracked';
+  stock_qty: number;
+  allergens: string[];
+  age_restricted: AgeRestriction;
+  allow_prerequest: boolean;
+  active: boolean;
+  sort_order: number;
+}
+
+export interface ProductVariantRow {
+  id: string;
+  product_id: string;
+  venue_id: string;
+  name: string;
+  price_delta_cents: number;
+  stock_qty: number;
+  active: boolean;
+  sort_order: number;
+}
+
+export interface BundleRow {
+  id: string;
+  venue_id: string;
+  name: string;
+  description: string;
+  price_cents: number;
+  valid_days: number | null;
+  active: boolean;
+  bundle_items?: Array<{
+    id: string;
+    service_id: string | null;
+    quantity: number;
+  }>;
+}
+
+export interface CustomerSeriesRow {
+  id: string;
+  venue_id: string;
+  customer_id: string;
+  bundle_id: string;
+  service_id: string | null;
+  total_sessions: number;
+  remaining_sessions: number;
+  expires_at: string | null;
+  status: 'active' | 'exhausted' | 'expired' | 'cancelled';
+  bundle_name?: string;
+}
+
+export interface OrderItemRow {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  variant_id: string | null;
+  product_name: string;
+  quantity: number;
+  unit_price_cents: number;
+  age_restricted: AgeRestriction;
+}
+
+export interface OrderRow {
+  id: string;
+  venue_id: string;
+  customer_id: string | null;
+  customer_name: string;
+  order_code: string;
+  fulfilment: 'pickup' | 'delivery';
+  slot_start: string | null;
+  slot_end: string | null;
+  total_cents: number;
+  requires_age: AgeRestriction;
+  age_confirmed: boolean;
+  age_verified_at_pickup: boolean;
+  status: OrderStatus;
+  notes: string | null;
+  rejected_reason: string | null;
+  created_at: string;
+  order_items?: OrderItemRow[];
+}
+
+export interface BookingWaitlistRow {
+  id: string;
+  venue_id: string;
+  customer_id: string;
+  customer_name: string;
+  kind: BookingKind;
+  service_id: string | null;
+  staff_id: string | null;
+  preferred_date: string;
+  preferred_slot_start: string | null;
+  party_size: number;
+  notes: string | null;
+  status: 'waiting' | 'offered' | 'booked' | 'cancelled' | 'expired';
+  created_at: string;
+}
+
+export interface PortfolioItemRow {
+  id: string;
+  venue_id: string;
+  service_id: string | null;
+  title: string;
+  caption: string;
+  before_image_url: string | null;
+  after_image_url: string;
+  consent_confirmed: boolean;
+  is_sample: boolean;
+  sort_order: number;
+  active: boolean;
+}
+
+export interface BookableStaffRow {
+  staff_id: string;
+  display_name: string;
+}
+
+export interface StudioBookingMetaRow {
+  id: string;
+  venue_id: string;
+  customer_id: string | null;
+  customer_display_name: string;
+  customer_no_show_count: number;
+  kind: BookingKind;
+  service_id: string | null;
+  service_name: string | null;
+  staff_id: string | null;
+  staff_name: string | null;
+  resource_id: string | null;
+  resource_name: string | null;
+  series_id: string | null;
+  series_remaining: number | null;
+  start_at: string;
+  end_at: string;
+  party_size: number;
+  status: BookingStatus;
+  notes: string | null;
+  place_preference: string | null;
+  wishes: string[];
+  is_group_request: boolean;
+  duo_booking: boolean;
+  recurrence_rule: string | null;
+  extra_fields: Record<string, unknown>;
+}
+
+export interface ExtraFieldDef {
+  key: string;
+  type: 'text' | 'select';
+  label_nl: string;
+  label_en: string;
+  required?: boolean;
+  placeholder_nl?: string;
+  placeholder_en?: string;
+  options_nl?: string[];
+  options_en?: string[];
+}
+
+/**
+ * Merges category-level and service-level extra_fields_schema JSONB into a flat ordered list.
+ * Zero sector `if` statements in code (Spec §1 Principle 2).
+ */
+export function mergeExtraFieldSchemas(
+  categorySchema: Record<string, unknown> | null | undefined,
+  serviceSchema: Record<string, unknown> | null | undefined,
+): ExtraFieldDef[] {
+  const map = new Map<string, ExtraFieldDef>();
+  for (const schema of [categorySchema, serviceSchema]) {
+    if (!schema || typeof schema !== 'object') continue;
+    const rawFields = (schema as { fields?: unknown }).fields;
+    if (!Array.isArray(rawFields)) continue;
+    for (const item of rawFields) {
+      if (!item || typeof item !== 'object') continue;
+      const f = item as Partial<ExtraFieldDef>;
+      if (!f.key || typeof f.key !== 'string') continue;
+      map.set(f.key, {
+        key: f.key,
+        type: f.type === 'select' ? 'select' : 'text',
+        label_nl: typeof f.label_nl === 'string' ? f.label_nl : f.key,
+        label_en: typeof f.label_en === 'string' ? f.label_en : f.key,
+        required: Boolean(f.required),
+        placeholder_nl: typeof f.placeholder_nl === 'string' ? f.placeholder_nl : undefined,
+        placeholder_en: typeof f.placeholder_en === 'string' ? f.placeholder_en : undefined,
+        options_nl: Array.isArray(f.options_nl) ? f.options_nl.map(String) : undefined,
+        options_en: Array.isArray(f.options_en) ? f.options_en.map(String) : undefined,
+      });
+    }
+  }
+  return [...map.values()];
+}
+
+export interface SlotGroup {
+  dayPart: DayPart;
+  labelKey: string;
+  slots: SlotWithStatusRow[];
+}
+
+const DAY_PART_LABEL_KEY: Record<DayPart, string> = {
+  morning: 'booking.dayPartMorning',
+  lunch: 'booking.dayPartLunch',
+  afternoon: 'booking.dayPartAfternoon',
+  evening: 'booking.dayPartEvening',
+};
+
+const HORECA_GROUP_ORDER: DayPart[] = ['lunch', 'evening'];
+const APPOINTMENT_GROUP_ORDER: DayPart[] = ['morning', 'afternoon', 'evening'];
+
+export function groupSlotsByDayPart(
+  slots: SlotWithStatusRow[],
+  businessType: string,
+): SlotGroup[] {
+  const order = businessType === 'horeca' ? HORECA_GROUP_ORDER : APPOINTMENT_GROUP_ORDER;
+  const buckets = new Map<DayPart, SlotWithStatusRow[]>();
+  for (const slot of slots) {
+    const list = buckets.get(slot.day_part) ?? [];
+    list.push(slot);
+    buckets.set(slot.day_part, list);
+  }
+  const result: SlotGroup[] = [];
+  for (const part of order) {
+    const list = buckets.get(part);
+    if (list && list.length > 0) {
+      result.push({ dayPart: part, labelKey: DAY_PART_LABEL_KEY[part], slots: list });
+    }
+  }
+  for (const [part, list] of buckets.entries()) {
+    if (!order.includes(part) && list.length > 0) {
+      result.push({ dayPart: part, labelKey: DAY_PART_LABEL_KEY[part], slots: list });
+    }
+  }
+  return result;
+}
+
+/**
+ * Computes the strictest alcohol age requirement across cart items (Spec §9).
+ * 18+ dominates 16+, which dominates none.
+ */
+export function computeOrderAgeRequirement(
+  items: Array<{ age_restricted: AgeRestriction; quantity: number }>,
+): AgeRestriction {
+  let req: AgeRestriction = 'none';
+  for (const item of items) {
+    if (item.quantity <= 0) continue;
+    if (item.age_restricted === '18') return '18';
+    if (item.age_restricted === '16') req = '16';
+  }
+  return req;
+}
+
+export function computeCartTotalCents(
+  items: Array<{ unit_price_cents: number; quantity: number }>,
+): number {
+  return items.reduce((sum, item) => sum + Math.max(0, item.unit_price_cents) * Math.max(0, item.quantity), 0);
+}
+
+export function isWithinFreeCancelWindow(
+  startAtIso: string,
+  freeCancelHours: number,
+  nowIso: string = new Date().toISOString(),
+): boolean {
+  const startMs = new Date(startAtIso).getTime();
+  const nowMs = new Date(nowIso).getTime();
+  return startMs - nowMs >= Math.max(0, freeCancelHours) * 3_600_000;
+}
+
+function toIcsUtc(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    d.getUTCFullYear() +
+    pad(d.getUTCMonth() + 1) +
+    pad(d.getUTCDate()) +
+    'T' +
+    pad(d.getUTCHours()) +
+    pad(d.getUTCMinutes()) +
+    pad(d.getUTCSeconds()) +
+    'Z'
+  );
+}
+
+function escapeIcsText(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+}
+
+/**
+ * Generates an RFC 5545 .ics calendar invite for "Zet in mijn agenda" (Spec §5.0).
+ */
+export function buildBookingIcs(input: {
+  id: string;
+  venueName: string;
+  address?: string | null;
+  summary: string;
+  startAt: string;
+  endAt: string;
+  notes?: string | null;
+}): string {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Primo//Booking//NL',
+    'BEGIN:VEVENT',
+    `UID:${input.id}@primoapp.org`,
+    `DTSTAMP:${toIcsUtc(new Date().toISOString())}`,
+    `DTSTART:${toIcsUtc(input.startAt)}`,
+    `DTEND:${toIcsUtc(input.endAt)}`,
+    `SUMMARY:${escapeIcsText(`${input.venueName} — ${input.summary}`)}`,
+  ];
+  if (input.address) {
+    lines.push(`LOCATION:${escapeIcsText(input.address)}`);
+  }
+  if (input.notes) {
+    lines.push(`DESCRIPTION:${escapeIcsText(input.notes)}`);
+  }
+  lines.push('END:VEVENT', 'END:VCALENDAR');
+  return lines.join('\r\n');
 }

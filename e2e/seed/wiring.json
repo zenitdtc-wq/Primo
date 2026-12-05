@@ -356,6 +356,20 @@
       "phase": "08r"
     },
     {
+      "id": "W25",
+      "by": "uitbater",
+      "action": "Reserveren instellen (annuleertermijn, soorten, venster)",
+      "write": "save_venue_booking_settings → venue_settings.booking",
+      "entity": "booking_settings",
+      "effects": [
+        "Klant ziet de nieuwe annuleertermijn, reservatiesoorten en boekingsvenster"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§5.0, §5.1, §5.2",
+      "phase": "04"
+    },
+    {
       "id": "W30",
       "by": "personeel",
       "action": "Bestelcode scannen → Accepteren",
@@ -413,6 +427,20 @@
       "max_delay_s": 5,
       "spec": "§16.7.19",
       "phase": "03b"
+    },
+    {
+      "id": "W34",
+      "by": "personeel",
+      "action": "Reservatie goedkeuren of status wijzigen",
+      "write": "update_booking_status → bookings",
+      "entity": "booking",
+      "effects": [
+        "Klant ziet de bijgewerkte status (Bevestigd / Geannuleerd / Aan tafel) in Mijn reservaties"
+      ],
+      "notify": "Melding aan de klant bij statuswijziging",
+      "max_delay_s": 10,
+      "spec": "§5.0, §5.1, §5.2",
+      "phase": "04"
     },
     {
       "id": "W40",
@@ -563,6 +591,21 @@
       "phase": "08p"
     },
     {
+      "id": "W51",
+      "by": "klant",
+      "action": "Afhaalbestelling plaatsen en status volgen (Horeca)",
+      "write": "create_order / update_order_status → orders, order_items",
+      "entity": "order",
+      "effects": [
+        "Uitbater ziet de bestelling in de wachtrij met afhaalcode en eventuele 16+/18+ ID-check",
+        "Klant ziet status (Aanvaard / In voorbereiding / Klaar)"
+      ],
+      "notify": "Melding aan zaak en aan klant bij statuswijziging",
+      "max_delay_s": 10,
+      "spec": "§5.1, §9",
+      "phase": "04"
+    },
+    {
       "id": "W50",
       "by": "klant",
       "action": "Herinnering delen met de zaak",
@@ -575,6 +618,21 @@
       "max_delay_s": 60,
       "spec": "§16.7.20",
       "phase": "08p"
+    },
+    {
+      "id": "W51",
+      "by": "klant",
+      "action": "Afhaalbestelling plaatsen en status volgen (Horeca)",
+      "write": "create_order / update_order_status → orders, order_items",
+      "entity": "order",
+      "effects": [
+        "Uitbater ziet de bestelling in de wachtrij met afhaalcode en eventuele 16+/18+ ID-check",
+        "Klant ziet status (Aanvaard / In voorbereiding / Klaar)"
+      ],
+      "notify": "Melding aan zaak en aan klant bij statuswijziging",
+      "max_delay_s": 10,
+      "spec": "§5.1, §9",
+      "phase": "04"
     },
     {
       "id": "W60",

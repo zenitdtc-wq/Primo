@@ -41,7 +41,10 @@ class UI {
   async inRow(list: string, name: string, action: string) {
     await this.p.locator(t(`${list}-row`)).filter({ hasText: name }).locator(t(action)).click();
   }
-  async home() { await this.p.click(t('nav-home')); }
+  async home() {
+    if (await this.p.locator(t('detail')).isVisible().catch(() => false)) await this.p.click(t('detail-close'));
+    await this.p.click(t('nav-home'));
+  }
 }
 
 function owner(u: UI): Owner {
@@ -128,6 +131,20 @@ function owner(u: UI): Owner {
       }
     },
     setChatMode: async (mode) => { await u.open('settings'); await u.click(`chat-mode-${mode}`); },
+    setBookingCancelHours: async (hours) => {
+      await u.open('settings');
+      await u.click(`settings-cancel-hours-${hours}`);
+      await u.click('settings-save');
+    },
+    approveBooking: async (name) => {
+      await u.open('agenda');
+      await u.inRow('booking', name, 'booking-approve');
+    },
+    acceptPickupOrder: async (code) => {
+      await u.home();
+      await u.click('tile-orders');
+      await u.inRow('order', code, 'order-accept');
+    },
     scanCode: async (code) => { await u.home(); await u.click('scan-open'); await u.fill('scan-typed-code', code); await u.click('scan-submit'); },
     acceptTicket: async () => { await u.click('ticket-accept'); },
     refuseTicket: async () => { await u.click('ticket-refuse'); },
@@ -168,6 +185,25 @@ function customer(u: UI, venue: string): Customer {
       await u.open('book');
       for (let k = 2; k < persons; k++) await u.click('book-plus');
       await u.fill('book-name', name); await u.click('book-submit');
+    },
+    bookGroup: async ({ name, persons = 8 }) => {
+      await u.open('book');
+      await u.click('booking-kind-group');
+      for (let k = 8; k < persons; k++) await u.click('book-plus');
+      await u.fill('book-name', name);
+      await u.click('book-submit');
+    },
+    bookingScreenText: async () => { await u.open('book'); return u.text(); },
+    myBookingsText: async () => { await u.open('mybook'); return u.text(); },
+    orderPickup: async ({ items, confirmAge = false }) => {
+      await u.open('order');
+      for (const [name, q] of Object.entries(items)) {
+        for (let k = 0; k < q; k++) await u.inRow('menu', name, 'menu-plus');
+      }
+      if (confirmAge) await u.click('order-age-confirm');
+      await u.click('order-submit');
+      const raw = (await u.text('order-code')).trim();
+      return (raw.match(/(\d{4})/) || [raw, raw])[1]!;
     },
     checkIn: async () => { await page('now'); await u.click('checkin-button'); await u.click('checkin-test-scan'); },
     stillHere: async () => { await page('now'); await u.click('checkin-button'); await u.click('still-here'); },

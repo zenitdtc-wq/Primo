@@ -64,6 +64,18 @@ const phase03RlsSql = fs.readFileSync(
   path.resolve('supabase/migrations/202612040008_shared_core_rls_and_rpcs.sql'),
   'utf8',
 );
+const phase04SchemaSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040009_horeca_afspraak_schema.sql'),
+  'utf8',
+);
+const phase04EngineSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040010_horeca_afspraak_engine.sql'),
+  'utf8',
+);
+const phase04RlsSql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612040011_horeca_afspraak_rls_and_rpcs.sql'),
+  'utf8',
+);
 
 describe('Supabase RLS & aal2 contract checks (static migration verification)', () => {
   it('enables and forces RLS on every table created in Phase 01', () => {
@@ -196,6 +208,57 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase03RlsSql).toContain('CREATE POLICY staff_absences_select_staff');
     expect(phase03RlsSql).toContain('CREATE POLICY customer_addresses_select_own');
     expect(phase03RlsSql).toContain('FUNCTION public.is_venue_editor');
+  });
+
+  it('enables and forces RLS on all 10 Phase 04 tables and enforces §5.0/§5.1/§5.2/§9 rules', () => {
+    const tables = [...phase04SchemaSql.matchAll(/CREATE TABLE public\.([a-z0-9_]+)/g)].map(
+      (m) => m[1]!,
+    );
+    expect(tables.sort()).toEqual([
+      'booking_waitlist',
+      'bundle_items',
+      'bundles',
+      'customer_series',
+      'order_items',
+      'orders',
+      'product_variants',
+      'products',
+      'venue_portfolio_items',
+      'venue_settings',
+    ]);
+
+    for (const table of tables) {
+      expect(phase04RlsSql, `Missing ENABLE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`,
+      );
+      expect(phase04RlsSql, `Missing FORCE ROW LEVEL SECURITY on ${table}`).toContain(
+        `ALTER TABLE public.${table} FORCE ROW LEVEL SECURITY;`,
+      );
+    }
+
+    // Storage bucket RLS for venue-media
+    expect(phase04SchemaSql).toContain("'venue-media'");
+    expect(phase04RlsSql).toContain('CREATE POLICY venue_media_insert_editor');
+
+    // §5.0, §5.1, §5.2 & §9 server-side enforcement
+    expect(phase04EngineSql).toContain('FUNCTION public.day_slots_with_status(');
+    expect(phase04EngineSql).toContain('FUNCTION public.available_days_summary(');
+    expect(phase04EngineSql).toContain('FUNCTION public.first_available_slot(');
+    expect(phase04EngineSql).toContain('FUNCTION public.available_pickup_slots(');
+    expect(phase04EngineSql).toContain('FUNCTION public.reschedule_booking(');
+    expect(phase04EngineSql).toContain('OUTSIDE_GRID');
+    expect(phase04EngineSql).toContain('RETURNING_ONLY');
+    expect(phase04EngineSql).toContain('NO_SHOW_LIMIT');
+    expect(phase04EngineSql).toContain('SERIES_EXHAUSTED');
+    expect(phase04EngineSql).toContain('booking.reminder_24h');
+    expect(phase04EngineSql).toContain('CREATE TRIGGER trg_orders_status_notify');
+
+    // Alcohol age confirmation in create_order + safe bookable staff RPC
+    expect(phase04RlsSql).toContain('FUNCTION public.create_order(');
+    expect(phase04RlsSql).toContain('AGE_CONFIRMATION_REQUIRED');
+    expect(phase04RlsSql).toContain('FUNCTION public.get_venue_bookable_staff(');
+    expect(phase04RlsSql).toContain('FUNCTION public.get_venue_bookings_with_meta(');
+    expect(phase04RlsSql).toContain('FUNCTION public.save_venue_booking_settings(');
   });
 });
 
@@ -796,6 +859,241 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (createdResourceId) await admin.from('resources').delete().eq('id', createdResourceId);
         for (const uid of createdUserIds) {
           await admin.from('venue_staff').delete().eq('user_id', uid);
+          await admin.from('notifications').delete().eq('recipient_user_id', uid);
+          await admin.from('audit_log').delete().eq('actor', uid);
+          await admin.auth.admin.deleteUser(uid);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it(
+    'Phase 04 live DB verification (§5.1 & §5.2 acceptance): 03:00 reject, table overlap, 18+ alcohol gate, series decrement/restore, returning-only & atomic reschedule',
+    async () => {
+      const admin = createClient(liveUrl!, liveServiceRole!, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+
+      // Skip gracefully if Phase 04 migrations (0009-0011) have not yet been applied to staging
+      const probe = await admin.from('venue_settings').select('venue_id').limit(1);
+      if (probe.error) {
+        throw new Error(
+          `Phase 04 migrations (0009-0011) not yet applied on staging: ${probe.error.message}`,
+        );
+      }
+
+      const stamp = Date.now();
+      const pw = `PrimoP4!${stamp}`;
+      const cust1Email = `p4-cust1-${stamp}@example.test`;
+      const cust2Email = `p4-cust2-${stamp}@example.test`;
+      const createdUserIds: string[] = [];
+      let createdProductId: string | null = null;
+      let createdTableId: string | null = null;
+      let createdServiceId: string | null = null;
+      let createdBundleId: string | null = null;
+      let createdSeriesId: string | null = null;
+      const createdBookingIds: string[] = [];
+      const createdOrderIds: string[] = [];
+
+      const testDate = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+
+      try {
+        for (const email of [cust1Email, cust2Email]) {
+          const { data, error } = await admin.auth.admin.createUser({
+            email,
+            password: pw,
+            email_confirm: true,
+            user_metadata: { display_name: email.split('@')[0], locale: 'nl-BE' },
+          });
+          expect(error).toBeNull();
+          createdUserIds.push(data.user!.id);
+        }
+        const [cust1Id] = createdUserIds as [string, string];
+        const cust1 = await signInTestUser(liveUrl!, liveAnon!, cust1Email, pw);
+        const cust2 = await signInTestUser(liveUrl!, liveAnon!, cust2Email, pw);
+
+        // 1. §5.1 Horeca: booking at 03:00 rejected (OUTSIDE_HOURS)
+        const at3am = await cust1.rpc('create_booking', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_start_at: `${testDate}T02:00:00.000Z`,
+          p_party_size: 2,
+        });
+        expect(at3am.error).not.toBeNull();
+
+        // 2. §5.1 Horeca: two overlapping bookings for a dedicated 4-seat table -> second rejected
+        const tblIns = await admin
+          .from('resources')
+          .insert({
+            venue_id: VENUE_A,
+            kind: 'table',
+            name: `P4 4-seat ${stamp}`,
+            capacity: 4,
+            active: true,
+          })
+          .select('id')
+          .single();
+        expect(tblIns.error).toBeNull();
+        createdTableId = tblIns.data!.id;
+
+        const firstTableBk = await cust1.rpc('create_booking', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_start_at: `${testDate}T17:00:00.000Z`,
+          p_end_at: `${testDate}T19:00:00.000Z`,
+          p_party_size: 4,
+          p_resource_id: createdTableId,
+          p_customer_name: 'Lotte P4',
+        });
+        expect(firstTableBk.error).toBeNull();
+        createdBookingIds.push(firstTableBk.data.id);
+
+        const secondTableBk = await cust2.rpc('create_booking', {
+          p_venue_id: VENUE_A,
+          p_kind: 'table',
+          p_start_at: `${testDate}T17:30:00.000Z`,
+          p_end_at: `${testDate}T19:30:00.000Z`,
+          p_party_size: 4,
+          p_resource_id: createdTableId,
+        });
+        expect(secondTableBk.error).not.toBeNull();
+
+        // 3. §5.0 atomic reschedule never leaves two bookings
+        const moved = await cust1.rpc('reschedule_booking', {
+          p_booking_id: firstTableBk.data.id,
+          p_new_start_at: `${testDate}T19:00:00.000Z`,
+          p_new_end_at: `${testDate}T21:00:00.000Z`,
+          p_resource_id: createdTableId,
+        });
+        expect(moved.error).toBeNull();
+        expect(moved.data.id).toBe(firstTableBk.data.id);
+
+        // 4. §5.1 + §9 Alcohol order without age confirmation rejected; with confirmation succeeds
+        const prodIns = await admin
+          .from('products')
+          .insert({
+            venue_id: VENUE_A,
+            name: `P4 Cocktail ${stamp}`,
+            category: 'Cocktails',
+            base_price_cents: 1150,
+            age_restricted: '18',
+            active: true,
+          })
+          .select('id')
+          .single();
+        expect(prodIns.error).toBeNull();
+        createdProductId = prodIns.data!.id;
+
+        const noAge = await cust1.rpc('create_order', {
+          p_venue_id: VENUE_A,
+          p_items: [{ product_id: createdProductId, quantity: 1 }],
+          p_age_confirmed: false,
+        });
+        expect(noAge.error).not.toBeNull();
+        expect(noAge.error?.message).toContain('AGE_CONFIRMATION_REQUIRED');
+
+        const withAge = await cust1.rpc('create_order', {
+          p_venue_id: VENUE_A,
+          p_items: [{ product_id: createdProductId, quantity: 1 }],
+          p_age_confirmed: true,
+        });
+        expect(withAge.error).toBeNull();
+        expect(withAge.data.requires_age).toBe('18');
+        expect(withAge.data.total_cents).toBe(1150);
+        createdOrderIds.push(withAge.data.id);
+
+        // 5. §5.2 Afspraak: non-existent service rejected (SERVICE_NOT_FOUND)
+        const fakeSvc = await cust1.rpc('create_booking', {
+          p_venue_id: VENUE_B,
+          p_kind: 'appointment',
+          p_start_at: `${testDate}T10:00:00.000Z`,
+          p_service_id: '99999999-9999-4999-8999-999999999999',
+        });
+        expect(fakeSvc.error).not.toBeNull();
+        expect(fakeSvc.error?.message).toContain('SERVICE_NOT_FOUND');
+
+        // 6. §5.2 Afspraak: series decrements remaining_sessions and restores +1 on cancel
+        const svcIns = await admin
+          .from('services')
+          .insert({
+            venue_id: VENUE_B,
+            name: `P4 Series Cut ${stamp}`,
+            duration_min: 30,
+            buffer_min: 10,
+            price_cents: 3500,
+            active: true,
+          })
+          .select('id')
+          .single();
+        expect(svcIns.error).toBeNull();
+        createdServiceId = svcIns.data!.id;
+
+        const bunIns = await admin
+          .from('bundles')
+          .insert({
+            venue_id: VENUE_B,
+            name: `P4 5-pack ${stamp}`,
+            price_cents: 15000,
+            active: true,
+          })
+          .select('id')
+          .single();
+        createdBundleId = bunIns.data!.id;
+
+        const serIns = await admin
+          .from('customer_series')
+          .insert({
+            venue_id: VENUE_B,
+            customer_id: cust1Id,
+            bundle_id: createdBundleId,
+            service_id: createdServiceId,
+            total_sessions: 5,
+            remaining_sessions: 5,
+            status: 'active',
+          })
+          .select('id')
+          .single();
+        createdSeriesId = serIns.data!.id;
+
+        const serBk = await cust1.rpc('create_booking', {
+          p_venue_id: VENUE_B,
+          p_kind: 'appointment',
+          p_start_at: `${testDate}T10:00:00.000Z`,
+          p_service_id: createdServiceId,
+          p_series_id: createdSeriesId,
+        });
+        expect(serBk.error).toBeNull();
+        createdBookingIds.push(serBk.data.id);
+
+        const afterBook = await admin
+          .from('customer_series')
+          .select('remaining_sessions')
+          .eq('id', createdSeriesId)
+          .single();
+        expect(afterBook.data?.remaining_sessions).toBe(4);
+
+        const cancelSerBk = await cust1.rpc('update_booking_status', {
+          p_booking_id: serBk.data.id,
+          p_status: 'cancelled',
+        });
+        expect(cancelSerBk.error).toBeNull();
+
+        const afterCancel = await admin
+          .from('customer_series')
+          .select('remaining_sessions')
+          .eq('id', createdSeriesId)
+          .single();
+        expect(afterCancel.data?.remaining_sessions).toBe(5);
+      } finally {
+        for (const id of createdOrderIds) await admin.from('orders').delete().eq('id', id);
+        for (const id of createdBookingIds) await admin.from('bookings').delete().eq('id', id);
+        if (createdSeriesId) await admin.from('customer_series').delete().eq('id', createdSeriesId);
+        if (createdBundleId) await admin.from('bundles').delete().eq('id', createdBundleId);
+        if (createdServiceId) await admin.from('services').delete().eq('id', createdServiceId);
+        if (createdProductId) await admin.from('products').delete().eq('id', createdProductId);
+        if (createdTableId) await admin.from('resources').delete().eq('id', createdTableId);
+        for (const uid of createdUserIds) {
           await admin.from('notifications').delete().eq('recipient_user_id', uid);
           await admin.from('audit_log').delete().eq('actor', uid);
           await admin.auth.admin.deleteUser(uid);

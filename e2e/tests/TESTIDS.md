@@ -6,6 +6,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `book-name`
 - `book-plus`
 - `book-submit`
+- `booking-approve`
+- `booking-kind-group`
+- `booking-row`
 - `chat-input`
 - `chat-mode-${mode}`
 - `chat-send`
@@ -56,6 +59,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `myvenue-row`
 - `nav-home`
 - `now-inside`
+- `order-accept`
+- `order-age-confirm`
 - `order-code`
 - `order-mode-${mode}`
 - `order-not-found`
@@ -102,6 +107,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `scan-venue`
 - `scheme-${name}`
 - `session-hours-${sessionHours}`
+- `settings-cancel-hours-${hours}`
+- `settings-save`
 - `spot-name`
 - `spot-off`
 - `spot-save`

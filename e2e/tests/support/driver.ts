@@ -47,6 +47,9 @@ export interface Owner {
   setScheme(name: 'mango' | 'framboos' | 'lagune' | 'elektrisch' | 'pruim'): Promise<void>;
   setOrdering(o: { preorder?: boolean; tableNumbers?: boolean; sessionHours?: 2 | 3 | 4 }): Promise<void>;
   setChatMode(mode: 'off' | 'bookings' | 'open'): Promise<void>;
+  setBookingCancelHours(hours: 2 | 24 | 48): Promise<void>;
+  approveBooking(name: string): Promise<void>;
+  acceptPickupOrder(code: string): Promise<void>;
   // Staff at the counter
   scanCode(code: string): Promise<void>;
   acceptTicket(): Promise<void>;
@@ -72,6 +75,10 @@ export interface Customer {
   artistText(name: string): Promise<string>;
   rsvp(gigName: string): Promise<void>;
   book(o: { name: string; persons?: number }): Promise<void>;
+  bookGroup(o: { name: string; persons?: number }): Promise<void>;
+  bookingScreenText(): Promise<string>;
+  myBookingsText(): Promise<string>;
+  orderPickup(o: { items: Record<string, number>; confirmAge?: boolean }): Promise<string>;
   checkIn(): Promise<void>;
   stillHere(): Promise<void>;
   leave(): Promise<void>;

@@ -152,3 +152,143 @@ VALUES
     2
   )
 ON CONFLICT (id) DO NOTHING;
+
+-- Phase 04 demo settings, live Horeca menu products (incl. 16+/18+ alcohol), and Afspraak series bundle.
+INSERT INTO public.venue_settings (venue_id, booking)
+VALUES
+  (
+    '11111111-1111-4111-8111-111111111101',
+    '{
+      "enabled_kinds": ["table", "group"],
+      "booking_window_days": 14,
+      "lead_time_min": 30,
+      "free_cancel_hours": 24,
+      "auto_confirm": true,
+      "waitlist_enabled": true,
+      "reminder_24h_enabled": true,
+      "no_show_block_threshold": 2,
+      "table_reservations_enabled": true,
+      "max_party_size": 8,
+      "slot_step_min": 30,
+      "order_collect_enabled": true,
+      "pickup_lead_time_min": 20,
+      "pickup_slot_step_min": 15,
+      "live_menu_enabled": true,
+      "show_allergens": true,
+      "age_confirm_enabled": true
+    }'::jsonb
+  ),
+  (
+    '11111111-1111-4111-8111-111111111102',
+    '{
+      "enabled_kinds": ["appointment"],
+      "booking_window_days": 30,
+      "lead_time_min": 60,
+      "free_cancel_hours": 24,
+      "auto_confirm": true,
+      "waitlist_enabled": true,
+      "reminder_24h_enabled": true,
+      "no_show_block_threshold": 2,
+      "slot_step_min": 15,
+      "allow_staff_choice": true,
+      "series_enabled": true,
+      "extra_fields_enabled": true,
+      "portfolio_enabled": true,
+      "returning_customers_only": false,
+      "allow_duo_booking": false,
+      "allow_recurrence": true
+    }'::jsonb
+  )
+ON CONFLICT (venue_id) DO NOTHING;
+
+INSERT INTO public.products (
+  id, venue_id, name, description, category, base_price_cents, unit,
+  stock_mode, stock_qty, allergens, age_restricted, active, sort_order
+)
+VALUES
+  (
+    '77777777-7777-4777-8777-777777770101',
+    '11111111-1111-4111-8111-111111111101',
+    'Cappuccino',
+    'Vers gezette dubbele espresso met opgeschuimde melk (Voorbeeld).',
+    'Warme dranken',
+    360,
+    'piece',
+    'none',
+    0,
+    ARRAY['melk']::text[],
+    'none',
+    true,
+    1
+  ),
+  (
+    '77777777-7777-4777-8777-777777770102',
+    '11111111-1111-4111-8111-111111111101',
+    'Croque monsieur',
+    'Knapperige toast met jonge kaas en beenham, slaatje erbij (Voorbeeld).',
+    'Lunch',
+    950,
+    'piece',
+    'none',
+    0,
+    ARRAY['gluten', 'melk', 'mosterd']::text[],
+    'none',
+    true,
+    2
+  ),
+  (
+    '77777777-7777-4777-8777-777777770103',
+    '11111111-1111-4111-8111-111111111101',
+    'Huisbier 33cl',
+    'Blond speciaalbier van het vat zonder toegevoegde sterke drank (Voorbeeld).',
+    'Bieren & wijnen',
+    420,
+    'piece',
+    'none',
+    0,
+    ARRAY['gluten']::text[],
+    '16',
+    true,
+    3
+  ),
+  (
+    '77777777-7777-4777-8777-777777770104',
+    '11111111-1111-4111-8111-111111111101',
+    'Wintercocktail',
+    'Huisgemaakte cocktail met gekruide rum, appel en kaneel (Voorbeeld).',
+    'Cocktails',
+    1150,
+    'piece',
+    'none',
+    0,
+    '{}'::text[],
+    '18',
+    true,
+    4
+  )
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.bundles (id, venue_id, name, description, price_cents, valid_days, active, sort_order)
+VALUES
+  (
+    '88888888-8888-4888-8888-888888880201',
+    '11111111-1111-4111-8111-111111111102',
+    '5× Knippen & drogen',
+    'Voordelige beurtenkaart voor 5 knipbeurten, 1 jaar geldig (Voorbeeld).',
+    17000,
+    365,
+    true,
+    1
+  )
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.bundle_items (id, bundle_id, venue_id, service_id, quantity)
+VALUES
+  (
+    '99999999-9999-4999-8999-999999990201',
+    '88888888-8888-4888-8888-888888880201',
+    '11111111-1111-4111-8111-111111111102',
+    '66666666-6666-4666-8666-666666660201',
+    5
+  )
+ON CONFLICT (id) DO NOTHING;

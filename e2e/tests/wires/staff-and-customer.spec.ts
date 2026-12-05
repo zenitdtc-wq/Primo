@@ -42,6 +42,13 @@ test.describe('Personeel → klant', () => {
     await owner.scanMemberAndGiveStamp('K7Q2');
     await within(ms, async () => /nog 2 stempels/i.test(await customer.stampsText()), 'stamp card goes from 7 to 8');
   });
+
+  test(wire('W34').title, async ({ owner, customer }) => {
+    const { ms } = wire('W34');
+    await customer.bookGroup({ name: 'Team Feest', persons: 10 });
+    await owner.approveBooking('Team Feest');
+    await within(ms, async () => /bevestigd/i.test(await customer.myBookingsText()), 'approved group booking shows Bevestigd to customer');
+  });
 });
 
 test.describe('Klant → uitbater', () => {
@@ -125,6 +132,16 @@ test.describe('Klant → uitbater', () => {
 
   test(wire('W50').title, async () => {
     test.fixme(true, TARGET === 'demo' ? 'Needs a photo upload and the owner inbox "Foto\'s van klanten": not in the demo' : `Write this test in phase ${wire('W50').w.phase}`);
+  });
+
+  test(wire('W51').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo', 'Horeca order & collect with pickup slots and alcohol age check runs against the real app (TARGET=app)');
+    const { ms } = wire('W51');
+    const code = await customer.orderPickup({ items: { Cappuccino: 1 } });
+    await within(ms, async () => (await owner.ordersText()).includes(code), 'pickup order arrives in owner order queue');
+    await owner.acceptPickupOrder(code);
+    await owner.markReady(code);
+    await within(ms, async () => /klaar/i.test(await customer.orderScreenText()), 'customer sees ready status');
   });
 });
 

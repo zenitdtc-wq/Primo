@@ -219,6 +219,16 @@ class Demo {
       }
     },
     setChatMode: async (mode) => { await this.open('owner', 'settings'); await click(this.p, `[data-cm=${mode}]`); },
+    setBookingCancelHours: async (hours) => {
+      await this.open('owner', 'bookset');
+      await click(this.p, `[data-bks="canc:${hours} uur"]`);
+      await click(this.p, '[data-act=bksetSave]');
+    },
+    approveBooking: async (_name) => {
+      await this.open('owner', 'agenda');
+      await click(this.p, '[data-bkok]');
+    },
+    acceptPickupOrder: async () => { throw new Error('Pickup order queue not in demo'); },
     scanCode: async (code) => {
       await this.view('owner'); await this.closeDetail();
       await click(this.p, '.here[data-act=scan]');
@@ -275,6 +285,24 @@ class Demo {
       while (Number(await this.p.locator('#bn').innerText()) < persons) await click(this.p, '[data-act=np]');
       await this.p.fill('#bname', name); await click(this.p, '[data-act=bookGo]');
     },
+    bookGroup: async ({ name }) => {
+      await this.open('client', 'book');
+      await click(this.p, '[data-bkk=groep]');
+      const firstOpen = await this.p.evaluate(() => {
+        const b = [...document.querySelectorAll('.dday')].find((x) => !(x as HTMLButtonElement).disabled) as HTMLElement | undefined;
+        b?.click();
+        return Boolean(b);
+      });
+      if (firstOpen) {
+        await click(this.p, '[data-bk="part:Avond"]');
+        await click(this.p, '[data-bkx="Zaal boven"]');
+      }
+      if (await this.p.locator('#bname').count()) await this.p.fill('#bname', name);
+      await click(this.p, '[data-act=bkGo]');
+    },
+    bookingScreenText: async () => { await this.open('client', 'book'); return this.text(); },
+    myBookingsText: async () => { await this.open('client', 'mybook'); return this.text(); },
+    orderPickup: async () => { throw new Error('Pickup order with age check not in demo'); },
     checkIn: async () => { await this.view('client'); await this.closeDetail(); await click(this.p, '.here[data-act=checkin]'); await click(this.p, '[data-act=scanGo]'); },
     stillHere: async () => {
       if (await this.p.locator('.pop.on [data-act=stillHere]').count()) return click(this.p, '.pop.on [data-act=stillHere]');
