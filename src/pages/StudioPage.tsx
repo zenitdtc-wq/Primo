@@ -36,13 +36,16 @@ import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCa
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
-import {
-  StudioPrimoCodePanel,
-  type VenueCheckinSettings,
-  type VenueWelcomePackState,
-} from '@/components/studio/StudioPrimoCodePanel';
+import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
+import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
 import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
+import {
+  ALL_LOOKS,
+  isLookAllowedForVenue,
+  type VenueLookSettings,
+} from '@/lib/looks';
+import type { CategoryTone } from '@/lib/categories';
 
 type StudioTab =
   | 'bookings'
@@ -51,13 +54,14 @@ type StudioTab =
   | 'catalog'
   | 'resources'
   | 'settings'
+  | 'looks'
   | 'qr'
   | 'primoCode'
   | 'posts'
   | 'customers'
   | 'staff';
 
-type StudioDrawerMode = null | 'agenda' | 'kaart' | 'settings' | 'orders';
+type StudioDrawerMode = null | 'agenda' | 'kaart' | 'settings' | 'orders' | 'skin';
 
 interface StaffRow extends StaffMemberRow {
   venue_id: string;
@@ -86,6 +90,14 @@ interface StudioVenue {
   business_type?: string;
   look_slug?: string | null;
   accent_color?: string | null;
+  cover_url?: string | null;
+  cover_focal_x?: number | null;
+  cover_focal_y?: number | null;
+  tagline?: string | null;
+  tone?: CategoryTone | null;
+  plan?: string | null;
+  draft_config?: Record<string, unknown> | null;
+  published_config?: Record<string, unknown> | null;
   primo_code?: string | null;
   created_at?: string | null;
 }
@@ -117,6 +129,7 @@ export function StudioPage() {
     table_numbers_enabled: false,
   });
   const [crowdLevel, setCrowdLevel] = useState<CrowdLevel>(1);
+  const [lookSettings, setLookSettings] = useState<VenueLookSettings>({});
   const [openScannerImmediately, setOpenScannerImmediately] = useState(false);
   const [membership, setMembership] = useState<StaffRow | null>(null);
   const [bookings, setBookings] = useState<StudioBookingMetaRow[]>([]);
@@ -156,7 +169,9 @@ export function StudioPage() {
 
     const { data: vData } = await supabase
       .from('venues')
-      .select('id, name, slug, business_type, look_slug, accent_color, primo_code, created_at')
+      .select(
+        'id, name, slug, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, created_at',
+      )
       .eq('slug', slug)
       .maybeSingle();
 
@@ -222,7 +237,7 @@ export function StudioPage() {
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')
         .eq('venue_id', v.id),
-      supabase.from('venue_settings').select('booking, checkin').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, checkin, look').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('booking_waitlist')
         .select('*')
@@ -350,6 +365,8 @@ export function StudioPage() {
       checkin_via_code_paused: Boolean(rawCheckin?.checkin_via_code_paused ?? false),
       table_numbers_enabled: Boolean(rawCheckin?.table_numbers_enabled ?? false),
     });
+    const rawLook = (settingsRes.data as { look?: VenueLookSettings } | null)?.look;
+    setLookSettings(rawLook ?? {});
     if (welcomePackRes.data) {
       const wp = welcomePackRes.data as VenueWelcomePackState;
       setWelcomePack({
@@ -501,8 +518,35 @@ export function StudioPage() {
   const ownerMenuItems: DrawerMenuItem[] = [
     { id: 'agenda', labelId: 'studio.agenda' },
     ...(isHoreca ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
+    { id: 'skin', labelId: 'looks.choose' },
     { id: 'settings', labelId: 'booking.settings' },
   ];
+
+  const handleQuickLookChip = async (lookSlug: string) => {
+    if (!venue) return;
+    setError(null);
+    const { error: rpcErr } = await supabase.rpc('save_look', {
+      p_venue_id: venue.id,
+      p_look_slug: lookSlug,
+      p_mode: 'publish',
+    });
+    if (rpcErr) {
+      setError(intl.formatMessage({ id: 'errors.forbidden' }));
+      return;
+    }
+    setMessage(intl.formatMessage({ id: 'looks.publishedToast' }));
+    await loadStudio();
+  };
+
+  const lookPanelElement = venue && (
+    <StudioLookPanel
+      venue={venue}
+      lookSettings={lookSettings}
+      products={products}
+      services={services}
+      onSaved={loadStudio}
+    />
+  );
 
   const agendaElement = venue && (
     <StudioAgendaPanel
@@ -631,6 +675,16 @@ export function StudioPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={tab === 'looks'}
+                    className="primo-tab"
+                    data-testid="studio-tab-looks"
+                    onClick={() => setTab('looks')}
+                  >
+                    <FormattedMessage id="looks.choose" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={tab === 'qr'}
                     className="primo-tab"
                     data-testid="studio-tab-qr"
@@ -684,63 +738,90 @@ export function StudioPage() {
                 <VenueActionMenu
                   items={ownerMenuItems}
                   onSelect={(id) => setDrawer(id as StudioDrawerMode)}
-                  pinnedHeader={
-                    venue.primo_code
-                      ? (closeMenu) => (
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className="primo-btn primo-btn-accent"
-                            data-testid="primo-code-pinned"
+                  pinnedHeader={(closeMenu) => (
+                    <div className="primo-stack" style={{ gap: 6, marginBottom: 6 }}>
+                      {venue.primo_code && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="primo-btn primo-btn-accent"
+                          data-testid="primo-code-pinned"
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            textAlign: 'left',
+                            padding: '8px 10px',
+                          }}
+                          onClick={() => {
+                            closeMenu();
+                            setDrawer(null);
+                            setTab('primoCode');
+                          }}
+                        >
+                          <span
                             style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 10,
-                              textAlign: 'left',
-                              padding: '8px 10px',
-                              marginBottom: 4,
+                              width: 42,
+                              height: 42,
+                              flexShrink: 0,
+                              borderRadius: 6,
+                              overflow: 'hidden',
+                              background: '#FFFFFF',
+                              border: '1.5px solid var(--primo-ink)',
                             }}
-                            onClick={() => {
-                              closeMenu();
-                              setDrawer(null);
-                              setTab('primoCode');
+                            aria-hidden="true"
+                            dangerouslySetInnerHTML={{
+                              __html: qrSvg(buildVenueQrUrl(venue.primo_code!, 'toog'), 170),
                             }}
-                          >
-                            <span
-                              style={{
-                                width: 42,
-                                height: 42,
-                                flexShrink: 0,
-                                borderRadius: 6,
-                                overflow: 'hidden',
-                                background: '#FFFFFF',
-                                border: '1.5px solid var(--primo-ink)',
-                              }}
-                              aria-hidden="true"
-                              dangerouslySetInnerHTML={{
-                                __html: qrSvg(buildVenueQrUrl(venue.primo_code!, 'toog'), 170),
-                              }}
-                            />
-                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <strong style={{ fontSize: 13 }}>
-                                <FormattedMessage id="primoCode.pinned" /> ·{' '}
-                                {formatPrimoShortCode(venue.primo_code!)}
-                              </strong>
-                              <span style={{ fontSize: 11, fontWeight: 500 }}>
-                                <FormattedMessage
-                                  id="primoCode.pinnedHint"
-                                  values={{
-                                    date: venue.created_at
-                                      ? formatBrusselsDate(venue.created_at, locale)
-                                      : '',
-                                  }}
-                                />
-                              </span>
+                          />
+                          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <strong style={{ fontSize: 13 }}>
+                              <FormattedMessage id="primoCode.pinned" /> ·{' '}
+                              {formatPrimoShortCode(venue.primo_code!)}
+                            </strong>
+                            <span style={{ fontSize: 11, fontWeight: 500 }}>
+                              <FormattedMessage
+                                id="primoCode.pinnedHint"
+                                values={{
+                                  date: venue.created_at
+                                    ? formatBrusselsDate(venue.created_at, locale)
+                                    : '',
+                                }}
+                              />
                             </span>
-                          </button>
+                          </span>
+                        </button>
+                      )}
+                      {/* Owner-only PRIMO-menu quick Look chips (§14.1b) */}
+                      <div className="primo-owner-look-chips" data-testid="owner-look-chips">
+                        {ALL_LOOKS.filter((l) =>
+                          isLookAllowedForVenue(l.slug, {
+                            tone: venue.tone ?? 'normal',
+                            isStarter: venue.plan === 'start',
+                          }),
                         )
-                      : undefined
-                  }
+                          .slice(0, 12)
+                          .map((l) => (
+                            <button
+                              key={l.slug}
+                              type="button"
+                              className="primo-owner-look-chip"
+                              data-testid={`look-chip-${l.slug}`}
+                              aria-pressed={venue.look_slug === l.slug}
+                              style={{
+                                background: l.tokens.bg,
+                                color: l.tokens.text,
+                              }}
+                              onClick={() => {
+                                void handleQuickLookChip(l.slug);
+                              }}
+                            >
+                              {l.name}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
                 />
               </div>
             </section>
@@ -832,6 +913,8 @@ export function StudioPage() {
             )}
 
             {tab === 'settings' && drawer !== 'settings' && settingsElement}
+
+            {tab === 'looks' && drawer !== 'skin' && lookPanelElement}
 
             {tab === 'qr' && (
               <StudioQrPanel
@@ -1039,9 +1122,11 @@ export function StudioPage() {
                       ? 'catalog.title'
                       : drawer === 'settings'
                         ? 'booking.settings'
-                        : drawer === 'orders'
-                          ? 'horeca.orderQueueTitle'
-                          : 'studio.agenda'
+                        : drawer === 'skin'
+                          ? 'looks.choose'
+                          : drawer === 'orders'
+                            ? 'horeca.orderQueueTitle'
+                            : 'studio.agenda'
                   }
                 />
               }
@@ -1050,6 +1135,7 @@ export function StudioPage() {
               {drawer === 'agenda' && agendaElement}
               {drawer === 'kaart' && menuElement}
               {drawer === 'settings' && settingsElement}
+              {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
             </VenueActionDrawer>
           </>
