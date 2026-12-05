@@ -9,7 +9,6 @@ export interface LookCoverMotifProps {
 }
 
 const WERKPLAATS_ACCENT_CELLS = new Set([0, 5, 10, 15]);
-const START_LARGE_DOTS = new Set([0, 3, 6, 9, 12, 15, 18, 21]);
 
 /**
  * Renders either the venue's uploaded cover photo (cropped around focalX/focalY)
@@ -135,12 +134,12 @@ export function LookCoverMotif({
           {Array.from({ length: 24 }, (_, i) => {
             const col = i % 8;
             const row = Math.floor(i / 8);
-            const r = START_LARGE_DOTS.has(i) ? 13 : 7;
+            const r = (row + col) % 3 === 0 ? 13 : 7;
             return (
               <circle
                 key={i}
-                cx={36 + col * 44}
-                cy={32 + row * 44}
+                cx={30 + col * 44 + r}
+                cy={30 + row * 44 + r}
                 r={r}
                 fill="var(--p-accent)"
               />

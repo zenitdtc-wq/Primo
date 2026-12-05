@@ -27,11 +27,13 @@ import {
   isValidLookSlug,
   resolveBusinessTypeCtas,
   resolveEffectiveLookSlug,
+  STANDARD_LOOKS,
   type LookBackgroundMode,
   type LookEdgesMode,
   type LookGlareMode,
   type VenueLookSettings,
 } from '@/lib/looks';
+import { getLookReferenceSample } from '@/lib/lookReferenceSamples';
 import type { CategoryTone } from '@/lib/categories';
 import { LookProvider } from '@/components/looks/LookProvider';
 import {
@@ -206,6 +208,12 @@ export function VenueHubPage() {
   const { locale } = useLocale();
   const { user, profile } = useAuth();
   const userId = user?.id ?? null;
+
+  // Offline reference sample preview (/v/sample-<lookSlug>) for Step C visual parity QA
+  const sampleLookMatch =
+    !isSupabaseConfigured && slug.startsWith('sample-')
+      ? STANDARD_LOOKS.find((l) => `sample-${l.slug}` === slug) ?? null
+      : null;
 
   const [venue, setVenue] = useState<VenueRow | null>(null);
   const [lookSettings, setLookSettings] = useState<VenueLookSettings>({});
@@ -701,6 +709,36 @@ export function VenueHubPage() {
     lookSettings.edges === 'pulse' || lookSettings.edges === 'off' ? lookSettings.edges : 'spin';
   const resolvedGlare: LookGlareMode =
     lookSettings.glare === 'calm' || lookSettings.glare === 'off' ? lookSettings.glare : 'random';
+
+  if (sampleLookMatch) {
+    const sample = getLookReferenceSample(sampleLookMatch.slug);
+    return (
+      <LookProvider
+        lookSlug={sampleLookMatch.slug}
+        policy={
+          sampleLookMatch.slug === 'sereen'
+            ? { tone: 'sober' }
+            : sampleLookMatch.slug === 'start'
+              ? { isStarter: true, starterPhase: 'idea' }
+              : undefined
+        }
+      >
+        <LookHubRenderer
+          venueName={sample.name}
+          categoryLabel={sample.categoryLabel}
+          tagline={sample.tagline}
+          isDemo
+          hideHeader
+          primaryCtaLabel={sample.ctaPrimary}
+          secondaryCtaLabel={sample.ctaSecondary}
+          primeur={sample.primeur}
+          listTitle={sample.listTitle}
+          listRows={sample.listRows}
+          infoParts={sample.infoParts}
+        />
+      </LookProvider>
+    );
+  }
 
   return (
     <LookProvider

@@ -241,6 +241,7 @@
     transparent 0 22px,
     var(--p-accent) 22px 36px
   );
+  background-position: 18px 0;
   opacity: 0.85;
 }
 
@@ -346,8 +347,8 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 20px 14px;
+  gap: 12px;
+  padding: 16px 20px 10px;
   align-items: stretch;
 }
 
@@ -477,6 +478,11 @@
 .primo-look-root[data-align='center'] .primo-hub-card--aligned {
   text-align: center;
   align-items: center;
+}
+
+.primo-hub-card--aligned {
+  gap: 6px;
+  padding: 12px 14px;
 }
 
 .primo-hub-kicker {
