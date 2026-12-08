@@ -85,3 +85,4 @@ Last review: 2026-12-02.
 
 | Payments (§5.9) | Mollie Connect for Platforms: onboarding per venue (KYC), Tap to Pay via the Mollie app on Belgian iPhone/Android, Wero availability for merchants per bank, Primo application fee and VAT on it (ask the accountant) | Mollie docs + accountant |
 | Taxi: Primo as "tussenpersoon" (§5.10) | Flemish taxi decree 29 March 2019 defines tussenpersoon (paid mediation / platform between operators and customers): which obligations apply to Primo (registration, only licensed operators, complaints)? Department MOW / lawyer | codex.vlaanderen.be decree + Departement MOW |
+| Tegoed (§5.11) | Closed-loop balance per venue stays under the PSD2 limited-network exclusion (no e-money licence)? VAT: multi-purpose voucher (VAT at spend, via the venue's registered cash system)? Minimum validity and refund duties for prepaid balances under Belgian consumer law? | NBB / accountant / FOD Economie |
