@@ -225,7 +225,10 @@ function customer(u: UI, venue: string): Customer {
     removeVenue: async (name) => { await u.open('myvenues'); await u.inRow('myvenue', name, 'myvenue-remove'); await u.click('confirm-yes'); },
     stampsText: async () => { await u.open('stamps'); return u.text(); },
     inboxText: async () => { await u.click('inbox-bell'); return u.text(); },
-    headerBackground: () => u.p.evaluate(() => getComputedStyle(document.querySelector('[data-testid="header"]')!).backgroundColor),
+    headerBackground: () => u.p.evaluate(() => {
+      const el = document.querySelector('[data-testid="header"]');
+      return el ? getComputedStyle(el).backgroundColor : '';
+    }),
     chatAvailableText: async () => { await u.open('chat'); return u.text(); },
   };
 }

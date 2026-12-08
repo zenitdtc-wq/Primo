@@ -212,9 +212,13 @@ export function invalidateForVenueEvent(
   return keys;
 }
 
-const POSTGRES_ENTITY_TABLES: ReadonlyArray<{ table: string; entity: VenueEventEntity }> = [
+const POSTGRES_ENTITY_TABLES: ReadonlyArray<{
+  table: string;
+  entity: VenueEventEntity;
+  filterColumn?: 'venue_id' | 'id';
+}> = [
   { table: 'venue_live', entity: 'crowd' },
-  { table: 'venues', entity: 'look' },
+  { table: 'venues', entity: 'look', filterColumn: 'id' },
   { table: 'bookings', entity: 'booking' },
   { table: 'orders', entity: 'order' },
   { table: 'products', entity: 'product' },
@@ -300,9 +304,10 @@ export function subscribeToVenueRealtime(
     );
 
     for (const mapping of POSTGRES_ENTITY_TABLES) {
+      const filterCol = mapping.filterColumn ?? 'venue_id';
       ch = ch.on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: mapping.table, filter: `venue_id=eq.${venueId}` },
+        { event: '*', schema: 'public', table: mapping.table, filter: `${filterCol}=eq.${venueId}` },
         (payload) => {
           const rec = (payload?.new ?? payload?.old ?? {}) as { id?: string };
           triggerEvent(

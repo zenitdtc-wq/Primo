@@ -75,7 +75,7 @@ function loadConfig() {
       'SUPABASE_ANON_KEY',
       'VITE_SUPABASE_ANON_KEY',
     ),
-    serviceRoleKey: get('SUPABASE_SERVICE_ROLE_KEY'),
+    serviceRoleKey: get('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY'),
     ownerEmail: get('TEST_OWNER_EMAIL'),
     ownerPassword: get('TEST_OWNER_PASSWORD'),
     customerEmail: get('TEST_CUSTOMER_EMAIL'),
@@ -134,20 +134,28 @@ async function signInWithPassword(supabaseUrl, anonKey, email, password, label) 
   };
 }
 
+function buildServiceRoleHeaders(serviceKey) {
+  const headers = {
+    apikey: serviceKey,
+    'Content-Type': 'application/json',
+  };
+  // Legacy JWT service_role keys require Authorization: Bearer; newer sb_secret_* keys use apikey only.
+  if (serviceKey.split('.').length === 3) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 /**
  * Node-only (NEVER called in browser): ensures the staging test owner is an active
- * `owner` member of demo venue `primoVenue` when SUPABASE_SERVICE_ROLE_KEY is set.
+ * `owner` member of demo venue `primoVenue` when SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY is set.
  */
 async function ensureOwnerVenueMembership(cfg, ownerUserId) {
   if (!cfg.serviceRoleKey) {
     return { checked: false, reason: 'no_service_role_key' };
   }
 
-  const headers = {
-    apikey: cfg.serviceRoleKey,
-    Authorization: `Bearer ${cfg.serviceRoleKey}`,
-    'Content-Type': 'application/json',
-  };
+  const headers = buildServiceRoleHeaders(cfg.serviceRoleKey);
 
   const venueRes = await fetch(
     `${cfg.supabaseUrl}/rest/v1/venues?slug=eq.${encodeURIComponent(cfg.primoVenue)}&select=id,slug,name,is_demo&limit=1`,
@@ -193,7 +201,16 @@ async function ensureOwnerVenueMembership(cfg, ownerUserId) {
   return { checked: true, venueId: venue.id, venueName: venue.name };
 }
 
-async function saveBrowserState({ browser, primoUrl, storageKey, session, verifyPath, outFile }) {
+async function saveBrowserState({
+  browser,
+  primoUrl,
+  storageKey,
+  session,
+  verifyPath,
+  readySelector,
+  label,
+  outFile,
+}) {
   const context = await browser.newContext({
     baseURL: primoUrl,
     viewport: { width: 400, height: 860 },
@@ -208,11 +225,29 @@ async function saveBrowserState({ browser, primoUrl, storageKey, session, verify
   );
 
   const page = await context.newPage();
-  await page.goto(verifyPath, { waitUntil: 'networkidle' });
-  // Give AuthProvider a moment to hydrate profile & session
-  await page.waitForTimeout(800);
+  await page.goto(verifyPath, { waitUntil: 'domcontentloaded' });
+
+  // Wait for app hydration (either expected UI selector or login redirect)
+  if (readySelector) {
+    await Promise.race([
+      page.locator(readySelector).first().waitFor({ state: 'visible', timeout: 15_000 }),
+      page.waitForURL(/\/login(\?|$)/, { timeout: 15_000 }),
+    ]).catch(() => {});
+  } else {
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+  }
+  await page.waitForTimeout(400);
 
   const finalUrl = page.url();
+  const finalPathname = new URL(finalUrl).pathname;
+  if (finalPathname === '/login' || finalPathname.startsWith('/login/')) {
+    await context.close();
+    throw new Error(
+      `${label} session was redirected to ${finalUrl} when opening ${verifyPath}. ` +
+        `Check that VITE_SUPABASE_URL in .env.test matches the Supabase project configured on ${primoUrl}.`,
+    );
+  }
+
   const bodyText = await page.locator('body').innerText().catch(() => '');
 
   await context.storageState({ path: outFile });
@@ -285,14 +320,16 @@ async function main() {
       storageKey,
       session: ownerSession,
       verifyPath: `/studio/${cfg.primoVenue}`,
+      readySelector: '[data-testid="primo-button"]',
+      label: 'owner',
       outFile: ownerOut,
     });
     console.log(`Saved ${path.relative(repoRoot, ownerOut)} (verified at ${ownerCheck.finalUrl}).`);
 
-    if (/geen toegang|access denied/i.test(ownerCheck.bodyText)) {
+    if (/geen toegang|access denied|geen actief personeelslid|not an active staff/i.test(ownerCheck.bodyText)) {
       console.warn(
-        `\n[warn] Owner loaded /studio/${cfg.primoVenue} without staff membership.\n` +
-          `Add SUPABASE_SERVICE_ROLE_KEY to .env.test (staging only, gitignored) OR run in Supabase SQL Editor:\n` +
+        `\n[warn] Owner loaded /studio/${cfg.primoVenue} without staff access (or the venue query failed — check that all migrations including Phase 05 0016/0017 are applied on staging).\n` +
+          `If staff membership is missing, add SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) to .env.test (staging only, gitignored) OR run in Supabase SQL Editor:\n` +
           `  INSERT INTO public.venue_staff (venue_id, user_id, role, display_name, active)\n` +
           `  SELECT id, '${ownerSession.user?.id}', 'owner', 'Test Owner', true\n` +
           `  FROM public.venues WHERE slug = '${cfg.primoVenue}'\n` +
@@ -306,16 +343,36 @@ async function main() {
       storageKey,
       session: customerSession,
       verifyPath: `/v/${cfg.primoVenue}`,
+      readySelector: '[data-testid="header"], [data-testid="hub-root"]',
+      label: 'customer',
       outFile: customerOut,
     });
     console.log(
       `Saved ${path.relative(repoRoot, customerOut)} (verified at ${customerCheck.finalUrl}).`,
     );
+    if (/bestaat niet|not found/i.test(customerCheck.bodyText)) {
+      console.warn(
+        `\n[warn] Customer loaded /v/${cfg.primoVenue} and saw a not-found page. ` +
+          `Check that demo venue "${cfg.primoVenue}" is published AND all migrations (including Phase 05 0016/0017) are applied on staging.\n`,
+      );
+    }
   } finally {
     await browser.close();
   }
 
   console.log('\nDone! Both storage states saved under e2e/.auth/ (gitignored).');
+  console.log('\nRun the live W20 test against staging:');
+  console.log('\n  PowerShell (from repo root):');
+  console.log('    cd e2e');
+  console.log(`    $env:PRIMO_URL = "${cfg.primoUrl}"`);
+  console.log(`    $env:PRIMO_VENUE = "${cfg.primoVenue}"`);
+  console.log('    $env:OWNER_STATE = ".auth/owner.json"');
+  console.log('    $env:CUSTOMER_STATE = ".auth/customer.json"');
+  console.log('    npm run test:wires:app -- tests/wires/owner-to-customer.spec.ts -g "W20"');
+  console.log('\n  Bash / macOS / Linux (from e2e/):');
+  console.log(
+    `    PRIMO_URL="${cfg.primoUrl}" PRIMO_VENUE="${cfg.primoVenue}" OWNER_STATE=".auth/owner.json" CUSTOMER_STATE=".auth/customer.json" npm run test:wires:app -- tests/wires/owner-to-customer.spec.ts -g "W20"`,
+  );
 }
 
 main().catch((err) => {
