@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { loadCategoriesFromCsv } from '../../scripts/seed-categories.mjs';
 
 /**
  * Loads key=value pairs from .env.local and .env.test (if present) into a local map
@@ -609,8 +610,9 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
   );
 
   it(
-    'Phase 02 live DB verification: 138 categories, migrated venues FK, non-empty filter, Sauna waitlist, excluded refusal & PII RLS',
+    'Phase 02 live DB verification: all CSV categories, migrated venues FK, non-empty filter, Sauna waitlist, excluded refusal & PII RLS',
     async () => {
+      const expectedCategoryCount = loadCategoriesFromCsv().length;
       const admin = createClient(liveUrl!, liveServiceRole!, {
         auth: { autoRefreshToken: false, persistSession: false },
       });
@@ -624,7 +626,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       let createdTipId: string | null = null;
 
       try {
-        // 1. All 6 business_types and all 138 categories seeded
+        // 1. All 6 business_types and all CSV categories seeded
         const btRes = await anon.from('business_types').select('slug');
         expect(btRes.error).toBeNull();
         expect(btRes.data?.length).toBe(6);
@@ -634,7 +636,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(page1.error).toBeNull();
         expect(page2.error).toBeNull();
         const allCats = [...(page1.data ?? []), ...(page2.data ?? [])];
-        expect(allCats.length).toBe(138);
+        expect(allCats.length).toBe(expectedCategoryCount);
 
         const sauna = allCats.find((c) => c.slug === 'sauna');
         const excluded = allCats.find((c) => c.slug === 'erotische-diensten-escort');

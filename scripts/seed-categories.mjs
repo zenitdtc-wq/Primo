@@ -28,6 +28,7 @@ const GROUP_EN = {
   Uitgesloten: 'Excluded',
   'Vrije tijd & spel': 'Leisure & play',
   'Sport & beweging': 'Sports & movement',
+  'Van de boer': 'From the farm',
 };
 
 const NAME_EN_BY_SLUG = {
@@ -169,6 +170,14 @@ const NAME_EN_BY_SLUG = {
   klimzaal: 'Climbing / bouldering gym',
   zwembad: 'Swimming pool',
   zwemschool: 'Swimming school',
+  hoevewinkel: 'Farm shop',
+  fruitteler: 'Fruit grower (strawberries, cherries, apples)',
+  pluktuin: 'Pick-your-own garden',
+  'hoeve-ijs': 'Farm ice cream',
+  zuivelboerderij: 'Dairy farm (milk, cheese, yoghurt)',
+  groentepakket: 'Vegetable box / farm subscription',
+  hoeveslagerij: 'Farm butcher / meat boxes',
+  imker: 'Beekeeper',
 };
 
 const YOUR_VENUE_EN_MAP = {
@@ -246,6 +255,14 @@ const YOUR_VENUE_EN_MAP = {
   'Jouw klimzaal': 'Your climbing gym',
   'Jouw zwembad': 'Your swimming pool',
   'Jouw zwemschool': 'Your swim school',
+  'Jouw hoevewinkel': 'Your farm shop',
+  'Jouw fruitbedrijf': 'Your fruit farm',
+  'Jouw pluktuin': 'Your pick-your-own garden',
+  'Jouw hoeve-ijs': 'Your farm ice cream',
+  'Jouw zuivelboerderij': 'Your dairy farm',
+  'Jouw boerderij': 'Your farm',
+  'Jouw hoeveslagerij': 'Your farm butcher',
+  'Jouw imkerij': 'Your apiary',
 };
 
 export function parseCsv(src) {

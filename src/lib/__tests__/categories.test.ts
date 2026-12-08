@@ -3,8 +3,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   BUSINESS_TYPES,
-  generateSeedMigrationSql,
   loadCategoriesFromCsv,
+  parseCsv,
   parseTypeText,
 } from '../../../scripts/seed-categories.mjs';
 import {
@@ -15,13 +15,15 @@ import {
 } from '@/lib/categories';
 
 describe('Phase 02 — Category registry CSV seed & helpers', () => {
-  it('imports all 138 rows from seed/categories.csv with 6 business types and 0 duplicate slugs', () => {
+  const csvRowCount = parseCsv(fs.readFileSync(path.resolve('seed/categories.csv'), 'utf8')).length - 1;
+
+  it('imports all rows from seed/categories.csv with 6 business types and 0 duplicate slugs', () => {
     const categories = loadCategoriesFromCsv();
     expect(BUSINESS_TYPES).toHaveLength(6);
-    expect(categories).toHaveLength(138);
+    expect(categories).toHaveLength(csvRowCount);
 
     const slugs = new Set(categories.map((c: { slug: string }) => c.slug));
-    expect(slugs.size).toBe(138);
+    expect(slugs.size).toBe(csvRowCount);
 
     const excluded = categories.filter((c: { status: string }) => c.status === 'excluded');
     expect(excluded.map((c: { slug: string }) => c.slug).sort()).toEqual([
@@ -95,18 +97,34 @@ describe('Phase 02 — Category registry CSV seed & helpers', () => {
     expect(bakery.labels.your_venue).toEqual({ nl: 'Jouw bakkerij', en: 'Your bakery' });
   });
 
-  it('keeps generated seed migration SQL byte-for-byte in sync with seed/categories.csv', () => {
-    const migrationPath = path.resolve(
-      'supabase/migrations/202612040004_category_registry_seed_and_venues_fk.sql',
+  it('covers every seed/categories.csv slug across immutable 0004 and additive category migrations', () => {
+    const categories = loadCategoriesFromCsv();
+    const baseMigration = fs.readFileSync(
+      path.resolve('supabase/migrations/202612040004_category_registry_seed_and_venues_fk.sql'),
+      'utf8',
     );
-    const onDisk = fs.readFileSync(migrationPath, 'utf8');
-    const generated = generateSeedMigrationSql(loadCategoriesFromCsv());
-    expect(onDisk).toBe(generated);
+    const deltaMigration = fs.readFileSync(
+      path.resolve('supabase/migrations/202612080018_categories_slotenmaker_and_van_de_boer.sql'),
+      'utf8',
+    );
+    const combinedSql = `${baseMigration}\n${deltaMigration}`;
+
+    for (const cat of categories) {
+      expect(combinedSql, `slug ${cat.slug} seeded in migrations`).toContain(`('${cat.slug}',`);
+    }
+
+    const slotenmaker = categories.find((c) => c.slug === 'slotenmaker');
+    expect(slotenmaker?.status).toBe('later');
+    expect(deltaMigration).toContain("SET status = 'later'");
+    expect(deltaMigration).toContain("WHERE slug = 'slotenmaker'");
+
+    const vanDeBoer = categories.filter((c) => c.group_nl === 'Van de boer');
+    expect(vanDeBoer).toHaveLength(8);
   });
 
   it('filters, groups and resolves friendly venue names (§11.2.1)', () => {
     const localCats = getLocalSeedCategories();
-    expect(localCats).toHaveLength(138);
+    expect(localCats).toHaveLength(csvRowCount);
 
     const saunaMatches = filterCategories(localCats, 'sauna');
     expect(saunaMatches.some((c) => c.slug === 'sauna')).toBe(true);
