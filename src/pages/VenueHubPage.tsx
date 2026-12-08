@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDateTime } from '@/lib/datetime';
 import {
+  formatPriceCents,
   mapBookingErrorToI18nKey,
   mergeBookingSettings,
   type BookableStaffRow,
@@ -21,7 +22,26 @@ import {
 } from '@/lib/bookingCore';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
-import { PrimoHeader } from '@/components/PrimoHeader';
+import {
+  getLookBySlug,
+  isValidLookSlug,
+  resolveBusinessTypeCtas,
+  resolveEffectiveLookSlug,
+  STANDARD_LOOKS,
+  type LookBackgroundMode,
+  type LookEdgesMode,
+  type LookGlareMode,
+  type VenueLookSettings,
+} from '@/lib/looks';
+import { getLookReferenceSample } from '@/lib/lookReferenceSamples';
+import type { CategoryTone } from '@/lib/categories';
+import { LookProvider } from '@/components/looks/LookProvider';
+import {
+  LookHubRenderer,
+  type HubInfoPart,
+  type HubListRow,
+  type HubPrimeurSummary,
+} from '@/components/looks/LookHubRenderer';
 import { VenueActionDrawer, VenueActionMenu, type DrawerMenuItem } from '@/components/VenueActionDrawer';
 import { BookingFlow, type HubBookingSummary } from '@/components/booking/BookingFlow';
 import { MyBookingsPanel } from '@/components/booking/MyBookingsPanel';
@@ -35,6 +55,14 @@ interface VenueRow {
   category_id?: string | null;
   business_type: string;
   look_slug: string;
+  accent_color?: string | null;
+  cover_url?: string | null;
+  cover_focal_x?: number | null;
+  cover_focal_y?: number | null;
+  tone?: CategoryTone | null;
+  plan?: string | null;
+  draft_config?: Record<string, unknown> | null;
+  published_config?: Record<string, unknown> | null;
   tagline: string;
   address: string | null;
   postcode: string | null;
@@ -58,19 +86,137 @@ interface LoyaltyProgramRow {
   reward_text: string;
 }
 
+interface CategoryMetaRow {
+  name_nl?: string;
+  name_en?: string;
+  tone?: CategoryTone;
+  extra_fields_schema?: Record<string, unknown>;
+}
+
 type HubDrawerMode = null | 'book' | 'order' | 'mybook' | 'stamps';
+
+/**
+ * Offline demo preview fixture (strictly labelled is_demo: true / "Voorbeeld")
+ * used ONLY when Supabase env vars are not configured on local preview builds.
+ */
+function buildOfflineDemoFixture(slug: string): {
+  venue: VenueRow;
+  categoryLabel: string;
+  posts: PostRow[];
+  products: ProductRow[];
+  program: LoyaltyProgramRow;
+} | null {
+  if (slug !== 'cafe-de-linde') return null;
+  return {
+    venue: {
+      id: 'demo-cafe-de-linde',
+      slug: 'cafe-de-linde',
+      name: 'Café De Linde',
+      business_type: 'horeca',
+      look_slug: 'bistro',
+      accent_color: '#E07A5F',
+      cover_url: null,
+      cover_focal_x: 0.5,
+      cover_focal_y: 0.5,
+      tone: 'normal',
+      tagline: 'Je vaste plek voor koffie, lunch en een glas op het terras.',
+      address: 'Grote Markt 12',
+      postcode: '2300',
+      city: 'Turnhout',
+      show_address: true,
+      is_demo: true,
+    },
+    categoryLabel: 'Café · Brasserie',
+    posts: [
+      {
+        id: 'demo-post-1',
+        type: 'offer',
+        title: 'Wintercocktail: Speculoos Sour',
+        body: '28 van 40 willen proeven · nog 4 dagen',
+        valid_until: null,
+        is_sample: true,
+        created_at: '2026-12-05T10:00:00.000Z',
+      },
+    ],
+    products: [
+      {
+        id: 'demo-p1',
+        venue_id: 'demo-cafe-de-linde',
+        name: 'Croque De Linde',
+        description: 'met huisgemaakte ham',
+        image_url: null,
+        category: 'Lunch',
+        base_price_cents: 1350,
+        unit: 'piece',
+        stock_mode: 'none',
+        stock_qty: 0,
+        allergens: [],
+        age_restricted: 'none',
+        allow_prerequest: false,
+        active: true,
+        sort_order: 1,
+      },
+      {
+        id: 'demo-p2',
+        venue_id: 'demo-cafe-de-linde',
+        name: 'Soep van de dag',
+        description: 'met brood',
+        image_url: null,
+        category: 'Lunch',
+        base_price_cents: 650,
+        unit: 'piece',
+        stock_mode: 'none',
+        stock_qty: 0,
+        allergens: [],
+        age_restricted: 'none',
+        allow_prerequest: false,
+        active: true,
+        sort_order: 2,
+      },
+      {
+        id: 'demo-p3',
+        venue_id: 'demo-cafe-de-linde',
+        name: 'Kaaskroketten',
+        description: '2 stuks, slaatje',
+        image_url: null,
+        category: 'Lunch',
+        base_price_cents: 1400,
+        unit: 'piece',
+        stock_mode: 'none',
+        stock_qty: 0,
+        allergens: [],
+        age_restricted: 'none',
+        allow_prerequest: false,
+        active: true,
+        sort_order: 3,
+      },
+    ],
+    program: {
+      stamps_required: 10,
+      reward_text: 'Gratis koffie of frisdrank',
+    },
+  };
+}
 
 export function VenueHubPage() {
   const { slug = '' } = useParams();
   const [searchParams] = useSearchParams();
   const inviteToken = searchParams.get('invite');
+  const queryLookParam = searchParams.get('look');
   const navigate = useNavigate();
   const intl = useIntl();
   const { locale } = useLocale();
   const { user, profile } = useAuth();
   const userId = user?.id ?? null;
 
+  // Offline reference sample preview (/v/sample-<lookSlug>) for Step C visual parity QA
+  const sampleLookMatch =
+    !isSupabaseConfigured && slug.startsWith('sample-')
+      ? STANDARD_LOOKS.find((l) => `sample-${l.slug}` === slug) ?? null
+      : null;
+
   const [venue, setVenue] = useState<VenueRow | null>(null);
+  const [lookSettings, setLookSettings] = useState<VenueLookSettings>({});
   const [settings, setSettings] = useState<VenueBookingSettings>(() =>
     mergeBookingSettings('horeca', null),
   );
@@ -79,6 +225,8 @@ export function VenueHubPage() {
   const [crowdBubble, setCrowdBubble] = useState<string>('');
   const [pageView, setPageView] = useState<'now' | 'about'>('now');
   const [categorySchema, setCategorySchema] = useState<Record<string, unknown> | null>(null);
+  const [categoryLabel, setCategoryLabel] = useState<string>('');
+  const [categoryTone, setCategoryTone] = useState<CategoryTone>('normal');
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
   const [services, setServices] = useState<ServiceRow[]>([]);
@@ -102,7 +250,24 @@ export function VenueHubPage() {
   const [reschedulingBooking, setReschedulingBooking] = useState<HubBookingSummary | null>(null);
 
   const loadHub = useCallback(async () => {
-    if (!isSupabaseConfigured || !slug) {
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+
+    if (!isSupabaseConfigured) {
+      const demo = buildOfflineDemoFixture(slug);
+      if (demo) {
+        setVenue(demo.venue);
+        setCategoryLabel(demo.categoryLabel);
+        setPosts(demo.posts);
+        setProducts(demo.products);
+        setProgram(demo.program);
+        setStamps(3);
+        setHasOpeningHours(true);
+      } else {
+        setVenue(null);
+      }
       setLoading(false);
       return;
     }
@@ -110,7 +275,7 @@ export function VenueHubPage() {
     const { data: venueData, error: venueErr } = await supabase
       .from('venues')
       .select(
-        'id, slug, name, category_id, business_type, look_slug, tagline, address, postcode, city, show_address, is_demo',
+        'id, slug, name, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tone, plan, draft_config, published_config, tagline, address, postcode, city, show_address, is_demo',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -160,7 +325,7 @@ export function VenueHubPage() {
         .order('sort_order', { ascending: true })
         .limit(20),
       supabase.from('opening_hours').select('id').eq('venue_id', v.id).limit(1),
-      supabase.from('venue_settings').select('booking').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, look').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('products')
         .select(
@@ -190,7 +355,7 @@ export function VenueHubPage() {
       v.category_id
         ? supabase
             .from('categories')
-            .select('extra_fields_schema')
+            .select('name_nl, name_en, tone, extra_fields_schema')
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -209,20 +374,28 @@ export function VenueHubPage() {
     setProgram((progRes.data as LoyaltyProgramRow | null) ?? null);
     setServices((servicesRes.data as ServiceRow[] | null) ?? []);
     setHasOpeningHours(((hoursRes.data as Array<{ id: string }> | null) ?? []).length > 0);
-    setSettings(
-      mergeBookingSettings(
-        v.business_type,
-        (settingsRes.data as { booking?: Partial<VenueBookingSettings> } | null)?.booking,
-      ),
-    );
+    const settingsRow = settingsRes.data as {
+      booking?: Partial<VenueBookingSettings>;
+      look?: VenueLookSettings;
+    } | null;
+    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking));
+    setLookSettings(settingsRow?.look ?? {});
     setProducts((productsRes.data as ProductRow[] | null) ?? []);
     setVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
     setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
     setBookableStaff(Array.isArray(staffRes.data) ? (staffRes.data as BookableStaffRow[]) : []);
-    setCategorySchema(
-      (categoryRes.data as { extra_fields_schema?: Record<string, unknown> } | null)
-        ?.extra_fields_schema ?? null,
-    );
+
+    const catRow = categoryRes.data as CategoryMetaRow | null;
+    setCategorySchema(catRow?.extra_fields_schema ?? null);
+    setCategoryTone(catRow?.tone === 'sober' ? 'sober' : 'normal');
+    if (catRow?.name_nl || catRow?.name_en) {
+      setCategoryLabel(
+        locale === 'en' && catRow.name_en?.trim() ? catRow.name_en : (catRow.name_nl ?? ''),
+      );
+    } else {
+      setCategoryLabel('');
+    }
+
     setBookingWindows(
       Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
     );
@@ -301,13 +474,13 @@ export function VenueHubPage() {
     }
 
     setLoading(false);
-  }, [slug, userId]);
+  }, [slug, userId, locale]);
 
   useEffect(() => {
     void loadHub();
   }, [loadHub]);
 
-  // Live wiring for W25 (settings), W34 (booking approval/status), W51 (order status)
+  // Live wiring for W20 (look), W25 (settings), W34 (booking status), W51 (order status)
   useVenueLiveSync(venue?.id, loadHub);
 
   const requireLogin = () => {
@@ -374,17 +547,93 @@ export function VenueHubPage() {
     await loadHub();
   };
 
-  const skin =
-    venue?.look_slug === 'salon'
-      ? 'salon'
-      : venue?.look_slug === 'werkplaats'
-        ? 'werkplaats'
-        : 'bistro';
+  const effectiveTone: CategoryTone =
+    venue?.tone === 'sober' || categoryTone === 'sober' ? 'sober' : 'normal';
+  const rawStarterPhase =
+    typeof venue?.draft_config?.starter_phase === 'string'
+      ? venue.draft_config.starter_phase
+      : typeof venue?.published_config?.starter_phase === 'string'
+        ? venue.published_config.starter_phase
+        : null;
+  const isStarter = Boolean(venue?.draft_config?.is_starter) || venue?.plan === 'start';
+
+  const lookPolicy = {
+    tone: effectiveTone,
+    isStarter,
+    starterPhase: rawStarterPhase,
+  };
+
+  const requestedLook =
+    venue?.is_demo && queryLookParam && isValidLookSlug(queryLookParam)
+      ? queryLookParam
+      : (venue?.look_slug ?? 'bistro');
+  const effectiveLookSlug = resolveEffectiveLookSlug(requestedLook, lookPolicy);
+  const activeLook = getLookBySlug(effectiveLookSlug);
+  const showPrimeurs = activeLook.rules.showPrimeurs && effectiveTone !== 'sober';
 
   const isHoreca = venue?.business_type === 'horeca';
   const venueAddress = venue
     ? [venue.address, venue.postcode, venue.city].filter(Boolean).join(', ')
     : '';
+
+  const ctas = resolveBusinessTypeCtas(venue?.business_type, lookPolicy);
+  const primaryCtaLabel = intl.formatMessage({ id: ctas.primaryKey });
+  const secondaryCtaLabel = intl.formatMessage({ id: ctas.secondaryKey });
+
+  // Sereen & sober venues hide primeurs, offers, stamp cards & countdowns (§14.3)
+  const visiblePosts = showPrimeurs ? posts : posts.filter((p) => p.type !== 'offer');
+  const visibleProgram = showPrimeurs ? program : null;
+  const featuredOffer = showPrimeurs ? posts.find((p) => p.type === 'offer') ?? null : null;
+
+  const primeurCard: HubPrimeurSummary | null = featuredOffer
+    ? {
+        kicker: intl.formatMessage({ id: 'mvp.postTypeOffer' }),
+        title: featuredOffer.title,
+        meta: featuredOffer.body,
+        progressPct: venue?.is_demo ? 70 : null,
+        ctaLabel: intl.formatMessage({ id: 'hub.offers' }),
+        onCtaClick: () => setDrawer(isHoreca ? 'order' : 'book'),
+      }
+    : null;
+
+  const inlineHorecaMenuShown =
+    isHoreca &&
+    isSupabaseConfigured &&
+    drawer !== 'order' &&
+    (settings.live_menu_enabled || settings.order_collect_enabled);
+
+  const summaryRows: HubListRow[] = inlineHorecaMenuShown
+    ? []
+    : isHoreca
+      ? products.slice(0, 4).map((p) => ({
+          id: p.id,
+          name: p.name,
+          subtitle: p.description || undefined,
+          price: formatPriceCents(p.base_price_cents, locale),
+        }))
+      : services.slice(0, 4).map((s) => ({
+          id: s.id,
+          name: s.name,
+          subtitle: `${s.duration_min} min`,
+          price: s.price_cents > 0 ? formatPriceCents(s.price_cents, locale) : undefined,
+        }));
+
+  const infoParts: HubInfoPart[] = [];
+  if (venue?.show_address && venueAddress) {
+    infoParts.push({
+      label: intl.formatMessage({ id: 'hub.contact' }),
+      value: venueAddress,
+    });
+  }
+  if (visibleProgram) {
+    infoParts.push({
+      label: intl.formatMessage({ id: 'hub.stampCard' }),
+      value: intl.formatMessage(
+        { id: 'hub.stamps' },
+        { count: stamps, total: visibleProgram.stamps_required },
+      ),
+    });
+  }
 
   const menuItems: DrawerMenuItem[] = [
     {
@@ -398,7 +647,7 @@ export function VenueHubPage() {
       ? [{ id: 'order', labelId: 'horeca.orderCollectTitle' }]
       : []),
     { id: 'mybook', labelId: 'booking.mine' },
-    ...(program ? [{ id: 'stamps', labelId: 'hub.stampCard' }] : []),
+    ...(visibleProgram ? [{ id: 'stamps', labelId: 'hub.stampCard' }] : []),
   ];
 
   const bookingElement = venue && (
@@ -455,43 +704,100 @@ export function VenueHubPage() {
     />
   );
 
+  const resolvedBg: LookBackgroundMode = lookSettings.background === 'off' ? 'off' : 'foto';
+  const resolvedEdges: LookEdgesMode =
+    lookSettings.edges === 'pulse' || lookSettings.edges === 'off' ? lookSettings.edges : 'spin';
+  const resolvedGlare: LookGlareMode =
+    lookSettings.glare === 'calm' || lookSettings.glare === 'off' ? lookSettings.glare : 'random';
+
+  if (sampleLookMatch) {
+    const sample = getLookReferenceSample(sampleLookMatch.slug);
+    return (
+      <LookProvider
+        lookSlug={sampleLookMatch.slug}
+        policy={
+          sampleLookMatch.slug === 'sereen'
+            ? { tone: 'sober' }
+            : sampleLookMatch.slug === 'start'
+              ? { isStarter: true, starterPhase: 'idea' }
+              : undefined
+        }
+      >
+        <LookHubRenderer
+          venueName={sample.name}
+          categoryLabel={sample.categoryLabel}
+          tagline={sample.tagline}
+          isDemo
+          hideHeader
+          primaryCtaLabel={sample.ctaPrimary}
+          secondaryCtaLabel={sample.ctaSecondary}
+          primeur={sample.primeur}
+          listTitle={sample.listTitle}
+          listRows={sample.listRows}
+          infoParts={sample.infoParts}
+        />
+      </LookProvider>
+    );
+  }
+
   return (
-    <div className="primo-stage" data-skin={skin}>
-      <PrimoHeader />
-      <main className="primo-shell" data-testid="page-now">
-        {loading ? (
-          <section className="primo-card primo-card--calm">
+    <LookProvider
+      lookSlug={effectiveLookSlug}
+      accentColor={venue?.accent_color ?? null}
+      scheme={lookSettings.scheme ?? null}
+      coverUrl={venue?.cover_url ?? null}
+      background={resolvedBg}
+      edges={resolvedEdges}
+      glare={resolvedGlare}
+      policy={lookPolicy}
+    >
+      {loading ? (
+        <div className="primo-hub-column" style={{ padding: 20 }}>
+          <section className="primo-hub-card">
             <FormattedMessage id="common.loading" />
           </section>
-        ) : !venue ? (
-          <section className="primo-card primo-card--calm primo-stack">
-            <h1 className="primo-heading">
+        </div>
+      ) : !venue ? (
+        <div className="primo-hub-column" style={{ padding: 20 }}>
+          <section className="primo-hub-card primo-stack">
+            <h1 className="primo-hub-title">
               <FormattedMessage id="errors.notFound" />
             </h1>
-            <Link to="/" className="primo-btn primo-btn-primary">
+            <Link to="/" className="primo-hub-btn primo-hub-btn--primary">
               <FormattedMessage id="mvp.backHome" />
             </Link>
           </section>
-        ) : (
-          <>
-            <section className="primo-card">
-              <div className="primo-card-ribbon" data-testid="header-status">
+        </div>
+      ) : (
+        <>
+          <LookHubRenderer
+            venueName={venue.name}
+            categoryLabel={
+              categoryLabel ||
+              intl.formatMessage({
+                id: isHoreca ? 'mvp.bookingKindTable' : 'mvp.bookingKindAppointment',
+              })
+            }
+            tagline={venue.tagline}
+            coverUrl={venue.cover_url}
+            focalX={venue.cover_focal_x ?? 0.5}
+            focalY={venue.cover_focal_y ?? 0.5}
+            isDemo={venue.is_demo}
+            pageView={pageView}
+            headerLeft={
+              <>
                 {venue.name} · {crowdLabelFor(crowdLevel)}
-              </div>
-              {venue.is_demo && (
-                <span className="primo-sticker">
-                  <FormattedMessage id="mvp.demoBadge" />
-                </span>
-              )}
-              <div className="primo-stack">
-                <div className="primo-kbar" role="tablist" style={{ marginTop: 4 }}>
+              </>
+            }
+            headerRight={
+              <>
+                <div className="primo-hub-tabs" role="tablist">
                   <button
                     type="button"
                     role="tab"
-                    className="primo-kchip"
+                    className="primo-hub-tab"
                     data-testid="page-tab-now"
                     aria-selected={pageView === 'now'}
-                    aria-pressed={pageView === 'now'}
                     onClick={() => setPageView('now')}
                   >
                     <FormattedMessage id="hub.tabNow" />
@@ -499,52 +805,76 @@ export function VenueHubPage() {
                   <button
                     type="button"
                     role="tab"
-                    className="primo-kchip"
+                    className="primo-hub-tab"
                     data-testid="page-tab-about"
                     aria-selected={pageView === 'about'}
-                    aria-pressed={pageView === 'about'}
                     onClick={() => setPageView('about')}
                   >
                     <FormattedMessage id="hub.tabAbout" />
                   </button>
                 </div>
-                <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }} data-testid="hub-crowd-gauge">
-                  <span className="primo-badge">{crowdLabelFor(crowdLevel)}</span>
-                  {crowdBubble && <span style={{ fontSize: 13 }}>{crowdBubble}</span>}
-                </div>
-                {venue.tagline && <p style={{ margin: 0 }}>{venue.tagline}</p>}
-                {venue.show_address && venue.address && (
-                  <p style={{ margin: 0, fontSize: 14, color: 'var(--primo-ink-soft)' }}>
-                    {venueAddress}
-                  </p>
-                )}
-                <div className="primo-row" style={{ justifyContent: 'space-between' }}>
-                  <div className="primo-row">
-                    <button
-                      type="button"
-                      className={
-                        following ? 'primo-btn primo-btn-secondary' : 'primo-btn primo-btn-primary'
-                      }
-                      onClick={handleToggleFollow}
-                    >
-                      <FormattedMessage id={following ? 'hub.following' : 'hub.follow'} />
-                    </button>
-                    <Link
-                      to={`/v/${venue.slug}/mijn-code`}
-                      className="primo-btn primo-btn-secondary"
-                      data-testid="hub-my-code"
-                    >
-                      <FormattedMessage id="qr.myCode.title" />
-                    </Link>
-                    <Link to={`/studio/${venue.slug}`} className="primo-btn primo-btn-accent">
-                      <FormattedMessage id="mvp.openStudio" />
-                    </Link>
-                  </div>
-                  <VenueActionMenu
-                    items={menuItems}
-                    onSelect={(id) => setDrawer(id as HubDrawerMode)}
-                  />
-                </div>
+                <VenueActionMenu
+                  items={menuItems}
+                  onSelect={(id) => setDrawer(id as HubDrawerMode)}
+                />
+              </>
+            }
+            primaryCtaLabel={primaryCtaLabel}
+            secondaryCtaLabel={secondaryCtaLabel}
+            onPrimaryCta={() => setDrawer('book')}
+            onSecondaryCta={() => setDrawer(isHoreca ? 'order' : 'mybook')}
+            primeur={primeurCard}
+            listTitle={
+              summaryRows.length > 0
+                ? intl.formatMessage({
+                    id: isHoreca ? 'horeca.menuTitle' : 'studio.services',
+                  })
+                : undefined
+            }
+            listRows={summaryRows}
+            infoParts={infoParts}
+            about={{
+              since: venue.is_demo ? '2018' : '—',
+              address: venue.show_address && venueAddress ? venueAddress : (venue.city ?? '—'),
+              openToday: hasOpeningHours
+                ? intl.formatMessage({ id: 'hub.openNow' })
+                : intl.formatMessage({ id: 'hub.onlyAppointment' }),
+              story: venue.tagline,
+              ownerName: venue.name,
+              ownerRole: categoryLabel || undefined,
+            }}
+            footerExtra={
+              <Link to="/sectoren" style={{ color: 'var(--p-muted)' }}>
+                <FormattedMessage id="sectors.title" />
+              </Link>
+            }
+          >
+            {/* Quick action bar: crowd badge, follow, Mijn code, Studio */}
+            <section className="primo-hub-card primo-stack" data-testid="hub-quick-actions">
+              <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }} data-testid="hub-crowd-gauge">
+                <span className="primo-badge">{crowdLabelFor(crowdLevel)}</span>
+                {crowdBubble && <span style={{ fontSize: 13 }}>{crowdBubble}</span>}
+              </div>
+              <div className="primo-row" style={{ gap: 8 }}>
+                <button
+                  type="button"
+                  className={
+                    following ? 'primo-btn primo-btn-secondary' : 'primo-btn primo-btn-primary'
+                  }
+                  onClick={handleToggleFollow}
+                >
+                  <FormattedMessage id={following ? 'hub.following' : 'hub.follow'} />
+                </button>
+                <Link
+                  to={`/v/${venue.slug}/mijn-code`}
+                  className="primo-btn primo-btn-secondary"
+                  data-testid="hub-my-code"
+                >
+                  <FormattedMessage id="qr.myCode.title" />
+                </Link>
+                <Link to={`/studio/${venue.slug}`} className="primo-btn primo-btn-accent">
+                  <FormattedMessage id="mvp.openStudio" />
+                </Link>
               </div>
             </section>
 
@@ -559,29 +889,18 @@ export function VenueHubPage() {
               </div>
             )}
 
-            {pageView === 'about' && (
-              <section className="primo-card primo-card--calm primo-stack" data-testid="page-about">
-                <h2 className="primo-heading">
-                  <FormattedMessage id="hub.tabAbout" /> · {venue.name}
-                </h2>
-                {venue.tagline && <p style={{ margin: 0 }}>{venue.tagline}</p>}
-                {venue.show_address && venueAddress && (
-                  <p style={{ margin: 0, fontWeight: 600 }}>{venueAddress}</p>
-                )}
-              </section>
-            )}
-
-            {program && (
-              <section className="primo-card">
-                <div className="primo-card-ribbon">
+            {/* Stamp card — hidden on Sereen / sober (§14.3) */}
+            {visibleProgram && (
+              <section className="primo-hub-card" data-testid="hub-stamp-card">
+                <h2 className="primo-hub-section-title">
                   <FormattedMessage id="hub.stampCard" />
-                </div>
+                </h2>
                 <div className="primo-stack">
                   <div
                     className="primo-stamps"
                     aria-label={intl.formatMessage({ id: 'hub.stampCard' })}
                   >
-                    {Array.from({ length: program.stamps_required }, (_, idx) => {
+                    {Array.from({ length: visibleProgram.stamps_required }, (_, idx) => {
                       const filled = idx < stamps;
                       return (
                         <div
@@ -598,19 +917,22 @@ export function VenueHubPage() {
                   <p style={{ margin: 0, fontWeight: 600 }}>
                     <FormattedMessage
                       id="hub.stamps"
-                      values={{ count: stamps, total: program.stamps_required }}
+                      values={{ count: stamps, total: visibleProgram.stamps_required }}
                     />{' '}
                     ·{' '}
-                    <FormattedMessage id="hub.reward" values={{ reward: program.reward_text }} />
+                    <FormattedMessage
+                      id="hub.reward"
+                      values={{ reward: visibleProgram.reward_text }}
+                    />
                   </p>
                 </div>
               </section>
             )}
 
-            {/* Shared §5.0 / §5.1 / §5.2 Booking Card (yields to Drawer when drawer==='book' to keep testids unique) */}
-            {drawer !== 'book' && (
-              <section className="primo-card">
-                <div className="primo-card-ribbon">
+            {/* Shared §5.0 / §5.1 / §5.2 Booking Card */}
+            {drawer !== 'book' && isSupabaseConfigured && (
+              <section className="primo-hub-card">
+                <h2 className="primo-hub-section-title">
                   <FormattedMessage
                     id={
                       venue.business_type === 'appointment'
@@ -618,36 +940,34 @@ export function VenueHubPage() {
                         : 'mvp.bookingKindTable'
                     }
                   />
-                </div>
+                </h2>
                 {bookingElement}
                 {drawer !== 'mybook' && myBookingsElement}
               </section>
             )}
 
             {/* Horeca §5.1 Live Menu & Order & Collect */}
-            {isHoreca &&
-              drawer !== 'order' &&
-              (settings.live_menu_enabled || settings.order_collect_enabled) && (
-                <section className="primo-card">
-                  <div className="primo-card-ribbon">
-                    <FormattedMessage
-                      id={
-                        settings.order_collect_enabled
-                          ? 'horeca.orderCollectTitle'
-                          : 'horeca.menuTitle'
-                      }
-                    />
-                  </div>
-                  {menuOrderElement}
-                </section>
-              )}
+            {inlineHorecaMenuShown && (
+              <section className="primo-hub-card" data-testid="hub-main-list">
+                <h2 className="primo-hub-section-title">
+                  <FormattedMessage
+                    id={
+                      settings.order_collect_enabled
+                        ? 'horeca.orderCollectTitle'
+                        : 'horeca.menuTitle'
+                    }
+                  />
+                </h2>
+                {menuOrderElement}
+              </section>
+            )}
 
-            {/* Horeca §5.1 Safe-home partner link (neutral external info; taxi dispatch stays coming_soon §9) */}
+            {/* Horeca §5.1 Safe-home partner link */}
             {isHoreca && settings.safe_home_partner_url.trim().length > 0 && (
-              <section className="primo-card">
-                <div className="primo-card-ribbon">
+              <section className="primo-hub-card">
+                <h2 className="primo-hub-section-title">
                   <FormattedMessage id="horeca.safeHomeTitle" />
-                </div>
+                </h2>
                 <div className="primo-row" style={{ justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 14 }}>{settings.safe_home_partner_url}</span>
                   <a
@@ -673,33 +993,36 @@ export function VenueHubPage() {
               <PortfolioGallery items={portfolio} />
             )}
 
-            <section className="primo-card">
-              <div className="primo-card-ribbon">
+            {/* News / Posts (offers filtered out on Sereen / sober) */}
+            <section className="primo-hub-card" data-testid="hub-posts-card">
+              <h2 className="primo-hub-section-title">
                 <FormattedMessage id="hub.news" />
-              </div>
-              {posts.length === 0 ? (
-                <p style={{ margin: 0 }}>
+              </h2>
+              {visiblePosts.length === 0 ? (
+                <p style={{ margin: 0, color: 'var(--p-muted)' }}>
                   <FormattedMessage id="mvp.postsEmpty" />
                 </p>
               ) : (
                 <ul className="primo-list">
-                  {posts.map((post) => (
+                  {visiblePosts.map((post) => (
                     <li key={post.id} className="primo-list-item primo-stack" style={{ gap: 6 }}>
                       <div className="primo-row" style={{ justifyContent: 'space-between' }}>
                         <strong>{post.title}</strong>
-                        <span style={{ fontSize: 12, fontWeight: 700 }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--p-muted)' }}>
                           {post.is_sample ? (
                             <FormattedMessage id="mvp.demoBadge" />
                           ) : (
                             <FormattedMessage
-                              id={post.type === 'offer' ? 'mvp.postTypeOffer' : 'mvp.postTypeUpdate'}
+                              id={
+                                post.type === 'offer' ? 'mvp.postTypeOffer' : 'mvp.postTypeUpdate'
+                              }
                             />
                           )}
                         </span>
                       </div>
                       <p style={{ margin: 0 }}>{post.body}</p>
-                      {post.valid_until && (
-                        <span style={{ fontSize: 13 }}>
+                      {showPrimeurs && post.valid_until && (
+                        <span style={{ fontSize: 13, color: 'var(--p-muted)' }}>
                           <FormattedMessage
                             id="hub.validUntil"
                             values={{ date: formatBrusselsDateTime(post.valid_until, locale) }}
@@ -711,73 +1034,64 @@ export function VenueHubPage() {
                 </ul>
               )}
             </section>
+          </LookHubRenderer>
 
-            <footer className="primo-toonbank">
-              <span style={{ fontWeight: 700, fontSize: 14 }}>
-                <FormattedMessage id="common.poweredBy" />
-              </span>
-              <Link to="/sectoren" className="primo-btn primo-btn-secondary">
-                <FormattedMessage id="sectors.title" />
-              </Link>
-            </footer>
-
-            <VenueActionDrawer
-              open={drawer !== null}
-              title={
-                <FormattedMessage
-                  id={
-                    drawer === 'order'
-                      ? 'horeca.orderCollectTitle'
-                      : drawer === 'mybook'
-                        ? 'booking.mine'
-                        : drawer === 'stamps'
-                          ? 'hub.stampCard'
-                          : venue.business_type === 'appointment'
-                            ? 'mvp.bookingKindAppointment'
-                            : 'mvp.bookingKindTable'
-                  }
-                />
-              }
-              onClose={() => setDrawer(null)}
-            >
-              {drawer === 'book' && bookingElement}
-              {drawer === 'order' && menuOrderElement}
-              {drawer === 'mybook' && myBookingsElement}
-              {drawer === 'stamps' && program && (
-                <div className="primo-stack" data-testid="drawer-stamps-panel">
-                  <div className="primo-stamps">
-                    {Array.from({ length: program.stamps_required }, (_, idx) => {
-                      const filled = idx < stamps;
-                      return (
-                        <div
-                          key={idx}
-                          className={
-                            filled ? 'primo-stamp-dot primo-stamp-dot--filled' : 'primo-stamp-dot'
-                          }
-                        >
-                          {filled ? '★' : idx + 1}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p style={{ margin: 0, fontWeight: 700 }}>
-                    <FormattedMessage
-                      id="hub.stamps"
-                      values={{ count: stamps, total: program.stamps_required }}
-                    />
-                    {' · '}
-                    <FormattedMessage
-                      id="hub.stampsRemaining"
-                      values={{ remaining: Math.max(0, program.stamps_required - stamps) }}
-                    />
-                  </p>
-                  <p style={{ margin: 0, fontSize: 14 }}>{program.reward_text}</p>
+          <VenueActionDrawer
+            open={drawer !== null}
+            title={
+              <FormattedMessage
+                id={
+                  drawer === 'order'
+                    ? 'horeca.orderCollectTitle'
+                    : drawer === 'mybook'
+                      ? 'booking.mine'
+                      : drawer === 'stamps'
+                        ? 'hub.stampCard'
+                        : venue.business_type === 'appointment'
+                          ? 'mvp.bookingKindAppointment'
+                          : 'mvp.bookingKindTable'
+                }
+              />
+            }
+            onClose={() => setDrawer(null)}
+          >
+            {drawer === 'book' && bookingElement}
+            {drawer === 'order' && menuOrderElement}
+            {drawer === 'mybook' && myBookingsElement}
+            {drawer === 'stamps' && visibleProgram && (
+              <div className="primo-stack" data-testid="drawer-stamps-panel">
+                <div className="primo-stamps">
+                  {Array.from({ length: visibleProgram.stamps_required }, (_, idx) => {
+                    const filled = idx < stamps;
+                    return (
+                      <div
+                        key={idx}
+                        className={
+                          filled ? 'primo-stamp-dot primo-stamp-dot--filled' : 'primo-stamp-dot'
+                        }
+                      >
+                        {filled ? '★' : idx + 1}
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
-            </VenueActionDrawer>
-          </>
-        )}
-      </main>
-    </div>
+                <p style={{ margin: 0, fontWeight: 700 }}>
+                  <FormattedMessage
+                    id="hub.stamps"
+                    values={{ count: stamps, total: visibleProgram.stamps_required }}
+                  />
+                  {' · '}
+                  <FormattedMessage
+                    id="hub.stampsRemaining"
+                    values={{ remaining: Math.max(0, visibleProgram.stamps_required - stamps) }}
+                  />
+                </p>
+                <p style={{ margin: 0, fontSize: 14 }}>{visibleProgram.reward_text}</p>
+              </div>
+            )}
+          </VenueActionDrawer>
+        </>
+      )}
+    </LookProvider>
   );
 }

@@ -171,6 +171,31 @@ export function DevWiresPage() {
             },
           }));
         }
+      } else if (wire.id === 'W20') {
+        const nextScheme = clientPublicState?.look?.scheme === 'lagune' ? 'mango' : 'lagune';
+        const { error } = await supabase.rpc('save_look', {
+          p_venue_id: selectedVenueId,
+          p_scheme: nextScheme,
+          p_mode: 'publish',
+        });
+        const elapsed = Math.round(performance.now() - start);
+        if (error) {
+          setTestResults((prev) => ({
+            ...prev,
+            [wire.id]: { wireId: wire.id, ok: false, ms: elapsed, detail: error.message },
+          }));
+        } else {
+          await Promise.all([loadEvents(), refetchClientState()]);
+          setTestResults((prev) => ({
+            ...prev,
+            [wire.id]: {
+              wireId: wire.id,
+              ok: elapsed <= wire.max_delay_s * 1000,
+              ms: elapsed,
+              detail: `scheme -> ${nextScheme}`,
+            },
+          }));
+        }
       } else {
         // Trigger fresh state + event check for other wires
         await Promise.all([

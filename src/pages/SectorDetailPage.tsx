@@ -13,6 +13,7 @@ import {
 } from '@/lib/categories';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { WaitlistForm } from '@/components/WaitlistForm';
+import { CategoryHubPreview } from '@/components/looks/CategoryHubPreview';
 
 function statusBadge(status: CategoryStatus): { labelId: string; icon: string; className: string } {
   switch (status) {
@@ -114,18 +115,21 @@ export function SectorDetailPage() {
                 </div>
 
                 {category.status !== 'excluded' && (
-                  <div className="primo-sector-preview">
-                    <div className="primo-row" style={{ alignItems: 'center' }}>
-                      <span
-                        className="primo-cat-swatch"
-                        style={{ backgroundColor: category.accent_color }}
-                        aria-hidden="true"
-                      />
-                      <strong>{resolveYourVenueLabel(category, locale, fallbackVenue)}</strong>
+                  <div className="primo-stack" style={{ gap: 12 }}>
+                    <div className="primo-sector-preview">
+                      <div className="primo-row" style={{ alignItems: 'center' }}>
+                        <span
+                          className="primo-cat-swatch"
+                          style={{ backgroundColor: category.accent_color }}
+                          aria-hidden="true"
+                        />
+                        <strong>{resolveYourVenueLabel(category, locale, fallbackVenue)}</strong>
+                      </div>
+                      <span style={{ fontSize: 13 }}>
+                        <FormattedMessage id="sectors.previewLabel" /> · {category.look_slug}
+                      </span>
                     </div>
-                    <span style={{ fontSize: 13 }}>
-                      <FormattedMessage id="sectors.previewLabel" /> · {category.look_slug}
-                    </span>
+                    <CategoryHubPreview category={category} testId="sector-phone-preview" />
                   </div>
                 )}
 

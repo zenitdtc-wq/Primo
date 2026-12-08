@@ -1,5 +1,19 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const { mockChannel, mockRemoveChannel } = vi.hoisted(() => ({
+  mockChannel: vi.fn(),
+  mockRemoveChannel: vi.fn(),
+}));
+
+vi.mock('@/lib/supabase', () => ({
+  isSupabaseConfigured: true,
+  supabase: {
+    channel: mockChannel,
+    removeChannel: mockRemoveChannel,
+  },
+}));
+
 import {
   allVenueRecoveryKeys,
   clearRealtimeLog,
@@ -7,6 +21,7 @@ import {
   invalidateForVenueEvent,
   queryKeysForEntity,
   subscribeRealtimeLog,
+  subscribeToVenueRealtime,
 } from '@/data/realtime';
 
 const VENUE_ID = '11111111-1111-4111-8111-111111111101';
@@ -111,5 +126,36 @@ describe('src/data/realtime.ts (docs/WIRING.md §3 mapping & invalidation)', () 
       expect(keys).toEqual(expected);
       expect(spy).toHaveBeenCalledTimes(expected.length);
     }
+  });
+
+  it('subscribes to postgres_changes using id=eq for venues and venue_id=eq for venue_settings', () => {
+    const registrations: Array<{ type: string; filter: Record<string, string> }> = [];
+    const fakeChannel = {
+      on(type: string, filter: Record<string, string>) {
+        registrations.push({ type, filter });
+        return fakeChannel;
+      },
+      subscribe() {
+        return fakeChannel;
+      },
+    };
+    mockChannel.mockReturnValueOnce(fakeChannel);
+
+    const qc = new QueryClient();
+    const unsub = subscribeToVenueRealtime(VENUE_ID, qc);
+
+    const venuesReg = registrations.find(
+      (r) => r.type === 'postgres_changes' && r.filter.table === 'venues',
+    );
+    const settingsReg = registrations.find(
+      (r) => r.type === 'postgres_changes' && r.filter.table === 'venue_settings',
+    );
+
+    expect(mockChannel).toHaveBeenCalledWith(`venue:${VENUE_ID}`);
+    expect(venuesReg?.filter.filter).toBe(`id=eq.${VENUE_ID}`);
+    expect(settingsReg?.filter.filter).toBe(`venue_id=eq.${VENUE_ID}`);
+
+    unsub();
+    expect(mockRemoveChannel).toHaveBeenCalledWith(fakeChannel);
   });
 });

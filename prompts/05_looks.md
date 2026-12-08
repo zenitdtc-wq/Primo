@@ -31,7 +31,7 @@ Give every venue and every one of the 121 categories a finished, high-quality vi
 - Gallery with live previews using the venue's own content; accent picker (4 options + custom with contrast check); cover photo upload with crop; draft/publish as for the rest of the design.
 
 ### Step E — 121 category previews
-- A preview generator per category: default Look + accent, placeholder name "[Naam van je zaak]", tagline = `pitch_nl` (fallback: Hoofdfunctie), default services/products, business-type CTA labels.
+- A preview generator per category: default Look + accent, friendly venue name via `resolveYourVenueLabel()` (§11.2.1, e.g. "Jouw bakkerij", fallback "Jouw zaak"), tagline = `pitch_nl` (fallback: Hoofdfunctie), default services/products, business-type CTA labels.
 - Use it on `/sectoren/{slug}` (phone frame) and as the first screen of onboarding.
 - Admin page "Looks overzicht": grid of all 121 previews for visual review.
 
