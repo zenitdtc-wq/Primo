@@ -84,3 +84,4 @@ Last review: 2026-12-02.
 47. Algemene winkel (§9): seed the list of EU-authorised health claims for vitamins and minerals (EU register of nutrition and health claims) and have someone check the supplement rules in Primo (refused words, fixed line) with the FOD Volksgezondheid guidance before the first general store goes live.
 
 | Payments (§5.9) | Mollie Connect for Platforms: onboarding per venue (KYC), Tap to Pay via the Mollie app on Belgian iPhone/Android, Wero availability for merchants per bank, Primo application fee and VAT on it (ask the accountant) | Mollie docs + accountant |
+| Taxi: Primo as "tussenpersoon" (§5.10) | Flemish taxi decree 29 March 2019 defines tussenpersoon (paid mediation / platform between operators and customers): which obligations apply to Primo (registration, only licensed operators, complaints)? Department MOW / lawyer | codex.vlaanderen.be decree + Departement MOW |
