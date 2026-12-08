@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { loadCategoriesFromCsv } from '../../scripts/seed-categories.mjs';
 
@@ -274,6 +274,18 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase04bSql).toContain('OUTSIDE_BOOKING_WINDOW');
     expect(phase04bSql).toContain('RANGE_TOO_LARGE');
 
+    // Booking fix 0019: fail-closed opening_hours check in create_booking() & reschedule_booking()
+    const bookingHoursFixSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612080019_booking_require_opening_hours.sql'),
+      'utf8',
+    );
+    expect(bookingHoursFixSql).toContain('CREATE OR REPLACE FUNCTION public.create_booking(');
+    expect(bookingHoursFixSql).toContain('CREATE OR REPLACE FUNCTION public.reschedule_booking(');
+    expect(bookingHoursFixSql).toContain('CLOSURE_DAY');
+    expect(bookingHoursFixSql).toContain('OUTSIDE_HOURS');
+    expect(bookingHoursFixSql).toContain('OUTSIDE_BOOKING_WINDOW');
+    expect(bookingHoursFixSql).not.toContain('IF EXISTS (SELECT 1 FROM public.opening_hours');
+
     // Phase 03b: member_codes RLS + privacy-minimal staff resolve & stamp RPCs
     const phase03bSql = fs.readFileSync(
       path.resolve('supabase/migrations/202612040013_qr_member_codes.sql'),
@@ -403,6 +415,182 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
   const VENUE_A = '11111111-1111-4111-8111-111111111101'; // cafe-de-linde
   const VENUE_B = '11111111-1111-4111-8111-111111111102'; // salon-velours
 
+  const isolatedVenuesToClean: Array<{ id: string; primoCode: string | null }> = [];
+
+  /**
+   * Computes a deterministic future weekday (0=Sun..6=Sat, default 3=Wednesday)
+   * in Europe/Brussels, at least `minDaysAhead` days from today so it is always
+   * strictly in the future and inside the default 30-day booking window.
+   */
+  function nextBrusselsWeekday(targetDow = 3, minDaysAhead = 3): string {
+    const todayYmd = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Brussels',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const [y, m, d] = todayYmd.split('-').map(Number);
+    for (let offset = minDaysAhead; offset < minDaysAhead + 14; offset += 1) {
+      const candidate = new Date(Date.UTC(y!, m! - 1, d! + offset));
+      if (candidate.getUTCDay() === targetDow) {
+        return candidate.toISOString().slice(0, 10);
+      }
+    }
+    throw new Error(`Could not find weekday ${targetDow}`);
+  }
+
+  /**
+   * Creates an isolated, uniquely tagged published venue with deterministic
+   * Mon-Sun opening_hours, venue_settings, and loyalty_program. Tracked for
+   * guaranteed deletion in afterAll so live tests never depend on shared demo
+   * rows or leave behind closures/absences/bookings.
+   */
+  async function createIsolatedTestVenue(
+    admin: SupabaseClient,
+    opts: {
+      tag: string;
+      businessType: 'horeca' | 'appointment';
+      opens: string;
+      closes: string;
+      withDefaultTable?: boolean;
+    },
+  ): Promise<{ id: string; slug: string; primoCode: string | null }> {
+    const slug = `test-${opts.tag.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;
+    const ins = await admin
+      .from('venues')
+      .insert({
+        slug,
+        name: `Test ${opts.tag}`,
+        business_type: opts.businessType,
+        look_slug: opts.businessType === 'horeca' ? 'bistro' : 'salon',
+        accent_color: opts.businessType === 'horeca' ? '#E07A5F' : '#A35D6A',
+        timezone: 'Europe/Brussels',
+        status: 'published',
+        is_demo: true,
+      })
+      .select('id, slug, primo_code')
+      .single();
+    expect(ins.error, `Failed to create isolated test venue ${slug}`).toBeNull();
+    const id = ins.data!.id as string;
+    const primoCode = (ins.data!.primo_code as string | null) ?? null;
+    isolatedVenuesToClean.push({ id, primoCode });
+
+    const hours = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+      venue_id: id,
+      weekday,
+      opens: opts.opens,
+      closes: opts.closes,
+    }));
+    const hrIns = await admin.from('opening_hours').insert(hours);
+    expect(hrIns.error, `Failed to seed opening_hours for ${slug}`).toBeNull();
+
+    const setIns = await admin.from('venue_settings').upsert(
+      {
+        venue_id: id,
+        booking:
+          opts.businessType === 'horeca'
+            ? {
+                enabled_kinds: ['table', 'group'],
+                booking_window_days: 30,
+                lead_time_min: 0,
+                free_cancel_hours: 24,
+                auto_confirm: true,
+                table_reservations_enabled: true,
+                max_party_size: 8,
+                slot_step_min: 30,
+                order_collect_enabled: true,
+                live_menu_enabled: true,
+                age_confirm_enabled: true,
+              }
+            : {
+                enabled_kinds: ['appointment'],
+                booking_window_days: 30,
+                lead_time_min: 0,
+                free_cancel_hours: 24,
+                auto_confirm: true,
+                slot_step_min: 15,
+                series_enabled: true,
+                returning_customers_only: false,
+              },
+      },
+      { onConflict: 'venue_id' },
+    );
+    expect(setIns.error, `Failed to seed venue_settings for ${slug}`).toBeNull();
+
+    const lpIns = await admin.from('loyalty_programs').upsert(
+      { venue_id: id, stamps_required: 10, reward_text: 'Test reward', active: true },
+      { onConflict: 'venue_id' },
+    );
+    expect(lpIns.error).toBeNull();
+
+    if (opts.withDefaultTable) {
+      const tblIns = await admin.from('resources').insert({
+        venue_id: id,
+        kind: 'table',
+        name: `Table ${opts.tag}`,
+        capacity: 4,
+        active: true,
+        sort_order: 1,
+      });
+      expect(tblIns.error).toBeNull();
+    }
+
+    return { id, slug, primoCode };
+  }
+
+  async function deleteIsolatedTestVenue(
+    admin: SupabaseClient,
+    venue: { id: string; primoCode: string | null } | null,
+  ): Promise<void> {
+    if (!venue) return;
+    // Delete trigger-emitting child tables before deleting the venue so AFTER DELETE
+    // venue_events triggers never fire after the parent venues row is gone.
+    const childTables = [
+      'bookings',
+      'orders',
+      'products',
+      'posts',
+      'opening_hours',
+      'venue_booking_windows',
+      'closures',
+      'staff_absences',
+      'loyalty_cards',
+      'customer_series',
+      'bundles',
+      'services',
+      'resources',
+      'follows',
+      'loyalty_programs',
+      'venue_staff',
+      'venue_settings',
+      'venue_live',
+      'welcome_packs',
+      'notifications',
+      'audit_log',
+      'venue_events',
+    ];
+    for (const tbl of childTables) {
+      await admin.from(tbl).delete().eq('venue_id', venue.id);
+    }
+    const { error: delErr } = await admin.from('venues').delete().eq('id', venue.id);
+    expect(delErr, `Failed to delete isolated test venue ${venue.id}`).toBeNull();
+    if (venue.primoCode) {
+      await admin.from('reserved_primo_codes').delete().eq('code', venue.primoCode.trim());
+    }
+    const idx = isolatedVenuesToClean.findIndex((v) => v.id === venue.id);
+    if (idx !== -1) isolatedVenuesToClean.splice(idx, 1);
+  }
+
+  afterAll(async () => {
+    if (isolatedVenuesToClean.length === 0) return;
+    const admin = createClient(liveUrl!, liveServiceRole!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    for (const v of [...isolatedVenuesToClean]) {
+      await deleteIsolatedTestVenue(admin, v);
+    }
+  });
+
   it(
     'enforces tenant isolation, aal2 on owner RPCs, unauthenticated join block, and immediate staff deactivation',
     async () => {
@@ -432,11 +620,27 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       const customerEmail = `rls-cust-${stamp}@example.test`;
 
       const createdUserIds: string[] = [];
+      let isoVenueA: { id: string; slug: string; primoCode: string | null } | null = null;
+      let isoVenueB: { id: string; slug: string; primoCode: string | null } | null = null;
       let createdBookingBId: string | null = null;
       let createdBookingAId: string | null = null;
       let createdPostBId: string | null = null;
 
       try {
+        isoVenueA = await createIsolatedTestVenue(admin, {
+          tag: `rls-a-${stamp}`,
+          businessType: 'horeca',
+          opens: '10:00',
+          closes: '23:00',
+          withDefaultTable: true,
+        });
+        isoVenueB = await createIsolatedTestVenue(admin, {
+          tag: `rls-b-${stamp}`,
+          businessType: 'appointment',
+          opens: '09:00',
+          closes: '20:00',
+        });
+
         // Create ephemeral test users via Admin API
         for (const email of [ownerAEmail, staffBEmail, customerEmail]) {
           const { data, error } = await admin.auth.admin.createUser({
@@ -450,10 +654,10 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         const [ownerAId, staffBId, customerId] = createdUserIds as [string, string, string];
 
-        // Assign Owner A to Venue A, Staff B to Venue B
+        // Assign Owner A to isoVenueA, Staff B to isoVenueB
         const { error: staffInsertErr } = await admin.from('venue_staff').insert([
-          { venue_id: VENUE_A, user_id: ownerAId, role: 'owner', display_name: 'Owner A', active: true },
-          { venue_id: VENUE_B, user_id: staffBId, role: 'staff', display_name: 'Staff B', active: true },
+          { venue_id: isoVenueA.id, user_id: ownerAId, role: 'owner', display_name: 'Owner A', active: true },
+          { venue_id: isoVenueB.id, user_id: staffBId, role: 'staff', display_name: 'Staff B', active: true },
         ]);
         expect(staffInsertErr).toBeNull();
 
@@ -462,22 +666,22 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const customer = await signInTestUser(liveUrl!, liveAnon!, customerEmail, pw);
 
         // 2. Unauthenticated join is refused (joining with someone else's email never authenticates)
-        const anonFollow = await anon.rpc('follow_venue', { p_venue_id: VENUE_A });
+        const anonFollow = await anon.rpc('follow_venue', { p_venue_id: isoVenueA.id });
         expect(anonFollow.error).not.toBeNull();
 
-        // 3. Customer follows both Venue A and Venue B, books at both
-        const fA = await customer.rpc('follow_venue', { p_venue_id: VENUE_A });
+        // 3. Customer follows both venues, books at both
+        const fA = await customer.rpc('follow_venue', { p_venue_id: isoVenueA.id });
         expect(fA.error).toBeNull();
-        const fB = await customer.rpc('follow_venue', { p_venue_id: VENUE_B });
+        const fB = await customer.rpc('follow_venue', { p_venue_id: isoVenueB.id });
         expect(fB.error).toBeNull();
 
-        // Deterministic Brussels daytime slot (14:00-15:00 local, 2 days from now) so tests pass at any hour.
-        const futureDay = new Date(Date.now() + 48 * 3600 * 1000).toISOString().slice(0, 10);
+        // Deterministic Brussels Wednesday daytime slot (14:00-15:00 local)
+        const futureDay = nextBrusselsWeekday(3, 3);
         const startIso = `${futureDay}T13:00:00.000Z`;
         const endIso = `${futureDay}T14:00:00.000Z`;
 
         const bA = await customer.rpc('create_booking', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoVenueA.id,
           p_kind: 'table',
           p_start_at: startIso,
           p_end_at: endIso,
@@ -487,7 +691,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdBookingAId = (bA.data as { id: string }).id;
 
         const bB = await customer.rpc('create_booking', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenueB.id,
           p_kind: 'appointment',
           p_start_at: startIso,
           p_end_at: endIso,
@@ -499,7 +703,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // Staff B creates a post in Venue B
         const pB = await staffB.rpc('create_post', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenueB.id,
           p_type: 'update',
           p_title: `Venue B Post ${stamp}`,
           p_body: 'Private tenant write test',
@@ -508,21 +712,21 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdPostBId = (pB.data as { id: string }).id;
 
         // 4. Cross-tenant isolation: Owner A MUST NOT read Venue B bookings, follows, or loyalty cards
-        const crossBookings = await ownerA.from('bookings').select('id').eq('venue_id', VENUE_B);
+        const crossBookings = await ownerA.from('bookings').select('id').eq('venue_id', isoVenueB.id);
         expect(crossBookings.error).toBeNull();
         expect(crossBookings.data).toEqual([]);
 
-        const crossFollows = await ownerA.from('follows').select('customer_id').eq('venue_id', VENUE_B);
+        const crossFollows = await ownerA.from('follows').select('customer_id').eq('venue_id', isoVenueB.id);
         expect(crossFollows.error).toBeNull();
         expect(crossFollows.data).toEqual([]);
 
-        const crossCards = await ownerA.from('loyalty_cards').select('id').eq('venue_id', VENUE_B);
+        const crossCards = await ownerA.from('loyalty_cards').select('id').eq('venue_id', isoVenueB.id);
         expect(crossCards.error).toBeNull();
         expect(crossCards.data).toEqual([]);
 
         // Owner A MUST NOT write to Venue B (posts, stamps, booking status)
         const crossPost = await ownerA.rpc('create_post', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenueB.id,
           p_type: 'update',
           p_title: 'Unauthorized',
           p_body: 'Should fail',
@@ -530,7 +734,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(crossPost.error).not.toBeNull();
 
         const crossStamp = await ownerA.rpc('give_stamp', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenueB.id,
           p_customer_id: customerId,
         });
         expect(crossStamp.error).not.toBeNull();
@@ -542,31 +746,31 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(crossStatus.error).not.toBeNull();
 
         // Owner A CAN read Venue A bookings and give stamps in Venue A
-        const ownBookings = await ownerA.from('bookings').select('id').eq('venue_id', VENUE_A);
+        const ownBookings = await ownerA.from('bookings').select('id').eq('venue_id', isoVenueA.id);
         expect(ownBookings.error).toBeNull();
         expect(ownBookings.data?.some((r) => r.id === createdBookingAId)).toBe(true);
 
         const ownStamp = await ownerA.rpc('give_stamp', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoVenueA.id,
           p_customer_id: customerId,
         });
         expect(ownStamp.error).toBeNull();
 
         // 5. aal2 enforcement (§3.8): Owner A at aal1 MUST be refused by customer card, CSV export & staff RPCs
-        const aal1Customers = await ownerA.rpc('get_venue_customers', { p_venue_id: VENUE_A });
+        const aal1Customers = await ownerA.rpc('get_venue_customers', { p_venue_id: isoVenueA.id });
         expect(aal1Customers.error).not.toBeNull();
 
         const aal1Card = await ownerA.rpc('get_venue_customer_card', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoVenueA.id,
           p_customer_id: customerId,
         });
         expect(aal1Card.error).not.toBeNull();
 
-        const aal1Export = await ownerA.rpc('export_venue_customers_csv', { p_venue_id: VENUE_A });
+        const aal1Export = await ownerA.rpc('export_venue_customers_csv', { p_venue_id: isoVenueA.id });
         expect(aal1Export.error).not.toBeNull();
 
         const aal1Staff = await ownerA.rpc('manage_venue_staff', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoVenueA.id,
           p_user_id: staffBId,
           p_role: 'staff',
           p_active: true,
@@ -577,16 +781,16 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const { error: deactErr } = await admin
           .from('venue_staff')
           .update({ active: false })
-          .eq('venue_id', VENUE_B)
+          .eq('venue_id', isoVenueB.id)
           .eq('user_id', staffBId);
         expect(deactErr).toBeNull();
 
-        const afterDeactRead = await staffB.from('bookings').select('id').eq('venue_id', VENUE_B);
+        const afterDeactRead = await staffB.from('bookings').select('id').eq('venue_id', isoVenueB.id);
         expect(afterDeactRead.error).toBeNull();
         expect(afterDeactRead.data).toEqual([]);
 
         const afterDeactWrite = await staffB.rpc('create_post', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenueB.id,
           p_type: 'update',
           p_title: 'Should fail after deactivation',
           p_body: 'Blocked immediately',
@@ -596,6 +800,8 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (createdPostBId) await admin.from('posts').delete().eq('id', createdPostBId);
         if (createdBookingAId) await admin.from('bookings').delete().eq('id', createdBookingAId);
         if (createdBookingBId) await admin.from('bookings').delete().eq('id', createdBookingBId);
+        await deleteIsolatedTestVenue(admin, isoVenueA);
+        await deleteIsolatedTestVenue(admin, isoVenueB);
         for (const uid of createdUserIds) {
           await admin.from('follows').delete().eq('customer_id', uid);
           await admin.from('loyalty_cards').delete().eq('customer_id', uid);
@@ -730,10 +936,12 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       const pw = `PrimoP3!${stamp}`;
       const custEmail = `p3-cust-${stamp}@example.test`;
       const staffEmail = `p3-staff-${stamp}@example.test`;
-      const testDate = new Date(Date.now() + 10 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+      // Deterministic future Wednesday (Europe/Brussels) inside the default 30-day booking window
+      const testDate = nextBrusselsWeekday(3, 3);
       const pastDate = new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString().slice(0, 10);
 
       const createdUserIds: string[] = [];
+      let isoVenue: { id: string; slug: string; primoCode: string | null } | null = null;
       let createdServiceId: string | null = null;
       let createdResourceId: string | null = null;
       let createdClosureId: string | null = null;
@@ -741,6 +949,13 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       let createdBookingId: string | null = null;
 
       try {
+        isoVenue = await createIsolatedTestVenue(admin, {
+          tag: `p3-${stamp}`,
+          businessType: 'appointment',
+          opens: '09:00',
+          closes: '20:00',
+        });
+
         for (const email of [custEmail, staffEmail]) {
           const { data, error } = await admin.auth.admin.createUser({
             email,
@@ -754,7 +969,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         await admin.from('profiles').update({ locale: 'en', display_name: 'Phase3 Tester' }).eq('id', custId);
         await admin.from('venue_staff').insert({
-          venue_id: VENUE_B,
+          venue_id: isoVenue.id,
           user_id: staffId,
           role: 'staff',
           display_name: 'P3 Stylist',
@@ -775,7 +990,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const resIns = await admin
           .from('resources')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoVenue.id,
             kind: 'cabin',
             name: `P3 Cabin ${stamp}`,
             capacity: 1,
@@ -789,7 +1004,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const svcIns = await admin
           .from('services')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoVenue.id,
             name: `P3 Treatment ${stamp}`,
             duration_min: 30,
             buffer_min: 15,
@@ -805,7 +1020,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 3. Past date returns 0 slots
         const pastSlots = await anon.rpc('available_slots', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_service_id: createdServiceId,
           p_date_from: pastDate,
           p_date_to: pastDate,
@@ -813,9 +1028,9 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(pastSlots.error).toBeNull();
         expect(pastSlots.data).toEqual([]);
 
-        // 4. Future open date returns slots; booking at 03:00 (outside hours) is rejected
+        // 4. Deterministic future Wednesday returns slots; booking at 03:00 (outside hours) is rejected
         const openSlots = await anon.rpc('available_slots', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_service_id: createdServiceId,
           p_date_from: testDate,
           p_date_to: testDate,
@@ -825,7 +1040,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(firstSlot).toBeTruthy();
 
         const outsideHours = await customer.rpc('create_booking', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_kind: 'appointment',
           p_start_at: `${testDate}T02:00:00.000Z`,
           p_service_id: createdServiceId,
@@ -836,7 +1051,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 5. Create valid booking -> queues English confirmation via trigger, blocks buffer & double booking
         const okBooking = await customer.rpc('create_booking', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_kind: 'appointment',
           p_start_at: firstSlot.slot_start,
           p_service_id: createdServiceId,
@@ -848,7 +1063,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // Double booking same slot OR overlapping the 15-min buffer is rejected
         const doubleBook = await customer.rpc('create_booking', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_kind: 'appointment',
           p_start_at: firstSlot.slot_end, // falls inside the 15-min buffer!
           p_service_id: createdServiceId,
@@ -870,18 +1085,18 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const absIns = await admin
           .from('staff_absences')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoVenue.id,
             staff_id: staffId,
             start_at: `${testDate}T00:00:00.000Z`,
             end_at: `${testDate}T23:59:59.000Z`,
-            reason: 'Test absence',
+            reason: `Test absence ${stamp}`,
           })
           .select('id')
           .single();
         createdAbsenceId = absIns.data!.id;
 
         const absentSlots = await anon.rpc('available_slots', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_service_id: createdServiceId,
           p_date_from: testDate,
           p_date_to: testDate,
@@ -894,17 +1109,17 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const clsIns = await admin
           .from('closures')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoVenue.id,
             date_from: testDate,
             date_to: testDate,
-            reason: 'Test closure',
+            reason: `Test closure ${stamp}`,
           })
           .select('id')
           .single();
         createdClosureId = clsIns.data!.id;
 
         const closedSlots = await anon.rpc('available_slots', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoVenue.id,
           p_service_id: createdServiceId,
           p_date_from: testDate,
           p_date_to: testDate,
@@ -916,6 +1131,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (createdAbsenceId) await admin.from('staff_absences').delete().eq('id', createdAbsenceId);
         if (createdServiceId) await admin.from('services').delete().eq('id', createdServiceId);
         if (createdResourceId) await admin.from('resources').delete().eq('id', createdResourceId);
+        await deleteIsolatedTestVenue(admin, isoVenue);
         for (const uid of createdUserIds) {
           await admin.from('venue_staff').delete().eq('user_id', uid);
           await admin.from('notifications').delete().eq('recipient_user_id', uid);
@@ -947,6 +1163,8 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       const cust1Email = `p4-cust1-${stamp}@example.test`;
       const cust2Email = `p4-cust2-${stamp}@example.test`;
       const createdUserIds: string[] = [];
+      let isoHoreca: { id: string; slug: string; primoCode: string | null } | null = null;
+      let isoSalon: { id: string; slug: string; primoCode: string | null } | null = null;
       let createdProductId: string | null = null;
       let createdTableId: string | null = null;
       let createdServiceId: string | null = null;
@@ -955,9 +1173,23 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       const createdBookingIds: string[] = [];
       const createdOrderIds: string[] = [];
 
-      const testDate = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+      // Deterministic future Wednesday (Europe/Brussels) inside the default 30-day booking window
+      const testDate = nextBrusselsWeekday(3, 3);
 
       try {
+        isoHoreca = await createIsolatedTestVenue(admin, {
+          tag: `p4-h-${stamp}`,
+          businessType: 'horeca',
+          opens: '10:00',
+          closes: '23:00',
+        });
+        isoSalon = await createIsolatedTestVenue(admin, {
+          tag: `p4-s-${stamp}`,
+          businessType: 'appointment',
+          opens: '09:00',
+          closes: '20:00',
+        });
+
         for (const email of [cust1Email, cust2Email]) {
           const { data, error } = await admin.auth.admin.createUser({
             email,
@@ -974,18 +1206,20 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 1. §5.1 Horeca: booking at 03:00 rejected (OUTSIDE_HOURS)
         const at3am = await cust1.rpc('create_booking', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoHoreca.id,
           p_kind: 'table',
           p_start_at: `${testDate}T02:00:00.000Z`,
           p_party_size: 2,
         });
+        if (at3am.data?.id) createdBookingIds.push(at3am.data.id);
         expect(at3am.error).not.toBeNull();
+        expect(at3am.error?.message).toContain('OUTSIDE_HOURS');
 
         // 2. §5.1 Horeca: two overlapping bookings for a dedicated 4-seat table -> second rejected
         const tblIns = await admin
           .from('resources')
           .insert({
-            venue_id: VENUE_A,
+            venue_id: isoHoreca.id,
             kind: 'table',
             name: `P4 4-seat ${stamp}`,
             capacity: 4,
@@ -997,7 +1231,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdTableId = tblIns.data!.id;
 
         const firstTableBk = await cust1.rpc('create_booking', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoHoreca.id,
           p_kind: 'table',
           p_start_at: `${testDate}T17:00:00.000Z`,
           p_end_at: `${testDate}T19:00:00.000Z`,
@@ -1009,7 +1243,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdBookingIds.push(firstTableBk.data.id);
 
         const secondTableBk = await cust2.rpc('create_booking', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoHoreca.id,
           p_kind: 'table',
           p_start_at: `${testDate}T17:30:00.000Z`,
           p_end_at: `${testDate}T19:30:00.000Z`,
@@ -1032,7 +1266,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const prodIns = await admin
           .from('products')
           .insert({
-            venue_id: VENUE_A,
+            venue_id: isoHoreca.id,
             name: `P4 Cocktail ${stamp}`,
             category: 'Cocktails',
             base_price_cents: 1150,
@@ -1045,7 +1279,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdProductId = prodIns.data!.id;
 
         const noAge = await cust1.rpc('create_order', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoHoreca.id,
           p_items: [{ product_id: createdProductId, quantity: 1 }],
           p_age_confirmed: false,
         });
@@ -1053,7 +1287,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(noAge.error?.message).toContain('AGE_CONFIRMATION_REQUIRED');
 
         const withAge = await cust1.rpc('create_order', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoHoreca.id,
           p_items: [{ product_id: createdProductId, quantity: 1 }],
           p_age_confirmed: true,
         });
@@ -1064,7 +1298,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 5. §5.2 Afspraak: non-existent service rejected (SERVICE_NOT_FOUND)
         const fakeSvc = await cust1.rpc('create_booking', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoSalon.id,
           p_kind: 'appointment',
           p_start_at: `${testDate}T10:00:00.000Z`,
           p_service_id: '99999999-9999-4999-8999-999999999999',
@@ -1076,7 +1310,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const svcIns = await admin
           .from('services')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoSalon.id,
             name: `P4 Series Cut ${stamp}`,
             duration_min: 30,
             buffer_min: 10,
@@ -1091,7 +1325,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const bunIns = await admin
           .from('bundles')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoSalon.id,
             name: `P4 5-pack ${stamp}`,
             price_cents: 15000,
             active: true,
@@ -1103,7 +1337,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const serIns = await admin
           .from('customer_series')
           .insert({
-            venue_id: VENUE_B,
+            venue_id: isoSalon.id,
             customer_id: cust1Id,
             bundle_id: createdBundleId,
             service_id: createdServiceId,
@@ -1116,7 +1350,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdSeriesId = serIns.data!.id;
 
         const serBk = await cust1.rpc('create_booking', {
-          p_venue_id: VENUE_B,
+          p_venue_id: isoSalon.id,
           p_kind: 'appointment',
           p_start_at: `${testDate}T10:00:00.000Z`,
           p_service_id: createdServiceId,
@@ -1152,6 +1386,8 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         if (createdServiceId) await admin.from('services').delete().eq('id', createdServiceId);
         if (createdProductId) await admin.from('products').delete().eq('id', createdProductId);
         if (createdTableId) await admin.from('resources').delete().eq('id', createdTableId);
+        await deleteIsolatedTestVenue(admin, isoHoreca);
+        await deleteIsolatedTestVenue(admin, isoSalon);
         for (const uid of createdUserIds) {
           await admin.from('notifications').delete().eq('recipient_user_id', uid);
           await admin.from('audit_log').delete().eq('actor', uid);
@@ -1175,6 +1411,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       const password = `Primo!${stamp}Zz9`;
       const createdUserIds: string[] = [];
       const createdBookingIds: string[] = [];
+      let isoWinVenue: { id: string; slug: string; primoCode: string | null } | null = null;
 
       const signIn = async (email: string) => {
         const client = createClient(liveUrl!, liveAnon!, {
@@ -1191,6 +1428,14 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
       };
 
       try {
+        isoWinVenue = await createIsolatedTestVenue(admin, {
+          tag: `p04b-${stamp}`,
+          businessType: 'horeca',
+          opens: '10:00',
+          closes: '23:00',
+          withDefaultTable: true,
+        });
+
         const uOwner = await admin.auth.admin.createUser({
           email: ownerEmail,
           password,
@@ -1208,7 +1453,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         createdUserIds.push(ownerId, custId);
 
         const staffIns = await admin.from('venue_staff').insert({
-          venue_id: VENUE_A,
+          venue_id: isoWinVenue.id,
           user_id: ownerId,
           role: 'owner',
           display_name: 'Owner 04b',
@@ -1221,7 +1466,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 1. Non-editor customer CANNOT write venue_booking_windows (direct RLS or RPC)
         const directCustWrite = await cust.from('venue_booking_windows').insert({
-          venue_id: VENUE_A,
+          venue_id: isoWinVenue.id,
           kind: 'table',
           max_days_ahead: 365,
           min_lead_minutes: 0,
@@ -1229,7 +1474,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(directCustWrite.error).not.toBeNull();
 
         const rpcCustWrite = await cust.rpc('save_venue_booking_window', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
           p_max_days_ahead: 365,
           p_min_lead_minutes: 0,
@@ -1238,7 +1483,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 2. Owner sets table window to 90 days (0 min lead) -> audited in audit_log
         const setWin = await owner.rpc('save_venue_booking_window', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
           p_max_days_ahead: 90,
           p_min_lead_minutes: 0,
@@ -1247,7 +1492,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(setWin.data?.max_days_ahead).toBe(90);
 
         const winCheck = await cust.rpc('booking_window_for', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
         });
         expect(winCheck.error).toBeNull();
@@ -1280,7 +1525,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         const monthFrom = `${String(targetY).padStart(4, '0')}-${String(targetM).padStart(2, '0')}-01`;
         const monthTo = `${String(targetY).padStart(4, '0')}-${String(targetM).padStart(2, '0')}-${String(lastDom).padStart(2, '0')}`;
         const dayAvail = await cust.rpc('day_availability', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
           p_from: monthFrom,
           p_to: monthTo,
@@ -1293,7 +1538,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(['plenty', 'busy']).toContain(satRow?.status);
 
         const tooWide = await cust.rpc('day_availability', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
           p_from: todayYmd,
           p_to: addDays(todayYmd, 45),
@@ -1302,7 +1547,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         // 5. Book an available slot on that last Saturday of month +2 -> succeeds!
         const satSlots = await cust.rpc('available_slots', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_service_id: null,
           p_date_from: targetSat,
           p_date_to: targetSat,
@@ -1313,7 +1558,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
 
         const firstSatSlot = (satSlots.data as Array<{ slot_start: string; slot_end: string }>)[0]!;
         const satBk = await cust.rpc('create_booking', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
           p_start_at: firstSatSlot.slot_start,
           p_end_at: firstSatSlot.slot_end,
@@ -1326,7 +1571,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         // 6. Day 91 is outside the 90-day window -> available_slots returns 0 & create_booking raises OUTSIDE_BOOKING_WINDOW
         const day91 = addDays(todayYmd, 91);
         const day91Slots = await cust.rpc('available_slots', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_service_id: null,
           p_date_from: day91,
           p_date_to: day91,
@@ -1336,7 +1581,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(day91Slots.data).toEqual([]);
 
         const day91Bk = await cust.rpc('create_booking', {
-          p_venue_id: VENUE_A,
+          p_venue_id: isoWinVenue.id,
           p_kind: 'table',
           p_start_at: `${day91}T18:00:00.000Z`,
           p_party_size: 2,
@@ -1345,7 +1590,7 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         expect(day91Bk.error?.message).toContain('OUTSIDE_BOOKING_WINDOW');
       } finally {
         for (const id of createdBookingIds) await admin.from('bookings').delete().eq('id', id);
-        await admin.from('venue_booking_windows').delete().eq('venue_id', VENUE_A);
+        await deleteIsolatedTestVenue(admin, isoWinVenue);
         for (const uid of createdUserIds) {
           await admin.from('venue_staff').delete().eq('user_id', uid);
           await admin.from('notifications').delete().eq('recipient_user_id', uid);
