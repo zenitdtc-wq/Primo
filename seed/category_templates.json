@@ -1,0 +1,1885 @@
+{
+ "_doc": "Primo category templates. Layer 1 of 3: Primo template → venue edits (own prices, rename, add, remove) → customer picks from the venue offer or \"Iets anders\". Prices are never filled in here: the venue sets them. pay_moment is a default the venue can change.",
+ "price_modes": {
+  "fixed": "vaste prijs",
+  "from": "vanaf-prijs",
+  "per_unit": "prijs per eenheid",
+  "per_hour": "per uur",
+  "quote": "op offerte",
+  "free": "gratis (reservatie of kennismaking)"
+ },
+ "pay_moments": {
+  "prepay_online": "vooraf online",
+  "deposit": "voorschot bij boeken",
+  "deposit_on_accept": "voorschot bij aanvaarden van de offerte",
+  "at_counter": "aan de toog",
+  "at_pickup": "bij afhalen",
+  "on_site": "ter plaatse in de zaak",
+  "on_the_spot": "meteen ter plaatse bij de klant (tik, QR of link)",
+  "after_job_link": "betaalverzoek na de klus"
+ },
+ "bases": {
+  "Horeca": {
+   "flow": "order_or_reserve",
+   "pay_moments": [
+    "at_counter",
+    "prepay_online"
+   ],
+   "questions": [
+    {
+     "key": "party_size",
+     "label_nl": "Met hoeveel?",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "note",
+     "label_nl": "Opmerking (allergie, rolstoel, verrassing)",
+     "type": "text"
+    }
+   ]
+  },
+  "Winkel": {
+   "flow": "order_pickup",
+   "pay_moments": [
+    "at_pickup",
+    "prepay_online",
+    "deposit"
+   ],
+   "questions": [
+    {
+     "key": "pickup_date",
+     "label_nl": "Wanneer afhalen?",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "note",
+     "label_nl": "Opmerking",
+     "type": "text"
+    }
+   ]
+  },
+  "Afspraak": {
+   "flow": "book_slot",
+   "pay_moments": [
+    "on_site",
+    "deposit"
+   ],
+   "questions": [
+    {
+     "key": "note",
+     "label_nl": "Iets wat we moeten weten?",
+     "type": "text"
+    }
+   ]
+  },
+  "Aan huis": {
+   "flow": "book_route_day",
+   "pay_moments": [
+    "on_the_spot",
+    "after_job_link"
+   ],
+   "questions": [
+    {
+     "key": "address",
+     "label_nl": "Adres",
+     "type": "address",
+     "required": true
+    },
+    {
+     "key": "access",
+     "label_nl": "Toegang (code, sleutel, hond)",
+     "type": "text"
+    },
+    {
+     "key": "note",
+     "label_nl": "Opmerking",
+     "type": "text"
+    }
+   ]
+  },
+  "Aanvraag + offerte": {
+   "flow": "request_quote",
+   "pay_moments": [
+    "deposit_on_accept",
+    "on_the_spot",
+    "after_job_link"
+   ],
+   "questions": [
+    {
+     "key": "address",
+     "label_nl": "Adres van de werf",
+     "type": "address",
+     "required": true
+    },
+    {
+     "key": "describe",
+     "label_nl": "Wat moet er gebeuren?",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "key": "when",
+     "label_nl": "Wanneer?",
+     "type": "choice",
+     "options": [
+      "Zo snel mogelijk",
+      "Deze week",
+      "Deze maand",
+      "Datum kiezen"
+     ],
+     "required": true
+    },
+    {
+     "key": "budget",
+     "label_nl": "Budget (optioneel)",
+     "type": "choice",
+     "options": [
+      "< €250",
+      "€250–1.000",
+      "€1.000–5.000",
+      "> €5.000",
+      "Weet ik nog niet"
+     ]
+    }
+   ],
+   "photos_max": 8
+  },
+  "Spoed": {
+   "flow": "urgent_now",
+   "pay_moments": [
+    "on_the_spot"
+   ],
+   "questions": [
+    {
+     "key": "address",
+     "label_nl": "Waar ben je nu?",
+     "type": "address",
+     "required": true
+    },
+    {
+     "key": "phone",
+     "label_nl": "Gsm-nummer",
+     "type": "tel",
+     "required": true
+    },
+    {
+     "key": "situation",
+     "label_nl": "Wat is er aan de hand?",
+     "type": "choice",
+     "options": [
+      "Buitengesloten",
+      "Sleutel afgebroken in slot",
+      "Na inbraak",
+      "Slot defect"
+     ],
+     "required": true
+    }
+   ],
+   "price_shown_before_confirm": true
+  },
+  "Rit": {
+   "flow": "ride",
+   "pay_moments": [
+    "on_the_spot",
+    "prepay_online",
+    "after_job_link"
+   ],
+   "questions": [
+    {
+     "key": "pickup",
+     "label_nl": "Ophaaladres",
+     "type": "address",
+     "required": true
+    },
+    {
+     "key": "destination",
+     "label_nl": "Bestemming",
+     "type": "address",
+     "required": true
+    },
+    {
+     "key": "when",
+     "label_nl": "Wanneer?",
+     "type": "choice",
+     "options": [
+      "Nu",
+      "Later vandaag",
+      "Datum en uur kiezen"
+     ],
+     "required": true
+    },
+    {
+     "key": "passengers",
+     "label_nl": "Aantal personen",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "luggage",
+     "label_nl": "Bagage",
+     "type": "choice",
+     "options": [
+      "Geen",
+      "Handbagage",
+      "1–2 koffers",
+      "3 of meer koffers"
+     ]
+    },
+    {
+     "key": "needs",
+     "label_nl": "Nodig",
+     "type": "multi",
+     "options": [
+      "Kinderzitje",
+      "Rolstoel",
+      "Hond",
+      "Busje (5+ personen)"
+     ]
+    },
+    {
+     "key": "phone",
+     "label_nl": "Gsm-nummer voor de chauffeur",
+     "type": "tel",
+     "required": true
+    }
+   ],
+   "price_shown_before_confirm": true
+  },
+  "Van de boer": {
+   "flow": "farm",
+   "pay_moments": [
+    "at_pickup",
+    "prepay_online",
+    "after_job_link"
+   ],
+   "questions": [
+    {
+     "key": "pickup",
+     "label_nl": "Afhaalmoment",
+     "type": "slot",
+     "required": true
+    },
+    {
+     "key": "note",
+     "label_nl": "Opmerking",
+     "type": "text"
+    }
+   ],
+   "features": [
+    "oogstkalender",
+    "vers_geoogst",
+    "voorraad_per_lot",
+    "afhaalmomenten",
+    "automaat",
+    "plukmomenten",
+    "abonnement",
+    "route_naar_de_boerderij"
+   ]
+  }
+ },
+ "categories": {
+  "cafe": {
+   "services": [
+    {
+     "name_nl": "Tafel reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_counter"
+    },
+    {
+     "name_nl": "Groep of feest",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "questions": [
+      {
+       "key": "occasion",
+       "label_nl": "Gelegenheid",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Quizploeg inschrijven",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online",
+     "unit_nl": "per ploeg"
+    }
+   ]
+  },
+  "bar-cocktailbar": {
+   "services": [
+    {
+     "name_nl": "Tafel reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_counter"
+    },
+    {
+     "name_nl": "Cocktailworkshop",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online",
+     "unit_nl": "per persoon",
+     "duration_min": 90
+    },
+    {
+     "name_nl": "Privéfeest",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    }
+   ]
+  },
+  "restaurant": {
+   "services": [
+    {
+     "name_nl": "Tafel reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_counter"
+    },
+    {
+     "name_nl": "Menu op voorhand",
+     "price_mode": "from",
+     "pay_moment": "prepay_online",
+     "unit_nl": "per persoon"
+    },
+    {
+     "name_nl": "Groep of feest",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "questions": [
+      {
+       "key": "occasion",
+       "label_nl": "Gelegenheid",
+       "type": "text"
+      },
+      {
+       "key": "diet",
+       "label_nl": "Dieetwensen",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  },
+  "brasserie": {
+   "services": [
+    {
+     "name_nl": "Tafel reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_counter"
+    },
+    {
+     "name_nl": "Groep of feest",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    }
+   ]
+  },
+  "pizzeria": {
+   "services": [
+    {
+     "name_nl": "Bestellen en afhalen",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Tafel reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_counter"
+    },
+    {
+     "name_nl": "Pizza-avond voor groepen",
+     "price_mode": "from",
+     "pay_moment": "deposit_on_accept",
+     "unit_nl": "per persoon"
+    }
+   ]
+  },
+  "snackbar-frituur": {
+   "services": [
+    {
+     "name_nl": "Bestellen en afhalen",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Grote bestelling (feest, werf)",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "questions": [
+      {
+       "key": "people",
+       "label_nl": "Voor hoeveel personen?",
+       "type": "number"
+      }
+     ]
+    }
+   ]
+  },
+  "broodjeszaak": {
+   "services": [
+    {
+     "name_nl": "Bestellen en afhalen",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Vaste bestelling (elke week)",
+     "price_mode": "from",
+     "pay_moment": "after_job_link"
+    },
+    {
+     "name_nl": "Broodjesschotel",
+     "price_mode": "from",
+     "pay_moment": "at_pickup",
+     "unit_nl": "per schotel"
+    }
+   ]
+  },
+  "tearoom": {
+   "services": [
+    {
+     "name_nl": "Tafel reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_counter"
+    },
+    {
+     "name_nl": "High tea",
+     "price_mode": "fixed",
+     "pay_moment": "deposit",
+     "unit_nl": "per persoon",
+     "duration_min": 120
+    }
+   ]
+  },
+  "ijssalon": {
+   "services": [
+    {
+     "name_nl": "Bestellen en afhalen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "IJstaart op bestelling",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "servings",
+       "label_nl": "Voor hoeveel personen?",
+       "type": "number"
+      },
+      {
+       "key": "flavours",
+       "label_nl": "Smaken",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  },
+  "bakker": {
+   "services": [
+    {
+     "name_nl": "Vooraf bestellen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Taart op bestelling",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "servings",
+       "label_nl": "Aantal personen",
+       "type": "number"
+      },
+      {
+       "key": "text",
+       "label_nl": "Tekst op de taart",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Ontbijtmand",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "patisserie-taartenmaker": {
+   "services": [
+    {
+     "name_nl": "Taart op maat",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "servings",
+       "label_nl": "Aantal personen",
+       "type": "number",
+       "required": true
+      },
+      {
+       "key": "theme",
+       "label_nl": "Thema of kleuren",
+       "type": "text"
+      },
+      {
+       "key": "allergy",
+       "label_nl": "Allergieën",
+       "type": "text"
+      }
+     ],
+     "photos_max": 3
+    },
+    {
+     "name_nl": "Bruidstaart",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "photos_max": 5
+    },
+    {
+     "name_nl": "Gebak vooraf bestellen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup"
+    }
+   ]
+  },
+  "slager": {
+   "services": [
+    {
+     "name_nl": "Vooraf bestellen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Feestschotel / gourmet",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "unit_nl": "per persoon"
+    },
+    {
+     "name_nl": "BBQ-pakket",
+     "price_mode": "from",
+     "pay_moment": "at_pickup",
+     "unit_nl": "per persoon"
+    }
+   ]
+  },
+  "chocolatier": {
+   "services": [
+    {
+     "name_nl": "Geschenkdoos op bestelling",
+     "price_mode": "from",
+     "pay_moment": "prepay_online",
+     "questions": [
+      {
+       "key": "gift_text",
+       "label_nl": "Kaartje met tekst",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Pralines voor een feest",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    },
+    {
+     "name_nl": "Workshop",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online",
+     "unit_nl": "per persoon"
+    }
+   ]
+  },
+  "kledingwinkel": {
+   "services": [
+    {
+     "name_nl": "Stuk laten reserveren om te passen",
+     "price_mode": "free",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Persoonlijk stijladvies",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    }
+   ]
+  },
+  "bloemist": {
+   "services": [
+    {
+     "name_nl": "Boeket vooraf bestellen",
+     "price_mode": "from",
+     "pay_moment": "prepay_online",
+     "questions": [
+      {
+       "key": "colours",
+       "label_nl": "Kleuren",
+       "type": "text"
+      },
+      {
+       "key": "card",
+       "label_nl": "Tekst op het kaartje",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Bruidsboeket",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "date",
+       "label_nl": "Trouwdatum",
+       "type": "date",
+       "required": true
+      },
+      {
+       "key": "style",
+       "label_nl": "Stijl en kleuren",
+       "type": "text"
+      },
+      {
+       "key": "budget",
+       "label_nl": "Budget",
+       "type": "text"
+      }
+     ],
+     "photos_max": 3
+    },
+    {
+     "name_nl": "Rouwstuk",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "questions": [
+      {
+       "key": "ceremony",
+       "label_nl": "Datum en plaats van de uitvaart",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Bloemen voor een feest of zaal",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "photos_max": 5
+    }
+   ]
+  },
+  "dagbladhandel": {
+   "services": [
+    {
+     "name_nl": "Krant of tijdschrift reserveren",
+     "price_mode": "fixed",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Vooraf bestellen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup"
+    }
+   ]
+  },
+  "algemene-winkel": {
+   "services": [
+    {
+     "name_nl": "Vooraf bestellen en afhalen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Product reserveren",
+     "price_mode": "free",
+     "pay_moment": "at_pickup"
+    }
+   ]
+  },
+  "kapper": {
+   "services": [
+    {
+     "name_nl": "Knippen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Knippen en brushen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Kleuren",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 90,
+     "questions": [
+      {
+       "key": "length",
+       "label_nl": "Haarlengte",
+       "type": "choice",
+       "options": [
+        "Kort",
+        "Halflang",
+        "Lang"
+       ]
+      }
+     ]
+    },
+    {
+     "name_nl": "Bruidskapsel",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "duration_min": 90,
+     "questions": [
+      {
+       "key": "date",
+       "label_nl": "Trouwdatum",
+       "type": "date"
+      }
+     ]
+    }
+   ]
+  },
+  "barbier": {
+   "services": [
+    {
+     "name_nl": "Knippen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Baard trimmen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 20
+    },
+    {
+     "name_nl": "Knippen en baard",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Scheren met warme handdoek",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    }
+   ]
+  },
+  "schoonheidssalon": {
+   "services": [
+    {
+     "name_nl": "Gelaatsverzorging",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Lichaamsbehandeling",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Pakket",
+     "price_mode": "fixed",
+     "pay_moment": "deposit",
+     "duration_min": 120
+    }
+   ]
+  },
+  "nagelstudio": {
+   "services": [
+    {
+     "name_nl": "Manicure",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Gellak",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Nagelverlenging",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 90,
+     "photos_max": 2
+    },
+    {
+     "name_nl": "Opvullen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    }
+   ]
+  },
+  "pedicure-manicure": {
+   "services": [
+    {
+     "name_nl": "Pedicure",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Manicure",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Pedicure aan huis",
+     "price_mode": "from",
+     "pay_moment": "on_the_spot",
+     "duration_min": 60
+    }
+   ]
+  },
+  "ontharing": {
+   "services": [
+    {
+     "name_nl": "Ontharing per zone",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Reeks (6 beurten)",
+     "price_mode": "fixed",
+     "pay_moment": "deposit"
+    }
+   ]
+  },
+  "wenkbrauwen-en-wimpers": {
+   "services": [
+    {
+     "name_nl": "Wenkbrauwen epileren en verven",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Wimperlift",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Wimperextensions",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 120
+    }
+   ]
+  },
+  "visagie-make-up": {
+   "services": [
+    {
+     "name_nl": "Make-up voor een feest",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Bruidsmake-up (met proefsessie)",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "duration_min": 90
+    },
+    {
+     "name_nl": "Make-up op locatie",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "address",
+       "label_nl": "Adres",
+       "type": "address"
+      },
+      {
+       "key": "people",
+       "label_nl": "Aantal personen",
+       "type": "number"
+      }
+     ]
+    }
+   ]
+  },
+  "wellnessmassage": {
+   "services": [
+    {
+     "name_nl": "Ontspanningsmassage 60 min",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Massage 90 min",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 90
+    },
+    {
+     "name_nl": "Duo-massage",
+     "price_mode": "fixed",
+     "pay_moment": "deposit",
+     "duration_min": 60
+    }
+   ]
+  },
+  "zonnecentrum": {
+   "services": [
+    {
+     "name_nl": "Zonnebank",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 20
+    },
+    {
+     "name_nl": "Beurtenkaart",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "tattoo": {
+   "services": [
+    {
+     "name_nl": "Kleine tattoo",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "place",
+       "label_nl": "Plaats op het lichaam",
+       "type": "text"
+      },
+      {
+       "key": "size",
+       "label_nl": "Grootte (cm)",
+       "type": "text"
+      }
+     ],
+     "photos_max": 3
+    },
+    {
+     "name_nl": "Grote tattoo (sessie)",
+     "price_mode": "per_hour",
+     "pay_moment": "deposit",
+     "photos_max": 5
+    },
+    {
+     "name_nl": "Gratis gesprek",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 20
+    }
+   ]
+  },
+  "piercing": {
+   "services": [
+    {
+     "name_nl": "Piercing",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 30,
+     "questions": [
+      {
+       "key": "place",
+       "label_nl": "Welke piercing?",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Sieraad wisselen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 15
+    }
+   ],
+   "extra_questions": [
+    {
+     "key": "age",
+     "label_nl": "Ik ben 16 of ouder",
+     "type": "checkbox",
+     "required": true
+    }
+   ]
+  },
+  "personal-trainer": {
+   "services": [
+    {
+     "name_nl": "Proeftraining",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Training 1-op-1",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Reeks (10 trainingen)",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "maatkleding": {
+   "services": [
+    {
+     "name_nl": "Pasafspraak",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Kledingstuk op maat",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "photos_max": 3
+    },
+    {
+     "name_nl": "Retouche",
+     "price_mode": "from",
+     "pay_moment": "at_pickup",
+     "photos_max": 2
+    }
+   ]
+  },
+  "bruidsmode": {
+   "services": [
+    {
+     "name_nl": "Pasafspraak trouwjurk",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 90,
+     "questions": [
+      {
+       "key": "date",
+       "label_nl": "Trouwdatum",
+       "type": "date"
+      },
+      {
+       "key": "budget",
+       "label_nl": "Budget",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Pasafspraak maatpak",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    }
+   ]
+  },
+  "juwelier": {
+   "services": [
+    {
+     "name_nl": "Afspraak ringen op maat",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Ring op maat",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "photos_max": 3
+    },
+    {
+     "name_nl": "Herstelling",
+     "price_mode": "from",
+     "pay_moment": "at_pickup",
+     "photos_max": 2
+    },
+    {
+     "name_nl": "Batterij vervangen",
+     "price_mode": "fixed",
+     "pay_moment": "at_pickup"
+    }
+   ]
+  },
+  "opticien": {
+   "services": [
+    {
+     "name_nl": "Oogmeting",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Contactlenzen aanpassen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Bril afhalen",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 15
+    }
+   ]
+  },
+  "garage-onderhoud": {
+   "services": [
+    {
+     "name_nl": "Onderhoud",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 120,
+     "questions": [
+      {
+       "key": "plate",
+       "label_nl": "Nummerplaat",
+       "type": "text"
+      },
+      {
+       "key": "km",
+       "label_nl": "Kilometerstand",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "name_nl": "Banden wisselen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45
+    },
+    {
+     "name_nl": "Herstelling",
+     "price_mode": "quote",
+     "pay_moment": "on_site",
+     "photos_max": 4
+    }
+   ]
+  },
+  "car-detailing": {
+   "services": [
+    {
+     "name_nl": "Binnenkant reinigen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 120
+    },
+    {
+     "name_nl": "Buitenkant en poetsen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 180
+    },
+    {
+     "name_nl": "Volledig pakket",
+     "price_mode": "fixed",
+     "pay_moment": "deposit",
+     "duration_min": 360
+    }
+   ],
+   "extra_questions": [
+    {
+     "key": "car",
+     "label_nl": "Type wagen",
+     "type": "choice",
+     "options": [
+      "Klein",
+      "Middel",
+      "Groot / SUV",
+      "Bestelwagen"
+     ],
+     "required": true
+    }
+   ]
+  },
+  "rijschool": {
+   "services": [
+    {
+     "name_nl": "Rijles 60 min",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Rijles 120 min",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 120
+    },
+    {
+     "name_nl": "Pakket 10 lessen",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "trimsalon": {
+   "services": [
+    {
+     "name_nl": "Wassen en drogen",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Volledige trimbeurt",
+     "price_mode": "from",
+     "pay_moment": "on_site",
+     "duration_min": 120
+    },
+    {
+     "name_nl": "Nagels knippen",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 15
+    }
+   ],
+   "extra_questions": [
+    {
+     "key": "dog",
+     "label_nl": "Ras en gewicht van je hond",
+     "type": "text",
+     "required": true
+    }
+   ]
+  },
+  "fotograaf": {
+   "services": [
+    {
+     "name_nl": "Portretshoot",
+     "price_mode": "fixed",
+     "pay_moment": "deposit",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Trouwreportage",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    },
+    {
+     "name_nl": "Bedrijfsfoto's",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    }
+   ]
+  },
+  "bijles": {
+   "services": [
+    {
+     "name_nl": "Les 60 min",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60,
+     "questions": [
+      {
+       "key": "subject",
+       "label_nl": "Vak en jaar",
+       "type": "text",
+       "required": true
+      }
+     ]
+    },
+    {
+     "name_nl": "Reeks (10 lessen)",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "muziekles": {
+   "services": [
+    {
+     "name_nl": "Proefles",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Les 45 min",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 45,
+     "questions": [
+      {
+       "key": "instrument",
+       "label_nl": "Instrument",
+       "type": "text",
+       "required": true
+      }
+     ]
+    },
+    {
+     "name_nl": "Reeks (10 lessen)",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "coach-loopbaanbegeleiding": {
+   "services": [
+    {
+     "name_nl": "Kennismaking",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Sessie",
+     "price_mode": "fixed",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Traject",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "boekhouder": {
+   "services": [
+    {
+     "name_nl": "Kennismakingsgesprek",
+     "price_mode": "free",
+     "pay_moment": "on_site",
+     "duration_min": 30
+    },
+    {
+     "name_nl": "Aangifte personenbelasting",
+     "price_mode": "from",
+     "pay_moment": "after_job_link"
+    },
+    {
+     "name_nl": "Opstart als zelfstandige",
+     "price_mode": "quote",
+     "pay_moment": "after_job_link"
+    }
+   ]
+  },
+  "raamwasser": {
+   "services": [
+    {
+     "name_nl": "Ramen buiten",
+     "price_mode": "per_unit",
+     "pay_moment": "on_the_spot",
+     "unit_nl": "per raam"
+    },
+    {
+     "name_nl": "Ramen binnen en buiten",
+     "price_mode": "per_unit",
+     "pay_moment": "on_the_spot",
+     "unit_nl": "per raam"
+    },
+    {
+     "name_nl": "Veranda / glazen dak",
+     "price_mode": "from",
+     "pay_moment": "on_the_spot"
+    },
+    {
+     "name_nl": "Vast ritme (elke 6 weken)",
+     "price_mode": "per_unit",
+     "pay_moment": "after_job_link",
+     "unit_nl": "per beurt"
+    }
+   ],
+   "extra_questions": [
+    {
+     "key": "windows",
+     "label_nl": "Hoeveel ramen ongeveer?",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "floors",
+     "label_nl": "Verdiepingen",
+     "type": "choice",
+     "options": [
+      "Gelijkvloers",
+      "1 verdieping",
+      "2 of meer"
+     ]
+    }
+   ]
+  },
+  "elektricien": {
+   "services": [
+    {
+     "name_nl": "Stopcontact bijplaatsen",
+     "price_mode": "per_unit",
+     "pay_moment": "on_the_spot",
+     "unit_nl": "per stuk + verplaatsing"
+    },
+    {
+     "name_nl": "Storing zoeken",
+     "price_mode": "per_hour",
+     "pay_moment": "on_the_spot"
+    },
+    {
+     "name_nl": "Keuring voorbereiden",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    },
+    {
+     "name_nl": "Laadpaal plaatsen",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "photos_max": 4
+    }
+   ],
+   "extra_questions": [
+    {
+     "key": "fusebox",
+     "label_nl": "Foto van de zekeringkast",
+     "type": "photo"
+    }
+   ],
+   "attention_nl": "Keuring/AREI-conformiteit"
+  },
+  "dakwerker": {
+   "services": [
+    {
+     "name_nl": "Goot reinigen",
+     "price_mode": "per_unit",
+     "pay_moment": "on_the_spot",
+     "unit_nl": "per meter"
+    },
+    {
+     "name_nl": "Dakpannen vervangen",
+     "price_mode": "quote",
+     "pay_moment": "on_the_spot",
+     "photos_max": 4
+    },
+    {
+     "name_nl": "Plat dak herstellen",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "photos_max": 6
+    },
+    {
+     "name_nl": "Dakinspectie",
+     "price_mode": "fixed",
+     "pay_moment": "on_the_spot"
+    }
+   ],
+   "extra_questions": [
+    {
+     "key": "roof",
+     "label_nl": "Type dak",
+     "type": "choice",
+     "options": [
+      "Hellend met pannen",
+      "Hellend met leien",
+      "Plat dak",
+      "Weet ik niet"
+     ]
+    },
+    {
+     "key": "floors",
+     "label_nl": "Hoogte",
+     "type": "choice",
+     "options": [
+      "Gelijkvloers",
+      "1 verdieping",
+      "2 of meer"
+     ]
+    }
+   ],
+   "attention_nl": "Werken op hoogte"
+  },
+  "taxi": {
+   "base": "Rit",
+   "urgent_mode": true,
+   "attention_nl": "Vergunning IBP vereist; tussenpersoon-check (OPEN_CHECKS)",
+   "services": [
+    {
+     "name_nl": "Rit binnen de regio",
+     "price_mode": "per_unit",
+     "unit_nl": "per km + instaptarief",
+     "pay_moment": "on_the_spot"
+    },
+    {
+     "name_nl": "Luchthavenrit (Zaventem, Charleroi, Eindhoven, Schiphol)",
+     "price_mode": "fixed",
+     "unit_nl": "vaste prijs per luchthaven",
+     "pay_moment": "prepay_online",
+     "questions": [
+      {
+       "key": "flight",
+       "label_nl": "Vluchtnummer (voor wachttijd bij vertraging)",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Ziekenhuis- of doktersbezoek (heen en terug)",
+     "price_mode": "from",
+     "pay_moment": "on_the_spot",
+     "questions": [
+      {
+       "key": "wait",
+       "label_nl": "Wachten tijdens de afspraak?",
+       "type": "choice",
+       "options": [
+        "Ja",
+        "Nee, later ophalen"
+       ]
+      }
+     ]
+    },
+    {
+     "name_nl": "Vaste rit (elke week)",
+     "price_mode": "per_unit",
+     "unit_nl": "per rit",
+     "pay_moment": "after_job_link",
+     "questions": [
+      {
+       "key": "rhythm",
+       "label_nl": "Welke dagen en uren?",
+       "type": "text",
+       "required": true
+      }
+     ]
+    },
+    {
+     "name_nl": "Feest of uitgaan: thuisbrengen",
+     "price_mode": "from",
+     "pay_moment": "on_the_spot"
+    },
+    {
+     "name_nl": "Rolstoelvervoer",
+     "price_mode": "from",
+     "pay_moment": "on_the_spot"
+    }
+   ]
+  },
+  "ceremonieel-vervoer": {
+   "base": "Rit",
+   "attention_nl": "Schriftelijke overeenkomst vooraf",
+   "services": [
+    {
+     "name_nl": "Trouwauto met chauffeur",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "questions": [
+      {
+       "key": "date",
+       "label_nl": "Trouwdatum",
+       "type": "date",
+       "required": true
+      },
+      {
+       "key": "stops",
+       "label_nl": "Stopplaatsen (thuis, gemeentehuis, kerk, fotolocatie, feestzaal)",
+       "type": "textarea"
+      }
+     ]
+    },
+    {
+     "name_nl": "Rouwrit / volgwagen",
+     "price_mode": "quote",
+     "pay_moment": "after_job_link"
+    }
+   ]
+  },
+  "hoevewinkel": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "Vooraf bestellen en afhalen",
+     "price_mode": "from",
+     "pay_moment": "at_pickup",
+     "questions": [
+      {
+       "key": "pickup",
+       "label_nl": "Afhaalmoment",
+       "type": "slot",
+       "required": true
+      }
+     ]
+    },
+    {
+     "name_nl": "Eierabonnement",
+     "price_mode": "per_unit",
+     "unit_nl": "per week",
+     "pay_moment": "after_job_link"
+    },
+    {
+     "name_nl": "BBQ- of feestpakket",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Geschenkmand met hoeveproducten",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "fruitteler": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "Aardbeien reserveren (bakje of kistje)",
+     "price_mode": "per_unit",
+     "unit_nl": "per bakje / kistje",
+     "pay_moment": "at_pickup",
+     "questions": [
+      {
+       "key": "pickup",
+       "label_nl": "Afhaalmoment",
+       "type": "slot",
+       "required": true
+      },
+      {
+       "key": "qty",
+       "label_nl": "Hoeveel?",
+       "type": "number",
+       "required": true
+      }
+     ]
+    },
+    {
+     "name_nl": "Kersen reserveren",
+     "price_mode": "per_unit",
+     "unit_nl": "per kg",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Appels en peren per kist",
+     "price_mode": "per_unit",
+     "unit_nl": "per kist",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Fruit voor confituur (2e keus)",
+     "price_mode": "per_unit",
+     "unit_nl": "per kg",
+     "pay_moment": "at_pickup"
+    }
+   ]
+  },
+  "pluktuin": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "Plukmoment",
+     "price_mode": "per_unit",
+     "unit_nl": "per persoon + per kg",
+     "pay_moment": "on_site",
+     "duration_min": 90
+    },
+    {
+     "name_nl": "Bloemen zelf plukken",
+     "price_mode": "per_unit",
+     "unit_nl": "per stengel",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    },
+    {
+     "name_nl": "Oogstabonnement (seizoen)",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Kinderfeestje op de boerderij",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept",
+     "questions": [
+      {
+       "key": "kids",
+       "label_nl": "Aantal kinderen",
+       "type": "number",
+       "required": true
+      }
+     ]
+    }
+   ]
+  },
+  "hoeve-ijs": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "IJs afhalen (literbak)",
+     "price_mode": "per_unit",
+     "unit_nl": "per liter",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "IJstaart op bestelling",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "servings",
+       "label_nl": "Aantal personen",
+       "type": "number",
+       "required": true
+      },
+      {
+       "key": "flavours",
+       "label_nl": "Smaken",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "IJskar voor een feest",
+     "price_mode": "quote",
+     "pay_moment": "deposit_on_accept"
+    }
+   ]
+  },
+  "zuivelboerderij": {
+   "base": "Van de boer",
+   "attention_nl": "Rauwe melk: koken vóór gebruik (verplichte waarschuwing)",
+   "services": [
+    {
+     "name_nl": "Vaste bestelling melk / yoghurt",
+     "price_mode": "per_unit",
+     "unit_nl": "per week",
+     "pay_moment": "after_job_link"
+    },
+    {
+     "name_nl": "Kaas vooraf bestellen",
+     "price_mode": "per_unit",
+     "unit_nl": "per kg",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Kaasschotel voor een feest",
+     "price_mode": "from",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "people",
+       "label_nl": "Aantal personen",
+       "type": "number"
+      }
+     ]
+    }
+   ]
+  },
+  "groentepakket": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "Groentepakket (klein / groot)",
+     "price_mode": "fixed",
+     "unit_nl": "per week",
+     "pay_moment": "prepay_online",
+     "questions": [
+      {
+       "key": "size",
+       "label_nl": "Grootte",
+       "type": "choice",
+       "options": [
+        "Klein (1–2 pers.)",
+        "Groot (3–5 pers.)"
+       ],
+       "required": true
+      },
+      {
+       "key": "point",
+       "label_nl": "Afhaalpunt",
+       "type": "choice",
+       "required": true
+      },
+      {
+       "key": "allergy",
+       "label_nl": "Liever niet (bv. selder)",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "Fruitpakket",
+     "price_mode": "fixed",
+     "unit_nl": "per week",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Proefpakket (eenmalig)",
+     "price_mode": "fixed",
+     "pay_moment": "prepay_online"
+    }
+   ]
+  },
+  "hoeveslagerij": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "Vleespakket (5 / 10 kg)",
+     "price_mode": "fixed",
+     "pay_moment": "deposit",
+     "questions": [
+      {
+       "key": "pickup",
+       "label_nl": "Afhaalmoment",
+       "type": "slot",
+       "required": true
+      },
+      {
+       "key": "cut",
+       "label_nl": "Voorkeuren (versnijding)",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "name_nl": "BBQ-pakket",
+     "price_mode": "per_unit",
+     "unit_nl": "per persoon",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Kerstbestelling",
+     "price_mode": "from",
+     "pay_moment": "deposit"
+    }
+   ],
+   "attention_nl": "Koelketen bij afhalen; slachtmoment bepaalt de afhaaldatum"
+  },
+  "imker": {
+   "base": "Van de boer",
+   "services": [
+    {
+     "name_nl": "Honing reserveren",
+     "price_mode": "per_unit",
+     "unit_nl": "per pot",
+     "pay_moment": "at_pickup"
+    },
+    {
+     "name_nl": "Geschenkdoos",
+     "price_mode": "from",
+     "pay_moment": "prepay_online"
+    },
+    {
+     "name_nl": "Bijenrondleiding",
+     "price_mode": "fixed",
+     "unit_nl": "per persoon",
+     "pay_moment": "on_site",
+     "duration_min": 60
+    }
+   ]
+  }
+ }
+}

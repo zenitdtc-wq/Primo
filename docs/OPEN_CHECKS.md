@@ -82,3 +82,5 @@ Last review: 2026-12-02.
 45. Klanttips en cadeaulinks (§16.7.25b): sending an invitation to a business on a customer's behalf is fine as a message the customer sends themselves (WhatsApp share); Primo must not e-mail or call the business from the tip without a legal basis.
 46. Security (docs/SECURITY.md): an external penetration test of the app, the RPCs and the RLS rules before the first paying venues; check that the Supabase Auth rate limits are really enforced as configured; decide the AI-crawler policy (§7).
 47. Algemene winkel (§9): seed the list of EU-authorised health claims for vitamins and minerals (EU register of nutrition and health claims) and have someone check the supplement rules in Primo (refused words, fixed line) with the FOD Volksgezondheid guidance before the first general store goes live.
+
+| Payments (§5.9) | Mollie Connect for Platforms: onboarding per venue (KYC), Tap to Pay via the Mollie app on Belgian iPhone/Android, Wero availability for merchants per bank, Primo application fee and VAT on it (ask the accountant) | Mollie docs + accountant |

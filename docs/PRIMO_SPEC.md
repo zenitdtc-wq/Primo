@@ -216,6 +216,36 @@ The booking kinds of §3.4 and §5.1–5.7 share one customer experience. Refere
 
 ---
 
+### 5.8 Aanbod uit sjablonen (6 Dec 2026)
+Three layers, so every venue has a finished offer from minute one, and the offer is still the owner's own.
+1. **Category template** (Primo): `seed/category_templates.json` → `categories.default_services`, `categories.extra_fields_schema`. Per business type a base flow and base questions (`bases`), per category 2–5 starter services with `price_mode` (fixed | from | per_unit | per_hour | quote | free), `unit_nl`, `duration_min`, `questions`, `photos_max` and a default `pay_moment`. Templates never contain prices.
+2. **Venue offer** (owner, in onboarding "Wat bied je aan?"): tick the starter services, set own price and duration, rename, add own services, reorder, hide. Stored as `services` (§3.2) with `template_key` nullable (null = own service). Editing a template later never overwrites a venue's services.
+3. **Customer request**: the customer only sees the venue's own offer, answers that service's questions (base + category + service, merged in that order, duplicates by `key` removed), adds photos when asked, and always has **"Iets anders"** (free description + photos, flow of the business type).
+- Template learning: an admin report lists services that many venues of one category add themselves, as candidates for the template. Nothing changes automatically.
+- **Urgent mode** (`urgent_mode: true`, e.g. taxi "Nu een rit"; owner can switch it on for any category): a **"Nu nodig"** button on the hub. Flow: situation → location → the price or price estimate shown **before** confirming (set by the venue; surcharges only if the venue has them) → customer confirms → owner gets a loud notification with accept + ETA → statuses: aangevraagd → aanvaard (ETA) → onderweg → ter plaatse → betaald. Not accepted within the venue's response time (default 10 min) → the customer is told so and can try another venue; no silent waiting. Only shown while the venue marks itself "Nu beschikbaar".
+
+### 5.9 Betalen (6 Dec 2026) — as close to the moment as possible
+**Model: platform, never marketplace.** Every venue is the seller and is paid straight into its own payment account; Primo never holds customer money. Provider: Mollie Connect for Platforms (Bancontact, Wero / Bancontact Pay, cards, Apple Pay, Google Pay); Stripe Connect as alternative. Optional Primo application fee per payment (default 0; owner decision, OPEN_CHECKS 15). Every payment method is optional per venue; "betalen ter plaatse" and cash always remain possible. Primo never stores card data.
+
+**Pay moments** (`pay_moment`, default from the template, venue can change per service):
+| Moment | Use | How |
+|---|---|---|
+| `prepay_online` | products, series, workshops | checkout at order/booking |
+| `deposit` / `deposit_on_accept` | no-show protection, custom work, quotes | % or fixed amount at booking or when accepting the quote; the rest at the end |
+| `at_counter`, `at_pickup`, `on_site` | horeca, shops, salons | the venue's own terminal, or **Afrekenen** below |
+| `on_the_spot` | taxi, window washer, craftsmen at the door | **Afrekenen** below, right after the job |
+| `after_job_link` | regular rounds, bookkeeper | payment request with due date and one reminder |
+
+**Afrekenen (the core: paid on the spot, no app for the customer):** in the owner's job or booking, one button "Afrekenen". The amount is prefilled from the service (+ surcharges, + extra lines the owner adds, − deposit already paid). Three ways, shown together:
+1. **QR on the owner's phone**: the customer scans with their phone camera or bank app → Mollie payment page with Bancontact, Wero, Apple Pay, Google Pay, card. Works in the PWA, no extra app.
+2. **Link by SMS/WhatsApp/e-mail** to the customer's number from the request.
+3. **Tap to Pay** (card or phone against the owner's phone): via the Mollie app on the owner's phone (iPhone or Android with NFC) — Primo shows the amount and a "Geopend in Mollie" handoff; the payment is matched back by reference. Native in-app Tap to Pay only when Primo has native apps (§13).
+The screen updates live to **Betaald ✓** (webhook), the booking/job moves to `paid`, the customer gets a receipt by e-mail/in Primo, the owner sees it in the day overview. Fallbacks: "Contant betaald" and "Overschrijving" (EPC QR with the amount and reference) mark the job paid by hand.
+
+**Rules:** amounts in cents; payment status only from the provider webhook, never from the browser; idempotent webhooks; refunds only by the venue from its own Primo screen (goes to the provider); every payment and refund in `audit_log`; Primo invoices only its own subscription and fee, never the venue's work (the venue's own invoicing stays the venue's; export CSV per month).
+**Data:** `payment_accounts` (venue_id, provider, provider_account_id, status, methods[]), `payments` (id, venue_id, booking_id/order_id/quote_id nullable, kind: prepay|deposit|final|request, amount_cents, currency, provider_payment_id, method, status: open|pending|paid|failed|expired|refunded|partially_refunded, application_fee_cents, created_at, paid_at), `payment_requests` (payment_id, channel, sent_to_masked, expires_at, reminded_at).
+**Acceptance:** taxi flow from "Nu een rit" to "Betaald ✓" on a test account in under 2 minutes of user time; a QR payment shows Betaald on the owner's phone within 5 s of the webhook; a deposit is subtracted in Afrekenen; a webhook delivered twice creates one payment; a non-member cannot read a venue's payments; the customer never needs a Primo account to pay.
+
 ## 6. Primeurs (launches) and pre-requests — used by horeca, shop, appointment, capacity
 
 - `launches` (id, venue_id, title, description, image_url, is_concept_image, indicative_price_cents, product_id nullable, service_id nullable, mode: interest|prerequest|both, interest_threshold, deadline_at, pickup_from, max_quantity, status: draft|open|confirmed|cancelled|live|archived)
@@ -577,7 +607,7 @@ Mobile-first; every screen is designed for 360 px wide first, then grows.
 
 ## 13. Later (not to build until a prompt says so)
 
-Native iOS/Android apps (PWA first); automatic WhatsApp sending via the WhatsApp Business Platform (§16.7.23); Stripe Billing for venue subscriptions; Stripe Connect for customer payments (deposits, gift cards); cadeaubonnen; B2B ordering between venues (café ↔ drankhandel); push notifications; Antwerp/Eindhoven multi-city; health category.
+Native iOS/Android apps (PWA first); automatic WhatsApp sending via the WhatsApp Business Platform (§16.7.23); Stripe Billing for venue subscriptions; cadeaubonnen (customer payments: see §5.9, tegoed: §5.11); B2B ordering between venues (café ↔ drankhandel); push notifications; Antwerp/Eindhoven multi-city; health category.
 
 ### 13.1 Speelhoek (mini-games per category) — LATER, build only after the first paying venues
 **Purpose:** a light, fun reason to open a venue's page (while waiting for an order, between visits). Never the reason to buy Primo; venue switches it on or off (default off).

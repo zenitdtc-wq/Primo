@@ -95,6 +95,7 @@ Tip: begin elke nieuwe Antigravity-sessie met *"Read docs/PRIMO_SPEC.md §0 and 
 | 18 | Partners + levensmomenten | Netwerkeffect |
 | 19 | SEO | Gevonden worden op Google |
 | 21 | **Beveiliging** (limieten in de database, Turnstile op alle formulieren, nieuwe accounts beperkt, links weg uit klantteksten, noodknoppen, Cloudflare-instellingen) | Geen spam of valse accounts die zaken en klanten wegjagen |
+| 22 | **Aanbod uit sjablonen + Betalen + Tegoed** (tegoed opladen bij één zaak en aan de toog afboeken; starterdiensten per categorie, "Nu nodig" voor spoed, Afrekenen ter plaatse met QR, link of tikken; voorschot; betaalverzoek na de klus) | Elke zaak heeft meteen een aanbod en krijgt betaald op het moment zelf |
 | 20 | **Speelhoek** (LATER: mini-spelletjes per categorie, pas na de eerste betalende zaken) | Leuk extraatje, geen verkoopargument |
 
 Fase 19 (SEO) mag naar voren zodra fase 05 klaar is, als je de sectorpagina's snel in Google wilt.
