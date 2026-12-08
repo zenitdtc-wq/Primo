@@ -97,6 +97,7 @@ Tip: begin elke nieuwe Antigravity-sessie met *"Read docs/PRIMO_SPEC.md §0 and 
 | 21 | **Beveiliging** (limieten in de database, Turnstile op alle formulieren, nieuwe accounts beperkt, links weg uit klantteksten, noodknoppen, Cloudflare-instellingen) | Geen spam of valse accounts die zaken en klanten wegjagen |
 | 22 | **Aanbod uit sjablonen + Betalen + Tegoed** (tegoed opladen bij één zaak en aan de toog afboeken; starterdiensten per categorie, "Nu nodig" voor spoed, Afrekenen ter plaatse met QR, link of tikken; voorschot; betaalverzoek na de klus) | Elke zaak heeft meteen een aanbod en krijgt betaald op het moment zelf |
 | 23 | **Team en ritten** (rollen eigenaar/manager/personeel, uitnodigen met QR, push voor personeel, taxi: ritten vooraf en "Nu een rit", verdelen over chauffeurs) | Een zaak met personeel werkt in één app; de taxi krijgt zijn ritten op de gsm van de chauffeur |
+| 24 | **Van de boer** (hoevewinkel, fruitteler, pluktuin, hoeve-ijs, zuivel, groentepakket, hoeveslagerij, imker: oogstkalender, "Laat me weten", voorraad per lot, afhaalmomenten, automaat, plukmomenten, abonnement) | De boer verkoopt rechtstreeks en zijn klanten zien meteen wat er vers is |
 | 20 | **Speelhoek** (LATER: mini-spelletjes per categorie, pas na de eerste betalende zaken) | Leuk extraatje, geen verkoopargument |
 
 Fase 19 (SEO) mag naar voren zodra fase 05 klaar is, als je de sectorpagina's snel in Google wilt.
