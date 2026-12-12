@@ -5,17 +5,44 @@ import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LandingPage } from '@/pages/LandingPage';
-import { LoginPage } from '@/pages/LoginPage';
-import { AuthCallbackPage } from '@/pages/AuthCallbackPage';
-import { VenueHubPage } from '@/pages/VenueHubPage';
-import { StudioPage } from '@/pages/StudioPage';
-import { ProfilePage } from '@/pages/ProfilePage';
-import { SignupPage } from '@/pages/SignupPage';
-import { SectorsPage } from '@/pages/SectorsPage';
-import { SectorDetailPage } from '@/pages/SectorDetailPage';
-import { AdminPage } from '@/pages/AdminPage';
-import { MyCodePage } from '@/pages/MyCodePage';
-import { PrimoCodeResolvePage } from '@/pages/PrimoCodeResolvePage';
+
+// Code-split secondary routes so prerendered `/` stays lean for mobile LCP/Performance (§11.2)
+const InstallHelpPage = lazy(() =>
+  import('@/pages/InstallHelpPage').then((m) => ({ default: m.InstallHelpPage })),
+);
+const LoginPage = lazy(() =>
+  import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })),
+);
+const AuthCallbackPage = lazy(() =>
+  import('@/pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })),
+);
+const VenueHubPage = lazy(() =>
+  import('@/pages/VenueHubPage').then((m) => ({ default: m.VenueHubPage })),
+);
+const StudioPage = lazy(() =>
+  import('@/pages/StudioPage').then((m) => ({ default: m.StudioPage })),
+);
+const ProfilePage = lazy(() =>
+  import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+const SignupPage = lazy(() =>
+  import('@/pages/SignupPage').then((m) => ({ default: m.SignupPage })),
+);
+const SectorsPage = lazy(() =>
+  import('@/pages/SectorsPage').then((m) => ({ default: m.SectorsPage })),
+);
+const SectorDetailPage = lazy(() =>
+  import('@/pages/SectorDetailPage').then((m) => ({ default: m.SectorDetailPage })),
+);
+const AdminPage = lazy(() =>
+  import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })),
+);
+const MyCodePage = lazy(() =>
+  import('@/pages/MyCodePage').then((m) => ({ default: m.MyCodePage })),
+);
+const PrimoCodeResolvePage = lazy(() =>
+  import('@/pages/PrimoCodeResolvePage').then((m) => ({ default: m.PrimoCodeResolvePage })),
+);
 
 // Dev & staging only: never bundled or mounted in production builds (docs/WIRING.md §4, prompts/03d_bedrading.md)
 const ENABLE_DEV_WIRES =
@@ -40,31 +67,28 @@ export function App() {
         <ErrorBoundary>
           <AuthProvider>
             <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/auth/callback" element={<AuthCallbackPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="/sectoren" element={<SectorsPage />} />
-                <Route path="/sectoren/:slug" element={<SectorDetailPage />} />
-                <Route path="/admin" element={<AdminPage />} />
-                <Route path="/v/:slug" element={<VenueHubPage />} />
-                <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
-                <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
-                <Route path="/studio/:slug" element={<StudioPage />} />
-                <Route path="/me" element={<ProfilePage />} />
-                {LazyDevWiresPage && (
-                  <Route
-                    path="/dev/wires"
-                    element={
-                      <Suspense fallback={null}>
-                        <LazyDevWiresPage />
-                      </Suspense>
-                    }
-                  />
-                )}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+              <Suspense fallback={null}>
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/gsm" element={<InstallHelpPage />} />
+                  <Route path="/hulp/gsm" element={<Navigate to="/gsm" replace />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                  <Route path="/signup" element={<SignupPage />} />
+                  <Route path="/sectoren" element={<SectorsPage />} />
+                  <Route path="/sectoren/:slug" element={<SectorDetailPage />} />
+                  <Route path="/admin" element={<AdminPage />} />
+                  <Route path="/v/:slug" element={<VenueHubPage />} />
+                  <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
+                  <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
+                  <Route path="/studio/:slug" element={<StudioPage />} />
+                  <Route path="/me" element={<ProfilePage />} />
+                  {LazyDevWiresPage && (
+                    <Route path="/dev/wires" element={<LazyDevWiresPage />} />
+                  )}
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
             </BrowserRouter>
           </AuthProvider>
         </ErrorBoundary>

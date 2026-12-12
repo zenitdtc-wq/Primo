@@ -156,7 +156,7 @@
     "planStartBody": "Voor starters: gratis tot je actief bent.",
     "planBasisBody": "Je pagina, één type zaak, Look, QR-code en primeurs.",
     "planProBody": "Alles: stamgasten, chat, push, last-minute, klantenkaart en inzichten.",
-    "foundersOffer": "Eerste 10 zaken: 2 maanden gratis, daarna €29 per maand, 2 jaar vast.",
+    "foundersOffer": "30 dagen gratis proef (alles van Pro, geen kaart nodig). Eerste 10 zaken: €29 per maand, 24 maanden vast.",
     "requestDemo": "Vraag een demo",
     "storiesTitle": "Zo kan het werken",
     "storiesNote": "Voorbeelden ter illustratie, geen echte zaken of cijfers.",
@@ -239,7 +239,7 @@
       "venue9Q": "Wat kost het?",
       "venue9Title": "Eerlijk",
       "venue9A": "Basis €25, Pro €49 per maand excl. btw. Starters gratis tot ze actief zijn. Geen commissie, maandelijks opzegbaar.",
-      "venue9Ex": "Eerste 10 zaken: 2 maanden gratis, daarna €29.",
+      "venue9Ex": "30 dagen gratis proef. Eerste 10 zaken: €29/maand, 24 maanden vast.",
       "dream1Q": "Kan ik al beginnen zonder ondernemingsnummer?",
       "dream1Title": "Ja, als profiel",
       "dream1A": "Toon wat je doet, met richtprijzen en foto's. Betaalde afspraken komen pas als je ingeschreven bent: Primo controleert je ondernemingsnummer.",
@@ -288,7 +288,34 @@
     "haveCode": "Ik heb al een code",
     "navDiscover": "Ontdekken",
     "motto": "Een stap dichterbij",
-    "discoverIntro": "Zaken en dromers bij jou in de buurt die op Primo staan. Bekijk hun primeurs en acties, word stamgast of volg een droom."
+    "discoverIntro": "Zaken en dromers bij jou in de buurt die op Primo staan. Bekijk hun primeurs en acties, word stamgast of volg een droom.",
+    "navMain": "Hoofdmenu",
+    "navLegal": "Juridisch",
+    "pricesProvisional": "Voorlopige prijzen excl. btw, maandelijks opzegbaar",
+    "planStartName": "Primo Start",
+    "planBasisName": "Basis",
+    "planProName": "Pro",
+    "trialLine": "Probeer 30 dagen gratis (alles van Pro, geen kaart nodig).",
+    "demoTitle": "Vraag een demo",
+    "demoSubtitle": "Laat je gegevens achter en we tonen je Primo live met een voorbeeld voor jouw eigen zaak.",
+    "demoNameLabel": "Jouw naam",
+    "demoVenueLabel": "Naam van je zaak",
+    "demoContactLabel": "Gsm-nummer of e-mailadres",
+    "demoContactPlaceholder": "04xx xx xx xx of naam@voorbeeld.be",
+    "demoSubmit": "Vraag een demo aan",
+    "demoThanks": "Bedankt! Matei neemt snel contact op voor een korte live demo.",
+    "demoErrorInvalid": "Vul je naam, zaaknaam en een geldig gsm-nummer of e-mailadres in.",
+    "dreamPreviewQuote": "\"Ik wil de eerste zero-waste bloemist in mijn buurt worden.\"",
+    "dreamPreviewPrice": "Seizoensboeket vanaf €25",
+    "searchTownPlaceholder": "bv. Mechelen, Gent…",
+    "legalPrivacyIntro": "Primo verwerkt je gegevens enkel om de app te laten werken. Geen advertentiepixels, geen tracking over andere websites en geen externe insluitingen voor je tikt.",
+    "legalTermsIntro": "Primo wordt aangeboden door OnePigeon. Betalende plannen zijn maandelijks opzegbaar en zonder commissie op reservaties of bestellingen.",
+    "legalPendingNote": "De volledige juridische teksten worden nagekeken met onze advocaat vóór de betalende lancering. Vragen? Contacteer Matei rechtstreeks.",
+    "cookiesNecessaryTitle": "Strikt noodzakelijke opslag",
+    "cookiesNecessaryBody": "Alleen gebruikt voor je inlogsessie, gekozen taal, winkelmandje en om de intro na je eerste bezoek te onthouden.",
+    "cookiesAnalyticsTitle": "Geen reclame- of trackingcookies",
+    "cookiesAnalyticsBody": "Primo laadt op deze pagina geen externe lettertypes, kaarten of trackingscripts.",
+    "switchLanguage": "English"
   },
   "hub": {
     "follow": "Volgen",
@@ -798,7 +825,10 @@
     "settingsBooking": "Instellingen reservaties",
     "bookingWindow": "Hoe ver vooruit boeken (dagen)",
     "leadTime": "Minimale voorbereidingstijd",
-    "tagline": "Korte zin onder je naam"
+    "tagline": "Korte zin onder je naam",
+    "moreTabs": "Meer",
+    "selectToInspect": "Kies links een item voor details en snelle acties.",
+    "selectedDetail": "Details"
   },
   "onboarding": {
     "chooseCategory": "Wat voor zaak heb je?",
@@ -915,7 +945,9 @@
     "navLabel": "Beheer",
     "editCategory": "Bewerken",
     "starterAllowed": "Primo Start toegelaten",
-    "regulated": "Gereglementeerd (vergunning vereist)"
+    "regulated": "Gereglementeerd (vergunning vereist)",
+    "prospects": "Demo-aanvragen",
+    "prospectsEmpty": "Nog geen demo-aanvragen."
   },
   "sober": {
     "notifyHelp": "Wij staan dag en nacht voor u klaar.",
@@ -2751,5 +2783,32 @@
     "colMax": "Max",
     "colTest": "Test",
     "invalidatedLabel": "Ongeldig gemaakt:"
+  },
+  "company": {
+    "address": "Harmoniestraat 42, 2300 Turnhout",
+    "contactLine": "Matei · 0483 46 56 70",
+    "vatNumber": "BE 1038.239.894"
+  },
+  "installHelp": {
+    "title": "Hoe zet ik Primo op mijn gsm?",
+    "intro": "Je hebt geen appstore nodig. Open eerst de pagina van je favoriete zaak op Primo en zet hem in drie tikken op je beginscherm.",
+    "noStoreNote": "Primo werkt rechtstreeks in je browser op Android en iPhone en neemt bijna geen opslagruimte in.",
+    "androidTitle": "Android (Chrome)",
+    "androidStep1": "Open de pagina van de zaak in Chrome en tik rechtsboven op de drie puntjes (⋮).",
+    "androidStep2": "Kies \"Toevoegen aan startscherm\" of \"App installeren\".",
+    "androidStep3": "Tik op \"Toevoegen\". Het icoon staat nu op je beginscherm zoals elke andere app.",
+    "iphoneTitle": "iPhone (Safari)",
+    "iphoneStep1": "Tik op het deelsymbool onderaan in Safari",
+    "iphoneStep2": "Kies 'Zet op beginscherm'",
+    "iphoneStep3": "Open Primo vanaf je beginscherm en zet meldingen aan",
+    "backToHome": "Terug naar primoapp.org"
+  },
+  "focal": {
+    "hint": "Tik op het onderwerp van de foto zodat het goed in beeld blijft op gsm en laptop.",
+    "resetCenter": "Midden",
+    "positionLabel": "Focus: {x}% × {y}%",
+    "productPhoto": "Productfoto (optioneel)",
+    "beforeFocus": "Focus voor-foto",
+    "afterFocus": "Focus na-foto"
   }
 }

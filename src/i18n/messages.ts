@@ -19,7 +19,20 @@ export function flattenMessages(
   return out;
 }
 
+let cachedNl: Record<string, string> | null = null;
+let cachedEn: Record<string, string> | null = null;
+
 export const MESSAGES: Record<SupportedLocale, Record<string, string>> = {
-  'nl-BE': flattenMessages(nlRaw as Record<string, unknown>),
-  en: flattenMessages(enRaw as Record<string, unknown>),
+  get 'nl-BE'() {
+    if (!cachedNl) {
+      cachedNl = flattenMessages(nlRaw as Record<string, unknown>);
+    }
+    return cachedNl;
+  },
+  get en() {
+    if (!cachedEn) {
+      cachedEn = flattenMessages(enRaw as Record<string, unknown>);
+    }
+    return cachedEn;
+  },
 };

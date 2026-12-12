@@ -51,7 +51,46 @@ const landingPath = path.resolve('src/pages/LandingPage.tsx');
 if (fs.existsSync(landingPath)) {
   const src = fs.readFileSync(landingPath, 'utf8');
   if (/turnhout/i.test(src)) {
-    turnhoutHits.push('src/pages/LandingPage.tsx');
+    turnhoutHits.push('src/pages/LandingPage.tsx (use company.address i18n key for legal footer only)');
+  }
+}
+
+// Verify every non-excluded category in seed/categories.csv has a friendly your_venue label (§11.2.1)
+const missingYourVenue = [];
+const csvPath = path.resolve('seed/categories.csv');
+if (fs.existsSync(csvPath)) {
+  const lines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).filter(Boolean).slice(1);
+  for (const line of lines) {
+    const cols = [];
+    let cur = '';
+    let inQ = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else if (ch === '"') {
+          inQ = false;
+        } else {
+          cur += ch;
+        }
+      } else if (ch === '"') {
+        inQ = true;
+      } else if (ch === ',') {
+        cols.push(cur);
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur);
+    const status = (cols[3] ?? '').trim().toLowerCase();
+    const slug = (cols[8] ?? '').trim();
+    const yourVenue = (cols[14] ?? '').trim();
+    if (status !== 'uitgesloten' && (!yourVenue || yourVenue === '—' || upperBracketRe.test(yourVenue))) {
+      missingYourVenue.push(slug || line.slice(0, 30));
+    }
   }
 }
 
@@ -72,9 +111,15 @@ if (turnhoutHits.length) {
   console.error('Forbidden Turnhout string found in landing copy:', turnhoutHits.join(', '));
   failed = true;
 }
+if (missingYourVenue.length) {
+  console.error('Categories missing friendly your_venue label (§11.2.1):', missingYourVenue.join(', '));
+  failed = true;
+}
 
 if (failed) {
   process.exit(1);
 }
 
-console.log(`i18n OK: ${nlKeys.size} keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing Turnhout strings.`);
+console.log(
+  `i18n OK: ${nlKeys.size} keys in parity (nl-BE & en), 0 forbidden placeholders, 0 landing marketing Turnhout strings, all active categories have friendly your_venue labels.`,
+);

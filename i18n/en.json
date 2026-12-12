@@ -156,7 +156,7 @@
     "planStartBody": "For starters: free until you are active.",
     "planBasisBody": "Your page, one business type, Look, QR code and launches.",
     "planProBody": "Everything: regulars, chat, push, last-minute, customer card and insights.",
-    "foundersOffer": "First 10 businesses: 2 months free, then €29 per month, fixed for 2 years.",
+    "foundersOffer": "30-day free Pro trial for every business (no card needed). First 10 businesses: €29/month locked for 24 months.",
     "requestDemo": "Request a demo",
     "storiesTitle": "How it can work",
     "storiesNote": "Illustrative examples, not real businesses or figures.",
@@ -239,7 +239,7 @@
       "venue9Q": "What does it cost?",
       "venue9Title": "Fair",
       "venue9A": "Basis €25, Pro €49 per month excl. VAT. Starters free until active. No commission, cancel monthly.",
-      "venue9Ex": "First 10 businesses: 2 months free, then €29.",
+      "venue9Ex": "30-day free trial. First 10 businesses: €29/month for 24 months.",
       "dream1Q": "Can I start without a company number?",
       "dream1Title": "Yes, as a profile",
       "dream1A": "Show what you do, with guide prices and photos. Paid appointments only come once you are registered: Primo checks your company number.",
@@ -288,7 +288,34 @@
     "haveCode": "I already have a code",
     "navDiscover": "Discover",
     "motto": "One step closer",
-    "discoverIntro": "Businesses and dreamers near you that are on Primo. See their launches and offers, become a regular or follow a dream."
+    "discoverIntro": "Businesses and dreamers near you that are on Primo. See their launches and offers, become a regular or follow a dream.",
+    "navMain": "Main navigation",
+    "navLegal": "Legal",
+    "pricesProvisional": "Provisional prices excl. VAT, cancel monthly",
+    "planStartName": "Primo Start",
+    "planBasisName": "Basis",
+    "planProName": "Pro",
+    "trialLine": "Try 30 days free (everything in Pro, no card needed).",
+    "demoTitle": "Request a demo",
+    "demoSubtitle": "Leave your details and we will show you Primo live with an example for your own business.",
+    "demoNameLabel": "Your name",
+    "demoVenueLabel": "Business name",
+    "demoContactLabel": "Phone number or e-mail",
+    "demoContactPlaceholder": "04xx xx xx xx or name@example.be",
+    "demoSubmit": "Request a demo",
+    "demoThanks": "Thanks! Matei will contact you shortly for a short live demo.",
+    "demoErrorInvalid": "Please enter your name, business name, and a valid phone number or e-mail address.",
+    "dreamPreviewQuote": "\"I want to become the first zero-waste florist in my neighbourhood.\"",
+    "dreamPreviewPrice": "Seasonal bouquet from €25",
+    "searchTownPlaceholder": "e.g. Antwerp, Ghent…",
+    "legalPrivacyIntro": "Primo processes your data solely to provide the service. No advertising pixels, no cross-site tracking, and no third-party embeds before you tap.",
+    "legalTermsIntro": "Primo is operated by OnePigeon. Paid plans are billed monthly and can be cancelled monthly with no commission on bookings or orders.",
+    "legalPendingNote": "The full legal documents are being finalised with our privacy lawyer before paid launch. Questions? Contact Matei directly.",
+    "cookiesNecessaryTitle": "Strictly necessary storage",
+    "cookiesNecessaryBody": "Used only for your login session, chosen language, shopping cart, and hiding the intro after your first visit.",
+    "cookiesAnalyticsTitle": "No advertising or tracking cookies",
+    "cookiesAnalyticsBody": "Primo loads zero third-party fonts, maps, or tracking scripts on this page.",
+    "switchLanguage": "Nederlands"
   },
   "hub": {
     "follow": "Follow",
@@ -798,7 +825,10 @@
     "settingsBooking": "Booking settings",
     "bookingWindow": "How far ahead (days)",
     "leadTime": "Minimum lead time",
-    "tagline": "Short line under your name"
+    "tagline": "Short line under your name",
+    "moreTabs": "More",
+    "selectToInspect": "Select an item on the left to view details and quick actions.",
+    "selectedDetail": "Details"
   },
   "onboarding": {
     "chooseCategory": "What kind of business do you have?",
@@ -915,7 +945,9 @@
     "navLabel": "Admin",
     "editCategory": "Edit",
     "starterAllowed": "Primo Start allowed",
-    "regulated": "Regulated (licence required)"
+    "regulated": "Regulated (licence required)",
+    "prospects": "Demo requests",
+    "prospectsEmpty": "No demo requests yet."
   },
   "sober": {
     "notifyHelp": "We are here for you day and night.",
@@ -2751,5 +2783,32 @@
     "colMax": "Max",
     "colTest": "Test",
     "invalidatedLabel": "Invalidated:"
+  },
+  "company": {
+    "address": "Harmoniestraat 42, 2300 Turnhout",
+    "contactLine": "Matei · 0483 46 56 70",
+    "vatNumber": "BE 1038.239.894"
+  },
+  "installHelp": {
+    "title": "How do I put Primo on my phone?",
+    "intro": "You do not need an app store. Open the page of your favourite local business on Primo, then save it to your home screen in three quick taps.",
+    "noStoreNote": "Primo works straight in your browser on Android and iPhone and takes almost no storage space.",
+    "androidTitle": "Android (Chrome)",
+    "androidStep1": "Open the business page in Chrome and tap the three dots (⋮) in the top right.",
+    "androidStep2": "Tap \"Add to Home screen\" or \"Install app\".",
+    "androidStep3": "Tap \"Add\". The icon now appears on your home screen like any other app.",
+    "iphoneTitle": "iPhone (Safari)",
+    "iphoneStep1": "Tap the share icon at the bottom in Safari",
+    "iphoneStep2": "Choose 'Add to Home Screen'",
+    "iphoneStep3": "Open Primo from your home screen and turn on notifications",
+    "backToHome": "Back to primoapp.org"
+  },
+  "focal": {
+    "hint": "Tap the subject of the photo so it stays centred on phones and laptops.",
+    "resetCenter": "Centre",
+    "positionLabel": "Focus: {x}% × {y}%",
+    "productPhoto": "Product photo (optional)",
+    "beforeFocus": "Before photo focus",
+    "afterFocus": "After photo focus"
   }
 }

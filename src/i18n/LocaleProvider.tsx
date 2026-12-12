@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { MESSAGES, type SupportedLocale } from '@/i18n/messages';
 
@@ -33,7 +33,17 @@ export function LocaleProvider({
   children: ReactNode;
   initialLocale?: SupportedLocale;
 }) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => initialLocale ?? readStoredLocale());
+  // Start with nl-BE (matching prerendered HTML) and sync any stored user preference after hydration.
+  const [locale, setLocaleState] = useState<SupportedLocale>(() => initialLocale ?? 'nl-BE');
+
+  useEffect(() => {
+    if (initialLocale) return;
+    const stored = readStoredLocale();
+    if (stored !== 'nl-BE') {
+      setLocaleState(stored);
+      document.documentElement.lang = stored;
+    }
+  }, [initialLocale]);
 
   const setLocale = useCallback((next: SupportedLocale) => {
     setLocaleState(next);
