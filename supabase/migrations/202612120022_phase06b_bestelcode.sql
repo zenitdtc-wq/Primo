@@ -19,12 +19,19 @@ BEGIN
     FROM pg_constraint
     WHERE conrelid = 'public.orders'::regclass
       AND contype = 'c'
-      AND pg_get_constraintdef(oid) ILIKE '%status IN%'
+      AND (
+        conname = 'chk_orders_status'
+        OR pg_get_constraintdef(oid) ILIKE '%status = ANY%'
+        OR pg_get_constraintdef(oid) ILIKE '%status IN%'
+      )
   LOOP
-    EXECUTE format('ALTER TABLE public.orders DROP CONSTRAINT %I', v_con.conname);
+    EXECUTE format('ALTER TABLE public.orders DROP CONSTRAINT IF EXISTS %I', v_con.conname);
   END LOOP;
 END;
 $$;
+
+ALTER TABLE public.orders
+  DROP CONSTRAINT IF EXISTS chk_orders_status;
 
 ALTER TABLE public.orders
   ADD CONSTRAINT chk_orders_status CHECK (
@@ -35,15 +42,13 @@ ALTER TABLE public.orders
     )
   );
 
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_orders_order_mode') THEN
-    ALTER TABLE public.orders
-      ADD CONSTRAINT chk_orders_order_mode
-      CHECK (order_mode IN ('counter', 'pickup', 'delivery', 'venue'));
-  END IF;
-END;
-$$;
+ALTER TABLE public.orders
+  DROP CONSTRAINT IF EXISTS chk_orders_order_mode;
+
+ALTER TABLE public.orders
+  ADD CONSTRAINT chk_orders_order_mode CHECK (
+    order_mode IN ('counter', 'pickup', 'delivery', 'venue')
+  );
 
 CREATE INDEX IF NOT EXISTS idx_orders_venue_arrive_at
   ON public.orders (venue_id, arrive_at)
