@@ -229,6 +229,9 @@ class Demo {
       await click(this.p, '[data-bkok]');
     },
     acceptPickupOrder: async () => { throw new Error('Pickup order queue not in demo'); },
+    saveShopDelivery: async () => { throw new Error('Shop delivery settings run against the real app (TARGET=app)'); },
+    markShopHoldReady: async () => { throw new Error('Shop holds run against the real app (TARGET=app)'); },
+    shopHoldsText: async () => { throw new Error('Shop holds run against the real app (TARGET=app)'); },
     scanCode: async (code) => {
       await this.view('owner'); await this.closeDetail();
       await click(this.p, '.here[data-act=scan]');
@@ -304,6 +307,10 @@ class Demo {
     myBookingsText: async () => { await this.open('client', 'mybook'); return this.text(); },
     cancelMyBooking: async () => { throw new Error('Customer booking cancel wire runs against the real app (TARGET=app)'); },
     orderPickup: async () => { throw new Error('Pickup order with age check not in demo'); },
+    shopCatalogText: async () => { throw new Error('Shop catalog runs against the real app (TARGET=app)'); },
+    requestShopHold: async () => { throw new Error('Shop holds run against the real app (TARGET=app)'); },
+    shopHoldsText: async () => { throw new Error('Shop holds run against the real app (TARGET=app)'); },
+    orderShopPickup: async () => { throw new Error('Shop orders run against the real app (TARGET=app)'); },
     checkIn: async () => { await this.view('client'); await this.closeDetail(); await click(this.p, '.here[data-act=checkin]'); await click(this.p, '[data-act=scanGo]'); },
     stillHere: async () => {
       if (await this.p.locator('.pop.on [data-act=stillHere]').count()) return click(this.p, '.pop.on [data-act=stillHere]');

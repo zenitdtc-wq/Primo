@@ -1659,4 +1659,109 @@ textarea {
   .onepigeon-pill--floating {
     transition: none;
   }
+
+  .primo-shop-sticker,
+  .primo-shop-photo-gloss::after {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Phase 06 — Winkel (Shop) flat-cartoon featured strip, protruding stickers & photo gloss
+ * (docs/DESIGN_STANDARD.md §1–§5)
+ * --------------------------------------------------------------------------- */
+.primo-shop-featured {
+  position: relative;
+  padding: 26px 14px 14px;
+  border-radius: 18px;
+  border: 2.5px solid var(--primo-ink, #10142a);
+  box-shadow: 4px 4px 0 var(--primo-ink, #10142a);
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.28) 28%, transparent 28.4%),
+    linear-gradient(308deg, rgba(16, 20, 42, 0.14) 0%, rgba(16, 20, 42, 0.14) 24%, transparent 24.4%),
+    var(--p-accent, #c98b2b);
+  margin-top: 14px;
+}
+
+.primo-shop-featured-ribbon {
+  position: absolute;
+  top: -15px;
+  left: 14px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: var(--primo-ink, #10142a);
+  color: #ffffff;
+  font-family: var(--font-heading, inherit);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 2px solid #ffffff;
+  box-shadow: 2px 3px 0 rgba(16, 20, 42, 0.4);
+}
+
+.primo-shop-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.primo-shop-featured-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px 12px;
+  background: #ffffff;
+  color: var(--primo-ink, #10142a);
+  border-radius: 14px;
+  border: 2.5px solid var(--primo-ink, #10142a);
+  box-shadow: 3px 3px 0 var(--primo-ink, #10142a);
+}
+
+.primo-shop-sticker {
+  position: absolute;
+  top: -11px;
+  right: -6px;
+  transform: rotate(6deg);
+  animation: primo-sticker-wobble 3.4s ease-in-out infinite;
+  font-size: 11px;
+  padding: 2px 8px;
+  z-index: 2;
+}
+
+@keyframes primo-sticker-wobble {
+  0%, 100% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.primo-shop-photo-gloss {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 2px solid var(--primo-ink, #10142a);
+}
+
+.primo-shop-photo-gloss::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 42%);
+  animation: primo-photo-sheen 0.7s ease-out 1;
+}
+
+@keyframes primo-photo-sheen {
+  from {
+    transform: translateX(-40%);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(0%);
+    opacity: 0.45;
+  }
 }

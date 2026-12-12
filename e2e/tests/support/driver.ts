@@ -50,6 +50,10 @@ export interface Owner {
   setBookingCancelHours(hours: 2 | 24 | 48): Promise<void>;
   approveBooking(name: string): Promise<void>;
   acceptPickupOrder(code: string): Promise<void>;
+  // Phase 06 Shop
+  saveShopDelivery(o: { postcodes: string; minOrderEur?: number; feeEur?: number; orderBefore?: string }): Promise<void>;
+  markShopHoldReady(productName: string): Promise<void>;
+  shopHoldsText(): Promise<string>;
   // Staff at the counter
   scanCode(code: string): Promise<void>;
   acceptTicket(): Promise<void>;
@@ -80,6 +84,11 @@ export interface Customer {
   myBookingsText(): Promise<string>;
   cancelMyBooking(): Promise<void>;
   orderPickup(o: { items: Record<string, number>; confirmAge?: boolean }): Promise<string>;
+  // Phase 06 Shop
+  shopCatalogText(): Promise<string>;
+  requestShopHold(productName: string): Promise<void>;
+  shopHoldsText(): Promise<string>;
+  orderShopPickup(o: { productName: string; qty?: number; confirmAge?: boolean }): Promise<string>;
   checkIn(): Promise<void>;
   stillHere(): Promise<void>;
   leave(): Promise<void>;

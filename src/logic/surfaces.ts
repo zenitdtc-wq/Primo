@@ -105,10 +105,23 @@ export interface PublicProduct {
   id: string;
   name: string;
   description?: string;
+  image_url?: string | null;
   category?: string;
   base_price_cents: number;
+  unit?: 'piece' | 'kg' | 'l' | 'pack';
+  stock_mode?: 'none' | 'tracked';
+  stock_qty?: number;
   allergens?: string[];
   age_restricted?: 'none' | '16' | '18';
+  allow_prerequest?: boolean;
+  product_kind?: 'general' | 'verzorging' | 'voeding' | 'supplement';
+  supplement_claim_code?: string | null;
+  featured?: boolean;
+  made_to_order?: boolean;
+  lead_time_days?: number;
+  min_order_qty?: number;
+  qty_step?: number;
+  is_sample?: boolean;
   active?: boolean;
 }
 
@@ -198,7 +211,7 @@ export interface MemberSurfaceContext {
 
 export interface ReelSlide {
   id: string;
-  kind: 'spotlight' | 'promo' | 'gig' | 'post' | 'crowd';
+  kind: 'spotlight' | 'promo' | 'featured' | 'gig' | 'post' | 'crowd';
   title: string;
   subtitle?: string;
   badge?: string;
@@ -206,7 +219,7 @@ export interface ReelSlide {
 
 export interface PortalItem {
   id: string;
-  kind: 'live' | 'spotlight' | 'welcome_gift' | 'message' | 'loyalty';
+  kind: 'live' | 'spotlight' | 'featured' | 'welcome_gift' | 'message' | 'loyalty';
   title: string;
   body: string;
   ctaLabel?: string;
@@ -289,6 +302,22 @@ export function reelSlides(
         kind: 'promo',
         title: promo.product_name,
         badge: promo.sticker ?? undefined,
+      });
+    }
+  }
+
+  // §5.4 Featured products ("In de kijker", max 5) computed directly from products
+  if (showPrimeurs && enabled('featured')) {
+    const featuredProducts = (state.products ?? [])
+      .filter((p) => p.active !== false && p.featured === true)
+      .slice(0, 5);
+    for (const fp of featuredProducts) {
+      slides.push({
+        id: `featured:${fp.id}`,
+        kind: 'featured',
+        title: fp.name,
+        subtitle: fp.description || undefined,
+        badge: fp.is_sample ? 'Voorbeeld' : 'In de kijker',
       });
     }
   }
@@ -387,6 +416,21 @@ export function portalItems(
     state.venue.look_slug !== 'sereen' &&
     state.venue.tone !== 'sober';
 
+  if (showPrimeurs) {
+    const featuredProducts = (state.products ?? [])
+      .filter((p) => p.active !== false && p.featured === true)
+      .slice(0, 5);
+    if (featuredProducts.length > 0) {
+      items.push({
+        id: `featured:${state.venue.id}`,
+        kind: 'featured',
+        title: 'In de kijker',
+        body: featuredProducts.map((p) => p.name).join(' · '),
+        ctaLabel: 'Bekijk het assortiment',
+      });
+    }
+  }
+
   if (showPrimeurs && state.loyalty_program && member?.userId) {
     const stamps = Math.max(0, member.stamps ?? 0);
     const remaining = Math.max(0, state.loyalty_program.stamps_required - stamps);
@@ -462,11 +506,11 @@ export function nowTiles(
           : 'Op aanvraag',
   });
 
-  if (state.venue.business_type === 'horeca' && state.products.length > 0) {
+  if ((state.venue.business_type === 'horeca' || state.venue.business_type === 'shop') && state.products.length > 0) {
     tiles.push({
       id: 'order',
       kind: 'order',
-      title: 'Kaart & bestellen',
+      title: state.venue.business_type === 'shop' ? 'Assortiment & bestellen' : 'Kaart & bestellen',
       value: `${state.products.length} items`,
     });
   }

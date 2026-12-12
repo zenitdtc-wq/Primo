@@ -291,4 +291,25 @@ describe('src/logic/surfaces.ts (pure single source of truth)', () => {
     expect(stopped.promoId).toBeNull();
     expect(stopped.displayPriceCents).toBe(500);
   });
+
+  it('includes featured shop products ("In de kijker", max 5) in reelSlides and portalItems (Phase 06 §5.4)', () => {
+    const state = makeState({
+      products: [
+        { id: 'p1', name: 'Kastanjehoning, 450 g', base_price_cents: 950, featured: true, active: true },
+        { id: 'p2', name: 'Lavendelzeep', base_price_cents: 450, featured: true, active: true, is_sample: true },
+        { id: 'p3', name: 'Groene thee', base_price_cents: 620, featured: false, active: true },
+      ],
+    });
+
+    const slides = reelSlides(state);
+    const featuredSlides = slides.filter((s) => s.kind === 'featured');
+    expect(featuredSlides).toHaveLength(2);
+    expect(featuredSlides[0]?.badge).toBe('In de kijker');
+    expect(featuredSlides[1]?.badge).toBe('Voorbeeld');
+
+    const portals = portalItems(state);
+    const featuredPortal = portals.find((p) => p.kind === 'featured');
+    expect(featuredPortal?.title).toBe('In de kijker');
+    expect(featuredPortal?.body).toContain('Kastanjehoning');
+  });
 });

@@ -145,6 +145,28 @@ function owner(u: UI): Owner {
       await u.click('tile-orders');
       await u.inRow('order', code, 'order-accept');
     },
+    saveShopDelivery: async ({ postcodes, minOrderEur, feeEur, orderBefore }) => {
+      await u.open('delivery');
+      const toggle = u.p.locator(t('shop-delivery-toggle'));
+      if (!(await toggle.isChecked())) await toggle.check();
+      await u.fill('shop-delivery-postcodes', postcodes);
+      if (minOrderEur != null) await u.fill('shop-delivery-min', String(minOrderEur));
+      if (feeEur != null) await u.fill('shop-delivery-fee', String(feeEur));
+      if (orderBefore != null) await u.fill('shop-order-before', orderBefore);
+      await u.click('shop-delivery-save');
+    },
+    markShopHoldReady: async (productName) => {
+      await u.home();
+      await u.click('tile-orders');
+      await u.click('shop-tab-holds');
+      await u.p.locator(t('shop-hold-row')).filter({ hasText: productName }).locator(t('shop-hold-ready')).first().click();
+    },
+    shopHoldsText: async () => {
+      await u.home();
+      await u.click('tile-orders');
+      await u.click('shop-tab-holds');
+      return u.text();
+    },
     scanCode: async (code) => { await u.home(); await u.click('scan-open'); await u.fill('scan-typed-code', code); await u.click('scan-submit'); },
     acceptTicket: async () => { await u.click('ticket-accept'); },
     refuseTicket: async () => { await u.click('ticket-refuse'); },
@@ -204,6 +226,30 @@ function customer(u: UI, venue: string): Customer {
       for (const [name, q] of Object.entries(items)) {
         for (let k = 0; k < q; k++) await u.inRow('menu', name, 'menu-plus');
       }
+      if (confirmAge) await u.click('order-age-confirm');
+      await u.click('order-submit');
+      const raw = (await u.text('order-code')).trim();
+      return (raw.match(/(\d{4})/) || [raw, raw])[1]!;
+    },
+    shopCatalogText: async () => {
+      await u.p.goto(`/v/${venue}`);
+      return u.text('shop-catalog-root');
+    },
+    requestShopHold: async (productName) => {
+      await u.p.goto(`/v/${venue}`);
+      await u.p.locator(t('shop-product-card')).filter({ hasText: productName }).locator(t('shop-hold-btn')).first().click();
+    },
+    shopHoldsText: async () => {
+      await u.p.goto(`/v/${venue}`);
+      return (await u.p.locator(t('shop-hold-status')).allInnerTexts()).join('\n');
+    },
+    orderShopPickup: async ({ productName, qty, confirmAge = false }) => {
+      await u.p.goto(`/v/${venue}`);
+      const card = u.p.locator(t('shop-product-card')).filter({ hasText: productName }).first();
+      if (qty != null && (await card.locator(t('shop-qty-input')).isVisible().catch(() => false))) {
+        await card.locator(t('shop-qty-input')).fill(String(qty));
+      }
+      await card.locator(t('shop-add-to-cart')).click();
       if (confirmAge) await u.click('order-age-confirm');
       await u.click('order-submit');
       const raw = (await u.text('order-code')).trim();

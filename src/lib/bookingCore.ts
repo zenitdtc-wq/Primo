@@ -227,6 +227,27 @@ export function mapBookingErrorToI18nKey(
   if (upper.includes('OUT_OF_STOCK')) {
     return 'errors.outOfStock';
   }
+  if (upper.includes('BELOW_DELIVERY_MINIMUM')) {
+    return 'errors.belowDeliveryMinimum';
+  }
+  if (upper.includes('POSTCODE_NOT_IN_AREA')) {
+    return 'errors.postcodeNotInArea';
+  }
+  if (upper.includes('MIN_QTY_NOT_MET')) {
+    return 'errors.minQtyNotMet';
+  }
+  if (upper.includes('SUPPLEMENT_FORBIDDEN_WORD')) {
+    return 'errors.supplementForbiddenWord';
+  }
+  if (upper.includes('DELIVERY_DISABLED')) {
+    return 'errors.deliveryDisabled';
+  }
+  if (upper.includes('INVALID_DELIVERY_DAY')) {
+    return 'errors.invalidDeliveryDay';
+  }
+  if (upper.includes('HOLD_NOT_ALLOWED')) {
+    return 'errors.holdNotAllowed';
+  }
   if (upper.includes('FORBIDDEN') || code === '42501') {
     return 'errors.forbidden';
   }
@@ -519,7 +540,9 @@ export type OrderStatus =
   | 'accepted'
   | 'preparing'
   | 'ready'
+  | 'out_for_delivery'
   | 'picked_up'
+  | 'completed'
   | 'rejected'
   | 'cancelled';
 
@@ -701,6 +724,15 @@ export interface ProductRow {
   allow_prerequest: boolean;
   active: boolean;
   sort_order: number;
+  product_kind?: 'general' | 'verzorging' | 'voeding' | 'supplement';
+  supplement_claim_code?: string | null;
+  featured?: boolean;
+  made_to_order?: boolean;
+  lead_time_days?: number;
+  min_order_qty?: number;
+  qty_step?: number;
+  low_stock_threshold?: number;
+  is_sample?: boolean;
 }
 
 export interface ProductVariantRow {
@@ -719,11 +751,16 @@ export interface BundleRow {
   venue_id: string;
   name: string;
   description: string;
+  image_url?: string | null;
   price_cents: number;
   valid_days: number | null;
   active: boolean;
+  sort_order?: number;
+  is_sample?: boolean;
   bundle_items?: Array<{
     id: string;
+    product_id?: string | null;
+    variant_id?: string | null;
     service_id: string | null;
     quantity: number;
   }>;
@@ -747,8 +784,10 @@ export interface OrderItemRow {
   order_id: string;
   product_id: string | null;
   variant_id: string | null;
+  bundle_id?: string | null;
   product_name: string;
   quantity: number;
+  unit?: string;
   unit_price_cents: number;
   age_restricted: AgeRestriction;
 }
@@ -762,12 +801,20 @@ export interface OrderRow {
   fulfilment: 'pickup' | 'delivery';
   slot_start: string | null;
   slot_end: string | null;
+  delivery_date?: string | null;
+  address_id?: string | null;
+  delivery_postcode?: string | null;
+  delivery_address_snapshot?: string | null;
+  subtotal_cents?: number;
+  delivery_fee_cents?: number;
   total_cents: number;
   requires_age: AgeRestriction;
   age_confirmed: boolean;
   age_verified_at_pickup: boolean;
   status: OrderStatus;
   notes: string | null;
+  gift_message?: string | null;
+  linked_booking_id?: string | null;
   rejected_reason: string | null;
   created_at: string;
   order_items?: OrderItemRow[];

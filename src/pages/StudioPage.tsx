@@ -16,6 +16,7 @@ import {
   type OrderRow,
   type PortfolioItemRow,
   type ProductRow,
+  type ProductVariantRow,
   type ResourceRow,
   type ServiceRow,
   type StaffAbsenceRow,
@@ -25,6 +26,13 @@ import {
   type VenueBookingSettings,
   type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
+import {
+  mergeShopSettings,
+  type EuHealthClaimRow,
+  type ProductHoldRow,
+  type ProductKind,
+  type ShopSettings,
+} from '@/lib/shopCore';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { MfaGate } from '@/components/MfaGate';
@@ -32,6 +40,9 @@ import { VenueActionDrawer, VenueActionMenu, type DrawerMenuItem } from '@/compo
 import { StudioAgendaPanel } from '@/components/studio/StudioAgendaPanel';
 import { StudioHorecaOrdersPanel } from '@/components/studio/StudioHorecaOrdersPanel';
 import { StudioMenuEditorPanel } from '@/components/studio/StudioMenuEditorPanel';
+import { StudioShopCatalogPanel } from '@/components/studio/StudioShopCatalogPanel';
+import { StudioShopDeliveryPanel } from '@/components/studio/StudioShopDeliveryPanel';
+import { StudioShopOrdersPanel } from '@/components/studio/StudioShopOrdersPanel';
 import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCatalogPanel';
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
@@ -51,6 +62,7 @@ type StudioTab =
   | 'bookings'
   | 'orders'
   | 'menu'
+  | 'delivery'
   | 'catalog'
   | 'resources'
   | 'settings'
@@ -61,7 +73,7 @@ type StudioTab =
   | 'customers'
   | 'staff';
 
-type StudioDrawerMode = null | 'agenda' | 'kaart' | 'settings' | 'orders' | 'skin';
+type StudioDrawerMode = null | 'agenda' | 'kaart' | 'delivery' | 'settings' | 'orders' | 'skin';
 
 interface StaffRow extends StaffMemberRow {
   venue_id: string;
@@ -87,6 +99,7 @@ interface StudioVenue {
   id: string;
   name: string;
   slug: string;
+  category_id?: string | null;
   business_type?: string;
   look_slug?: string | null;
   accent_color?: string | null;
@@ -136,6 +149,12 @@ export function StudioPage() {
   const [waitlist, setWaitlist] = useState<BookingWaitlistRow[]>([]);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
+  const [productVariants, setProductVariants] = useState<ProductVariantRow[]>([]);
+  const [productHolds, setProductHolds] = useState<ProductHoldRow[]>([]);
+  const [euClaims, setEuClaims] = useState<EuHealthClaimRow[]>([]);
+  const [shopSettings, setShopSettings] = useState<ShopSettings>(() => mergeShopSettings(null));
+  const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
+  const [supportedProductKinds, setSupportedProductKinds] = useState<ProductKind[]>([]);
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [bundles, setBundles] = useState<BundleRow[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItemRow[]>([]);
@@ -170,7 +189,7 @@ export function StudioPage() {
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -219,6 +238,10 @@ export function StudioPage() {
       windowsRes,
       welcomePackRes,
       liveRes,
+      variantsRes,
+      holdsRes,
+      claimsRes,
+      categoryRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -237,7 +260,7 @@ export function StudioPage() {
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')
         .eq('venue_id', v.id),
-      supabase.from('venue_settings').select('booking, checkin, look').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, checkin, look, shop').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('booking_waitlist')
         .select('*')
@@ -249,13 +272,13 @@ export function StudioPage() {
         .select('*, order_items(*)')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
-        .limit(20),
+        .limit(50),
       supabase
         .from('products')
         .select('*')
         .eq('venue_id', v.id)
         .order('sort_order', { ascending: true })
-        .limit(20),
+        .limit(50),
       supabase
         .from('services')
         .select('*')
@@ -313,6 +336,29 @@ export function StudioPage() {
         .select('crowd_level, bubble')
         .eq('venue_id', v.id)
         .maybeSingle(),
+      supabase
+        .from('product_variants')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('sort_order', { ascending: true })
+        .limit(100),
+      supabase
+        .from('product_holds')
+        .select('*')
+        .eq('venue_id', v.id)
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('eu_health_claims')
+        .select('*')
+        .order('sort_order', { ascending: true }),
+      v.category_id
+        ? supabase
+            .from('categories')
+            .select('slug, extra_capabilities, labels')
+            .eq('id', v.category_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -367,6 +413,24 @@ export function StudioPage() {
     });
     const rawLook = (settingsRes.data as { look?: VenueLookSettings } | null)?.look;
     setLookSettings(rawLook ?? {});
+    const catMeta = categoryRes.data as {
+      slug?: string;
+      extra_capabilities?: string[];
+      labels?: { product_kinds?: string[] };
+    } | null;
+    const caps = Array.isArray(catMeta?.extra_capabilities) ? catMeta.extra_capabilities : [];
+    setCategoryCapabilities(caps);
+    const kindsRaw = Array.isArray(catMeta?.labels?.product_kinds)
+      ? (catMeta.labels.product_kinds.filter((k) =>
+          k === 'verzorging' || k === 'voeding' || k === 'supplement' || k === 'general',
+        ) as ProductKind[])
+      : [];
+    setSupportedProductKinds(kindsRaw);
+    const rawShop = (settingsRes.data as { shop?: Partial<ShopSettings> } | null)?.shop;
+    setShopSettings(mergeShopSettings(rawShop, caps));
+    setProductVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
+    setProductHolds((holdsRes.data as ProductHoldRow[] | null) ?? []);
+    setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
     if (welcomePackRes.data) {
       const wp = welcomePackRes.data as VenueWelcomePackState;
       setWelcomePack({
@@ -514,10 +578,14 @@ export function StudioPage() {
   const businessType = venue?.business_type ?? 'horeca';
   const isHoreca = businessType === 'horeca';
   const isAppointment = businessType === 'appointment';
+  const isShop = businessType === 'shop';
+  const hasSecondaryAppointment =
+    isShop && (categoryCapabilities.includes('appointment') || shopSettings.secondary_appointment_enabled);
 
   const ownerMenuItems: DrawerMenuItem[] = [
-    { id: 'agenda', labelId: 'studio.agenda' },
-    ...(isHoreca ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
+    ...(!isShop || hasSecondaryAppointment ? [{ id: 'agenda', labelId: 'studio.agenda' }] : []),
+    ...(isHoreca || isShop ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
+    ...(isShop ? [{ id: 'delivery', labelId: 'shop.deliverySettingsTitle' }] : []),
     { id: 'skin', labelId: 'looks.choose' },
     { id: 'settings', labelId: 'booking.settings' },
   ];
@@ -563,10 +631,43 @@ export function StudioPage() {
     />
   );
 
-  const ordersElement = <StudioHorecaOrdersPanel orders={orders} onReload={loadStudio} />;
+  const ordersElement =
+    isShop && venue ? (
+      <StudioShopOrdersPanel
+        venueId={venue.id}
+        orders={orders}
+        holds={productHolds}
+        onReload={loadStudio}
+      />
+    ) : (
+      <StudioHorecaOrdersPanel orders={orders} onReload={loadStudio} />
+    );
 
-  const menuElement = venue && (
-    <StudioMenuEditorPanel venueId={venue.id} products={products} onReload={loadStudio} />
+  const menuElement =
+    venue &&
+    (isShop ? (
+      <StudioShopCatalogPanel
+        venueId={venue.id}
+        products={products}
+        variants={productVariants}
+        bundles={bundles}
+        euClaims={euClaims}
+        supportedProductKinds={supportedProductKinds}
+        canSeedAlgemeneWinkelDemo={
+          supportedProductKinds.includes('supplement') || categoryCapabilities.includes('product_kinds')
+        }
+        onReload={loadStudio}
+      />
+    ) : (
+      <StudioMenuEditorPanel venueId={venue.id} products={products} onReload={loadStudio} />
+    ));
+
+  const deliveryElement = venue && isShop && (
+    <StudioShopDeliveryPanel
+      venueId={venue.id}
+      settings={shopSettings}
+      onSaved={loadStudio}
+    />
   );
 
   const settingsElement = venue && (
@@ -593,13 +694,14 @@ export function StudioPage() {
             {(
               [
                 ['bookings', 'studio.agenda'],
-                ...(isHoreca
+                ...(isHoreca || isShop
                   ? [
                       ['orders', 'studio.orders'],
                       ['menu', 'catalog.title'],
                     ]
                   : []),
-                ...(isAppointment ? [['catalog', 'studio.services']] : []),
+                ...(isShop ? [['delivery', 'shop.deliverySettingsTitle']] : []),
+                ...(isAppointment || hasSecondaryAppointment ? [['catalog', 'studio.services']] : []),
                 ['resources', isHoreca ? 'horeca.tablePlanTitle' : 'studio.resources'],
                 ['settings', 'booking.settings'],
                 ['looks', 'looks.choose'],
@@ -666,7 +768,7 @@ export function StudioPage() {
                   >
                     <FormattedMessage id="studio.agenda" />
                   </button>
-                  {isHoreca && (
+                  {(isHoreca || isShop) && (
                     <>
                       <button
                         type="button"
@@ -692,7 +794,18 @@ export function StudioPage() {
                       </button>
                     </>
                   )}
-                  {isAppointment && (
+                  {isShop && (
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={tab === 'delivery'}
+                      className="primo-tab"
+                      onClick={() => setTab('delivery')}
+                    >
+                      <FormattedMessage id="shop.deliverySettingsTitle" />
+                    </button>
+                  )}
+                  {(isAppointment || hasSecondaryAppointment) && (
                     <button
                       type="button"
                       role="tab"
@@ -933,11 +1046,13 @@ export function StudioPage() {
               </>
             )}
 
-            {tab === 'orders' && isHoreca && drawer !== 'orders' && ordersElement}
+            {tab === 'orders' && (isHoreca || isShop) && drawer !== 'orders' && ordersElement}
 
-            {tab === 'menu' && isHoreca && drawer !== 'kaart' && menuElement}
+            {tab === 'menu' && (isHoreca || isShop) && drawer !== 'kaart' && menuElement}
 
-            {tab === 'catalog' && isAppointment && (
+            {tab === 'delivery' && isShop && drawer !== 'delivery' && deliveryElement}
+
+            {tab === 'catalog' && (isAppointment || hasSecondaryAppointment) && (
               <StudioAfspraakCatalogPanel
                 venueId={venue.id}
                 services={services}
@@ -1169,13 +1284,15 @@ export function StudioPage() {
                   id={
                     drawer === 'kaart'
                       ? 'catalog.title'
-                      : drawer === 'settings'
-                        ? 'booking.settings'
-                        : drawer === 'skin'
-                          ? 'looks.choose'
-                          : drawer === 'orders'
-                            ? 'horeca.orderQueueTitle'
-                            : 'studio.agenda'
+                      : drawer === 'delivery'
+                        ? 'shop.deliverySettingsTitle'
+                        : drawer === 'settings'
+                          ? 'booking.settings'
+                          : drawer === 'skin'
+                            ? 'looks.choose'
+                            : drawer === 'orders'
+                              ? 'horeca.orderQueueTitle'
+                              : 'studio.agenda'
                   }
                 />
               }
@@ -1183,6 +1300,7 @@ export function StudioPage() {
             >
               {drawer === 'agenda' && agendaElement}
               {drawer === 'kaart' && menuElement}
+              {drawer === 'delivery' && deliveryElement}
               {drawer === 'settings' && settingsElement}
               {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
@@ -1206,13 +1324,13 @@ export function StudioPage() {
               </button>
               <button
                 type="button"
-                className={`primo-studio-bottom-btn${(isHoreca ? tab === 'orders' : tab === 'catalog') ? ' primo-studio-bottom-btn--active' : ''}`}
+                className={`primo-studio-bottom-btn${(isHoreca || isShop ? tab === 'orders' : tab === 'catalog') ? ' primo-studio-bottom-btn--active' : ''}`}
                 onClick={() => {
                   setDrawer(null);
-                  setTab(isHoreca ? 'orders' : 'catalog');
+                  setTab(isHoreca || isShop ? 'orders' : 'catalog');
                 }}
               >
-                <FormattedMessage id={isHoreca ? 'studio.orders' : 'studio.services'} />
+                <FormattedMessage id={isHoreca || isShop ? 'studio.orders' : 'studio.services'} />
               </button>
               <button
                 type="button"

@@ -49,6 +49,23 @@ test.describe('Personeel → klant', () => {
     await owner.approveBooking('Team Feest');
     await within(ms, async () => /bevestigd/i.test(await customer.myBookingsText()), 'approved group booking shows Bevestigd to customer');
   });
+
+  test(wire('W35').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo' || !process.env.PRIMO_SHOP_VENUE, 'Phase 06 shop order status wire runs against a seeded shop venue (TARGET=app + PRIMO_SHOP_VENUE)');
+    const { ms } = wire('W35');
+    const code = await customer.orderShopPickup({ productName: 'Lavendelzeep' });
+    await owner.acceptPickupOrder(code);
+    await owner.markReady(code);
+    await within(ms, async () => /klaar/i.test(await customer.shopCatalogText()), 'customer sees ready status on shop order');
+  });
+
+  test(wire('W36').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo' || !process.env.PRIMO_SHOP_VENUE, 'Phase 06 product hold ready wire runs against a seeded shop venue (TARGET=app + PRIMO_SHOP_VENUE)');
+    const { ms } = wire('W36');
+    await customer.requestShopHold('Lavendelzeep');
+    await owner.markShopHoldReady('Lavendelzeep');
+    await within(ms, async () => /ligt klaar/i.test(await customer.shopHoldsText()), 'customer sees "Je {product} ligt klaar"');
+  });
 });
 
 test.describe('Klant → uitbater', () => {
@@ -151,6 +168,20 @@ test.describe('Klant → uitbater', () => {
     await within(ms, async () => (await owner.bookingsText()).includes('Annuleer Test'), 'booking appears in owner agenda');
     await customer.cancelMyBooking();
     await within(ms, async () => /geannuleerd/i.test(await owner.bookingsText()), 'owner agenda reflects cancelled booking');
+  });
+
+  test(wire('W53').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo' || !process.env.PRIMO_SHOP_VENUE, 'Phase 06 shop order wire runs against a seeded shop venue (TARGET=app + PRIMO_SHOP_VENUE)');
+    const { ms } = wire('W53');
+    const code = await customer.orderShopPickup({ productName: 'Lavendelzeep' });
+    await within(ms, async () => (await owner.ordersText()).includes(code), 'shop order arrives in owner day queue');
+  });
+
+  test(wire('W54').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo' || !process.env.PRIMO_SHOP_VENUE, 'Phase 06 product hold wire runs against a seeded shop venue (TARGET=app + PRIMO_SHOP_VENUE)');
+    const { ms } = wire('W54');
+    await customer.requestShopHold('Lavendelzeep');
+    await within(ms, async () => /Lavendelzeep/i.test(await owner.shopHoldsText()), 'hold request arrives in owner holds queue');
   });
 });
 

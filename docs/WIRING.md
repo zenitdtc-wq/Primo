@@ -42,6 +42,8 @@ Lees samen met docs/PRIMO_SPEC.md. De machineleesbare versie staat in `seed/wiri
 | W23 | Chat-instelling | `save_chat_mode → venue_settings.chat` | Chat aan, alleen reservaties of uit bij de klant | geen | 60 s | §16.2 · 08e |
 | W24 | Uitnodiging maken, aanpassen, stoppen | `save_invite / stop_invite → venue_invites` | Link toont het nieuwe bericht en cadeau; gestopt → 'Deze uitnodiging is afgelopen' | geen | 60 s | §16.7.23 · 08r |
 | W25 | Reserveren instellen (annuleertermijn, soorten, venster) | `save_venue_booking_settings → venue_settings.booking, venue_booking_windows` | Klant ziet de nieuwe annuleertermijn, reservatiesoorten en boekingsvenster | geen | 60 s | §5.0, §5.1, §5.2 · 04 |
+| W26 | Winkelcatalogus bijwerken (producten, varianten, bundels, uitgelicht, volgorde) | `save_product / save_product_variant / save_shop_bundle / reorder_products → products, product_variants, bundles` | Klant ziet meteen het bijgewerkte aanbod, voorraadstatus, allergenen/EU-claim en 'In de kijker' | geen | 60 s | §3.2, §5.4, §9 · 06 |
+| W27 | Lever- en afhaalinstellingen opslaan | `save_venue_shop_settings → venue_settings.shop` | Klant ziet meteen geldige leverpostcodes, minimumbestelling, leveringskost, leverdagen en bestel-voor-uur | geen | 60 s | §5.4 · 06 |
 
 ### Personeel → klant
 | ID | Actie | Schrijft (RPC → tabel) | Wat de andere kant ziet | Melding | Max | Spec · fase |
@@ -51,6 +53,8 @@ Lees samen met docs/PRIMO_SPEC.md. De machineleesbare versie staat in `seed/wiri
 | W32 | Weigeren / Niet gevonden | `refuse_order / not_found → orders, order_trust` | Bestelling weg bij de klant<br>Niet gevonden telt als strike | Push met de reden | 5 s | §16.7.18 · 08o |
 | W33 | Klantkaart scannen → Stempel geven / Inchecken | `give_stamp / staff_checkin → stamps, checkins` | Stempelkaart en niveau bij de klant<br>Bij inchecken: W43-effecten | Inbox '+1 stempel'; push alleen bij volle kaart of nieuw niveau | 5 s | §16.7.19 · 03b |
 | W34 | Reservatie goedkeuren of status wijzigen | `update_booking_status → bookings` | Klant ziet de bijgewerkte status (Bevestigd / Geannuleerd / Aan tafel) in Mijn reservaties | Melding aan de klant bij statuswijziging | 10 s | §5.0, §5.1, §5.2 · 04 |
+| W35 | Winkelbestelling bijwerken (Aanvaard / Klaar / Onderweg / Afgerond / Geweigerd) | `update_order_status → orders` | Klant ziet de nieuwe status voor afhaling of levering in Mijn bestellingen | Melding aan de klant bij statuswijziging | 10 s | §5.4 · 06 |
+| W36 | Opzij-aanvraag klaarzetten ("Hou er een voor mij opzij") | `update_product_hold_status → product_holds` | Klant ziet de status Ligt klaar en de melding 'Je {product} ligt klaar' | Melding 'Je {product} ligt klaar' | 10 s | §5.4 · 06 |
 
 ### Klant → uitbater
 | ID | Actie | Schrijft (RPC → tabel) | Wat de andere kant ziet | Melding | Max | Spec · fase |
@@ -68,6 +72,8 @@ Lees samen met docs/PRIMO_SPEC.md. De machineleesbare versie staat in `seed/wiri
 | W50 | Herinnering delen met de zaak | `share_memento → mementos.shared_with_venue` | Uitbater: 'Foto's van klanten' (pas na zijn goedkeuring op de pagina) | Inbox bij de uitbater | 60 s | §16.7.20 · 08p |
 | W51 | Afhaalbestelling plaatsen en status volgen (Horeca) | `create_order / update_order_status → orders, order_items` | Uitbater: bestelling in wachtrij met afhaalcode en eventuele 16+/18+ ID-check<br>Klant: status (Aanvaard / In voorbereiding / Klaar) | Melding aan zaak en klant bij statuswijziging | 10 s | §5.1, §9 · 04 |
 | W52 | Reservatie verzetten of annuleren (Mijn reservaties) | `reschedule_booking / cancel_booking → bookings` | Uitbater ziet de verplaatste of geannuleerde reservatie meteen in de agenda (nooit twee boekingen) | Melding aan zaak en klant bij wijziging of annulering | 10 s | §5.0, §5.1, §5.2 · 04 |
+| W53 | Winkelbestelling plaatsen (afhalen of levering, optioneel met afspraak) | `create_order → orders, order_items, products/product_variants, bookings` | Uitbater ziet de bestelling per dag, in paklijst-totalen en leverronde per postcode; voorraad direct verlaagd | Melding aan zaak en klant | 10 s | §3.5, §5.4, §9 · 06 |
+| W54 | 'Hou er een voor mij opzij' aanvragen | `create_product_hold → product_holds, products/product_variants` | Uitbater ziet de opzij-aanvraag met klant en aantal; voorraad direct verlaagd voor andere klanten | Melding aan de zaak | 10 s | §5.4 · 06 |
 
 ### Systeem
 | ID | Actie | Schrijft (RPC → tabel) | Wat de andere kant ziet | Melding | Max | Spec · fase |

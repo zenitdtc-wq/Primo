@@ -359,7 +359,7 @@
       "id": "W25",
       "by": "uitbater",
       "action": "Reserveren instellen (annuleertermijn, soorten, venster)",
-      "write": "save_venue_booking_settings → venue_settings.booking",
+      "write": "save_venue_booking_settings → venue_settings.booking, venue_booking_windows",
       "entity": "booking_settings",
       "effects": [
         "Klant ziet de nieuwe annuleertermijn, reservatiesoorten en boekingsvenster"
@@ -368,6 +368,34 @@
       "max_delay_s": 60,
       "spec": "§5.0, §5.1, §5.2",
       "phase": "04"
+    },
+    {
+      "id": "W26",
+      "by": "uitbater",
+      "action": "Winkelcatalogus bijwerken (producten, varianten, bundels, uitgelicht, volgorde)",
+      "write": "save_product / save_product_variant / save_shop_bundle / reorder_products → products, product_variants, bundles",
+      "entity": "product",
+      "effects": [
+        "Klant ziet meteen het bijgewerkte aanbod, voorraadstatus, allergenen/EU-claim en 'In de kijker'"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§3.2, §5.4, §9",
+      "phase": "06"
+    },
+    {
+      "id": "W27",
+      "by": "uitbater",
+      "action": "Lever- en afhaalinstellingen opslaan",
+      "write": "save_venue_shop_settings → venue_settings.shop",
+      "entity": "ordering",
+      "effects": [
+        "Klant ziet meteen geldige leverpostcodes, minimumbestelling, leveringskost, leverdagen en bestel-voor-uur"
+      ],
+      "notify": "geen",
+      "max_delay_s": 60,
+      "spec": "§5.4",
+      "phase": "06"
     },
     {
       "id": "W30",
@@ -441,6 +469,34 @@
       "max_delay_s": 10,
       "spec": "§5.0, §5.1, §5.2",
       "phase": "04"
+    },
+    {
+      "id": "W35",
+      "by": "personeel",
+      "action": "Winkelbestelling bijwerken (Aanvaard / Klaar / Onderweg / Afgerond / Geweigerd)",
+      "write": "update_order_status → orders",
+      "entity": "order",
+      "effects": [
+        "Klant ziet de nieuwe status voor afhaling of levering in Mijn bestellingen"
+      ],
+      "notify": "Melding aan de klant bij statuswijziging",
+      "max_delay_s": 10,
+      "spec": "§5.4",
+      "phase": "06"
+    },
+    {
+      "id": "W36",
+      "by": "personeel",
+      "action": "Opzij-aanvraag klaarzetten (\"Hou er een voor mij opzij\")",
+      "write": "update_product_hold_status → product_holds",
+      "entity": "order",
+      "effects": [
+        "Klant ziet de status Ligt klaar en de melding 'Je {product} ligt klaar'"
+      ],
+      "notify": "Melding 'Je {product} ligt klaar'",
+      "max_delay_s": 10,
+      "spec": "§5.4",
+      "phase": "06"
     },
     {
       "id": "W40",
@@ -591,21 +647,6 @@
       "phase": "08p"
     },
     {
-      "id": "W51",
-      "by": "klant",
-      "action": "Afhaalbestelling plaatsen en status volgen (Horeca)",
-      "write": "create_order / update_order_status → orders, order_items",
-      "entity": "order",
-      "effects": [
-        "Uitbater ziet de bestelling in de wachtrij met afhaalcode en eventuele 16+/18+ ID-check",
-        "Klant ziet status (Aanvaard / In voorbereiding / Klaar)"
-      ],
-      "notify": "Melding aan zaak en aan klant bij statuswijziging",
-      "max_delay_s": 10,
-      "spec": "§5.1, §9",
-      "phase": "04"
-    },
-    {
       "id": "W50",
       "by": "klant",
       "action": "Herinnering delen met de zaak",
@@ -633,6 +674,48 @@
       "max_delay_s": 10,
       "spec": "§5.1, §9",
       "phase": "04"
+    },
+    {
+      "id": "W52",
+      "by": "klant",
+      "action": "Reservatie verzetten of annuleren (Mijn reservaties)",
+      "write": "reschedule_booking / cancel_booking → bookings",
+      "entity": "booking",
+      "effects": [
+        "Uitbater ziet de verplaatste of geannuleerde reservatie meteen in de agenda (nooit twee boekingen)"
+      ],
+      "notify": "Melding aan zaak en klant bij wijziging of annulering",
+      "max_delay_s": 10,
+      "spec": "§5.0, §5.1, §5.2",
+      "phase": "04"
+    },
+    {
+      "id": "W53",
+      "by": "klant",
+      "action": "Winkelbestelling plaatsen (afhalen of levering, optioneel met afspraak)",
+      "write": "create_order → orders, order_items, products/product_variants, bookings",
+      "entity": "order",
+      "effects": [
+        "Uitbater ziet de bestelling per dag, in paklijst-totalen en leverronde per postcode; voorraad direct verlaagd"
+      ],
+      "notify": "Melding aan zaak en klant",
+      "max_delay_s": 10,
+      "spec": "§3.5, §5.4, §9",
+      "phase": "06"
+    },
+    {
+      "id": "W54",
+      "by": "klant",
+      "action": "'Hou er een voor mij opzij' aanvragen",
+      "write": "create_product_hold → product_holds, products/product_variants",
+      "entity": "order",
+      "effects": [
+        "Uitbater ziet de opzij-aanvraag met klant en aantal; voorraad direct verlaagd voor andere klanten"
+      ],
+      "notify": "Melding aan de zaak",
+      "max_delay_s": 10,
+      "spec": "§5.4",
+      "phase": "06"
     },
     {
       "id": "W60",

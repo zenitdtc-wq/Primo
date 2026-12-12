@@ -1947,3 +1947,37 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
     30_000,
   );
 });
+
+describe('Phase 06 — Winkel (Shop) migration RLS & server guardrails (static verification)', () => {
+  const phase06Sql = fs.readFileSync(
+    path.resolve('supabase/migrations/202612120021_phase06_shop_winkel.sql'),
+    'utf8',
+  );
+
+  it('enables and forces RLS on every new Phase 06 table and restricts customer_addresses to venue orders', () => {
+    for (const table of ['eu_health_claims', 'product_holds']) {
+      expect(phase06Sql).toContain(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`);
+      expect(phase06Sql).toContain(`ALTER TABLE public.${table} FORCE ROW LEVEL SECURITY;`);
+      expect(phase06Sql).toContain(`REVOKE INSERT, UPDATE, DELETE ON public.${table} FROM anon, authenticated;`);
+    }
+    expect(phase06Sql).toContain('CREATE POLICY product_holds_select_own');
+    expect(phase06Sql).toContain('CREATE POLICY product_holds_select_staff');
+    expect(phase06Sql).toContain('CREATE POLICY customer_addresses_select_order_venue');
+  });
+
+  it('enforces §5.4 and §9 acceptance rules server-side in SQL RPCs', () => {
+    expect(phase06Sql).toContain('SUPPLEMENT_FORBIDDEN_WORD');
+    expect(phase06Sql).toContain('INVALID_SUPPLEMENT_CLAIM');
+    expect(phase06Sql).toContain('BELOW_DELIVERY_MINIMUM');
+    expect(phase06Sql).toContain('POSTCODE_NOT_IN_AREA');
+    expect(phase06Sql).toContain('MIN_QTY_NOT_MET');
+    expect(phase06Sql).toContain('OUT_OF_STOCK');
+    expect(phase06Sql).toContain('AGE_CONFIRMATION_REQUIRED');
+    expect(phase06Sql).toContain('Je %s ligt klaar');
+    expect(phase06Sql).toContain('FUNCTION public.get_shop_packing_list');
+    expect(phase06Sql).toContain('FUNCTION public.get_shop_delivery_round');
+    expect(phase06Sql).toContain('FUNCTION public.reorder_products');
+    expect(phase06Sql).toContain('FUNCTION public.save_shop_bundle');
+    expect(phase06Sql).toContain('FUNCTION public.seed_algemene_winkel_demo');
+  });
+});

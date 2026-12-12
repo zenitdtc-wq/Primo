@@ -1,4 +1,4 @@
-import { test, expect, wire, within } from '../support/fixture';
+import { test, expect, wire, within, TARGET } from '../support/fixture';
 
 // Uitbater → klant. Each test: the owner changes one thing, the customer must see it in time.
 
@@ -190,5 +190,19 @@ test.describe('Uitbater → klant', () => {
     const { ms } = wire('W25');
     await owner.setBookingCancelHours(48);
     await within(ms, async () => /48\s*uur/i.test(await customer.bookingScreenText()), 'customer sees 48h cancellation window');
+  });
+
+  test(wire('W26').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo' || !process.env.PRIMO_SHOP_VENUE, 'Phase 06 shop catalog wire runs against a seeded shop venue (TARGET=app + PRIMO_SHOP_VENUE)');
+    const { ms } = wire('W26');
+    await owner.addProduct('Kastanjehoning 450g', 9.5);
+    await within(ms, async () => (await customer.shopCatalogText()).includes('Kastanjehoning 450g'), 'customer sees added shop product');
+  });
+
+  test(wire('W27').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo' || !process.env.PRIMO_SHOP_VENUE, 'Phase 06 shop delivery settings wire runs against a seeded shop venue (TARGET=app + PRIMO_SHOP_VENUE)');
+    const { ms } = wire('W27');
+    await owner.saveShopDelivery({ postcodes: '2300, 2340', minOrderEur: 25, feeEur: 3.5, orderBefore: '16:00' });
+    await within(ms, async () => /16:00/i.test(await customer.shopCatalogText()), 'customer sees updated order-before time and delivery settings');
   });
 });
