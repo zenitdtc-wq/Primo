@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { formatBrusselsDateTime } from '@/lib/datetime';
+import { formatBrusselsDateTime, formatBrusselsTime } from '@/lib/datetime';
 import {
   formatPriceCents,
   mapBookingErrorToI18nKey,
@@ -359,6 +359,14 @@ export function StudioShopOrdersPanel({
                       {formatBrusselsDateTime(ord.slot_start, locale)}
                     </div>
                   )}
+                  {ord.arrive_at && (
+                    <span className="primo-badge" style={{ width: 'fit-content' }}>
+                      <FormattedMessage
+                        id="orderCode.arriveAt"
+                        values={{ time: formatBrusselsTime(ord.arrive_at, locale) }}
+                      />
+                    </span>
+                  )}
                   {ord.fulfilment === 'delivery' && (
                     <div style={{ fontSize: 13 }}>
                       <FormattedMessage id="shop.delivery" />: {ord.delivery_date}
@@ -425,7 +433,7 @@ export function StudioShopOrdersPanel({
                         </button>
                       </>
                     )}
-                    {ord.status === 'accepted' && ord.fulfilment === 'pickup' && (
+                    {(ord.status === 'accepted' || ord.status === 'making') && ord.fulfilment === 'pickup' && (
                       <button
                         type="button"
                         className="primo-btn primo-btn-accent"

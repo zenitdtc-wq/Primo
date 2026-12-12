@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { formatBrusselsDateTime } from '@/lib/datetime';
+import { formatBrusselsDateTime, formatBrusselsTime } from '@/lib/datetime';
 import { formatPriceCents, type OrderRow, type OrderStatus } from '@/lib/bookingCore';
 
 interface StudioHorecaOrdersPanelProps {
@@ -92,6 +92,14 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
                     {formatBrusselsDateTime(ord.slot_start, locale)}
                   </span>
                 )}
+                {ord.arrive_at && (
+                  <span className="primo-badge" style={{ width: 'fit-content' }}>
+                    <FormattedMessage
+                      id="orderCode.arriveAt"
+                      values={{ time: formatBrusselsTime(ord.arrive_at, locale) }}
+                    />
+                  </span>
+                )}
 
                 {ord.order_items && ord.order_items.length > 0 && (
                   <div style={{ fontSize: 13 }}>
@@ -150,7 +158,7 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
                       <FormattedMessage id="horeca.orderActionPrepare" />
                     </button>
                   )}
-                  {(ord.status === 'accepted' || ord.status === 'preparing') && (
+                  {(ord.status === 'accepted' || ord.status === 'preparing' || ord.status === 'making') && (
                     <button
                       type="button"
                       className="primo-btn primo-btn-accent"

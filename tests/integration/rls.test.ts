@@ -329,6 +329,35 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase03dSql).toContain('FUNCTION public.emit_venue_event(');
     expect(phase03dSql).toContain('FUNCTION public.set_crowd(');
     expect(phase03dSql).toContain('FUNCTION public.venue_public_state(');
+
+    // Phase 06b: order_codes + engagement_events RLS, SHA-256 token hash, idempotent claim & engine command
+    const phase06bSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612120022_phase06b_bestelcode.sql'),
+      'utf8',
+    );
+    expect(phase06bSql).toContain('ALTER TABLE public.order_codes ENABLE ROW LEVEL SECURITY;');
+    expect(phase06bSql).toContain('ALTER TABLE public.order_codes FORCE ROW LEVEL SECURITY;');
+    expect(phase06bSql).toContain(
+      'REVOKE INSERT, UPDATE, DELETE ON public.order_codes FROM anon, authenticated;',
+    );
+    expect(phase06bSql).toContain('ALTER TABLE public.engagement_events ENABLE ROW LEVEL SECURITY;');
+    expect(phase06bSql).toContain('ALTER TABLE public.engagement_events FORCE ROW LEVEL SECURITY;');
+    expect(phase06bSql).toContain(
+      'REVOKE INSERT, UPDATE, DELETE ON public.engagement_events FROM anon, authenticated;',
+    );
+    expect(phase06bSql).toContain("digest(v_token, 'sha256')");
+    expect(phase06bSql).toContain('FUNCTION public.create_order_code(');
+    expect(phase06bSql).toContain('FUNCTION public.lookup_order_code(');
+    expect(phase06bSql).toContain('FUNCTION public.claim_order_code(');
+    expect(phase06bSql).toContain('FUNCTION public.pause_venue_preorders(');
+    expect(phase06bSql).toContain('FUNCTION public.available_preorder_slots(');
+    expect(phase06bSql).toContain('PREORDER_PAUSED');
+    expect(phase06bSql).toContain('PREORDER_SLOT_FULL');
+    expect(phase06bSql).toContain('OTHER_VENUE');
+    expect(phase06bSql).toContain('CODE_EXPIRED');
+    expect(phase06bSql).toContain('CODE_ALREADY_USED');
+    expect(phase06bSql).toContain("'idempotent', true");
+    expect(phase06bSql).toContain("'order.completed'");
   });
 });
 

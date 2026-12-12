@@ -1765,3 +1765,20 @@ textarea {
     opacity: 0.45;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Phase 06b — Bestelcode customer stage (flat-cartoon 3-tone shards + ribbon)
+ * QR inside stays strict #10142A on #FFFFFF with quiet zone (§16.7.19)
+ * --------------------------------------------------------------------------- */
+.primo-order-code-stage {
+  position: relative;
+  padding: 28px 14px 16px;
+  border-radius: 18px;
+  border: 2.5px solid var(--primo-ink, #10142a);
+  box-shadow: 4px 4px 0 var(--primo-ink, #10142a);
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.28) 28%, transparent 28.4%),
+    linear-gradient(308deg, rgba(16, 20, 42, 0.14) 0%, rgba(16, 20, 42, 0.14) 24%, transparent 24.4%),
+    var(--p-accent, #e07a5f);
+  margin-top: 14px;
+}

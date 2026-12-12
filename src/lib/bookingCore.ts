@@ -536,8 +536,10 @@ export function computeAvailableSlots(input: ComputeAvailableSlotsInput): Availa
 export type AgeRestriction = 'none' | '16' | '18';
 
 export type OrderStatus =
+  | 'draft'
   | 'placed'
   | 'accepted'
+  | 'making'
   | 'preparing'
   | 'ready'
   | 'out_for_delivery'
@@ -799,6 +801,8 @@ export interface OrderRow {
   customer_name: string;
   order_code: string;
   fulfilment: 'pickup' | 'delivery';
+  order_mode?: 'counter' | 'pickup' | 'delivery' | 'venue';
+  arrive_at?: string | null;
   slot_start: string | null;
   slot_end: string | null;
   delivery_date?: string | null;

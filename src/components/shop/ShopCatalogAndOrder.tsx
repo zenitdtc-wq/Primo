@@ -27,11 +27,28 @@ import {
   type ShopCartEntry,
   type ShopSettings,
 } from '@/lib/shopCore';
+import {
+  clearCachedCustomerOrderCode,
+  defaultOrderingSettings,
+  isCodeExpired,
+  isPreorderPaused,
+  loadCachedCustomerOrderCode,
+  mapOrderCodeErrorToI18nKey,
+  saveCachedCustomerOrderCode,
+  type CreatedOrderCode,
+  type VenueOrderingSettings,
+} from '@/lib/orderCode';
+import { OrderCodeDisplay } from '@/components/order/OrderCodeDisplay';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 
 interface PickupSlot {
   slot_start: string;
   slot_end: string;
+}
+
+interface PreorderSlot {
+  arrive_at: string;
+  remaining: number;
 }
 
 interface DeliveryDayRow {
@@ -42,6 +59,7 @@ interface DeliveryDayRow {
 interface ShopCatalogAndOrderProps {
   venueId: string;
   shopSettings: ShopSettings;
+  orderingSettings?: VenueOrderingSettings;
   products: ProductRow[];
   variants: ProductVariantRow[];
   bundles: BundleRow[];
@@ -72,6 +90,7 @@ function todayBrusselsYmd(): string {
 export function ShopCatalogAndOrder({
   venueId,
   shopSettings,
+  orderingSettings = defaultOrderingSettings(),
   products,
   variants,
   bundles,
@@ -97,10 +116,17 @@ export function ShopCatalogAndOrder({
   const [qtyInputByProduct, setQtyInputByProduct] = useState<Record<string, string>>({});
   const [cart, setCart] = useState<Record<string, ShopCartEntry>>({});
 
-  // Fulfilment & delivery state
-  const defaultFulfilment: 'pickup' | 'delivery' =
+  // Fulfilment & delivery state (supports counter Bestelcode, pickup, and delivery)
+  const defaultFulfilment: 'counter' | 'pickup' | 'delivery' =
     shopSettings.pickup_enabled ? 'pickup' : 'delivery';
-  const [fulfilment, setFulfilment] = useState<'pickup' | 'delivery'>(defaultFulfilment);
+  const [fulfilment, setFulfilment] = useState<'counter' | 'pickup' | 'delivery'>(defaultFulfilment);
+  const [preorderSlots, setPreorderSlots] = useState<PreorderSlot[]>([]);
+  const [selectedArriveAt, setSelectedArriveAt] = useState('');
+  const [activeOrderCode, setActiveOrderCode] = useState<CreatedOrderCode | null>(() => {
+    const cached = loadCachedCustomerOrderCode(venueId);
+    return cached && !isCodeExpired(cached.expires_at) ? cached : null;
+  });
+  const preorderPaused = isPreorderPaused(orderingSettings);
   const [pickupDate, setPickupDate] = useState(todayBrusselsYmd);
   const [pickupSlots, setPickupSlots] = useState<PickupSlot[]>([]);
   const [selectedPickupSlot, setSelectedPickupSlot] = useState('');
@@ -178,9 +204,36 @@ export function ShopCatalogAndOrder({
 
   const cartEntries = useMemo(() => Object.values(cart).filter((e) => e.quantity > 0), [cart]);
   const cartSummary = useMemo(
-    () => computeShopCartTotals(cartEntries, fulfilment, shopSettings),
+    () =>
+      computeShopCartTotals(
+        cartEntries,
+        fulfilment === 'delivery' ? 'delivery' : 'pickup',
+        shopSettings,
+      ),
     [cartEntries, fulfilment, shopSettings],
   );
+
+  const isDemoVenue = !isSupabaseConfigured || venueId.startsWith('demo-');
+
+  const loadPreorderSlots = useCallback(async () => {
+    if (isDemoVenue || !orderingSettings.preorder_enabled || preorderPaused) {
+      setPreorderSlots([]);
+      setSelectedArriveAt('');
+      return;
+    }
+    const { data, error: err } = await supabase.rpc('available_preorder_slots', {
+      p_venue_id: venueId,
+    });
+    if (err || !Array.isArray(data)) {
+      setPreorderSlots([]);
+      return;
+    }
+    setPreorderSlots(data as PreorderSlot[]);
+  }, [venueId, isDemoVenue, orderingSettings.preorder_enabled, preorderPaused]);
+
+  useEffect(() => {
+    if (fulfilment === 'counter') void loadPreorderSlots();
+  }, [fulfilment, loadPreorderSlots]);
 
   // Reset unticked age confirmation whenever cart drops age requirement (§9)
   useEffect(() => {
@@ -196,7 +249,7 @@ export function ShopCatalogAndOrder({
 
   // Load pickup slots
   const loadPickupSlots = useCallback(async () => {
-    if (!isSupabaseConfigured || !shopSettings.pickup_enabled || !pickupDate) {
+    if (isDemoVenue || !shopSettings.pickup_enabled || !pickupDate) {
       setPickupSlots([]);
       return;
     }
@@ -214,7 +267,7 @@ export function ShopCatalogAndOrder({
     setSelectedPickupSlot((prev) =>
       prev && rows.some((r) => r.slot_start === prev) ? prev : (rows[0]?.slot_start ?? ''),
     );
-  }, [venueId, shopSettings.pickup_enabled, pickupDate, cartSummary.max_lead_days]);
+  }, [venueId, isDemoVenue, shopSettings.pickup_enabled, pickupDate, cartSummary.max_lead_days]);
 
   useEffect(() => {
     if (fulfilment === 'pickup') void loadPickupSlots();
@@ -222,7 +275,7 @@ export function ShopCatalogAndOrder({
 
   // Load delivery days for active postcode
   const loadDeliveryDays = useCallback(async () => {
-    if (!isSupabaseConfigured || !shopSettings.delivery_enabled || !effectivePostcode.trim()) {
+    if (isDemoVenue || !shopSettings.delivery_enabled || !effectivePostcode.trim()) {
       setDeliveryDays([]);
       return;
     }
@@ -240,7 +293,7 @@ export function ShopCatalogAndOrder({
     setSelectedDeliveryDay((prev) =>
       prev && rows.some((r) => r.delivery_day === prev) ? prev : (rows[0]?.delivery_day ?? ''),
     );
-  }, [venueId, shopSettings.delivery_enabled, effectivePostcode, cartSummary.max_lead_days]);
+  }, [venueId, isDemoVenue, shopSettings.delivery_enabled, effectivePostcode, cartSummary.max_lead_days]);
 
   useEffect(() => {
     if (fulfilment === 'delivery') void loadDeliveryDays();
@@ -248,7 +301,7 @@ export function ShopCatalogAndOrder({
 
   // Load secondary appointment slots when toggled on (e.g. bandenzaak)
   const loadAppointmentSlots = useCallback(async () => {
-    if (!isSupabaseConfigured || !hasSecondaryAppointment || !addAppointment || !selectedServiceId || !apptDate) {
+    if (isDemoVenue || !hasSecondaryAppointment || !addAppointment || !selectedServiceId || !apptDate) {
       setApptSlots([]);
       return;
     }
@@ -268,7 +321,7 @@ export function ShopCatalogAndOrder({
     setSelectedApptSlot((prev) =>
       prev && rows.some((r) => r.slot_start === prev) ? prev : (rows[0]?.slot_start ?? ''),
     );
-  }, [venueId, hasSecondaryAppointment, addAppointment, selectedServiceId, apptDate]);
+  }, [venueId, isDemoVenue, hasSecondaryAppointment, addAppointment, selectedServiceId, apptDate]);
 
   useEffect(() => {
     void loadAppointmentSlots();
@@ -522,10 +575,6 @@ export function ShopCatalogAndOrder({
     setError(null);
     setFeedback(null);
 
-    if (!userId) {
-      onRequireLogin();
-      return;
-    }
     if (cartEntries.length === 0) return;
 
     if (cartSummary.min_qty_violations.length > 0) {
@@ -535,6 +584,79 @@ export function ShopCatalogAndOrder({
 
     if (cartSummary.required_age !== 'none' && !ageConfirmed) {
       setError(intl.formatMessage({ id: 'errors.ageRequired' }));
+      return;
+    }
+
+    if (fulfilment === 'counter' && isDemoVenue) {
+      const demoCode: CreatedOrderCode = {
+        order_id: `demo-shop-ord-${Date.now()}`,
+        order_code_id: `demo-shop-code-${Date.now()}`,
+        venue_id: venueId,
+        token: `shop${Date.now().toString(16)}f1e2d3c4`,
+        short_code: String(Math.floor(1000 + Math.random() * 9000)),
+        expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+        arrive_at: selectedArriveAt || null,
+        total_cents: cartSummary.subtotal_cents,
+        requires_age: cartSummary.required_age,
+        items: cartEntries.map((entry) => ({
+          name:
+            entry.kind === 'bundle'
+              ? entry.bundle!.name
+              : entry.variant
+                ? `${entry.product!.name} (${entry.variant.name})`
+                : entry.product!.name,
+          quantity: entry.quantity,
+          unit: entry.unit,
+          unit_price_cents: entry.unit_price_cents,
+        })),
+      };
+      saveCachedCustomerOrderCode(demoCode);
+      setActiveOrderCode(demoCode);
+      setCart({});
+      setAgeConfirmed(false);
+      return;
+    }
+
+    if (!userId) {
+      onRequireLogin();
+      return;
+    }
+
+    const itemsPayload = cartEntries.map((entry) =>
+      entry.kind === 'bundle'
+        ? { bundle_id: entry.bundle!.id, quantity: entry.quantity }
+        : {
+            product_id: entry.product!.id,
+            variant_id: entry.variant?.id ?? null,
+            quantity: entry.quantity,
+          },
+    );
+
+    if (fulfilment === 'counter') {
+      setSubmitting(true);
+      const { data, error: rpcErr } = await supabase.rpc('create_order_code', {
+        p_venue_id: venueId,
+        p_items: itemsPayload,
+        p_arrive_at: selectedArriveAt || null,
+        p_age_confirmed: ageConfirmed,
+        p_customer_name: defaultCustomerName || null,
+        p_notes: notes.trim() || null,
+      });
+      setSubmitting(false);
+
+      if (rpcErr || !data) {
+        setError(intl.formatMessage({ id: mapOrderCodeErrorToI18nKey(rpcErr) }));
+        return;
+      }
+
+      const createdCode = data as CreatedOrderCode;
+      saveCachedCustomerOrderCode(createdCode);
+      setActiveOrderCode(createdCode);
+      setCart({});
+      setAgeConfirmed(false);
+      setNotes('');
+      setSelectedArriveAt('');
+      onOrderCreated();
       return;
     }
 
@@ -556,15 +678,6 @@ export function ShopCatalogAndOrder({
     }
 
     setSubmitting(true);
-    const itemsPayload = cartEntries.map((entry) =>
-      entry.kind === 'bundle'
-        ? { bundle_id: entry.bundle!.id, quantity: entry.quantity }
-        : {
-            product_id: entry.product!.id,
-            variant_id: entry.variant?.id ?? null,
-            quantity: entry.quantity,
-          },
-    );
 
     const bookingPayload =
       hasSecondaryAppointment && addAppointment && selectedApptSlot
@@ -607,6 +720,17 @@ export function ShopCatalogAndOrder({
 
   return (
     <div className="primo-stack" data-testid="shop-catalog-root">
+      {activeOrderCode && (
+        <OrderCodeDisplay
+          orderCode={activeOrderCode}
+          isDemo={isDemoVenue}
+          onDismiss={() => {
+            clearCachedCustomerOrderCode(venueId);
+            setActiveOrderCode(null);
+          }}
+        />
+      )}
+
       {/* Protruding flat-cartoon Featured Products strip ("In de kijker", §5.4 & DESIGN_STANDARD) */}
       {featuredProducts.length > 0 && !filterHoldOnly && (
         <section className="primo-shop-featured" data-testid="shop-featured-strip">
@@ -1093,7 +1217,19 @@ export function ShopCatalogAndOrder({
             </ul>
 
             {/* Fulfilment mode switcher */}
-            <div className="primo-row" style={{ gap: 8 }}>
+            <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className={
+                  fulfilment === 'counter'
+                    ? 'primo-btn primo-btn-primary'
+                    : 'primo-btn primo-btn-secondary'
+                }
+                data-testid="order-mode-counter"
+                onClick={() => setFulfilment('counter')}
+              >
+                <FormattedMessage id="orderCode.counterMode" />
+              </button>
               {shopSettings.pickup_enabled && (
                 <button
                   type="button"
@@ -1123,6 +1259,57 @@ export function ShopCatalogAndOrder({
                 </button>
               )}
             </div>
+
+            {fulfilment === 'counter' && (
+              <div className="primo-stack" style={{ gap: 6 }}>
+                {orderingSettings.preorder_enabled &&
+                  (preorderPaused || (isSupabaseConfigured && preorderSlots.length === 0)) && (
+                    <div className="primo-banner primo-banner--warn" data-testid="preorder-unavailable-banner">
+                      <FormattedMessage id="orderCode.preorderUnavailable" />
+                    </div>
+                  )}
+                {orderingSettings.preorder_enabled && !preorderPaused && preorderSlots.length > 0 && (
+                  <div className="primo-stack" style={{ gap: 6 }}>
+                    <strong style={{ fontSize: 13 }}>
+                      <FormattedMessage id="orderCode.arriveOptional" />
+                    </strong>
+                    <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className={
+                          selectedArriveAt === ''
+                            ? 'primo-btn primo-btn-primary'
+                            : 'primo-btn primo-btn-secondary'
+                        }
+                        style={{ padding: '6px 10px', fontSize: 13 }}
+                        onClick={() => setSelectedArriveAt('')}
+                      >
+                        <FormattedMessage id="orderCode.arriveNow" />
+                      </button>
+                      {preorderSlots.slice(0, 8).map((slot) => (
+                        <button
+                          key={slot.arrive_at}
+                          type="button"
+                          data-testid="order-arrive-slot"
+                          className={
+                            selectedArriveAt === slot.arrive_at
+                              ? 'primo-btn primo-btn-primary'
+                              : 'primo-btn primo-btn-secondary'
+                          }
+                          style={{ padding: '6px 10px', fontSize: 13 }}
+                          onClick={() => setSelectedArriveAt(slot.arrive_at)}
+                        >
+                          <FormattedMessage
+                            id="orderCode.arriveAt"
+                            values={{ time: formatBrusselsTime(slot.arrive_at, locale) }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {shopSettings.order_before_time && fulfilment === 'pickup' && (
               <p style={{ margin: 0, fontSize: 13 }}>
@@ -1476,7 +1663,9 @@ export function ShopCatalogAndOrder({
               data-testid="order-submit"
               disabled={submitting}
             >
-              <FormattedMessage id="shop.placeOrder" />
+              <FormattedMessage
+                id={fulfilment === 'counter' ? 'orderCode.show' : 'shop.placeOrder'}
+              />
             </button>
           </>
         )}

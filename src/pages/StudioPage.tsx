@@ -33,6 +33,10 @@ import {
   type ProductKind,
   type ShopSettings,
 } from '@/lib/shopCore';
+import {
+  mergeOrderingSettings,
+  type VenueOrderingSettings,
+} from '@/lib/orderCode';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { MfaGate } from '@/components/MfaGate';
@@ -46,6 +50,7 @@ import { StudioShopOrdersPanel } from '@/components/studio/StudioShopOrdersPanel
 import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCatalogPanel';
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
+import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
@@ -153,6 +158,9 @@ export function StudioPage() {
   const [productHolds, setProductHolds] = useState<ProductHoldRow[]>([]);
   const [euClaims, setEuClaims] = useState<EuHealthClaimRow[]>([]);
   const [shopSettings, setShopSettings] = useState<ShopSettings>(() => mergeShopSettings(null));
+  const [orderingSettings, setOrderingSettings] = useState<VenueOrderingSettings>(() =>
+    mergeOrderingSettings(null),
+  );
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
   const [supportedProductKinds, setSupportedProductKinds] = useState<ProductKind[]>([]);
   const [services, setServices] = useState<ServiceRow[]>([]);
@@ -260,7 +268,11 @@ export function StudioPage() {
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')
         .eq('venue_id', v.id),
-      supabase.from('venue_settings').select('booking, checkin, look, shop').eq('venue_id', v.id).maybeSingle(),
+      supabase
+        .from('venue_settings')
+        .select('booking, checkin, look, shop, ordering')
+        .eq('venue_id', v.id)
+        .maybeSingle(),
       supabase
         .from('booking_waitlist')
         .select('*')
@@ -355,7 +367,7 @@ export function StudioPage() {
       v.category_id
         ? supabase
             .from('categories')
-            .select('slug, extra_capabilities, labels')
+            .select('slug, extra_capabilities, labels, preorder_default')
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -417,6 +429,7 @@ export function StudioPage() {
       slug?: string;
       extra_capabilities?: string[];
       labels?: { product_kinds?: string[] };
+      preorder_default?: string | null;
     } | null;
     const caps = Array.isArray(catMeta?.extra_capabilities) ? catMeta.extra_capabilities : [];
     setCategoryCapabilities(caps);
@@ -428,6 +441,9 @@ export function StudioPage() {
     setSupportedProductKinds(kindsRaw);
     const rawShop = (settingsRes.data as { shop?: Partial<ShopSettings> } | null)?.shop;
     setShopSettings(mergeShopSettings(rawShop, caps));
+    const rawOrdering = (settingsRes.data as { ordering?: Partial<VenueOrderingSettings> } | null)
+      ?.ordering;
+    setOrderingSettings(mergeOrderingSettings(rawOrdering, catMeta?.preorder_default));
     setProductVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
     setProductHolds((holdsRes.data as ProductHoldRow[] | null) ?? []);
     setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
@@ -671,13 +687,22 @@ export function StudioPage() {
   );
 
   const settingsElement = venue && (
-    <StudioBookingSettingsPanel
-      venueId={venue.id}
-      businessType={businessType}
-      settings={settings}
-      bookingWindows={bookingWindows}
-      onSaved={loadStudio}
-    />
+    <div className="primo-stack" style={{ gap: 16 }}>
+      {(isHoreca || isShop) && (
+        <StudioOrderCodeSettingsPanel
+          venueId={venue.id}
+          orderingSettings={orderingSettings}
+          onSaved={loadStudio}
+        />
+      )}
+      <StudioBookingSettingsPanel
+        venueId={venue.id}
+        businessType={businessType}
+        settings={settings}
+        bookingWindows={bookingWindows}
+        onSaved={loadStudio}
+      />
+    </div>
   );
 
   return (
@@ -1088,6 +1113,7 @@ export function StudioPage() {
                 skinSlug={venue.look_slug || (isAppointment ? 'salon' : 'bistro')}
                 primoCode={venue.primo_code ?? null}
                 initialScannerOpen={openScannerImmediately}
+                onOrderClaimed={loadStudio}
               />
             )}
 

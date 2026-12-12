@@ -29,6 +29,10 @@ import {
   type ProductHoldRow,
   type ShopSettings,
 } from '@/lib/shopCore';
+import {
+  mergeOrderingSettings,
+  type VenueOrderingSettings,
+} from '@/lib/orderCode';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 import {
@@ -102,6 +106,7 @@ interface CategoryMetaRow {
   tone?: CategoryTone;
   extra_capabilities?: string[];
   extra_fields_schema?: Record<string, unknown>;
+  preorder_default?: string | null;
 }
 
 type HubDrawerMode = null | 'book' | 'order' | 'hold' | 'mybook' | 'stamps';
@@ -117,6 +122,7 @@ function buildOfflineDemoFixture(slug: string): {
   products: ProductRow[];
   program: LoyaltyProgramRow;
   shopSettings?: ShopSettings;
+  orderingSettings?: VenueOrderingSettings;
 } | null {
   if (slug === 'winkel-voorbeeld') {
     return {
@@ -166,6 +172,7 @@ function buildOfflineDemoFixture(slug: string): {
         hold_enabled: true,
         gift_message_enabled: true,
       }),
+      orderingSettings: mergeOrderingSettings({ preorder_enabled: true, min_lead_min: 15, max_per_slot: 8 }),
     };
   }
   if (slug !== 'cafe-de-linde') return null;
@@ -257,6 +264,7 @@ function buildOfflineDemoFixture(slug: string): {
       stamps_required: 10,
       reward_text: 'Gratis koffie of frisdrank',
     },
+    orderingSettings: mergeOrderingSettings({ preorder_enabled: true, min_lead_min: 15, max_per_slot: 8 }),
   };
 }
 
@@ -291,6 +299,9 @@ export function VenueHubPage() {
   const [categoryTone, setCategoryTone] = useState<CategoryTone>('normal');
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
   const [shopSettings, setShopSettings] = useState<ShopSettings>(() => mergeShopSettings(null));
+  const [orderingSettings, setOrderingSettings] = useState<VenueOrderingSettings>(() =>
+    mergeOrderingSettings(null),
+  );
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
   const [services, setServices] = useState<ServiceRow[]>([]);
@@ -332,6 +343,7 @@ export function VenueHubPage() {
         setProducts(demo.products);
         setProgram(demo.program);
         if (demo.shopSettings) setShopSettings(demo.shopSettings);
+        if (demo.orderingSettings) setOrderingSettings(demo.orderingSettings);
         setStamps(3);
         setHasOpeningHours(true);
       } else {
@@ -350,7 +362,20 @@ export function VenueHubPage() {
       .maybeSingle();
 
     if (venueErr || !venueData) {
-      setVenue(null);
+      const demo = buildOfflineDemoFixture(slug);
+      if (demo) {
+        setVenue(demo.venue);
+        setCategoryLabel(demo.categoryLabel);
+        setPosts(demo.posts);
+        setProducts(demo.products);
+        setProgram(demo.program);
+        if (demo.shopSettings) setShopSettings(demo.shopSettings);
+        if (demo.orderingSettings) setOrderingSettings(demo.orderingSettings);
+        setStamps(3);
+        setHasOpeningHours(true);
+      } else {
+        setVenue(null);
+      }
       setLoading(false);
       return;
     }
@@ -396,7 +421,7 @@ export function VenueHubPage() {
         .order('sort_order', { ascending: true })
         .limit(20),
       supabase.from('opening_hours').select('id').eq('venue_id', v.id).limit(1),
-      supabase.from('venue_settings').select('booking, look, shop').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, look, shop, ordering').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('products')
         .select('*')
@@ -424,7 +449,7 @@ export function VenueHubPage() {
       v.category_id
         ? supabase
             .from('categories')
-            .select('name_nl, name_en, tone, extra_capabilities, extra_fields_schema')
+            .select('name_nl, name_en, tone, extra_capabilities, extra_fields_schema, preorder_default')
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -455,6 +480,7 @@ export function VenueHubPage() {
       booking?: Partial<VenueBookingSettings>;
       look?: VenueLookSettings;
       shop?: Partial<ShopSettings>;
+      ordering?: Partial<VenueOrderingSettings>;
     } | null;
     const catRow = categoryRes.data as CategoryMetaRow | null;
     const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
@@ -462,6 +488,7 @@ export function VenueHubPage() {
     setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking));
     setLookSettings(settingsRow?.look ?? {});
     setShopSettings(mergeShopSettings(settingsRow?.shop, caps));
+    setOrderingSettings(mergeOrderingSettings(settingsRow?.ordering, catRow?.preorder_default));
     setProducts((productsRes.data as ProductRow[] | null) ?? []);
     setVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
     setBundles((bundlesRes.data as BundleRow[] | null) ?? []);
@@ -802,6 +829,7 @@ export function VenueHubPage() {
     <HorecaMenuAndOrder
       venueId={venue.id}
       settings={settings}
+      orderingSettings={orderingSettings}
       products={products}
       variants={variants}
       myOrders={myOrders}
@@ -816,6 +844,7 @@ export function VenueHubPage() {
     <ShopCatalogAndOrder
       venueId={venue.id}
       shopSettings={shopSettings}
+      orderingSettings={orderingSettings}
       products={products}
       variants={variants}
       bundles={bundles}
