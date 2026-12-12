@@ -13,6 +13,7 @@ import {
   type ProductVariantRow,
   type VenueBookingSettings,
 } from '@/lib/bookingCore';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 
 interface PickupSlot {
   slot_start: string;
@@ -243,14 +244,27 @@ export function HorecaMenuAndOrder({
                     data-testid="menu-row"
                     style={{ gap: 6 }}
                   >
-                    <div className="primo-row" style={{ justifyContent: 'space-between' }}>
-                      <div className="primo-row" style={{ gap: 6 }}>
-                        <strong>{prod.name}</strong>
-                        {prod.age_restricted !== 'none' && (
-                          <span className="primo-badge primo-badge--warn">
-                            {prod.age_restricted}+
-                          </span>
+                    <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div className="primo-row" style={{ gap: 10, alignItems: 'center' }}>
+                        {prod.image_url && (
+                          <div className="primo-product-thumb">
+                            <ResponsiveImage
+                              src={prod.image_url}
+                              alt={prod.name}
+                              slot="product"
+                              focalX={prod.focal_x}
+                              focalY={prod.focal_y}
+                            />
+                          </div>
                         )}
+                        <div className="primo-row" style={{ gap: 6 }}>
+                          <strong>{prod.name}</strong>
+                          {prod.age_restricted !== 'none' && (
+                            <span className="primo-badge primo-badge--warn">
+                              {prod.age_restricted}+
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <strong>{formatPriceCents(priceCents, locale)}</strong>
                     </div>

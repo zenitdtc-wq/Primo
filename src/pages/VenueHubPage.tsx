@@ -329,7 +329,7 @@ export function VenueHubPage() {
       supabase
         .from('products')
         .select(
-          'id, venue_id, name, description, image_url, category, base_price_cents, unit, stock_mode, stock_qty, allergens, age_restricted, allow_prerequest, active, sort_order',
+          'id, venue_id, name, description, image_url, focal_x, focal_y, category, base_price_cents, unit, stock_mode, stock_qty, allergens, age_restricted, allow_prerequest, active, sort_order',
         )
         .eq('venue_id', v.id)
         .eq('active', true)
@@ -345,7 +345,7 @@ export function VenueHubPage() {
       supabase
         .from('venue_portfolio_items')
         .select(
-          'id, venue_id, service_id, title, caption, before_image_url, after_image_url, consent_confirmed, is_sample, sort_order, active',
+          'id, venue_id, service_id, title, caption, before_image_url, after_image_url, before_focal_x, before_focal_y, after_focal_x, after_focal_y, consent_confirmed, is_sample, sort_order, active',
         )
         .eq('venue_id', v.id)
         .eq('active', true)
@@ -567,6 +567,18 @@ export function VenueHubPage() {
     venue?.is_demo && queryLookParam && isValidLookSlug(queryLookParam)
       ? queryLookParam
       : (venue?.look_slug ?? 'bistro');
+  const demoCoverEnabled = !isSupabaseConfigured && Boolean(venue?.is_demo) && searchParams.get('demoCover') === '1';
+  const effectiveCoverUrl = demoCoverEnabled ? '/media/painting.webp' : (venue?.cover_url ?? null);
+  const queryFx = Number(searchParams.get('fx'));
+  const queryFy = Number(searchParams.get('fy'));
+  const effectiveFocalX =
+    demoCoverEnabled && Number.isFinite(queryFx)
+      ? Math.min(1, Math.max(0, queryFx))
+      : (venue?.cover_focal_x ?? 0.5);
+  const effectiveFocalY =
+    demoCoverEnabled && Number.isFinite(queryFy)
+      ? Math.min(1, Math.max(0, queryFy))
+      : (venue?.cover_focal_y ?? 0.5);
   const effectiveLookSlug = resolveEffectiveLookSlug(requestedLook, lookPolicy);
   const activeLook = getLookBySlug(effectiveLookSlug);
   const showPrimeurs = activeLook.rules.showPrimeurs && effectiveTone !== 'sober';
@@ -745,7 +757,9 @@ export function VenueHubPage() {
       lookSlug={effectiveLookSlug}
       accentColor={venue?.accent_color ?? null}
       scheme={lookSettings.scheme ?? null}
-      coverUrl={venue?.cover_url ?? null}
+      coverUrl={effectiveCoverUrl}
+      coverFocalX={effectiveFocalX}
+      coverFocalY={effectiveFocalY}
       background={resolvedBg}
       edges={resolvedEdges}
       glare={resolvedGlare}
@@ -779,9 +793,9 @@ export function VenueHubPage() {
               })
             }
             tagline={venue.tagline}
-            coverUrl={venue.cover_url}
-            focalX={venue.cover_focal_x ?? 0.5}
-            focalY={venue.cover_focal_y ?? 0.5}
+            coverUrl={effectiveCoverUrl}
+            focalX={effectiveFocalX}
+            focalY={effectiveFocalY}
             isDemo={venue.is_demo}
             pageView={pageView}
             headerLeft={

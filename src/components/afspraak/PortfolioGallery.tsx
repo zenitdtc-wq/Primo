@@ -1,5 +1,6 @@
 import { FormattedMessage } from 'react-intl';
 import type { PortfolioItemRow } from '@/lib/bookingCore';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 
 interface PortfolioGalleryProps {
   items: PortfolioItemRow[];
@@ -28,22 +29,40 @@ export function PortfolioGallery({ items }: PortfolioGalleryProps) {
 
             {item.before_image_url ? (
               <div className="primo-before-after">
-                <div className="primo-photo-frame primo-gloss" style={{ padding: 0 }}>
-                  <img src={item.before_image_url} alt={item.title || 'Voor'} loading="lazy" />
+                <div className="primo-photo-frame primo-photo-frame--story primo-gloss" style={{ padding: 0 }}>
+                  <ResponsiveImage
+                    src={item.before_image_url}
+                    alt={item.title || 'Voor'}
+                    slot="story"
+                    focalX={item.before_focal_x}
+                    focalY={item.before_focal_y}
+                  />
                   <span className="primo-photo-label">
                     <FormattedMessage id="afspraak.beforeLabel" />
                   </span>
                 </div>
-                <div className="primo-photo-frame primo-gloss" style={{ padding: 0 }}>
-                  <img src={item.after_image_url} alt={item.title || 'Na'} loading="lazy" />
+                <div className="primo-photo-frame primo-photo-frame--story primo-gloss" style={{ padding: 0 }}>
+                  <ResponsiveImage
+                    src={item.after_image_url}
+                    alt={item.title || 'Na'}
+                    slot="story"
+                    focalX={item.after_focal_x}
+                    focalY={item.after_focal_y}
+                  />
                   <span className="primo-photo-label">
                     <FormattedMessage id="afspraak.afterLabel" />
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="primo-photo-frame primo-gloss" style={{ padding: 0 }}>
-                <img src={item.after_image_url} alt={item.title || 'Portfolio'} loading="lazy" />
+              <div className="primo-photo-frame primo-photo-frame--story primo-gloss" style={{ padding: 0 }}>
+                <ResponsiveImage
+                  src={item.after_image_url}
+                  alt={item.title || 'Portfolio'}
+                  slot="story"
+                  focalX={item.after_focal_x}
+                  focalY={item.after_focal_y}
+                />
               </div>
             )}
 

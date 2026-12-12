@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { resizeImageToWebp } from '@/lib/imageResize';
+import { uploadResponsiveWebp } from '@/lib/imageResize';
+import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import {
   formatPriceCents,
   type BundleRow,
@@ -56,8 +57,33 @@ export function StudioAfspraakCatalogPanel({
   const [portCaption, setPortCaption] = useState('');
   const [portBeforeFile, setPortBeforeFile] = useState<File | null>(null);
   const [portAfterFile, setPortAfterFile] = useState<File | null>(null);
+  const [beforeFocalX, setBeforeFocalX] = useState(0.5);
+  const [beforeFocalY, setBeforeFocalY] = useState(0.5);
+  const [afterFocalX, setAfterFocalX] = useState(0.5);
+  const [afterFocalY, setAfterFocalY] = useState(0.5);
   const [portConsent, setPortConsent] = useState(false);
   const [uploading, setUploading] = useState(false);
+
+  const beforePreviewUrl = useMemo(
+    () => (portBeforeFile ? URL.createObjectURL(portBeforeFile) : null),
+    [portBeforeFile],
+  );
+  const afterPreviewUrl = useMemo(
+    () => (portAfterFile ? URL.createObjectURL(portAfterFile) : null),
+    [portAfterFile],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (beforePreviewUrl) URL.revokeObjectURL(beforePreviewUrl);
+    };
+  }, [beforePreviewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (afterPreviewUrl) URL.revokeObjectURL(afterPreviewUrl);
+    };
+  }, [afterPreviewUrl]);
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -130,14 +156,7 @@ export function StudioAfspraakCatalogPanel({
   };
 
   const uploadVenueImage = async (file: File, prefix: string): Promise<string> => {
-    const webp = await resizeImageToWebp(file);
-    const path = `${venueId}/${prefix}-${Date.now()}.webp`;
-    const { error: upErr } = await supabase.storage
-      .from('venue-media')
-      .upload(path, webp, { contentType: 'image/webp', upsert: false });
-    if (upErr) throw upErr;
-    const { data } = supabase.storage.from('venue-media').getPublicUrl(path);
-    return data.publicUrl;
+    return uploadResponsiveWebp(supabase, venueId, prefix, file);
   };
 
   const handleAddPortfolio = async (ev: FormEvent) => {
@@ -155,6 +174,10 @@ export function StudioAfspraakCatalogPanel({
         p_before_image_url: beforeUrl,
         p_after_image_url: afterUrl,
         p_consent_confirmed: portConsent,
+        p_before_focal_x: beforeFocalX,
+        p_before_focal_y: beforeFocalY,
+        p_after_focal_x: afterFocalX,
+        p_after_focal_y: afterFocalY,
       });
       if (err) {
         setError(intl.formatMessage({ id: 'errors.generic' }));
@@ -164,6 +187,10 @@ export function StudioAfspraakCatalogPanel({
       setPortCaption('');
       setPortBeforeFile(null);
       setPortAfterFile(null);
+      setBeforeFocalX(0.5);
+      setBeforeFocalY(0.5);
+      setAfterFocalX(0.5);
+      setAfterFocalY(0.5);
       setPortConsent(false);
       await onReload();
     } catch {
@@ -462,7 +489,11 @@ export function StudioAfspraakCatalogPanel({
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(ev) => setPortBeforeFile(ev.target.files?.[0] ?? null)}
+                onChange={(ev) => {
+                  setPortBeforeFile(ev.target.files?.[0] ?? null);
+                  setBeforeFocalX(0.5);
+                  setBeforeFocalY(0.5);
+                }}
               />
             </label>
             <label className="primo-field">
@@ -470,11 +501,43 @@ export function StudioAfspraakCatalogPanel({
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(ev) => setPortAfterFile(ev.target.files?.[0] ?? null)}
+                onChange={(ev) => {
+                  setPortAfterFile(ev.target.files?.[0] ?? null);
+                  setAfterFocalX(0.5);
+                  setAfterFocalY(0.5);
+                }}
                 required
               />
             </label>
           </div>
+          {beforePreviewUrl && (
+            <FocalPointPicker
+              imageUrl={beforePreviewUrl}
+              focalX={beforeFocalX}
+              focalY={beforeFocalY}
+              onChange={(x, y) => {
+                setBeforeFocalX(x);
+                setBeforeFocalY(y);
+              }}
+              labelId="focal.beforeFocus"
+              aspectRatio="4 / 5"
+              testId="portfolio-before-focal-picker"
+            />
+          )}
+          {afterPreviewUrl && (
+            <FocalPointPicker
+              imageUrl={afterPreviewUrl}
+              focalX={afterFocalX}
+              focalY={afterFocalY}
+              onChange={(x, y) => {
+                setAfterFocalX(x);
+                setAfterFocalY(y);
+              }}
+              labelId="focal.afterFocus"
+              aspectRatio="4 / 5"
+              testId="portfolio-focal-picker"
+            />
+          )}
           <label className="primo-field">
             <FormattedMessage id="common.notes" />
             <input

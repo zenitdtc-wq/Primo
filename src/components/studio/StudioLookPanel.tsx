@@ -1,8 +1,9 @@
-import { useMemo, useState, type ChangeEvent, type MouseEvent } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { resizeImageToWebp } from '@/lib/imageResize';
+import { uploadResponsiveWebp } from '@/lib/imageResize';
+import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import { formatPriceCents, type ProductRow, type ServiceRow } from '@/lib/bookingCore';
 import type { CategoryTone } from '@/lib/categories';
 import {
@@ -231,17 +232,8 @@ export function StudioLookPanel({
     setError(null);
     setFeedback(null);
     try {
-      const webp = await resizeImageToWebp(file);
-      const path = `${venue.id}/cover-${Date.now()}.webp`;
-      const { error: upErr } = await supabase.storage
-        .from('venue-media')
-        .upload(path, webp, { contentType: 'image/webp', upsert: true });
-      if (upErr) {
-        setError(intl.formatMessage({ id: 'errors.generic' }));
-        return;
-      }
-      const { data: pub } = supabase.storage.from('venue-media').getPublicUrl(path);
-      setCoverUrl(pub.publicUrl);
+      const publicUrl = await uploadResponsiveWebp(supabase, venue.id, 'cover', file);
+      setCoverUrl(publicUrl);
       setClearCover(false);
       setFocalX(0.5);
       setFocalY(0.5);
@@ -252,15 +244,6 @@ export function StudioLookPanel({
       setUploading(false);
       ev.target.value = '';
     }
-  };
-
-  const handleFocalPick = (ev: MouseEvent<HTMLDivElement>) => {
-    const rect = ev.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const x = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
-    const y = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
-    setFocalX(Number(x.toFixed(3)));
-    setFocalY(Number(y.toFixed(3)));
   };
 
   return (
@@ -622,38 +605,18 @@ export function StudioLookPanel({
             </div>
 
             {coverUrl && !clearCover && (
-              <div className="primo-stack" style={{ gap: 4 }}>
-                <span style={{ fontSize: 12 }}>
-                  <FormattedMessage id="looks.coverFocalHint" />
-                </span>
-                <div
-                  className="primo-focal-picker"
-                  onClick={handleFocalPick}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={intl.formatMessage({ id: 'looks.coverFocalHint' })}
-                >
-                  <img
-                    src={coverUrl}
-                    alt=""
-                    style={{
-                      width: '100%',
-                      height: 120,
-                      objectFit: 'cover',
-                      objectPosition: `${Math.round(focalX * 100)}% ${Math.round(focalY * 100)}%`,
-                      display: 'block',
-                    }}
-                  />
-                  <span
-                    className="primo-focal-dot"
-                    style={{
-                      left: `${Math.round(focalX * 100)}%`,
-                      top: `${Math.round(focalY * 100)}%`,
-                    }}
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
+              <FocalPointPicker
+                imageUrl={coverUrl}
+                focalX={focalX}
+                focalY={focalY}
+                onChange={(x, y) => {
+                  setFocalX(x);
+                  setFocalY(y);
+                }}
+                labelId="looks.coverFocalHint"
+                aspectRatio="16 / 9"
+                testId="look-cover-focal-picker"
+              />
             )}
           </div>
 
@@ -691,6 +654,8 @@ export function StudioLookPanel({
               accentColor={activeLook.premium ? null : normalizedAccent}
               scheme={scheme}
               coverUrl={clearCover ? null : coverUrl}
+              coverFocalX={focalX}
+              coverFocalY={focalY}
               glare={glare}
               background={background}
               edges={edges}

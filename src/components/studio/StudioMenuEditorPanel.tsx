@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { type AgeRestriction, type ProductRow } from '@/lib/bookingCore';
+import { uploadResponsiveWebp } from '@/lib/imageResize';
+import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 
 interface StudioMenuEditorPanelProps {
   venueId: string;
@@ -22,9 +25,31 @@ export function StudioMenuEditorPanel({
   const [newPriceEur, setNewPriceEur] = useState('4.50');
   const [newAllergens, setNewAllergens] = useState('');
   const [newAge, setNewAge] = useState<AgeRestriction>('none');
+  const [newImageUrl, setNewImageUrl] = useState<string | null>(null);
+  const [newFocalX, setNewFocalX] = useState(0.5);
+  const [newFocalY, setNewFocalY] = useState(0.5);
+  const [uploading, setUploading] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const handleProductPhotoUpload = async (ev: ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const publicUrl = await uploadResponsiveWebp(supabase, venueId, 'product', file);
+      setNewImageUrl(publicUrl);
+      setNewFocalX(0.5);
+      setNewFocalY(0.5);
+    } catch {
+      setError(intl.formatMessage({ id: 'errors.generic' }));
+    } finally {
+      setUploading(false);
+      ev.target.value = '';
+    }
+  };
 
   const handleAddProduct = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -40,11 +65,14 @@ export function StudioMenuEditorPanel({
       p_venue_id: venueId,
       p_name: newName,
       p_description: newDesc,
+      p_image_url: newImageUrl,
       p_category: newCategory,
       p_base_price_cents: Number.isFinite(cents) ? cents : 0,
       p_allergens: allergens,
       p_age_restricted: newAge,
       p_active: true,
+      p_focal_x: newFocalX,
+      p_focal_y: newFocalY,
     });
     setSaving(false);
 
@@ -57,6 +85,9 @@ export function StudioMenuEditorPanel({
     setNewPriceEur('4.50');
     setNewAllergens('');
     setNewAge('none');
+    setNewImageUrl(null);
+    setNewFocalX(0.5);
+    setNewFocalY(0.5);
     await onReload();
   };
 
@@ -169,11 +200,35 @@ export function StudioMenuEditorPanel({
           </select>
         </label>
 
+        <label className="primo-field">
+          <FormattedMessage id="focal.productPhoto" />
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={uploading}
+            onChange={(ev) => void handleProductPhotoUpload(ev)}
+          />
+        </label>
+
+        {newImageUrl && (
+          <FocalPointPicker
+            imageUrl={newImageUrl}
+            focalX={newFocalX}
+            focalY={newFocalY}
+            onChange={(x, y) => {
+              setNewFocalX(x);
+              setNewFocalY(y);
+            }}
+            aspectRatio="1 / 1"
+            testId="product-focal-picker"
+          />
+        )}
+
         <button
           type="submit"
           className="primo-btn primo-btn-primary"
           data-testid="product-add"
-          disabled={saving}
+          disabled={saving || uploading}
         >
           <FormattedMessage id="catalog.add" />
         </button>
@@ -187,19 +242,32 @@ export function StudioMenuEditorPanel({
             data-testid="product-row"
             style={{ justifyContent: 'space-between' }}
           >
-            <div className="primo-stack" style={{ gap: 4 }}>
-              <div className="primo-row" style={{ gap: 6 }}>
-                <strong>{prod.name}</strong>
-                {prod.category && <span className="primo-badge">{prod.category}</span>}
-                {prod.age_restricted !== 'none' && (
-                  <span className="primo-badge primo-badge--warn">{prod.age_restricted}+</span>
+            <div className="primo-row" style={{ gap: 10, alignItems: 'center' }}>
+              {prod.image_url && (
+                <div className="primo-product-thumb">
+                  <ResponsiveImage
+                    src={prod.image_url}
+                    alt={prod.name}
+                    slot="product"
+                    focalX={prod.focal_x}
+                    focalY={prod.focal_y}
+                  />
+                </div>
+              )}
+              <div className="primo-stack" style={{ gap: 4 }}>
+                <div className="primo-row" style={{ gap: 6 }}>
+                  <strong>{prod.name}</strong>
+                  {prod.category && <span className="primo-badge">{prod.category}</span>}
+                  {prod.age_restricted !== 'none' && (
+                    <span className="primo-badge primo-badge--warn">{prod.age_restricted}+</span>
+                  )}
+                </div>
+                {prod.allergens.length > 0 && (
+                  <span style={{ fontSize: 12 }}>
+                    <FormattedMessage id="shop.allergens" />: {prod.allergens.join(', ')}
+                  </span>
                 )}
               </div>
-              {prod.allergens.length > 0 && (
-                <span style={{ fontSize: 12 }}>
-                  <FormattedMessage id="shop.allergens" />: {prod.allergens.join(', ')}
-                </span>
-              )}
             </div>
 
             <div className="primo-row">

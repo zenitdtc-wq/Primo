@@ -1,4 +1,5 @@
 import type { NormalizedLook } from '@/lib/looks';
+import { ResponsiveImage } from '@/components/ResponsiveImage';
 
 export interface LookCoverMotifProps {
   look: NormalizedLook;
@@ -25,15 +26,17 @@ export function LookCoverMotif({
   const initial = (venueName.trim()[0] ?? 'P').toUpperCase();
 
   if (coverUrl) {
-    const posX = `${Math.round(Math.min(1, Math.max(0, focalX)) * 100)}%`;
-    const posY = `${Math.round(Math.min(1, Math.max(0, focalY)) * 100)}%`;
     return (
-      <div className="primo-hub-cover" data-testid="hub-cover">
-        <img
+      <div className="primo-hub-cover primo-hub-cover--photo" data-testid="hub-cover">
+        <ResponsiveImage
           src={coverUrl}
           alt=""
+          slot="cover"
+          focalX={focalX}
+          focalY={focalY}
+          priority
           className="primo-hub-cover-img"
-          style={{ objectPosition: `${posX} ${posY}` }}
+          testId="hub-cover-img"
         />
         {look.slug === 'zen' && (
           <span className="primo-zen-seal" aria-hidden="true">

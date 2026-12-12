@@ -1,3 +1,4 @@
+import '@/styles/looks.css';
 import {
   createContext,
   useContext,
@@ -57,6 +58,8 @@ export interface LookProviderProps {
   accentColor?: string | null;
   scheme?: string | null;
   coverUrl?: string | null;
+  coverFocalX?: number | null;
+  coverFocalY?: number | null;
   glare?: LookGlareMode;
   background?: LookBackgroundMode;
   edges?: LookEdgesMode;
@@ -82,6 +85,8 @@ export function LookProvider({
   accentColor,
   scheme,
   coverUrl,
+  coverFocalX = 0.5,
+  coverFocalY = 0.5,
   glare = 'random',
   background = 'foto',
   edges = 'spin',
@@ -194,8 +199,10 @@ export function LookProvider({
   );
 
   const showPhotoBgLayer = look.noCartoon && background === 'foto';
+  const fxPct = Math.round(Math.min(1, Math.max(0, coverFocalX ?? 0.5)) * 100);
+  const fyPct = Math.round(Math.min(1, Math.max(0, coverFocalY ?? 0.5)) * 100);
   const bgLayerStyle: CSSProperties = coverUrl
-    ? { backgroundImage: `url("${coverUrl}")` }
+    ? { backgroundImage: `url("${coverUrl}")`, backgroundPosition: `${fxPct}% ${fyPct}%` }
     : { backgroundImage: look.tokens.coverPlaceholder };
 
   return (

@@ -689,6 +689,8 @@ export interface ProductRow {
   name: string;
   description: string;
   image_url: string | null;
+  focal_x?: number | null;
+  focal_y?: number | null;
   category: string;
   base_price_cents: number;
   unit: 'piece' | 'kg' | 'l' | 'pack';
@@ -795,6 +797,10 @@ export interface PortfolioItemRow {
   caption: string;
   before_image_url: string | null;
   after_image_url: string;
+  before_focal_x?: number | null;
+  before_focal_y?: number | null;
+  after_focal_x?: number | null;
+  after_focal_y?: number | null;
   consent_confirmed: boolean;
   is_sample: boolean;
   sort_order: number;
