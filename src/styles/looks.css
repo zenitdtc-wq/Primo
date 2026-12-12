@@ -164,7 +164,8 @@
 }
 
 .primo-hub-tab {
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 4px 12px;
   border: 0;
   border-radius: var(--p-radius-button);
@@ -190,6 +191,18 @@
   flex: none;
   overflow: hidden;
   background: var(--p-cover-bg);
+}
+
+/* Uploaded cover photos use responsive aspect ratios (§11.3): 16:9 on phone, 21:9 at lg+ */
+.primo-hub-cover--photo {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 1024px) {
+  .primo-look-root:not([data-embedded='true']) .primo-hub-cover--photo {
+    aspect-ratio: 21 / 9;
+  }
 }
 
 .primo-hub-cover-img {

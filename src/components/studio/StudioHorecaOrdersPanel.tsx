@@ -13,8 +13,12 @@ interface StudioHorecaOrdersPanelProps {
 export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrdersPanelProps) {
   const intl = useIntl();
   const { locale } = useLocale();
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [verifiedAgeByOrder, setVerifiedAgeByOrder] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
+
+  const selectedOrder =
+    orders.find((o) => o.id === selectedOrderId) ?? orders[0] ?? null;
 
   const handleStatus = async (order: OrderRow, nextStatus: OrderStatus) => {
     setError(null);
@@ -49,16 +53,20 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
           <FormattedMessage id="horeca.emptyQueue" />
         </p>
       ) : (
-        <ul className="primo-list">
-          {orders.map((ord) => {
-            const needsAgeCheck = ord.requires_age !== 'none';
-            return (
-              <li
-                key={ord.id}
-                className="primo-list-item primo-stack"
-                data-testid="order-row"
-                style={{ gap: 8 }}
-              >
+        <div className="primo-studio-panes">
+          <div className="primo-studio-pane">
+            <ul className="primo-list">
+              {orders.map((ord) => {
+                const needsAgeCheck = ord.requires_age !== 'none';
+                const isSelected = selectedOrder?.id === ord.id;
+                return (
+                  <li
+                    key={ord.id}
+                    className={`primo-list-item primo-stack primo-studio-selectable${isSelected ? ' primo-studio-selectable--active' : ''}`}
+                    data-testid="order-row"
+                    onClick={() => setSelectedOrderId(ord.id)}
+                    style={{ gap: 8 }}
+                  >
                 <div className="primo-row" style={{ justifyContent: 'space-between' }}>
                   <div className="primo-row" style={{ gap: 6 }}>
                     <strong>#{ord.order_code}</strong>
@@ -165,7 +173,56 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
               </li>
             );
           })}
-        </ul>
+            </ul>
+          </div>
+
+          {/* Right-hand live ticket detail pane on tablet/counter landscape (§11.3) */}
+          <aside className="primo-studio-pane primo-studio-detail-pane" data-testid="studio-detail-pane">
+            {selectedOrder ? (
+              <div className="primo-list-item primo-stack" style={{ gap: 10 }}>
+                <div className="primo-row" style={{ justifyContent: 'space-between' }}>
+                  <strong>
+                    #{selectedOrder.order_code} ·{' '}
+                    {formatPriceCents(selectedOrder.total_cents, locale)}
+                  </strong>
+                  <span className="primo-badge primo-badge--ok">
+                    <FormattedMessage
+                      id={`status.order.${selectedOrder.status}`}
+                      defaultMessage={selectedOrder.status}
+                    />
+                  </span>
+                </div>
+                {selectedOrder.customer_name && (
+                  <div>
+                    <strong>{selectedOrder.customer_name}</strong>
+                  </div>
+                )}
+                {selectedOrder.slot_start && (
+                  <div style={{ fontSize: 13 }}>
+                    <FormattedMessage id="shop.pickup" />:{' '}
+                    {formatBrusselsDateTime(selectedOrder.slot_start, locale)}
+                  </div>
+                )}
+                {selectedOrder.order_items && selectedOrder.order_items.length > 0 && (
+                  <ul className="primo-list" style={{ gap: 6 }}>
+                    {selectedOrder.order_items.map((it) => (
+                      <li key={it.id} style={{ fontSize: 14 }}>
+                        {it.quantity}× {it.product_name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {selectedOrder.notes && (
+                  <p style={{ margin: 0, fontSize: 13 }}>{selectedOrder.notes}</p>
+                )}
+              </div>
+            ) : (
+              <p style={{ margin: 0, fontSize: 14 }}>
+                <FormattedMessage id="studio.selectToInspect" />
+              </p>
+            )}
+          </aside>
+        </div>
       )}
     </section>
   );

@@ -62,6 +62,7 @@ export function StudioAgendaPanel({
   const [focusDate, setFocusDate] = useState(todayBrusselsYmd);
   const [staffFilter, setStaffFilter] = useState<string>('');
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
 
   // Quick-add form state
   const [qaDate, setQaDate] = useState(todayBrusselsYmd);
@@ -95,6 +96,9 @@ export function StudioAgendaPanel({
     () => waitlist.filter((w) => w.status === 'waiting' || w.status === 'offered'),
     [waitlist],
   );
+
+  const selectedBooking =
+    filteredBookings.find((b) => b.id === selectedBookingId) ?? filteredBookings[0] ?? null;
 
   const handleQuickAdd = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -352,16 +356,20 @@ export function StudioAgendaPanel({
           <FormattedMessage id="mvp.bookingsEmpty" />
         </p>
       ) : (
-        <ul className="primo-list">
-          {filteredBookings.map((b) => {
-            const extraEntries = Object.entries(b.extra_fields ?? {}).filter(([, v]) => Boolean(v));
-            return (
-              <li
-                key={b.id}
-                className="primo-list-item primo-stack"
-                data-testid="booking-row"
-                style={{ gap: 8 }}
-              >
+        <div className="primo-studio-panes">
+          <div className="primo-studio-pane">
+            <ul className="primo-list">
+              {filteredBookings.map((b) => {
+                const extraEntries = Object.entries(b.extra_fields ?? {}).filter(([, v]) => Boolean(v));
+                const isSelected = selectedBooking?.id === b.id;
+                return (
+                  <li
+                    key={b.id}
+                    className={`primo-list-item primo-stack primo-studio-selectable${isSelected ? ' primo-studio-selectable--active' : ''}`}
+                    data-testid="booking-row"
+                    onClick={() => setSelectedBookingId(b.id)}
+                    style={{ gap: 8 }}
+                  >
                 <div className="primo-row" style={{ justifyContent: 'space-between' }}>
                   <div className="primo-row" style={{ gap: 6 }}>
                     <strong>{formatBrusselsDateTime(b.start_at, locale)}</strong>
@@ -489,7 +497,55 @@ export function StudioAgendaPanel({
               </li>
             );
           })}
-        </ul>
+            </ul>
+          </div>
+
+          <aside className="primo-studio-pane primo-studio-detail-pane" data-testid="studio-detail-pane">
+            {selectedBooking ? (
+              <div className="primo-list-item primo-stack" style={{ gap: 8 }}>
+                <div className="primo-row" style={{ justifyContent: 'space-between' }}>
+                  <strong>{formatBrusselsDateTime(selectedBooking.start_at, locale)}</strong>
+                  <span className="primo-badge">
+                    <FormattedMessage
+                      id={`status.booking.${selectedBooking.status}`}
+                      defaultMessage={selectedBooking.status}
+                    />
+                  </span>
+                </div>
+                {selectedBooking.customer_display_name && (
+                  <div>
+                    <strong>{selectedBooking.customer_display_name}</strong>
+                    {selectedBooking.customer_no_show_count > 0 && (
+                      <span className="primo-badge primo-badge--warn" style={{ marginLeft: 8 }}>
+                        <FormattedMessage
+                          id="studio.noShowCount"
+                          values={{ count: selectedBooking.customer_no_show_count }}
+                        />
+                      </span>
+                    )}
+                  </div>
+                )}
+                <div style={{ fontSize: 13 }}>
+                  {selectedBooking.service_name || selectedBooking.kind} ·{' '}
+                  <FormattedMessage
+                    id="common.people"
+                    values={{ count: selectedBooking.party_size }}
+                  />
+                </div>
+                {selectedBooking.place_preference && (
+                  <div style={{ fontSize: 13 }}>{selectedBooking.place_preference}</div>
+                )}
+                {selectedBooking.notes && (
+                  <p style={{ margin: 0, fontSize: 13 }}>{selectedBooking.notes}</p>
+                )}
+              </div>
+            ) : (
+              <p style={{ margin: 0, fontSize: 14 }}>
+                <FormattedMessage id="studio.selectToInspect" />
+              </p>
+            )}
+          </aside>
+        </div>
       )}
 
       {waitingEntries.length > 0 && (

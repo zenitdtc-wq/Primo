@@ -25,7 +25,19 @@ import {
 import { AdminLooksOverviewPanel } from '@/components/admin/AdminLooksOverviewPanel';
 import { ALL_LOOKS } from '@/lib/looks';
 
-type AdminTab = 'categories' | 'waitlists' | 'suggestions' | 'welcome_packs' | 'looks';
+type AdminTab = 'categories' | 'waitlists' | 'suggestions' | 'prospects' | 'welcome_packs' | 'looks';
+
+interface AdminProspectRow {
+  id: string;
+  name: string;
+  contact_name: string;
+  contact_phone: string | null;
+  contact_email: string | null;
+  status: string;
+  source: string;
+  notes: string;
+  created_at: string;
+}
 
 const LOOK_OPTIONS = ALL_LOOKS.map((l) => l.slug);
 
@@ -55,6 +67,7 @@ export function AdminPage() {
   const [selectedWaitlistCat, setSelectedWaitlistCat] = useState<WaitlistSummaryRow | null>(null);
   const [waitlistEntries, setWaitlistEntries] = useState<WaitlistEntryRow[]>([]);
   const [suggestions, setSuggestions] = useState<VenueSuggestionRow[]>([]);
+  const [prospects, setProspects] = useState<AdminProspectRow[]>([]);
   const [welcomePacks, setWelcomePacks] = useState<AdminWelcomePackRow[]>([]);
 
   const [loadingData, setLoadingData] = useState(false);
@@ -76,10 +89,11 @@ export function AdminPage() {
     setLoadingData(true);
     setError(null);
     try {
-      const [cats, wlSumRes, suggRes, packsRes] = await Promise.all([
+      const [cats, wlSumRes, suggRes, prospectsRes, packsRes] = await Promise.all([
         fetchAllCategories(),
         supabase.rpc('admin_waitlist_summary'),
         supabase.rpc('admin_list_suggestions', { p_limit: 20, p_offset: 0 }),
+        supabase.rpc('admin_list_prospects', { p_limit: 20, p_offset: 0 }),
         supabase.rpc('admin_list_welcome_packs'),
       ]);
 
@@ -104,6 +118,9 @@ export function AdminPage() {
 
       if (!suggRes.error) {
         setSuggestions((suggRes.data as VenueSuggestionRow[] | null) ?? []);
+      }
+      if (!prospectsRes.error && Array.isArray(prospectsRes.data)) {
+        setProspects(prospectsRes.data as AdminProspectRow[]);
       }
       if (!packsRes.error && Array.isArray(packsRes.data)) {
         setWelcomePacks(packsRes.data as AdminWelcomePackRow[]);
@@ -244,6 +261,16 @@ export function AdminPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={tab === 'prospects'}
+                    className={`primo-chip${tab === 'prospects' ? ' primo-chip--active' : ''}`}
+                    data-testid="admin-tab-prospects"
+                    onClick={() => setTab('prospects')}
+                  >
+                    <FormattedMessage id="admin.prospects" /> ({prospects.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={tab === 'welcome_packs'}
                     className={`primo-chip${tab === 'welcome_packs' ? ' primo-chip--active' : ''}`}
                     data-testid="admin-tab-welcome-packs"
@@ -282,24 +309,60 @@ export function AdminPage() {
                 )}
 
                 {tab === 'categories' && (
-                  <div className="primo-stack">
-                    <div className="primo-field">
-                      <label className="primo-label" htmlFor="admin-category-filter">
-                        <FormattedMessage id="common.search" />
-                      </label>
-                      <input
-                        id="admin-category-filter"
-                        type="search"
-                        className="primo-input"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder={intl.formatMessage({ id: 'admin.filterPlaceholder' })}
-                      />
+                  <div className={editing ? 'primo-admin-12' : 'primo-stack'}>
+                    <div className={editing ? 'primo-admin-12-main primo-stack' : 'primo-stack'}>
+                      <div className="primo-field">
+                        <label className="primo-label" htmlFor="admin-category-filter">
+                          <FormattedMessage id="common.search" />
+                        </label>
+                        <input
+                          id="admin-category-filter"
+                          type="search"
+                          className="primo-input"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                          placeholder={intl.formatMessage({ id: 'admin.filterPlaceholder' })}
+                        />
+                      </div>
+
+                      <div className="primo-table-wrap">
+                        <table className="primo-admin-table">
+                          <thead>
+                            <tr>
+                              <th><FormattedMessage id="common.name" /></th>
+                              <th><FormattedMessage id="common.status" /></th>
+                              <th><FormattedMessage id="admin.look" /></th>
+                              <th />
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredCategories.map((cat) => (
+                              <tr key={cat.id} data-testid={`admin-category-row-${cat.slug}`}>
+                                <td>
+                                  <strong>{resolveCategoryName(cat, locale)}</strong>
+                                  <div style={{ fontSize: 12 }}>{cat.group_nl} · {cat.business_type ?? '—'}</div>
+                                </td>
+                                <td>{cat.status}</td>
+                                <td>{cat.look_slug}</td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="primo-btn primo-btn-secondary"
+                                    onClick={() => openEditor(cat)}
+                                  >
+                                    <FormattedMessage id="admin.editCategory" />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
 
                     {editing && (
                       <form
-                        className="primo-list-item primo-stack"
+                        className="primo-list-item primo-stack primo-admin-12-side"
                         onSubmit={(e) => void handleSaveCategory(e)}
                         data-testid="admin-category-editor"
                       >
@@ -471,40 +534,6 @@ export function AdminPage() {
                         </div>
                       </form>
                     )}
-
-                    <div className="primo-table-wrap">
-                      <table className="primo-admin-table">
-                        <thead>
-                          <tr>
-                            <th><FormattedMessage id="common.name" /></th>
-                            <th><FormattedMessage id="common.status" /></th>
-                            <th><FormattedMessage id="admin.look" /></th>
-                            <th />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {filteredCategories.map((cat) => (
-                            <tr key={cat.id} data-testid={`admin-category-row-${cat.slug}`}>
-                              <td>
-                                <strong>{resolveCategoryName(cat, locale)}</strong>
-                                <div style={{ fontSize: 12 }}>{cat.group_nl} · {cat.business_type ?? '—'}</div>
-                              </td>
-                              <td>{cat.status}</td>
-                              <td>{cat.look_slug}</td>
-                              <td>
-                                <button
-                                  type="button"
-                                  className="primo-btn primo-btn-secondary"
-                                  onClick={() => openEditor(cat)}
-                                >
-                                  <FormattedMessage id="admin.editCategory" />
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
                   </div>
                 )}
 
@@ -605,6 +634,43 @@ export function AdminPage() {
                                 </td>
                                 <td>{s.city}</td>
                                 <td>{formatBrusselsDateTime(s.created_at, locale)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {tab === 'prospects' && (
+                  <div className="primo-stack">
+                    {prospects.length === 0 ? (
+                      <p style={{ margin: 0 }}>
+                        <FormattedMessage id="admin.prospectsEmpty" />
+                      </p>
+                    ) : (
+                      <div className="primo-table-wrap">
+                        <table className="primo-admin-table">
+                          <thead>
+                            <tr>
+                              <th><FormattedMessage id="onboarding.businessName" /></th>
+                              <th><FormattedMessage id="common.name" /></th>
+                              <th><FormattedMessage id="common.status" /></th>
+                              <th><FormattedMessage id="common.date" /></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {prospects.map((p) => (
+                              <tr key={p.id} data-testid="admin-prospect-row">
+                                <td>
+                                  <strong>{p.name}</strong>
+                                  <div style={{ fontSize: 12 }}>
+                                    {[p.contact_phone, p.contact_email].filter(Boolean).join(' · ') || '—'}
+                                  </div>
+                                </td>
+                                <td>{p.contact_name || '—'}</td>
+                                <td>{p.status}</td>
+                                <td>{formatBrusselsDateTime(p.created_at, locale)}</td>
                               </tr>
                             ))}
                           </tbody>

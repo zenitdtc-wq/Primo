@@ -582,7 +582,56 @@ export function StudioPage() {
   return (
     <div className="primo-stage" data-skin="werkplaats">
       <PrimoHeader hideHomeTestId />
-      <main className="primo-shell primo-shell--wide">
+      <div className="primo-studio-shell">
+        {venue && membership && (
+          <aside
+            className="primo-studio-sidebar"
+            data-testid="studio-sidebar"
+            aria-label={intl.formatMessage({ id: 'nav.studio' })}
+          >
+            <strong style={{ fontSize: 14, padding: '4px 8px' }}>{venue.name}</strong>
+            {(
+              [
+                ['bookings', 'studio.agenda'],
+                ...(isHoreca
+                  ? [
+                      ['orders', 'studio.orders'],
+                      ['menu', 'catalog.title'],
+                    ]
+                  : []),
+                ...(isAppointment ? [['catalog', 'studio.services']] : []),
+                ['resources', isHoreca ? 'horeca.tablePlanTitle' : 'studio.resources'],
+                ['settings', 'booking.settings'],
+                ['looks', 'looks.choose'],
+                ['qr', 'qr.scan.title'],
+                ['primoCode', 'primoCode.title'],
+                ['posts', 'studio.posts'],
+                ...(membership.role === 'owner'
+                  ? [
+                      ['customers', 'customerCard.title'],
+                      ['staff', 'studio.staff'],
+                    ]
+                  : []),
+              ] as Array<[StudioTab, string]>
+            ).map(([tKey, labelId]) => (
+              <button
+                key={tKey}
+                type="button"
+                className={`primo-studio-sidebar-btn${tab === tKey ? ' primo-studio-sidebar-btn--active' : ''}`}
+                aria-current={tab === tKey ? 'page' : undefined}
+                onClick={() => {
+                  setDrawer(null);
+                  setTab(tKey);
+                }}
+              >
+                <FormattedMessage id={labelId} />
+                {tKey === 'orders' ? ` (${orders.length})` : ''}
+              </button>
+            ))}
+          </aside>
+        )}
+
+        <main className="primo-studio-main">
         {loading ? (
           <section className="primo-card primo-card--calm">
             <FormattedMessage id="common.loading" />
@@ -1138,9 +1187,58 @@ export function StudioPage() {
               {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
             </VenueActionDrawer>
+
+            {/* Mobile bottom tab bar (<768px, PRIMO_SPEC.md §11.3) */}
+            <nav
+              className="primo-studio-bottombar"
+              data-testid="studio-bottom-bar"
+              aria-label={intl.formatMessage({ id: 'nav.studio' })}
+            >
+              <button
+                type="button"
+                className={`primo-studio-bottom-btn${tab === 'bookings' ? ' primo-studio-bottom-btn--active' : ''}`}
+                onClick={() => {
+                  setDrawer(null);
+                  setTab('bookings');
+                }}
+              >
+                <FormattedMessage id="studio.agenda" />
+              </button>
+              <button
+                type="button"
+                className={`primo-studio-bottom-btn${(isHoreca ? tab === 'orders' : tab === 'catalog') ? ' primo-studio-bottom-btn--active' : ''}`}
+                onClick={() => {
+                  setDrawer(null);
+                  setTab(isHoreca ? 'orders' : 'catalog');
+                }}
+              >
+                <FormattedMessage id={isHoreca ? 'studio.orders' : 'studio.services'} />
+              </button>
+              <button
+                type="button"
+                className={`primo-studio-bottom-btn${tab === 'qr' ? ' primo-studio-bottom-btn--active' : ''}`}
+                onClick={() => {
+                  setDrawer(null);
+                  setTab('qr');
+                }}
+              >
+                <FormattedMessage id="qr.scan.title" />
+              </button>
+              <button
+                type="button"
+                className={`primo-studio-bottom-btn${tab === 'looks' ? ' primo-studio-bottom-btn--active' : ''}`}
+                onClick={() => {
+                  setDrawer(null);
+                  setTab('looks');
+                }}
+              >
+                <FormattedMessage id="looks.choose" />
+              </button>
+            </nav>
           </>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
