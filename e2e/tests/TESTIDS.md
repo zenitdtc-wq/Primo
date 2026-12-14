@@ -91,6 +91,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `product-price`
 - `product-remove`
 - `product-row`
+- `profile-admin-delete-blocked`
+- `profile-delete-error`
+- `profile-delete-start`
 - `promo-edit`
 - `promo-kind-${kind}`
 - `promo-pct`

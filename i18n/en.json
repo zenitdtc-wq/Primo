@@ -2778,7 +2778,9 @@
     "signOutEverywhereDone": "You have been signed out on all devices.",
     "dataSection": "Data and account",
     "exportDone": "Your data export has been downloaded.",
-    "deleteConfirmButton": "Delete permanently"
+    "deleteConfirmButton": "Delete permanently",
+    "deleteFailed": "Deletion failed, please try again later or email hallo@primoapp.org",
+    "adminCannotDelete": "Administrator accounts cannot be deleted from the profile screen."
   },
   "mvp": {
     "demoBadge": "Example",

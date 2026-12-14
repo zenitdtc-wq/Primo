@@ -169,23 +169,34 @@ export function ProfilePage() {
     setStatusMsg(intl.formatMessage({ id: 'me.exportDone' }));
   };
 
+  const isPlatformAdmin = Boolean(profile?.is_admin);
+
   const handleDeleteAccount = async () => {
+    if (isPlatformAdmin) {
+      setErrorMsg(intl.formatMessage({ id: 'me.adminCannotDelete' }));
+      return;
+    }
     setBusy(true);
     setErrorMsg(null);
-    const { error } = await supabase.functions.invoke('account-delete');
-    setBusy(false);
+    setStatusMsg(null);
 
-    if (error) {
-      // Fallback: anonymize DB profile/follows/bookings even if Edge Function is not yet deployed.
-      const { error: rpcErr } = await supabase.rpc('anonymize_my_account');
-      if (rpcErr) {
-        setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
+    try {
+      const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>('account-delete');
+      setBusy(false);
+
+      if (error || !data?.ok) {
+        setConfirmDelete(false);
+        setErrorMsg(intl.formatMessage({ id: 'me.deleteFailed' }));
         return;
       }
-    }
 
-    await signOut('global');
-    navigate('/', { replace: true });
+      await signOut('global');
+      navigate('/', { replace: true });
+    } catch {
+      setBusy(false);
+      setConfirmDelete(false);
+      setErrorMsg(intl.formatMessage({ id: 'me.deleteFailed' }));
+    }
   };
 
   return (
@@ -203,7 +214,7 @@ export function ProfilePage() {
               </div>
             )}
             {errorMsg && (
-              <div className="primo-banner primo-banner--err" role="alert">
+              <div className="primo-banner primo-banner--err" role="alert" data-testid="profile-delete-error">
                 {errorMsg}
               </div>
             )}
@@ -314,8 +325,22 @@ export function ProfilePage() {
             <button type="button" className="primo-btn primo-btn-secondary" onClick={() => void handleExportData()}>
               <FormattedMessage id="privacy.downloadData" />
             </button>
-            {!confirmDelete ? (
-              <button type="button" className="primo-btn primo-btn-danger" onClick={() => setConfirmDelete(true)}>
+            {isPlatformAdmin ? (
+              <div
+                className="primo-banner primo-banner--warn"
+                role="status"
+                data-testid="profile-admin-delete-blocked"
+                style={{ width: '100%' }}
+              >
+                <FormattedMessage id="me.adminCannotDelete" />
+              </div>
+            ) : !confirmDelete ? (
+              <button
+                type="button"
+                className="primo-btn primo-btn-danger"
+                data-testid="profile-delete-start"
+                onClick={() => setConfirmDelete(true)}
+              >
                 <FormattedMessage id="privacy.deleteAccount" />
               </button>
             ) : (

@@ -2778,7 +2778,9 @@
     "signOutEverywhereDone": "Je bent op alle toestellen uitgelogd.",
     "dataSection": "Gegevens en account",
     "exportDone": "Je gegevensbestand is gedownload.",
-    "deleteConfirmButton": "Definitief verwijderen"
+    "deleteConfirmButton": "Definitief verwijderen",
+    "deleteFailed": "Verwijderen lukte niet, probeer later opnieuw of mail hallo@primoapp.org",
+    "adminCannotDelete": "Beheerdersaccounts kunnen niet vanuit het profiel verwijderd worden."
   },
   "mvp": {
     "demoBadge": "Voorbeeld",

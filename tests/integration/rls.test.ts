@@ -1,8 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient as _rawCreateClient, type SupabaseClient } from '@supabase/supabase-js';
+import {
+  assertNotProductionSupabaseUrl,
+  createSafeTestSupabaseClient,
+  resolveSafeLiveSupabaseUrl,
+} from './prodGuard';
 import { loadCategoriesFromCsv } from '../../scripts/seed-categories.mjs';
+
+const createClient: typeof _rawCreateClient = ((url: string, key: string, options?: Parameters<typeof _rawCreateClient>[2]) =>
+  createSafeTestSupabaseClient(url, key, options)) as typeof _rawCreateClient;
 
 /**
  * Loads key=value pairs from .env.local and .env.test (if present) into a local map
@@ -383,7 +391,10 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
   });
 });
 
-const liveUrl = env('SUPABASE_TEST_URL') ?? env('VITE_SUPABASE_URL');
+const { liveUrl } = resolveSafeLiveSupabaseUrl(fileEnv);
+if (liveUrl) {
+  assertNotProductionSupabaseUrl(liveUrl, 'rls.test.ts');
+}
 const liveAnon =
   env('SUPABASE_TEST_PUBLISHABLE_KEY') ??
   env('VITE_SUPABASE_PUBLISHABLE_KEY') ??
