@@ -2354,7 +2354,14 @@
     "nowInsideComingSoon": "De live lijst van ingecheckte klanten verschijnt zodra aanwezigheid (fase 08o) live gaat.",
     "adminTitle": "Welkomstpakketten",
     "exportPrintPdf": "Exporteer drukbestand (PDF)",
-    "exportCsv": "Exporteer drukker-CSV"
+    "exportCsv": "Exporteer drukker-CSV",
+    "shareTitle": "Deel jouw vaste Primo-link",
+    "linkLabel": "Vaste link",
+    "shareWhatsapp": "Deel via WhatsApp",
+    "copyLink": "Kopieer link",
+    "copied": "Gekopieerd",
+    "downloadQrPng": "Download QR (PNG)",
+    "shareText": "Volg {venue} in Primo: acties, stempelkaart en meer. Tik hier: {url}"
   },
   "invite": {
     "title": "Uitnodigen",

@@ -109,3 +109,57 @@ export function buildVenueQrUrl(code: string, via?: string): string {
   const base = `https://primoapp.org/q/${encodeURIComponent(six)}`;
   return via ? `${base}?via=${encodeURIComponent(via)}` : base;
 }
+
+/**
+ * Builds a WhatsApp share fallback URL (`https://wa.me/?text=...`).
+ */
+export function buildWhatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+/**
+ * Renders a crisp high-contrast QR (#10142A on #FFFFFF with 4-module quiet zone)
+ * onto an HTMLCanvasElement for print-ready PNG download (raam / toog).
+ */
+export function renderQrToCanvas(
+  canvas: HTMLCanvasElement,
+  url: string,
+  size = 1024,
+): void {
+  const { moduleCount, modules } = qrMatrix(url);
+  const quiet = QR_QUIET_ZONE_MODULES;
+  const totalModules = moduleCount + quiet * 2;
+  const pixelSize = Math.max(QR_MIN_SCREEN_PX, Math.round(size));
+  const cell = Math.max(1, Math.floor(pixelSize / totalModules));
+  const renderedSize = cell * totalModules;
+  const offset = Math.floor((pixelSize - renderedSize) / 2);
+
+  canvas.width = pixelSize;
+  canvas.height = pixelSize;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Canvas 2D context unavailable');
+  }
+
+  ctx.fillStyle = QR_LIGHT_HEX;
+  ctx.fillRect(0, 0, pixelSize, pixelSize);
+
+  ctx.fillStyle = QR_DARK_HEX;
+  for (let r = 0; r < moduleCount; r += 1) {
+    const row = modules[r]!;
+    for (let c = 0; c < moduleCount; c += 1) {
+      if (row[c]) {
+        ctx.fillRect(offset + (c + quiet) * cell, offset + (r + quiet) * cell, cell, cell);
+      }
+    }
+  }
+}
+
+/**
+ * Returns a PNG data URL of a crisp black-on-white QR code with quiet zone.
+ */
+export function qrPngDataUrl(url: string, size = 1024): string {
+  const canvas = document.createElement('canvas');
+  renderQrToCanvas(canvas, url, size);
+  return canvas.toDataURL('image/png');
+}

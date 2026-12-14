@@ -2354,7 +2354,14 @@
     "nowInsideComingSoon": "The live list of checked-in customers will appear once presence (phase 08o) goes live.",
     "adminTitle": "Welcome packs",
     "exportPrintPdf": "Export print PDF",
-    "exportCsv": "Export print-shop CSV"
+    "exportCsv": "Export print-shop CSV",
+    "shareTitle": "Share your permanent Primo link",
+    "linkLabel": "Permanent link",
+    "shareWhatsapp": "Share via WhatsApp",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "downloadQrPng": "Download QR (PNG)",
+    "shareText": "Follow {venue} on Primo: offers, stamp card and more. Tap here: {url}"
   },
   "invite": {
     "title": "Invite",

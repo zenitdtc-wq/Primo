@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDate } from '@/lib/datetime';
 import { QrCard } from '@/qr/QrCard';
-import { buildVenueQrUrl, formatPrimoShortCode } from '@/qr/generate';
+import {
+  buildVenueQrUrl,
+  buildWhatsAppShareUrl,
+  formatPrimoShortCode,
+  qrPngDataUrl,
+} from '@/qr/generate';
 import type { WelcomePackSingleItem } from '@/qr/welcomePackPdf';
 
 export interface VenueWelcomePackState {
@@ -30,6 +35,8 @@ interface StudioPrimoCodePanelProps {
   accentColor: string;
   welcomePack: VenueWelcomePackState;
   checkinSettings: VenueCheckinSettings;
+  /** Only venue owners may see and use the share / QR-download buttons. */
+  canShare?: boolean;
   onReload: () => Promise<void>;
 }
 
@@ -43,6 +50,7 @@ export function StudioPrimoCodePanel({
   accentColor,
   welcomePack,
   checkinSettings,
+  canShare = false,
   onReload,
 }: StudioPrimoCodePanelProps) {
   const intl = useIntl();
@@ -52,12 +60,103 @@ export function StudioPrimoCodePanel({
   const [tableNumbers, setTableNumbers] = useState<boolean>(checkinSettings.table_numbers_enabled);
   const [saving, setSaving] = useState(false);
   const [reordering, setReordering] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+    };
+  }, []);
+
   const formattedCode = formatPrimoShortCode(primoCode);
   const createdDateText = createdAt ? formatBrusselsDate(createdAt, locale) : '';
+  const permanentLinkUrl = buildVenueQrUrl(primoCode);
   const qrUrl = buildVenueQrUrl(primoCode, 'toog');
+  const whatsappShareUrl = buildVenueQrUrl(primoCode, 'wa');
+  const qrPngUrl = buildVenueQrUrl(primoCode, 'raam');
+
+  const handleShareWhatsapp = async () => {
+    setError(null);
+    const shareText = intl.formatMessage(
+      { id: 'primoCode.shareText' },
+      { venue: venueName, url: whatsappShareUrl },
+    );
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: venueName,
+          text: shareText,
+          url: whatsappShareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        // Fall through to WhatsApp link fallback when Web Share fails
+      }
+    }
+
+    window.open(buildWhatsAppShareUrl(shareText), '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCopyLink = async () => {
+    setError(null);
+    let ok = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(permanentLinkUrl);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = permanentLinkUrl;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+
+    if (ok) {
+      setCopied(true);
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+      copiedTimerRef.current = window.setTimeout(() => setCopied(false), 3000);
+    }
+  };
+
+  const handleDownloadQrPng = () => {
+    setError(null);
+    try {
+      const dataUrl = qrPngDataUrl(qrPngUrl, 1024);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `primo-${venueSlug}-qr.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch {
+      setError(intl.formatMessage({ id: 'errors.generic' }));
+    }
+  };
 
   const handleDownloadItem = async (item: WelcomePackSingleItem | 'full_pack') => {
     const mod = await import('@/qr/welcomePackPdf');
@@ -149,6 +248,60 @@ export function StudioPrimoCodePanel({
         <p style={{ margin: 0, fontSize: 14, color: 'var(--primo-ink-soft)' }}>
           <FormattedMessage id="primoCode.created" />
         </p>
+
+        {/* Owner-only share controls: WhatsApp, Copy link, Download QR (PNG) */}
+        {canShare && (
+          <div
+            className="primo-list-item primo-stack"
+            style={{ gap: 10 }}
+            data-testid="primo-share-section"
+          >
+            <h2 className="primo-group-heading" style={{ margin: 0 }}>
+              <FormattedMessage id="primoCode.shareTitle" />
+            </h2>
+            <div style={{ fontSize: 13, wordBreak: 'break-all' }} data-testid="primo-permanent-url">
+              <strong>
+                <FormattedMessage id="primoCode.linkLabel" />:
+              </strong>{' '}
+              <code>{permanentLinkUrl}</code>
+            </div>
+            <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="primo-btn primo-btn-primary"
+                data-testid="primo-share-whatsapp"
+                onClick={() => void handleShareWhatsapp()}
+              >
+                <FormattedMessage id="primoCode.shareWhatsapp" />
+              </button>
+              <button
+                type="button"
+                className="primo-btn primo-btn-secondary"
+                data-testid="primo-copy-link"
+                onClick={() => void handleCopyLink()}
+              >
+                <FormattedMessage id={copied ? 'primoCode.copied' : 'primoCode.copyLink'} />
+              </button>
+              <button
+                type="button"
+                className="primo-btn primo-btn-accent"
+                data-testid="primo-download-qr-png"
+                onClick={handleDownloadQrPng}
+              >
+                <FormattedMessage id="primoCode.downloadQrPng" />
+              </button>
+            </div>
+            {copied && (
+              <div
+                className="primo-banner primo-banner--ok"
+                role="status"
+                data-testid="primo-copy-feedback"
+              >
+                <FormattedMessage id="primoCode.copied" />
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Self-print buttons (§16.7.22) */}
         <div className="primo-stack" style={{ gap: 8 }}>

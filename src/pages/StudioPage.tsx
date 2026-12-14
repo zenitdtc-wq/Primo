@@ -1128,6 +1128,7 @@ export function StudioPage() {
                 accentColor={venue.accent_color || '#E07A5F'}
                 welcomePack={welcomePack}
                 checkinSettings={checkinSettings}
+                canShare={membership.role === 'owner'}
                 onReload={loadStudio}
               />
             )}
