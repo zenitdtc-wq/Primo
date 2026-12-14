@@ -1,10 +1,7 @@
+# Manueel. Migraties pusht Matei zelf met: npx supabase db push --remote
 name: Supabase deploy (prod)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "supabase/**"
   workflow_dispatch:
 
 jobs:
