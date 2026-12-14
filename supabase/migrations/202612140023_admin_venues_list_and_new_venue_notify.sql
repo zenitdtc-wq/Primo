@@ -3,6 +3,22 @@
 -- Migrations are NEVER pushed by CI or agent; Matei runs: npx supabase db push --remote
 
 -- ---------------------------------------------------------------------------
+-- 0. Ensure public.require_aal2() exists (used by admin_list_welcome_packs & admin_list_venues)
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.require_aal2()
+RETURNS void
+LANGUAGE plpgsql
+STABLE
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  IF NOT public.is_aal2() THEN
+    RAISE EXCEPTION '2FA (aal2) required' USING ERRCODE = '42501';
+  END IF;
+END;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- 1. Pilot status column on public.venues
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.venues
