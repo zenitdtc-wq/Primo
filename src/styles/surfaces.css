@@ -127,6 +127,69 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* Header "Mijn zaak" multi-venue picker & /me "Mijn zaken" venue card (Phase 05d) */
+.primo-nav-venue-wrap {
+  position: relative;
+}
+
+.primo-nav-venue-picker {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  min-width: 220px;
+  max-width: min(300px, calc(100vw - 28px));
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  border: 2.5px solid var(--primo-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 4px 4px 0 var(--primo-ink);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.primo-nav-venue-picker-title {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.72;
+  padding: 4px 8px;
+}
+
+.primo-nav-venue-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 40px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.primo-nav-venue-picker-item:hover,
+.primo-nav-venue-picker-item:focus-visible {
+  background: var(--skin-soft);
+}
+
+.primo-nav-venue-picker-name {
+  overflow-wrap: anywhere;
+}
+
+.primo-me-venue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid var(--primo-ink);
+  border-left-width: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--primo-white);
+  color: var(--primo-ink);
+}
+
 /* Flat-cartoon card with protruding title ribbon & optional corner sticker */
 .primo-card {
   position: relative;

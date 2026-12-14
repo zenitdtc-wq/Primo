@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import type { SupportedLocale } from '@/i18n/messages';
+import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
 
 interface FollowedVenue {
@@ -23,7 +24,7 @@ export function ProfilePage() {
   const intl = useIntl();
   const navigate = useNavigate();
   const { locale, setLocale } = useLocale();
-  const { user, profile, loading: authLoading, refreshAuth, signOut } = useAuth();
+  const { user, profile, myVenues = [], loading: authLoading, refreshAuth, signOut } = useAuth();
 
   const [displayName, setDisplayName] = useState('');
   const [birthDate, setBirthDate] = useState('');
@@ -203,6 +204,72 @@ export function ProfilePage() {
     <div className="primo-stage" data-skin="salon">
       <PrimoHeader />
       <main className="primo-shell">
+        {myVenues.length > 0 && (
+          <section className="primo-card" data-testid="me-my-venues-section">
+            <div className="primo-card-ribbon">
+              <FormattedMessage id="me.myVenuesSection" />
+            </div>
+            <div className="primo-stack" style={{ gap: 12 }}>
+              {myVenues.map((v) => {
+                const sectorLabel =
+                  locale === 'en' && v.sector_name_en ? v.sector_name_en : v.sector_name_nl || v.business_type;
+                return (
+                  <article
+                    key={v.venue_id}
+                    className="primo-me-venue-card"
+                    data-testid="me-venue-card"
+                    style={{ borderLeftColor: v.accent_color || '#E07A5F' }}
+                  >
+                    <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div className="primo-stack" style={{ gap: 4 }}>
+                        <div className="primo-row" style={{ gap: 8, alignItems: 'center' }}>
+                          <span
+                            className="primo-cat-swatch"
+                            style={{ backgroundColor: v.accent_color || '#E07A5F' }}
+                            aria-hidden="true"
+                          />
+                          <strong style={{ fontSize: 17 }}>{v.name}</strong>
+                        </div>
+                        <span style={{ fontSize: 13, color: 'var(--primo-ink-soft)' }}>
+                          {sectorLabel}
+                          {v.primo_code ? (
+                            <>
+                              {' · '}
+                              <FormattedMessage id="me.primoCodeLabel" />:{' '}
+                              <code>{formatPrimoShortCode(v.primo_code)}</code>
+                            </>
+                          ) : null}
+                        </span>
+                      </div>
+                      {v.pilot_status === 'paused' && (
+                        <span className="primo-badge">
+                          <FormattedMessage id="admin.pilotStatusValue.paused" />
+                        </span>
+                      )}
+                    </div>
+                    <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                      <Link
+                        to={`/studio/${v.slug}`}
+                        className="primo-btn primo-btn-primary"
+                        data-testid="me-open-studio"
+                      >
+                        <FormattedMessage id="mvp.openStudio" />
+                      </Link>
+                      <Link
+                        to={`/v/${v.slug}`}
+                        className="primo-btn primo-btn-secondary"
+                        data-testid="me-view-as-customer"
+                      >
+                        <FormattedMessage id="me.viewAsCustomer" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         <section className="primo-card">
           <div className="primo-card-ribbon">
             <FormattedMessage id="me.title" />

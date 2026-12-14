@@ -68,9 +68,11 @@ async function copyText(text: string): Promise<boolean> {
 
 interface AdminVenuesPanelProps {
   venues: AdminVenueRow[];
+  error?: string | null;
+  onRetry?: () => void;
 }
 
-export function AdminVenuesPanel({ venues }: AdminVenuesPanelProps) {
+export function AdminVenuesPanel({ venues, error = null, onRetry }: AdminVenuesPanelProps) {
   const { locale } = useLocale();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -107,7 +109,20 @@ export function AdminVenuesPanel({ venues }: AdminVenuesPanelProps) {
         <FormattedMessage id="admin.venuesTitle" /> ({sortedVenues.length})
       </h2>
 
-      {sortedVenues.length === 0 ? (
+      {error ? (
+        <div className="primo-banner primo-banner--err primo-stack" role="alert" data-testid="admin-venues-error">
+          <div>
+            <FormattedMessage id="admin.venuesLoadError" values={{ detail: error }} />
+          </div>
+          {onRetry && (
+            <div>
+              <button type="button" className="primo-btn primo-btn-secondary" onClick={onRetry}>
+                <FormattedMessage id="common.retry" />
+              </button>
+            </div>
+          )}
+        </div>
+      ) : sortedVenues.length === 0 ? (
         <p style={{ margin: 0, color: 'var(--primo-ink-soft)' }}>
           <FormattedMessage id="common.empty" />
         </p>
@@ -131,7 +146,7 @@ export function AdminVenuesPanel({ venues }: AdminVenuesPanelProps) {
                   locale === 'en' && row.sector_name_en
                     ? row.sector_name_en
                     : row.sector_name_nl || row.sector_slug || '—';
-                const rawCode = row.primo_code.trim().toUpperCase();
+                const rawCode = (row.primo_code ?? '').trim().toUpperCase();
                 const kitCmd = buildVenueKitCommand({
                   venue_name: row.venue_name,
                   primo_code: rawCode,

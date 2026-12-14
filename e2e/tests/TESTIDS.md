@@ -2,6 +2,7 @@
 
 The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` → `menu-item-promos`.
 
+- `admin-venues-error`
 - `artist-links`
 - `book-name`
 - `book-plus`
@@ -52,6 +53,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `live-send`
 - `live-stop`
 - `live-text`
+- `me-open-studio`
+- `me-venue-card`
+- `me-view-as-customer`
 - `member-give-stamp`
 - `menu-item-${act}`
 - `menu-plus`
@@ -59,6 +63,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `myvenue-remove`
 - `myvenue-row`
 - `nav-home`
+- `nav-my-venue`
+- `nav-my-venue-picker`
 - `now-inside`
 - `order-accept`
 - `order-age-confirm`
@@ -128,6 +134,10 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `shop-product-card`
 - `shop-qty-input`
 - `shop-tab-holds`
+- `signup-add-another`
+- `signup-add-another-confirm`
+- `signup-existing-venue-guard`
+- `signup-go-studio`
 - `spot-name`
 - `spot-off`
 - `spot-save`
@@ -136,6 +146,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `still-here-prompt`
 - `story-save`
 - `story-text`
+- `studio-root`
+- `studio-view-as-customer`
 - `ticket-accept`
 - `ticket-refuse`
 - `tile-chats`

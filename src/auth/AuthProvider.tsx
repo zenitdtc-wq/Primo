@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { fetchMyVenues, type MyVenueSummary } from '@/lib/myVenues';
 import { useLocale } from '@/i18n/LocaleProvider';
 import type { SupportedLocale } from '@/i18n/messages';
 
@@ -21,6 +22,8 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: UserProfile | null;
+  myVenues: MyVenueSummary[];
+  myVenuesLoaded: boolean;
   aal: AalLevel;
   nextAal: AalLevel;
   refreshAuth: () => Promise<void>;
@@ -32,6 +35,8 @@ const AuthContext = createContext<AuthContextValue>({
   session: null,
   user: null,
   profile: null,
+  myVenues: [],
+  myVenuesLoaded: false,
   aal: null,
   nextAal: null,
   refreshAuth: async () => {},
@@ -43,6 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [myVenues, setMyVenues] = useState<MyVenueSummary[]>([]);
+  const [myVenuesLoaded, setMyVenuesLoaded] = useState(false);
   const [aal, setAal] = useState<AalLevel>(null);
   const [nextAal, setNextAal] = useState<AalLevel>(null);
 
@@ -50,19 +57,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (activeSession: Session | null) => {
       if (!activeSession?.user || !isSupabaseConfigured) {
         setProfile(null);
+        setMyVenues([]);
+        setMyVenuesLoaded(true);
         setAal(null);
         setNextAal(null);
         return;
       }
 
-      const [profileRes, aalRes] = await Promise.all([
+      const [profileRes, aalRes, venuesList] = await Promise.all([
         supabase
           .from('profiles')
           .select('id, display_name, phone, birth_date, birth_date_locked, locale, is_admin')
           .eq('id', activeSession.user.id)
           .maybeSingle(),
         supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+        fetchMyVenues(),
       ]);
+
+      setMyVenues(venuesList);
+      setMyVenuesLoaded(true);
 
       if (!profileRes.error && profileRes.data) {
         const p = profileRes.data as UserProfile;
@@ -116,6 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut({ scope });
     setSession(null);
     setProfile(null);
+    setMyVenues([]);
+    setMyVenuesLoaded(true);
     setAal(null);
     setNextAal(null);
   }, []);
@@ -126,12 +141,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       profile,
+      myVenues,
+      myVenuesLoaded,
       aal,
       nextAal,
       refreshAuth,
       signOut,
     }),
-    [loading, session, profile, aal, nextAal, refreshAuth, signOut],
+    [loading, session, profile, myVenues, myVenuesLoaded, aal, nextAal, refreshAuth, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

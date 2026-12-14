@@ -743,6 +743,129 @@
   color: var(--p-text);
 }
 
+/* ===========================================================================
+ * Phase 05d — Studio shell in the venue's Look (zero hard-coded blue)
+ * Follows DESIGN_STANDARD.md: never plain on plain, readable contrast via --p-*
+ * =========================================================================== */
+.primo-look-root.primo-studio-look {
+  background-color: var(--p-bg);
+  background-image:
+    linear-gradient(128deg, color-mix(in srgb, var(--p-accent) 13%, transparent) 0%, color-mix(in srgb, var(--p-accent) 13%, transparent) 22%, transparent 22.2%),
+    linear-gradient(308deg, color-mix(in srgb, var(--p-surface-2) 72%, transparent) 0%, color-mix(in srgb, var(--p-surface-2) 72%, transparent) 24%, transparent 24.2%);
+}
+
+.primo-look-root.primo-studio-look[data-no-cartoon='false']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2310142a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 24l6-10 6 10-10-4z'/%3E%3Ccircle cx='70' cy='24' r='8'/%3E%3Cpath d='M20 72c0-7 16-7 16 0v6H20z'/%3E%3Cpath d='M64 62l12 6-12 6z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+.primo-studio-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid var(--p-line, var(--primo-ink));
+}
+
+.primo-look-root .primo-studio-ribbon {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.primo-look-root .primo-studio-ribbon::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--p-accent);
+  flex-shrink: 0;
+}
+
+.primo-studio-customer-link {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+.primo-look-root .primo-tab {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1.5px solid var(--p-line);
+  border-radius: var(--p-radius-button);
+  box-shadow: none;
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-tab[aria-selected='true'] {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border-color: var(--p-accent);
+}
+
+.primo-look-root .primo-studio-sidebar {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1.5px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+}
+
+.primo-look-root .primo-studio-sidebar-btn {
+  color: var(--p-text);
+  border-radius: var(--p-radius-button);
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-studio-sidebar-btn--active {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+
+.primo-look-root .primo-studio-bottombar {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-top: 1.5px solid var(--p-line);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.primo-look-root .primo-studio-bottom-btn {
+  color: var(--p-text);
+  border-radius: var(--p-radius-button);
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root .primo-studio-bottom-btn--active {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+
+.primo-look-root .primo-nav-venue-picker {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-color: var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+}
+
+.primo-look-root .primo-nav-venue-picker-item:hover,
+.primo-look-root .primo-nav-venue-picker-item:focus-visible {
+  background: var(--p-surface-2);
+}
+
 .primo-look-root .primo-input,
 .primo-look-root .primo-select,
 .primo-look-root .primo-textarea {

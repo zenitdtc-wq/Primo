@@ -54,6 +54,7 @@ import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCod
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
+import { LookProvider } from '@/components/looks/LookProvider';
 import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 import {
@@ -706,7 +707,23 @@ export function StudioPage() {
   );
 
   return (
-    <div className="primo-stage" data-skin="werkplaats">
+    <LookProvider
+      lookSlug={venue?.look_slug ?? 'bistro'}
+      accentColor={venue?.accent_color ?? undefined}
+      scheme={lookSettings.scheme ?? null}
+      coverUrl={venue?.cover_url ?? null}
+      coverFocalX={venue?.cover_focal_x ?? 0.5}
+      coverFocalY={venue?.cover_focal_y ?? 0.5}
+      glare={lookSettings.glare ?? 'random'}
+      background={lookSettings.background ?? 'foto'}
+      edges={lookSettings.edges ?? 'spin'}
+      policy={{
+        tone: venue?.tone ?? 'normal',
+        isStarter: venue?.plan === 'start',
+      }}
+      className="primo-studio-look"
+      testId="studio-root"
+    >
       <PrimoHeader hideHomeTestId />
       <div className="primo-studio-shell">
         {venue && membership && (
@@ -775,8 +792,17 @@ export function StudioPage() {
         ) : (
           <>
             <section className="primo-card">
-              <div className="primo-card-ribbon">
-                <FormattedMessage id="nav.studio" /> · {venue.name}
+              <div className="primo-studio-header-bar">
+                <div className="primo-card-ribbon primo-studio-ribbon">
+                  <FormattedMessage id="nav.studio" /> · {venue.name}
+                </div>
+                <Link
+                  to={`/v/${venue.slug}`}
+                  className="primo-btn primo-btn-secondary primo-studio-customer-link"
+                  data-testid="studio-view-as-customer"
+                >
+                  <FormattedMessage id="studio.viewAsCustomer" />
+                </Link>
               </div>
               <div className="primo-row" style={{ justifyContent: 'space-between' }}>
                 <div className="primo-tabs" role="tablist">
@@ -1384,6 +1410,6 @@ export function StudioPage() {
         )}
         </main>
       </div>
-    </div>
+    </LookProvider>
   );
 }

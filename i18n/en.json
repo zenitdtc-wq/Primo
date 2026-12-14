@@ -49,7 +49,8 @@
     "address": "Address",
     "postcode": "Postcode",
     "city": "Town",
-    "yourVenue": "Your business"
+    "yourVenue": "Your business",
+    "empty": "Nothing here yet"
   },
   "days": {
     "mon": "Monday",
@@ -123,7 +124,9 @@
     "sectors": "Sectors",
     "moments": "Moments",
     "models": "Models wanted",
-    "admin": "Admin"
+    "admin": "Admin",
+    "myVenue": "My business",
+    "myVenuesPicker": "Choose a business"
   },
   "landing": {
     "heroTitle": "Your business, your own app.",
@@ -951,7 +954,8 @@
     "tagline": "Short line under your name",
     "moreTabs": "More",
     "selectToInspect": "Select an item on the left to view details and quick actions.",
-    "selectedDetail": "Details"
+    "selectedDetail": "Details",
+    "viewAsCustomer": "View as customer"
   },
   "onboarding": {
     "chooseCategory": "What kind of business do you have?",
@@ -977,7 +981,16 @@
     "changeCategory": "Choose another sector",
     "createdSuccess": "Your business draft is ready!",
     "noCategoriesMatch": "No sector matches your search.",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "alreadyOwnTitle": "You already have a business: {name}",
+    "alreadyOwnBody": "You can head straight into your own Studio. That way you won't create a duplicate business or second Primo code.",
+    "resumeDraftHint": "You still have an unfinished draft. Pick up right where you left off.",
+    "goToStudio": "Go to your Studio",
+    "resumeDraft": "Resume draft",
+    "addAnotherVenue": "Add another business",
+    "addAnotherConfirmTitle": "Add an extra business?",
+    "addAnotherConfirmBody": "Confirm that you want to create a separate new business. Your existing business and Primo code stay unchanged.",
+    "addAnotherConfirmCta": "Yes, create new business"
   },
   "moments": {
     "trouw": "Weddings",
@@ -1094,7 +1107,8 @@
     "actions": "Actions",
     "copyCode": "Copy code",
     "copyKitCommand": "Copy kit command",
-    "copied": "Copied"
+    "copied": "Copied",
+    "venuesLoadError": "Could not load venues list: {detail}"
   },
   "sober": {
     "notifyHelp": "We are here for you day and night.",
@@ -2780,7 +2794,10 @@
     "exportDone": "Your data export has been downloaded.",
     "deleteConfirmButton": "Delete permanently",
     "deleteFailed": "Deletion failed, please try again later or email hallo@primoapp.org",
-    "adminCannotDelete": "Administrator accounts cannot be deleted from the profile screen."
+    "adminCannotDelete": "Administrator accounts cannot be deleted from the profile screen.",
+    "myVenuesSection": "My businesses",
+    "viewAsCustomer": "View as customer",
+    "primoCodeLabel": "Primo code"
   },
   "mvp": {
     "demoBadge": "Example",

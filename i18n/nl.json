@@ -49,7 +49,8 @@
     "address": "Adres",
     "postcode": "Postcode",
     "city": "Gemeente",
-    "yourVenue": "Jouw zaak"
+    "yourVenue": "Jouw zaak",
+    "empty": "Nog niets te zien"
   },
   "days": {
     "mon": "maandag",
@@ -123,7 +124,9 @@
     "sectors": "Sectoren",
     "moments": "Momenten",
     "models": "Modellen gezocht",
-    "admin": "Beheer"
+    "admin": "Beheer",
+    "myVenue": "Mijn zaak",
+    "myVenuesPicker": "Kies een zaak"
   },
   "landing": {
     "heroTitle": "Jouw zaak, jouw eigen app.",
@@ -951,7 +954,8 @@
     "tagline": "Korte zin onder je naam",
     "moreTabs": "Meer",
     "selectToInspect": "Kies links een item voor details en snelle acties.",
-    "selectedDetail": "Details"
+    "selectedDetail": "Details",
+    "viewAsCustomer": "Bekijk als klant"
   },
   "onboarding": {
     "chooseCategory": "Wat voor zaak heb je?",
@@ -977,7 +981,16 @@
     "changeCategory": "Andere sector kiezen",
     "createdSuccess": "Je zaak staat klaar als concept!",
     "noCategoriesMatch": "Geen sector gevonden voor je zoekterm.",
-    "clearSearch": "Zoekterm wissen"
+    "clearSearch": "Zoekterm wissen",
+    "alreadyOwnTitle": "Je hebt al een zaak: {name}",
+    "alreadyOwnBody": "Je kunt meteen verder in je eigen Studio. Zo maak je geen dubbele zaak of tweede Primo-code aan.",
+    "resumeDraftHint": "Je hebt nog een onafgewerkt concept staan. Ga verder waar je gebleven was.",
+    "goToStudio": "Ga naar je Studio",
+    "resumeDraft": "Verder met concept",
+    "addAnotherVenue": "Nog een zaak toevoegen",
+    "addAnotherConfirmTitle": "Extra zaak toevoegen?",
+    "addAnotherConfirmBody": "Bevestig dat je echt een nieuwe, aparte zaak wil aanmaken. Je bestaande zaak en Primo-code blijven ongewijzigd.",
+    "addAnotherConfirmCta": "Ja, nieuwe zaak aanmaken"
   },
   "moments": {
     "trouw": "Trouwen",
@@ -1094,7 +1107,8 @@
     "actions": "Acties",
     "copyCode": "Kopieer code",
     "copyKitCommand": "Kopieer kit-commando",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "venuesLoadError": "Zakenlijst kon niet geladen worden: {detail}"
   },
   "sober": {
     "notifyHelp": "Wij staan dag en nacht voor u klaar.",
@@ -2780,7 +2794,10 @@
     "exportDone": "Je gegevensbestand is gedownload.",
     "deleteConfirmButton": "Definitief verwijderen",
     "deleteFailed": "Verwijderen lukte niet, probeer later opnieuw of mail hallo@primoapp.org",
-    "adminCannotDelete": "Beheerdersaccounts kunnen niet vanuit het profiel verwijderd worden."
+    "adminCannotDelete": "Beheerdersaccounts kunnen niet vanuit het profiel verwijderd worden.",
+    "myVenuesSection": "Mijn zaken",
+    "viewAsCustomer": "Bekijk als klant",
+    "primoCodeLabel": "Primo-code"
   },
   "mvp": {
     "demoBadge": "Voorbeeld",

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useAuth } from '@/auth/AuthProvider';
@@ -12,17 +12,43 @@ import {
   resolveYourVenueLabel,
   type CategoryRow,
 } from '@/lib/categories';
+import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { WaitlistForm } from '@/components/WaitlistForm';
 import { CategoryHubPreview } from '@/components/looks/CategoryHubPreview';
+
+const SIGNUP_IDEM_STORAGE_KEY = 'primo:signup-idempotency-key';
+
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `signup-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function getOrCreateSignupIdempotencyKey(forceNew = false): string {
+  try {
+    if (!forceNew) {
+      const existing = window.sessionStorage.getItem(SIGNUP_IDEM_STORAGE_KEY);
+      if (existing && existing.trim().length >= 8) {
+        return existing;
+      }
+    }
+    const fresh = generateIdempotencyKey();
+    window.sessionStorage.setItem(SIGNUP_IDEM_STORAGE_KEY, fresh);
+    return fresh;
+  } catch {
+    return generateIdempotencyKey();
+  }
+}
 
 export function SignupPage() {
   const intl = useIntl();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { locale } = useLocale();
-  const { user } = useAuth();
+  const { user, myVenues = [], refreshAuth } = useAuth();
 
   const [categories, setCategories] = useState<CategoryRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,6 +61,19 @@ export function SignupPage() {
   const [isStarter, setIsStarter] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmAnotherOpen, setConfirmAnotherOpen] = useState(false);
+  const [confirmedNewVenue, setConfirmedNewVenue] = useState(false);
+  const submittingRef = useRef(false);
+  const idempotencyKeyRef = useRef<string>(getOrCreateSignupIdempotencyKey(false));
+
+  const ownedVenues = (() => {
+    const owned = myVenues.filter((v) => v.role === 'owner');
+    const nonPaused = owned.filter((v) => v.pilot_status !== 'paused');
+    return nonPaused.length > 0 ? nonPaused : owned;
+  })();
+  const draftVenue = ownedVenues.find((v) => v.status === 'draft') ?? null;
+  const primaryOwnedVenue = draftVenue ?? ownedVenues[0] ?? null;
+  const showExistingOwnerGuard = Boolean(user && primaryOwnedVenue && !confirmedNewVenue);
 
   useEffect(() => {
     let active = true;
@@ -73,7 +112,7 @@ export function SignupPage() {
 
   const handleCreateVenue = async (event: FormEvent) => {
     event.preventDefault();
-    if (!selected || selected.status !== 'live') return;
+    if (!selected || selected.status !== 'live' || submittingRef.current) return;
     setError(null);
 
     if (businessName.trim().length < 2 || city.trim().length < 2) {
@@ -91,24 +130,37 @@ export function SignupPage() {
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
-    const { data, error: rpcErr } = await supabase.rpc('create_venue_onboarding', {
-      p_category_id: selected.id,
-      p_name: businessName.trim(),
-      p_city: city.trim(),
-      p_kbo_number: kboNumber.trim() || null,
-      p_is_starter: selected.starter_allowed ? isStarter : false,
-      p_licence_note: selected.regulated ? licenceNote.trim() || null : null,
-    });
-    setSubmitting(false);
+    try {
+      const { data, error: rpcErr } = await supabase.rpc('create_venue_onboarding', {
+        p_category_id: selected.id,
+        p_name: businessName.trim(),
+        p_city: city.trim(),
+        p_kbo_number: kboNumber.trim() || null,
+        p_is_starter: selected.starter_allowed ? isStarter : false,
+        p_licence_note: selected.regulated ? licenceNote.trim() || null : null,
+        p_idempotency_key: idempotencyKeyRef.current,
+      });
 
-    if (rpcErr || !data || typeof data !== 'object' || !('slug' in data)) {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
-      return;
+      if (rpcErr || !data || typeof data !== 'object' || !('slug' in data)) {
+        setError(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+
+      const createdSlug = String((data as { slug: string }).slug);
+      await refreshAuth();
+      navigate(`/studio/${createdSlug}`);
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
+  };
 
-    const createdSlug = String((data as { slug: string }).slug);
-    navigate(`/studio/${createdSlug}`);
+  const handleConfirmAddAnother = () => {
+    idempotencyKeyRef.current = getOrCreateSignupIdempotencyKey(true);
+    setConfirmAnotherOpen(false);
+    setConfirmedNewVenue(true);
   };
 
   const stageSkin = selected ? selected.look_slug : 'bistro';
@@ -139,7 +191,83 @@ export function SignupPage() {
           </div>
         )}
 
-        {loading ? (
+        {showExistingOwnerGuard && primaryOwnedVenue ? (
+          <section
+            className="primo-card primo-card--calm primo-stack"
+            data-testid="signup-existing-venue-guard"
+          >
+            <h2 className="primo-heading" style={{ fontSize: 22 }}>
+              <FormattedMessage
+                id="onboarding.alreadyOwnTitle"
+                values={{ name: primaryOwnedVenue.name }}
+              />
+            </h2>
+            <p style={{ margin: 0 }}>
+              <FormattedMessage
+                id={draftVenue ? 'onboarding.resumeDraftHint' : 'onboarding.alreadyOwnBody'}
+              />
+            </p>
+            {primaryOwnedVenue.primo_code && (
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--primo-ink-soft)' }}>
+                <FormattedMessage id="me.primoCodeLabel" />:{' '}
+                <code>{formatPrimoShortCode(primaryOwnedVenue.primo_code)}</code>
+              </p>
+            )}
+            <div className="primo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <Link
+                to={`/studio/${primaryOwnedVenue.slug}`}
+                className="primo-btn primo-btn-primary"
+                data-testid="signup-go-studio"
+              >
+                <FormattedMessage
+                  id={draftVenue ? 'onboarding.resumeDraft' : 'onboarding.goToStudio'}
+                />
+              </Link>
+              {!confirmAnotherOpen && (
+                <button
+                  type="button"
+                  className="primo-btn primo-btn-secondary"
+                  data-testid="signup-add-another"
+                  onClick={() => setConfirmAnotherOpen(true)}
+                >
+                  <FormattedMessage id="onboarding.addAnotherVenue" />
+                </button>
+              )}
+            </div>
+
+            {confirmAnotherOpen && (
+              <div
+                className="primo-banner primo-banner--warn primo-stack"
+                data-testid="signup-add-another-confirm"
+                role="region"
+              >
+                <strong>
+                  <FormattedMessage id="onboarding.addAnotherConfirmTitle" />
+                </strong>
+                <p style={{ margin: 0 }}>
+                  <FormattedMessage id="onboarding.addAnotherConfirmBody" />
+                </p>
+                <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-primary"
+                    data-testid="signup-add-another-confirm-btn"
+                    onClick={handleConfirmAddAnother}
+                  >
+                    <FormattedMessage id="onboarding.addAnotherConfirmCta" />
+                  </button>
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-secondary"
+                    onClick={() => setConfirmAnotherOpen(false)}
+                  >
+                    <FormattedMessage id="common.cancel" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+        ) : loading ? (
           <section className="primo-card primo-card--calm">
             <FormattedMessage id="common.loading" />
           </section>

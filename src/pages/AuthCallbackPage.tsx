@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FormattedMessage } from 'react-intl';
 import { supabase } from '@/lib/supabase';
-import { sanitizeNextPath } from '@/lib/authRedirect';
+import { fetchMyVenues, resolvePostLoginPath } from '@/lib/myVenues';
 import { useAuth } from '@/auth/AuthProvider';
 
 export function AuthCallbackPage() {
@@ -13,7 +13,7 @@ export function AuthCallbackPage() {
 
   useEffect(() => {
     let active = true;
-    const nextPath = sanitizeNextPath(searchParams.get('next'), '/me');
+    const rawNext = searchParams.get('next');
 
     const completeSignIn = async () => {
       const code = searchParams.get('code');
@@ -32,8 +32,10 @@ export function AuthCallbackPage() {
       }
 
       await refreshAuth();
+      const venues = rawNext && rawNext.trim() !== '' ? [] : await fetchMyVenues();
+      const destination = resolvePostLoginPath(rawNext, venues);
       if (active) {
-        navigate(nextPath, { replace: true });
+        navigate(destination, { replace: true });
       }
     };
 

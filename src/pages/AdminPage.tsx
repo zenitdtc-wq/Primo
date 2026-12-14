@@ -80,6 +80,7 @@ export function AdminPage() {
   const [suggestions, setSuggestions] = useState<VenueSuggestionRow[]>([]);
   const [prospects, setProspects] = useState<AdminProspectRow[]>([]);
   const [venues, setVenues] = useState<AdminVenueRow[]>([]);
+  const [venuesError, setVenuesError] = useState<string | null>(null);
   const [welcomePacks, setWelcomePacks] = useState<AdminWelcomePackRow[]>([]);
 
   const [loadingData, setLoadingData] = useState(false);
@@ -100,6 +101,7 @@ export function AdminPage() {
 
     setLoadingData(true);
     setError(null);
+    setVenuesError(null);
     try {
       const [cats, wlSumRes, suggRes, prospectsRes, packsRes, venuesRes] = await Promise.all([
         fetchAllCategories(),
@@ -138,11 +140,20 @@ export function AdminPage() {
       if (!packsRes.error && Array.isArray(packsRes.data)) {
         setWelcomePacks(packsRes.data as AdminWelcomePackRow[]);
       }
-      if (!venuesRes.error && Array.isArray(venuesRes.data)) {
+      if (venuesRes.error) {
+        setVenues([]);
+        setVenuesError(venuesRes.error.message || intl.formatMessage({ id: 'errors.generic' }));
+      } else if (Array.isArray(venuesRes.data)) {
         setVenues(venuesRes.data as AdminVenueRow[]);
+        setVenuesError(null);
+      } else {
+        setVenues([]);
+        setVenuesError(intl.formatMessage({ id: 'errors.generic' }));
       }
-    } catch {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : intl.formatMessage({ id: 'errors.generic' });
+      setError(msg);
+      setVenuesError(msg);
     } finally {
       setLoadingData(false);
     }
@@ -334,7 +345,13 @@ export function AdminPage() {
                   </p>
                 )}
 
-                {tab === 'venues' && <AdminVenuesPanel venues={venues} />}
+                {tab === 'venues' && (
+                  <AdminVenuesPanel
+                    venues={venues}
+                    error={venuesError}
+                    onRetry={() => void loadAdminData()}
+                  />
+                )}
 
                 {tab === 'categories' && (
                   <div className={editing ? 'primo-admin-12' : 'primo-stack'}>

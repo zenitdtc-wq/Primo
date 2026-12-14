@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase, turnstileSiteKey } from '@/lib/supabase';
 import { sanitizeNextPath } from '@/lib/authRedirect';
+import { fetchMyVenues, resolvePostLoginPath } from '@/lib/myVenues';
 import { useAuth } from '@/auth/AuthProvider';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
@@ -11,8 +12,9 @@ export function LoginPage() {
   const intl = useIntl();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, refreshAuth } = useAuth();
-  const nextPath = sanitizeNextPath(searchParams.get('next'), '/me');
+  const { user, myVenues = [], myVenuesLoaded = true, refreshAuth } = useAuth();
+  const rawNext = searchParams.get('next');
+  const explicitNext = rawNext && rawNext.trim() !== '' ? sanitizeNextPath(rawNext, '/me') : null;
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [email, setEmail] = useState('');
@@ -35,10 +37,10 @@ export function LoginPage() {
   }, []);
 
   useEffect(() => {
-    if (user) {
-      navigate(nextPath, { replace: true });
+    if (user && (explicitNext || myVenuesLoaded)) {
+      navigate(resolvePostLoginPath(rawNext, myVenues), { replace: true });
     }
-  }, [user, navigate, nextPath]);
+  }, [user, navigate, rawNext, explicitNext, myVenues, myVenuesLoaded]);
 
   const handleCaptcha = useCallback((token: string | null) => {
     setCaptchaToken(token);
@@ -66,7 +68,9 @@ export function LoginPage() {
     }
 
     setBusy(true);
-    const redirectUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    const redirectUrl = explicitNext
+      ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(explicitNext)}`
+      : `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signInWithOtp({
       email: trimmedEmail,
       options: {
@@ -111,7 +115,8 @@ export function LoginPage() {
     }
 
     await refreshAuth();
-    navigate(nextPath, { replace: true });
+    const venues = explicitNext ? [] : await fetchMyVenues();
+    navigate(resolvePostLoginPath(rawNext, venues), { replace: true });
   };
 
   return (
