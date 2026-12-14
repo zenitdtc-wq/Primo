@@ -358,6 +358,28 @@ describe('Supabase RLS & aal2 contract checks (static migration verification)', 
     expect(phase06bSql).toContain('CODE_ALREADY_USED');
     expect(phase06bSql).toContain("'idempotent', true");
     expect(phase06bSql).toContain("'order.completed'");
+
+    // Admin venues list (0023): strict platform-admin + aal2 guard, revoked from anon/public
+    const adminVenuesSql = fs.readFileSync(
+      path.resolve('supabase/migrations/202612140023_admin_venues_list_and_new_venue_notify.sql'),
+      'utf8',
+    );
+    expect(adminVenuesSql).toContain('ADD COLUMN IF NOT EXISTS pilot_status');
+    expect(adminVenuesSql).toContain('DROP CONSTRAINT IF EXISTS chk_venues_pilot_status;');
+    expect(adminVenuesSql).toContain('CREATE OR REPLACE FUNCTION public.admin_list_venues()');
+    expect(adminVenuesSql).toContain('IF NOT public.is_platform_admin() THEN');
+    expect(adminVenuesSql).toContain('PERFORM public.require_aal2();');
+    expect(adminVenuesSql).toContain('REVOKE ALL ON FUNCTION public.admin_list_venues() FROM PUBLIC;');
+    expect(adminVenuesSql).toContain('REVOKE ALL ON FUNCTION public.admin_list_venues() FROM anon;');
+
+    // notify-new-venue Edge Function reads Resend key from env secret only (never hardcoded)
+    const notifyFn = fs.readFileSync(
+      path.resolve('supabase/functions/notify-new-venue/index.ts'),
+      'utf8',
+    );
+    expect(notifyFn).toContain("Deno.env.get('RESEND_API_KEY')");
+    expect(notifyFn).toContain('hallo@primoapp.org');
+    expect(notifyFn).not.toMatch(/re_[A-Za-z0-9]{16,}/);
   });
 });
 

@@ -22,10 +22,21 @@ import {
   AdminWelcomePacksPanel,
   type AdminWelcomePackRow,
 } from '@/components/admin/AdminWelcomePacksPanel';
+import {
+  AdminVenuesPanel,
+  type AdminVenueRow,
+} from '@/components/admin/AdminVenuesPanel';
 import { AdminLooksOverviewPanel } from '@/components/admin/AdminLooksOverviewPanel';
 import { ALL_LOOKS } from '@/lib/looks';
 
-type AdminTab = 'categories' | 'waitlists' | 'suggestions' | 'prospects' | 'welcome_packs' | 'looks';
+type AdminTab =
+  | 'venues'
+  | 'categories'
+  | 'waitlists'
+  | 'suggestions'
+  | 'prospects'
+  | 'welcome_packs'
+  | 'looks';
 
 interface AdminProspectRow {
   id: string;
@@ -68,6 +79,7 @@ export function AdminPage() {
   const [waitlistEntries, setWaitlistEntries] = useState<WaitlistEntryRow[]>([]);
   const [suggestions, setSuggestions] = useState<VenueSuggestionRow[]>([]);
   const [prospects, setProspects] = useState<AdminProspectRow[]>([]);
+  const [venues, setVenues] = useState<AdminVenueRow[]>([]);
   const [welcomePacks, setWelcomePacks] = useState<AdminWelcomePackRow[]>([]);
 
   const [loadingData, setLoadingData] = useState(false);
@@ -89,12 +101,13 @@ export function AdminPage() {
     setLoadingData(true);
     setError(null);
     try {
-      const [cats, wlSumRes, suggRes, prospectsRes, packsRes] = await Promise.all([
+      const [cats, wlSumRes, suggRes, prospectsRes, packsRes, venuesRes] = await Promise.all([
         fetchAllCategories(),
         supabase.rpc('admin_waitlist_summary'),
         supabase.rpc('admin_list_suggestions', { p_limit: 20, p_offset: 0 }),
         supabase.rpc('admin_list_prospects', { p_limit: 20, p_offset: 0 }),
         supabase.rpc('admin_list_welcome_packs'),
+        supabase.rpc('admin_list_venues'),
       ]);
 
       setCategories(cats);
@@ -124,6 +137,9 @@ export function AdminPage() {
       }
       if (!packsRes.error && Array.isArray(packsRes.data)) {
         setWelcomePacks(packsRes.data as AdminWelcomePackRow[]);
+      }
+      if (!venuesRes.error && Array.isArray(venuesRes.data)) {
+        setVenues(venuesRes.data as AdminVenueRow[]);
       }
     } catch {
       setError(intl.formatMessage({ id: 'errors.generic' }));
@@ -231,6 +247,16 @@ export function AdminPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={tab === 'venues'}
+                    className={`primo-chip${tab === 'venues' ? ' primo-chip--active' : ''}`}
+                    data-testid="admin-tab-venues"
+                    onClick={() => setTab('venues')}
+                  >
+                    <FormattedMessage id="admin.venues" /> ({venues.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={tab === 'categories'}
                     className={`primo-chip${tab === 'categories' ? ' primo-chip--active' : ''}`}
                     data-testid="admin-tab-categories"
@@ -307,6 +333,8 @@ export function AdminPage() {
                     <FormattedMessage id="common.loading" />
                   </p>
                 )}
+
+                {tab === 'venues' && <AdminVenuesPanel venues={venues} />}
 
                 {tab === 'categories' && (
                   <div className={editing ? 'primo-admin-12' : 'primo-stack'}>

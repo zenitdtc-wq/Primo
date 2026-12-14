@@ -1077,7 +1077,24 @@
     "starterAllowed": "Primo Start toegelaten",
     "regulated": "Gereglementeerd (vergunning vereist)",
     "prospects": "Demo-aanvragen",
-    "prospectsEmpty": "Nog geen demo-aanvragen."
+    "prospectsEmpty": "Nog geen demo-aanvragen.",
+    "venues": "Zaken",
+    "venuesTitle": "Zaken",
+    "sector": "Sector",
+    "primoCode": "Primo-code",
+    "ownerEmail": "Eigenaar",
+    "createdAt": "Aangemaakt op",
+    "pilotStatus": "Status pilot",
+    "pilotStatusValue": {
+      "pilot": "Pilot",
+      "active": "Actief",
+      "paused": "Gepauzeerd",
+      "demo": "Voorbeeld"
+    },
+    "actions": "Acties",
+    "copyCode": "Kopieer code",
+    "copyKitCommand": "Kopieer kit-commando",
+    "copied": "Gekopieerd"
   },
   "sober": {
     "notifyHelp": "Wij staan dag en nacht voor u klaar.",

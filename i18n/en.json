@@ -1077,7 +1077,24 @@
     "starterAllowed": "Primo Start allowed",
     "regulated": "Regulated (licence required)",
     "prospects": "Demo requests",
-    "prospectsEmpty": "No demo requests yet."
+    "prospectsEmpty": "No demo requests yet.",
+    "venues": "Venues",
+    "venuesTitle": "Venues",
+    "sector": "Sector",
+    "primoCode": "Primo code",
+    "ownerEmail": "Owner",
+    "createdAt": "Created at",
+    "pilotStatus": "Pilot status",
+    "pilotStatusValue": {
+      "pilot": "Pilot",
+      "active": "Active",
+      "paused": "Paused",
+      "demo": "Demo"
+    },
+    "actions": "Actions",
+    "copyCode": "Copy code",
+    "copyKitCommand": "Copy kit command",
+    "copied": "Copied"
   },
   "sober": {
     "notifyHelp": "We are here for you day and night.",
