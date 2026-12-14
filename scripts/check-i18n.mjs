@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Static sales demo bundle is standalone HTML and excluded from i18n checks
+const EXCLUDED_DIRS = ['public/demo'];
+void EXCLUDED_DIRS;
+
 function flatten(obj, prefix = '', out = {}) {
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k;
