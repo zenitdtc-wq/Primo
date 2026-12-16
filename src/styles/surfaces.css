@@ -778,7 +778,9 @@ textarea {
   gap: 10px;
   min-height: 44px;
   cursor: pointer;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .primo-checkbox-row input[type='checkbox'] {

@@ -409,7 +409,9 @@ export function StudioBusinessDetailsPanel({
                   </div>
                   <div>
                     <strong><FormattedMessage id="onboarding.legalNameLabel" />:</strong>{' '}
-                    <span>{details?.legal_name || '—'}</span>
+                    <span data-testid="studio-business-legal-name-value">
+                      {details?.legal_name || '—'}
+                    </span>
                   </div>
                   <div>
                     <strong><FormattedMessage id="onboarding.billingAddressLabel" />:</strong>{' '}
@@ -494,7 +496,7 @@ export function StudioBusinessDetailsPanel({
                       inputMode="text"
                       value={kboNumber}
                       onChange={(e) => setKboNumber(e.target.value)}
-                      placeholder="BE0123.456.789"
+                      placeholder={intl.formatMessage({ id: 'onboarding.kboPlaceholder' })}
                     />
                     <span className="primo-field-hint">
                       <FormattedMessage id="onboarding.kboHint" />

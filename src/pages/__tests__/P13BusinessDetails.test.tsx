@@ -52,9 +52,11 @@ vi.mock('@/auth/AuthProvider', () => ({
 }));
 
 import { SignupPage } from '@/pages/SignupPage';
+import { PrimoHeader } from '@/components/PrimoHeader';
 import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDetailsPanel';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
 import { AdminVenuesPanel, type AdminVenueRow } from '@/components/admin/AdminVenuesPanel';
+import { isValidKbo } from '@/lib/kbo';
 
 const SEED_CATEGORIES = getLocalSeedCategories();
 
@@ -367,5 +369,179 @@ describe('P13 — Zaakgegevens bij aanmaken, Studio settings, Trial KBO & Admin'
     expect(screen.getByText('KBO ingevuld')).toBeInTheDocument();
     expect(screen.getByTestId('admin-venue-kbo-met-kbo')).toHaveTextContent('Ja');
     expect(screen.getByTestId('admin-venue-kbo-zonder-kbo')).toHaveTextContent('Nee');
+  });
+
+  it('Uses valid modulo-97 KBO placeholder (BE0000.000.097) on Signup and Studio Gegevens', async () => {
+    render(
+      <LocaleProvider initialLocale="nl-BE">
+        <MemoryRouter initialEntries={['/signup?category=cafe']}>
+          <Routes>
+            <Route path="/signup" element={<SignupPage />} />
+          </Routes>
+        </MemoryRouter>
+      </LocaleProvider>,
+    );
+
+    const signupKbo = (await screen.findByTestId('signup-kbo')) as HTMLInputElement;
+    expect(signupKbo.placeholder).toBe('BE0000.000.097');
+    expect(isValidKbo(signupKbo.placeholder)).toBe(true);
+
+    mockAuthState.aal = 'aal2';
+    rpcMock.mockResolvedValue({
+      data: {
+        venue_id: 'v-1',
+        public_email: null,
+        phone: null,
+        whatsapp: null,
+        address: null,
+        postcode: null,
+        city: 'Turnhout',
+        kbo_number: null,
+        kbo_status: 'unverified',
+        pilot_status: 'pilot',
+        plan: 'basis',
+        is_demo: false,
+        created_at: '2026-12-01T09:00:00Z',
+        can_view_billing: true,
+        primo_email: 'login@zaak.be',
+        billing_email: null,
+        legal_name: null,
+        billing_address: null,
+      },
+      error: null,
+    });
+
+    render(
+      <LocaleProvider initialLocale="nl-BE">
+        <StudioBusinessDetailsPanel venueId="v-1" isOwner={true} onSaved={vi.fn()} />
+      </LocaleProvider>,
+    );
+
+    const studioKbo = (await screen.findByTestId('studio-business-kbo')) as HTMLInputElement;
+    expect(studioKbo.placeholder).toBe('BE0000.000.097');
+    expect(isValidKbo(studioKbo.placeholder)).toBe(true);
+  });
+
+  it('PrimoHeader displays "Start je Primo-zaak" (nl-BE) and "Start your Primo venue" (en)', () => {
+    const { unmount } = render(
+      <LocaleProvider initialLocale="nl-BE">
+        <MemoryRouter>
+          <PrimoHeader />
+        </MemoryRouter>
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Start je Primo-zaak' })).toHaveAttribute('href', '/signup');
+    expect(screen.queryByText('Maak je eigen Primo')).not.toBeInTheDocument();
+
+    unmount();
+    render(
+      <LocaleProvider initialLocale="en">
+        <MemoryRouter>
+          <PrimoHeader />
+        </MemoryRouter>
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Start your Primo venue' })).toHaveAttribute('href', '/signup');
+    expect(screen.queryByText('Create your Primo')).not.toBeInTheDocument();
+  });
+
+  it('Clearing legal_name in Studio Gegevens saves null and renders "—" after reload (not old value)', async () => {
+    let persistedLegalName: string | null = 'Oude Onderneming BV';
+
+    const buildDetails = () => ({
+      venue_id: 'v-1',
+      public_email: 'info@zaak.be',
+      phone: '014 41 23 45',
+      whatsapp: null,
+      address: 'Grote Markt 1',
+      postcode: '2300',
+      city: 'Turnhout',
+      kbo_number: '0403.199.702',
+      kbo_status: 'unverified',
+      pilot_status: 'pilot',
+      plan: 'basis',
+      is_demo: false,
+      created_at: '2026-12-01T09:00:00Z',
+      can_view_billing: true,
+      primo_email: 'login@zaak.be',
+      billing_email: null,
+      legal_name: persistedLegalName,
+      billing_address: 'Grote Markt 1, 2300 Turnhout',
+    });
+
+    rpcMock.mockImplementation((fn: string, params?: Record<string, unknown>) => {
+      if (fn === 'get_venue_business_details') {
+        return Promise.resolve({ data: buildDetails(), error: null });
+      }
+      if (fn === 'update_venue_business_details') {
+        if (params?.p_update_billing) {
+          persistedLegalName =
+            typeof params.p_legal_name === 'string' && params.p_legal_name.trim()
+              ? params.p_legal_name.trim()
+              : null;
+        }
+        return Promise.resolve({ data: buildDetails(), error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    });
+
+    mockAuthState.aal = 'aal2';
+    const onSaved = vi.fn().mockResolvedValue(undefined);
+    const { unmount } = render(
+      <LocaleProvider initialLocale="nl-BE">
+        <StudioBusinessDetailsPanel venueId="v-1" isOwner={true} onSaved={onSaved} />
+      </LocaleProvider>,
+    );
+
+    const legalInput = (await screen.findByTestId('studio-business-legal-name')) as HTMLInputElement;
+    await waitFor(() => {
+      expect(legalInput.value).toBe('Oude Onderneming BV');
+    });
+
+    // Clear legal name and save
+    fireEvent.change(legalInput, { target: { value: '' } });
+    fireEvent.submit(screen.getByTestId('studio-business-billing-form'));
+
+    await waitFor(() => {
+      expect(rpcMock).toHaveBeenCalledWith(
+        'update_venue_business_details',
+        expect.objectContaining({
+          p_venue_id: 'v-1',
+          p_legal_name: null,
+          p_update_billing: true,
+        }),
+      );
+    });
+    expect(persistedLegalName).toBeNull();
+    expect(await screen.findByTestId('studio-business-saved')).toBeInTheDocument();
+
+    // Simulate reload in read-only view (aal1): must show "—" and NOT the old value
+    unmount();
+    mockAuthState.aal = 'aal1';
+    const { unmount: unmountReadonly } = render(
+      <LocaleProvider initialLocale="nl-BE">
+        <StudioBusinessDetailsPanel venueId="v-1" isOwner={true} onSaved={onSaved} />
+      </LocaleProvider>,
+    );
+
+    const legalReadonly = await screen.findByTestId('studio-business-legal-name-value');
+    expect(legalReadonly).toHaveTextContent('—');
+    expect(screen.queryByText('Oude Onderneming BV')).not.toBeInTheDocument();
+
+    // Simulate reload in aal2 edit view: input must remain empty
+    unmountReadonly();
+    mockAuthState.aal = 'aal2';
+    render(
+      <LocaleProvider initialLocale="nl-BE">
+        <StudioBusinessDetailsPanel venueId="v-1" isOwner={true} onSaved={onSaved} />
+      </LocaleProvider>,
+    );
+
+    const reloadedInput = (await screen.findByTestId('studio-business-legal-name')) as HTMLInputElement;
+    await waitFor(() => {
+      expect(reloadedInput.value).toBe('');
+    });
   });
 });

@@ -74,6 +74,7 @@ type StudioTab =
   | 'catalog'
   | 'resources'
   | 'settings'
+  | 'details'
   | 'looks'
   | 'qr'
   | 'primoCode'
@@ -81,7 +82,7 @@ type StudioTab =
   | 'customers'
   | 'staff';
 
-type StudioDrawerMode = null | 'agenda' | 'kaart' | 'delivery' | 'settings' | 'orders' | 'skin';
+type StudioDrawerMode = null | 'agenda' | 'kaart' | 'delivery' | 'settings' | 'details' | 'orders' | 'skin';
 
 interface StaffRow extends StaffMemberRow {
   venue_id: string;
@@ -610,6 +611,7 @@ export function StudioPage() {
     ...(isShop ? [{ id: 'delivery', labelId: 'shop.deliverySettingsTitle' }] : []),
     { id: 'skin', labelId: 'looks.choose' },
     { id: 'settings', labelId: 'booking.settings' },
+    { id: 'details', labelId: 'studio.detailsTab' },
   ];
 
   const handleQuickLookChip = async (lookSlug: string) => {
@@ -692,13 +694,16 @@ export function StudioPage() {
     />
   );
 
+  const detailsElement = venue && (
+    <StudioBusinessDetailsPanel
+      venueId={venue.id}
+      isOwner={membership?.role === 'owner'}
+      onSaved={loadStudio}
+    />
+  );
+
   const settingsElement = venue && (
     <div className="primo-stack" style={{ gap: 16 }}>
-      <StudioBusinessDetailsPanel
-        venueId={venue.id}
-        isOwner={membership?.role === 'owner'}
-        onSaved={loadStudio}
-      />
       {(isHoreca || isShop) && (
         <StudioOrderCodeSettingsPanel
           venueId={venue.id}
@@ -756,6 +761,7 @@ export function StudioPage() {
                 ...(isAppointment || hasSecondaryAppointment ? [['catalog', 'studio.services']] : []),
                 ['resources', isHoreca ? 'horeca.tablePlanTitle' : 'studio.resources'],
                 ['settings', 'booking.settings'],
+                ['details', 'studio.detailsTab'],
                 ['looks', 'looks.choose'],
                 ['qr', 'qr.scan.title'],
                 ['primoCode', 'primoCode.title'],
@@ -895,6 +901,19 @@ export function StudioPage() {
                     onClick={() => setTab('settings')}
                   >
                     <FormattedMessage id="booking.settings" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'details'}
+                    className="primo-tab"
+                    data-testid="studio-tab-details"
+                    onClick={() => {
+                      setDrawer(null);
+                      setTab('details');
+                    }}
+                  >
+                    <FormattedMessage id="studio.detailsTab" />
                   </button>
                   <button
                     type="button"
@@ -1058,7 +1077,7 @@ export function StudioPage() {
               isOwner={membership.role === 'owner'}
               onOpenBusinessDetails={() => {
                 setDrawer(null);
-                setTab('settings');
+                setTab('details');
               }}
             />
 
@@ -1151,6 +1170,8 @@ export function StudioPage() {
             )}
 
             {tab === 'settings' && drawer !== 'settings' && settingsElement}
+
+            {tab === 'details' && drawer !== 'details' && detailsElement}
 
             {tab === 'looks' && drawer !== 'skin' && lookPanelElement}
 
@@ -1364,11 +1385,13 @@ export function StudioPage() {
                         ? 'shop.deliverySettingsTitle'
                         : drawer === 'settings'
                           ? 'booking.settings'
-                          : drawer === 'skin'
-                            ? 'looks.choose'
-                            : drawer === 'orders'
-                              ? 'horeca.orderQueueTitle'
-                              : 'studio.agenda'
+                          : drawer === 'details'
+                            ? 'studio.businessDetailsTitle'
+                            : drawer === 'skin'
+                              ? 'looks.choose'
+                              : drawer === 'orders'
+                                ? 'horeca.orderQueueTitle'
+                                : 'studio.agenda'
                   }
                 />
               }
@@ -1378,6 +1401,7 @@ export function StudioPage() {
               {drawer === 'kaart' && menuElement}
               {drawer === 'delivery' && deliveryElement}
               {drawer === 'settings' && settingsElement}
+              {drawer === 'details' && detailsElement}
               {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
             </VenueActionDrawer>

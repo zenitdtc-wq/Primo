@@ -2068,4 +2068,11 @@ describe('P13 — Venue business details & venue_billing RLS (static verificatio
     expect(p13Sql).toContain("Owner with 2FA (aal2) required");
     expect(p13Sql).toContain('kbo_filled boolean');
   });
+
+  it('clears venue_billing.legal_name to NULL when p_legal_name is emptied (no stale coalesce fallback)', () => {
+    expect(p13Sql).toContain("v_legal_name text := nullif(btrim(coalesce(p_legal_name, '')), '');");
+    expect(p13Sql).toContain('OR v_legal_name IS DISTINCT FROM v_billing.legal_name');
+    expect(p13Sql).toContain('legal_name = EXCLUDED.legal_name,');
+    expect(p13Sql).not.toContain('coalesce(EXCLUDED.legal_name');
+  });
 });
