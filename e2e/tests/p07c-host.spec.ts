@@ -411,7 +411,7 @@ test.describe('P07c Deel A — De mens achter de zaak (real app)', () => {
     // Upload a tiny generated PNG and confirm side-by-side Original vs Cartoon preview renders
     await page.getByTestId('host-avatar-mode-photo-cartoon').click();
     await expect(page.getByTestId('host-photo-tip')).toContainText(
-      'Kies een foto met egaal licht en een rustige achtergrond.',
+      'Egaal licht en een rustige achtergrond geven het mooiste resultaat.',
     );
 
     const pngBase64 = await page.evaluate(() => {

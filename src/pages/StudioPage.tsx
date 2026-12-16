@@ -57,6 +57,12 @@ import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
 import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
+import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
+import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
+import type {
+  FilteredPhotoCandidateSet,
+  PhotoFilterChoice,
+} from '@/lib/photoFilterPipeline';
 import { normalizeHostProfile, type VenueHostProfile } from '@/lib/hostProfile';
 import { LookProvider } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
@@ -96,9 +102,10 @@ interface StaffRow extends StaffMemberRow {
 
 interface VenuePost {
   id: string;
-  type: 'update' | 'offer';
+  type: 'update' | 'offer' | 'primeur';
   title: string;
   body: string;
+  image_url?: string | null;
   created_at: string;
 }
 
@@ -193,9 +200,16 @@ export function StudioPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const [postType, setPostType] = useState<'update' | 'offer'>('update');
+  const [postType, setPostType] = useState<'update' | 'offer' | 'primeur'>('update');
   const [postTitle, setPostTitle] = useState('');
   const [postBody, setPostBody] = useState('');
+  const [postPhotoCandidates, setPostPhotoCandidates] = useState<FilteredPhotoCandidateSet | null>(
+    null,
+  );
+  const [postPhotoChoice, setPostPhotoChoice] = useState<PhotoFilterChoice>('plain');
+  const [postOwnPhotoConfirmed, setPostOwnPhotoConfirmed] = useState(false);
+  const [postShowOwnPhotoError, setPostShowOwnPhotoError] = useState(false);
+  const [publishingPost, setPublishingPost] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !userId) {
@@ -276,7 +290,7 @@ export function StudioPage() {
         .limit(20),
       supabase
         .from('posts')
-        .select('id, type, title, body, created_at')
+        .select('id, type, title, body, image_url, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
         .limit(20),
@@ -390,7 +404,7 @@ export function StudioPage() {
       supabase
         .from('venue_hosts')
         .select(
-          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, published',
+          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, avatar_popart_grid_url, show_popart_grid, published',
         )
         .eq('venue_id', v.id)
         .maybeSingle(),
@@ -564,18 +578,49 @@ export function StudioPage() {
     e.preventDefault();
     if (!venue) return;
     setError(null);
+
+    if (postPhotoCandidates && !postOwnPhotoConfirmed) {
+      setPostShowOwnPhotoError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
+
+    setPublishingPost(true);
+    setPostShowOwnPhotoError(false);
+
+    let imageUrl: string | null = null;
+    if (postPhotoCandidates) {
+      try {
+        imageUrl = await uploadProcessedVenuePhoto(
+          supabase,
+          venue.id,
+          `post-${postType}`,
+          postPhotoCandidates.getBlobForChoice(postPhotoChoice),
+        );
+      } catch {
+        setPublishingPost(false);
+        setError(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+    }
+
     const { error: err } = await supabase.rpc('create_post', {
       p_venue_id: venue.id,
       p_type: postType,
       p_title: postTitle,
       p_body: postBody,
+      p_image_url: imageUrl,
     });
+    setPublishingPost(false);
     if (err) {
       setError(intl.formatMessage({ id: 'errors.generic' }));
       return;
     }
     setPostTitle('');
     setPostBody('');
+    setPostPhotoCandidates(null);
+    setPostPhotoChoice('plain');
+    setPostOwnPhotoConfirmed(false);
     await loadStudio();
   };
 
@@ -1285,8 +1330,11 @@ export function StudioPage() {
                     <FormattedMessage id="common.status" />
                     <select
                       className="primo-select"
+                      data-testid="post-type-select"
                       value={postType}
-                      onChange={(ev) => setPostType(ev.target.value as 'update' | 'offer')}
+                      onChange={(ev) =>
+                        setPostType(ev.target.value as 'update' | 'offer' | 'primeur')
+                      }
                     >
                       <option value="update">
                         {intl.formatMessage({ id: 'mvp.postTypeUpdate' })}
@@ -1294,12 +1342,16 @@ export function StudioPage() {
                       <option value="offer">
                         {intl.formatMessage({ id: 'mvp.postTypeOffer' })}
                       </option>
+                      <option value="primeur">
+                        {intl.formatMessage({ id: 'mvp.postTypePrimeur' })}
+                      </option>
                     </select>
                   </label>
                   <label className="primo-field">
                     <FormattedMessage id="mvp.postTitle" />
                     <input
                       className="primo-input"
+                      data-testid="post-title-input"
                       value={postTitle}
                       onChange={(ev) => setPostTitle(ev.target.value)}
                       required
@@ -1314,7 +1366,37 @@ export function StudioPage() {
                       required
                     />
                   </label>
-                  <button type="submit" className="primo-btn primo-btn-primary">
+
+                  <div className="primo-stack" style={{ gap: 6 }}>
+                    <span className="primo-label" style={{ fontSize: 13.5, fontWeight: 700 }}>
+                      <FormattedMessage id="photo.uploadTitle" />
+                    </span>
+                    <PhotoFilterUploader
+                      mode="media"
+                      choice={postPhotoChoice}
+                      onChoiceChange={setPostPhotoChoice}
+                      candidates={postPhotoCandidates}
+                      onCandidatesChange={(next) => {
+                        setPostPhotoCandidates(next);
+                        setPostShowOwnPhotoError(false);
+                      }}
+                      ownPhotoConfirmed={postOwnPhotoConfirmed}
+                      onOwnPhotoConfirmedChange={(ok) => {
+                        setPostOwnPhotoConfirmed(ok);
+                        if (ok) setPostShowOwnPhotoError(false);
+                      }}
+                      disabled={publishingPost}
+                      inputTestId="post-photo-input"
+                      showOwnPhotoError={postShowOwnPhotoError}
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="primo-btn primo-btn-primary"
+                    data-testid="post-submit"
+                    disabled={publishingPost}
+                  >
                     <FormattedMessage id="mvp.postPublish" />
                   </button>
                 </form>
@@ -1324,11 +1406,40 @@ export function StudioPage() {
                     <li
                       key={p.id}
                       className="primo-list-item primo-row"
-                      style={{ justifyContent: 'space-between' }}
+                      style={{ justifyContent: 'space-between', alignItems: 'center' }}
                     >
-                      <div>
-                        <strong>{p.title}</strong>
-                        <p style={{ margin: '4px 0 0', fontSize: 14 }}>{p.body}</p>
+                      <div className="primo-row" style={{ gap: 10, alignItems: 'center' }}>
+                        {p.image_url && (
+                          <img
+                            src={p.image_url}
+                            alt={p.title}
+                            style={{
+                              width: 56,
+                              height: 56,
+                              borderRadius: 10,
+                              objectFit: 'cover',
+                              border: '2px solid var(--p-line)',
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        <div>
+                          <div className="primo-row" style={{ gap: 6, alignItems: 'center' }}>
+                            <strong>{p.title}</strong>
+                            <span className="primo-badge">
+                              <FormattedMessage
+                                id={
+                                  p.type === 'primeur'
+                                    ? 'mvp.postTypePrimeur'
+                                    : p.type === 'offer'
+                                      ? 'mvp.postTypeOffer'
+                                      : 'mvp.postTypeUpdate'
+                                }
+                              />
+                            </span>
+                          </div>
+                          <p style={{ margin: '4px 0 0', fontSize: 14 }}>{p.body}</p>
+                        </div>
                       </div>
                       <button
                         type="button"

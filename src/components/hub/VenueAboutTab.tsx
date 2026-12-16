@@ -180,9 +180,22 @@ export function VenueAboutTab({
               <div>
                 {filteredRows.map((row) => (
                   <div key={row.id} className="primo-hub-row">
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <div className="primo-hub-row-name">{row.name}</div>
-                      {row.subtitle && <div className="primo-hub-row-sub">{row.subtitle}</div>}
+                    <div className="primo-hub-row-lead">
+                      {row.imageUrl && (
+                        <img
+                          src={row.imageUrl}
+                          alt=""
+                          className="primo-hub-row-thumb"
+                          style={{
+                            objectPosition: `${Math.round((row.focalX ?? 0.5) * 100)}% ${Math.round((row.focalY ?? 0.5) * 100)}%`,
+                          }}
+                          loading="lazy"
+                        />
+                      )}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <div className="primo-hub-row-name">{row.name}</div>
+                        {row.subtitle && <div className="primo-hub-row-sub">{row.subtitle}</div>}
+                      </div>
                     </div>
                     {row.price && <div className="primo-hub-row-price">{row.price}</div>}
                   </div>

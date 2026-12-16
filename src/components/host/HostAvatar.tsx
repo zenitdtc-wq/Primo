@@ -39,10 +39,10 @@ export function HostAvatar({
   const effectiveMood: HostAvatarMood = mood ?? cfg.defaultMood ?? 'happy';
   const initial = (name.trim()[0] ?? '?').toUpperCase();
 
-  if ((mode === 'photo_cartoon' || mode === 'photo_plain') && avatarUrl) {
+  if ((mode === 'photo_popart' || mode === 'photo_cartoon' || mode === 'photo_plain') && avatarUrl) {
     return (
       <span
-        className={`primo-hav primo-hav--photo${mode === 'photo_cartoon' ? ' primo-hav--cartoon-photo' : ''}${className ? ` ${className}` : ''}`}
+        className={`primo-hav primo-hav--photo${mode === 'photo_cartoon' || mode === 'photo_popart' ? ' primo-hav--cartoon-photo' : ''}${className ? ` ${className}` : ''}`}
         data-i={initial}
         data-mode={mode}
         data-testid={testId}

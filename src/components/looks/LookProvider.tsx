@@ -26,6 +26,7 @@ export interface LookContextValue {
   look: NormalizedLook;
   effectiveSlug: string;
   accentColor: string;
+  scheme: string | null;
   showPrimeurs: boolean;
   showStarterBadge: boolean;
   noCartoon: boolean;
@@ -47,6 +48,7 @@ export function useLook(): LookContextValue {
       look: fallback,
       effectiveSlug: fallback.slug,
       accentColor: fallback.accentDefault,
+      scheme: null,
       showPrimeurs: true,
       showStarterBadge: false,
       noCartoon: false,
@@ -243,11 +245,13 @@ export function LookProvider({
       motifsEnabled,
       categorySlug: categorySlug ?? null,
       businessType: businessType ?? null,
+      scheme: scheme ?? null,
     }),
     [
       look,
       effectiveSlug,
       cssVars,
+      scheme,
       showPrimeurs,
       showStarterBadge,
       glare,

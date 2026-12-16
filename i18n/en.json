@@ -394,6 +394,7 @@
     "guestStampPrompt": "Want to save your stamps? Enter your email — you'll get a code, no password.",
     "reelBadgeNew": "NEW",
     "reelBadgeOffer": "OFFER",
+    "reelBadgePrimeur": "NEW DROP",
     "reelEmptyTitle": "Welcome to {name}",
     "reelEmptySubtitle": "Explore our menu or book right away.",
     "reelSlideNav": "Choose a slide",
@@ -2949,6 +2950,7 @@
     "newPost": "New post",
     "postTypeUpdate": "Update",
     "postTypeOffer": "Offer",
+    "postTypePrimeur": "Sneak peek",
     "postTitle": "Title",
     "postBody": "Message",
     "postValidUntil": "Valid until (optional)",
@@ -3178,8 +3180,9 @@
     "avatarHeading": "Your portrait",
     "avatarMode": {
       "svg": "Drawn character",
-      "photoCartoon": "Own photo · cartoon filter",
-      "photoPlain": "Own photo · plain"
+      "photoPopart": "Pop art (4 styles)",
+      "photoCartoon": "Painted (filter A+)",
+      "photoPlain": "Own photo (no filter)"
     },
     "mood": {
       "happy": "Happy",
@@ -3244,7 +3247,9 @@
       "round": "Round",
       "collar": "Collar"
     },
-    "photoTip": "Choose a photo with even lighting and a calm background.",
+    "photoTip": "Even lighting and a calm background give the best result.",
+    "popartShowGrid": "Also show the 4-panel grid on About us",
+    "popartGridAlt": "Pop art 4-panel portrait of {name}",
     "photoUploadLabel": "Choose a photo (JPG, PNG or WebP, max 5 MB)",
     "photoProcessing": "Creating preview…",
     "photoOriginal": "Original (round)",
@@ -3273,5 +3278,27 @@
     "fieldNotePlaceholder": "E.g. On Fridays I make fresh homemade soup.",
     "fieldFacts": "Three things customers should know",
     "fieldFactPlaceholder": "Fact {number} (optional)"
+  },
+  "photo": {
+    "uploadTitle": "Add a photo (optional)",
+    "uploadButton": "Choose or take a photo",
+    "uploadHint": "JPG, PNG or WebP · max 5 MB · location metadata is removed",
+    "processing": "Creating previews on your device…",
+    "filterHeading": "Choose a style",
+    "filterNone": "No filter",
+    "filterCartoon": "Cartoon (filter A+)",
+    "filterPopart": "Pop art",
+    "popartPickHint": "Tap one of the 4 colour variants:",
+    "popartVariant": {
+      "look": "Your Look",
+      "contrast1": "Contrast 1",
+      "contrast2": "Contrast 2",
+      "contrast3": "Contrast 3"
+    },
+    "ownPhotoConfirm": "This is my own photo or I have permission to use it",
+    "ownPhotoRequired": "Please confirm first that this is your own photo or that you may use it.",
+    "personCutoutNote": "Person detected: background is cleanly replaced.",
+    "fullFrameNote": "Filter is applied to the full photo.",
+    "removePhoto": "Remove photo"
   }
 }

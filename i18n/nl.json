@@ -394,6 +394,7 @@
     "guestStampPrompt": "Wil je stempels bewaren? Vul je e-mail in — je krijgt een code, geen wachtwoord.",
     "reelBadgeNew": "NIEUW",
     "reelBadgeOffer": "ACTIE",
+    "reelBadgePrimeur": "PRIMEUR",
     "reelEmptyTitle": "Welkom bij {name}",
     "reelEmptySubtitle": "Ontdek ons aanbod of reserveer meteen.",
     "reelSlideNav": "Kies een slide",
@@ -2949,6 +2950,7 @@
     "newPost": "Nieuw bericht",
     "postTypeUpdate": "Nieuws",
     "postTypeOffer": "Actie",
+    "postTypePrimeur": "Primeur",
     "postTitle": "Titel",
     "postBody": "Bericht",
     "postValidUntil": "Geldig tot (optioneel)",
@@ -3178,8 +3180,9 @@
     "avatarHeading": "Jouw afbeelding",
     "avatarMode": {
       "svg": "Getekende figuur",
-      "photoCartoon": "Eigen foto · cartoonfilter",
-      "photoPlain": "Eigen foto · gewoon"
+      "photoPopart": "Pop art (4 stijlen)",
+      "photoCartoon": "Geschilderd (filter A+)",
+      "photoPlain": "Eigen foto (zonder filter)"
     },
     "mood": {
       "happy": "Blij",
@@ -3244,7 +3247,9 @@
       "round": "Rond",
       "collar": "Kraagje"
     },
-    "photoTip": "Kies een foto met egaal licht en een rustige achtergrond.",
+    "photoTip": "Egaal licht en een rustige achtergrond geven het mooiste resultaat.",
+    "popartShowGrid": "Toon ook het 4-vak op Over ons",
+    "popartGridAlt": "Pop art 4-vak van {name}",
     "photoUploadLabel": "Kies een foto (JPG, PNG of WebP, max. 5 MB)",
     "photoProcessing": "Voorbeeld wordt gemaakt…",
     "photoOriginal": "Origineel (rond)",
@@ -3273,5 +3278,27 @@
     "fieldNotePlaceholder": "Bv. Op vrijdag zet ik zelf verse soep op.",
     "fieldFacts": "Drie weetjes voor je klanten",
     "fieldFactPlaceholder": "Weetje {number} (optioneel)"
+  },
+  "photo": {
+    "uploadTitle": "Foto toevoegen (optioneel)",
+    "uploadButton": "Kies foto of maak er een",
+    "uploadHint": "JPG, PNG of WebP · max. 5 MB · locatie-info wordt gewist",
+    "processing": "Voorbeelden worden gemaakt op je toestel…",
+    "filterHeading": "Kies een stijl",
+    "filterNone": "Geen filter",
+    "filterCartoon": "Cartoon (filter A+)",
+    "filterPopart": "Pop art",
+    "popartPickHint": "Tik één van de 4 kleurvarianten aan:",
+    "popartVariant": {
+      "look": "Jouw Look",
+      "contrast1": "Contrast 1",
+      "contrast2": "Contrast 2",
+      "contrast3": "Contrast 3"
+    },
+    "ownPhotoConfirm": "Dit is mijn eigen foto of ik mag hem gebruiken",
+    "ownPhotoRequired": "Vink eerst aan dat dit jouw eigen foto is (of dat je hem mag gebruiken).",
+    "personCutoutNote": "Persoon herkend: achtergrond wordt netjes vervangen.",
+    "fullFrameNote": "Filter wordt op de volledige foto toegepast.",
+    "removePhoto": "Foto weghalen"
   }
 }
