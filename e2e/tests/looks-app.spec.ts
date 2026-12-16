@@ -96,11 +96,16 @@ test.describe('Phase 05 — Looks on real Primo app (Step 0 + A + B)', () => {
       expect(ctaCheck.shadow).toBe('none');
       expect(ctaCheck.font).not.toMatch(/Luckiest Guy|Lilita One/i);
 
-      // P07a #6: cheap Android performance — no per-card backdrop-filter
+      // P07c #7 matglas experiment: blurred mode uses matglas backdrop-filter; solid mode uses none
+      const bgMode = await root.getAttribute('data-bg');
       const cardBackdrop = await page.getByTestId('hub-quick-actions').evaluate((el) => {
         return getComputedStyle(el).backdropFilter;
       });
-      expect(cardBackdrop).toBe('none');
+      if (bgMode === 'foto') {
+        expect(cardBackdrop).toContain('blur(');
+      } else {
+        expect(cardBackdrop).toBe('none');
+      }
 
       // Rust Looks (zen, wabi, matcha) carry soft 3D shadow on cards
       if (look === 'zen' || look === 'wabi' || look === 'matcha') {

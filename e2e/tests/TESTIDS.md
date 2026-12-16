@@ -77,6 +77,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `live-send`
 - `live-stop`
 - `live-text`
+- `look-motifs-off`
+- `look-motifs-on`
 - `me-open-studio`
 - `me-venue-card`
 - `me-view-as-customer`
@@ -140,6 +142,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `scan-typed-code`
 - `scan-venue`
 - `scheme-${name}`
+- `sector-motif-sticker`
 - `session-hours-${sessionHours}`
 - `settings-cancel-hours-${hours}`
 - `settings-save`
@@ -200,6 +203,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-root`
 - `studio-tab-details`
 - `studio-tab-host`
+- `studio-tab-posts`
 - `studio-tab-settings`
 - `studio-trial-kbo-banner`
 - `studio-trial-kbo-cta`

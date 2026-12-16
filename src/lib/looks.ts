@@ -109,6 +109,7 @@ export interface VenueLookSettings {
   glare?: LookGlareMode;
   background?: LookBackgroundMode;
   edges?: LookEdgesMode;
+  motifs?: boolean;
   draft?: {
     look_slug?: string;
     accent_color?: string;
@@ -119,6 +120,7 @@ export interface VenueLookSettings {
     glare?: LookGlareMode;
     background?: LookBackgroundMode;
     edges?: LookEdgesMode;
+    motifs?: boolean;
     saved_at?: string;
   };
 }
@@ -445,7 +447,7 @@ export function resolveLookCssVars(
     const primoBtnFg = schemeDef.primo_button_text;
     const primoDot = primoBtnBg.toLowerCase() === '#ffffff' ? '#C2410C' : '#FF7A1A';
 
-    // Demo-matched rich slide & portal palette, avoiding collision with the active Cartoon scheme
+    // Demo-matched rich slide, pick & ribbon palette, avoiding collision with the active Cartoon scheme
     const slidePaletteByScheme: Record<string, [string, string, string, string, string]> = {
       mango: ['#2F6FE0', '#C2361F', '#7B2CBF', '#0F6E56', '#7B2CBF'],
       framboos: ['#2F6FE0', '#0F6E56', '#7B2CBF', '#C2551F', '#185FA5'],
@@ -456,8 +458,19 @@ export function resolveLookCssVars(
       zonsondergang: ['#2F6FE0', '#0F6E56', '#7B2CBF', '#185FA5', '#7B2CBF'],
       rustig: ['#2F6FE0', '#C2361F', '#7B2CBF', '#0F6E56', '#7B2CBF'],
     };
+    const mixSurfaceByScheme: Record<string, { card: string; input: string; pick: string; hostRibbon: string }> = {
+      mango: { card: '#FFF8E7', input: '#FFFDF7', pick: '#7A3B1E', hostRibbon: '#E8336D' },
+      framboos: { card: '#FFF0F5', input: '#FFF9FB', pick: '#1B3B6F', hostRibbon: '#0F6E56' },
+      lagune: { card: '#ECFAFA', input: '#F7FEFE', pick: '#7A3B1E', hostRibbon: '#E8336D' },
+      elektrisch: { card: '#EEF1FF', input: '#F7F9FF', pick: '#8C2D19', hostRibbon: '#E8336D' },
+      pruim: { card: '#F5EEFC', input: '#FBF8FE', pick: '#0F5C48', hostRibbon: '#C2361F' },
+      limoen: { card: '#F4FBE6', input: '#FAFEF3', pick: '#7A3B1E', hostRibbon: '#E8336D' },
+      zonsondergang: { card: '#FFF2EC', input: '#FFF9F6', pick: '#1B3B6F', hostRibbon: '#0F6E56' },
+      rustig: { card: '#FBF7EE', input: '#FFFDF9', pick: '#7A3B1E', hostRibbon: '#E8336D' },
+    };
     const [s1, s2, s3, s4, loyaltyBg] =
       slidePaletteByScheme[schemeDef.key] ?? slidePaletteByScheme.mango!;
+    const mix = mixSurfaceByScheme[schemeDef.key] ?? mixSurfaceByScheme.mango!;
 
     return {
       '--p-bg': shades.base,
@@ -466,8 +479,13 @@ export function resolveLookCssVars(
       '--p-cartoon-base': shades.base,
       '--p-cartoon-light': shades.light,
       '--p-cartoon-deep': shades.deep,
-      '--p-surface': '#FFFFFF',
+      '--p-surface': mix.card,
       '--p-surface-2': schemeDef.soft,
+      '--p-card-surface': mix.card,
+      '--p-input-surface': mix.input,
+      '--p-card-light-grad':
+        'linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(16, 20, 42, 0.035) 100%)',
+      '--p-card-inner-edge': 'inset 0 1px 0 rgba(255, 255, 255, 0.85)',
       '--p-text': '#10142A',
       '--p-muted': '#4A4A46',
       '--p-line': '#10142A',
@@ -492,9 +510,15 @@ export function resolveLookCssVars(
       '--p-slide-fg': '#FFFFFF',
       '--p-card-loyalty-bg': loyaltyBg,
       '--p-card-loyalty-fg': '#FFFFFF',
+      '--p-pick-bg': mix.pick,
+      '--p-pick-fg': '#FFFFFF',
       '--p-card-tint': schemeDef.soft,
       '--p-ribbon-1': '#C2361F',
       '--p-ribbon-2': '#7A3B1E',
+      '--p-ribbon-host': mix.hostRibbon,
+      '--p-shard-1': shades.base,
+      '--p-shard-2': shades.light,
+      '--p-shard-3': shades.deep,
       '--p-tile-tint': 'rgba(255, 203, 33, 0.35)',
       '--p-radius': '14px',
       '--p-radius-button': '12px',
@@ -532,10 +556,73 @@ export function resolveLookCssVars(
   const headerBg = schemeDef ? schemeDef.background : look.tokens.header;
   const onHeader = schemeDef ? schemeDef.text_on_background : look.tokens.onHeader;
 
+  const bgHex = normalizeHex(look.tokens.bg) ?? '#FFFFFF';
+  const isDarkLook = computeOnAccent(bgHex).color === '#FFFFFF';
+  const isPureWhiteLook = look.slug === 'couture' || look.slug === 'werf' || look.slug === 'start';
+
+  // "Mix" surface tokens (P07c #4 & #7): pure white only in naturally white/ivory Looks;
+  // inputs slightly lighter than their card for clear delineation and WCAG AA contrast.
+  const cardSurface = isPureWhiteLook
+    ? look.tokens.surface
+    : isDarkLook
+      ? look.tokens.surface
+      : look.tokens.surface === '#FFFFFF' || look.tokens.surface === '#ffffff'
+        ? `color-mix(in srgb, ${look.tokens.bg} 34%, #FFFFFF)`
+        : look.tokens.surface;
+  const inputSurface = isDarkLook
+    ? `color-mix(in srgb, #FFFFFF 9%, ${look.tokens.surface2})`
+    : isPureWhiteLook
+      ? '#FFFFFF'
+      : `color-mix(in srgb, #FFFFFF 58%, ${cardSurface})`;
+
   // Distinct surface tinting per Look ("nooit plain on plain") while preserving high contrast
-  const loyaltyBg = `color-mix(in srgb, ${accentSolid} 18%, ${look.tokens.surface2})`;
+  const loyaltyBg = isDarkLook
+    ? `color-mix(in srgb, ${accentSolid} 28%, ${look.tokens.surface2})`
+    : `color-mix(in srgb, ${accentSolid} 18%, ${look.tokens.surface2})`;
+  const pickBg = isDarkLook
+    ? `color-mix(in srgb, ${edgeSolid} 24%, ${look.tokens.surface2})`
+    : `color-mix(in srgb, ${edgeSolid} 22%, ${look.tokens.surface2})`;
   const cardTint = `color-mix(in srgb, ${accentSolid} 8%, ${look.tokens.surface2})`;
   const tileTint = `color-mix(in srgb, ${accentSolid} 22%, transparent)`;
+
+  // Fine header-ribbon shards per Serious Look (P07c #7: e.g. Rose Noir gold/rosé, Zen red/paper, Strak blue)
+  const seriousShardsBySlug: Record<string, [string, string, string]> = {
+    rosenoir: ['#7A2844', '#C99872', '#F6D7B0'],
+    zen: ['#A8402E', '#DDD4C4', '#8F877B'],
+    strak: ['#2B6CF0', '#6EA8FF', '#1D2940'],
+    rosso: ['#D7141A', '#FF5A5F', '#2E1416'],
+    werf: ['#FFCD00', '#E5DFD0', '#1A1A1A'],
+    couture: ['#B08D57', '#E8DFD3', '#2A231E'],
+    champagne: ['#C9A46A', '#EAD8C0', '#7A6656'],
+    wabi: ['#9A5B3A', '#DECBB4', '#D08C5C'],
+    matcha: ['#56703C', '#DCE3CE', '#9FC26A'],
+  };
+  const [sh1, sh2, sh3] = seriousShardsBySlug[look.slug] ?? [
+    accentSolid,
+    edgeSolid,
+    look.tokens.surface2,
+  ];
+
+  // Rich blurred background color blobs when no cover photo is uploaded (P07c #7 matglas)
+  const blurBlobs = isDarkLook
+    ? `radial-gradient(circle at 18% 22%, color-mix(in srgb, ${sh1} 62%, transparent), transparent 46%), radial-gradient(circle at 82% 38%, color-mix(in srgb, ${sh2} 52%, transparent), transparent 48%), radial-gradient(circle at 46% 84%, color-mix(in srgb, ${sh3} 38%, transparent), transparent 52%), linear-gradient(165deg, ${look.tokens.surface2}, ${look.tokens.bg})`
+    : `radial-gradient(circle at 16% 20%, color-mix(in srgb, ${sh1} 36%, transparent), transparent 46%), radial-gradient(circle at 84% 36%, color-mix(in srgb, ${sh2} 42%, transparent), transparent 48%), radial-gradient(circle at 42% 84%, color-mix(in srgb, ${sh3} 34%, transparent), transparent 52%), linear-gradient(165deg, ${look.tokens.surface2}, ${look.tokens.bg})`;
+
+  // Matglas surface + border + soft layered shadow (no hard offset) for Serious Looks
+  const glassBg = `color-mix(in srgb, ${cardSurface} ${isDarkLook ? '74%' : '78%'}, transparent)`;
+  const glassFallbackBg = `color-mix(in srgb, ${cardSurface} 95%, ${look.tokens.bg})`;
+  const glassBorder = isDarkLook
+    ? 'rgba(255, 255, 255, 0.35)'
+    : `color-mix(in srgb, #FFFFFF 65%, ${look.tokens.line})`;
+  const glassShadow = isDarkLook
+    ? '0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 18px 36px -14px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35)'
+    : '0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 18px 34px -16px rgba(45, 36, 24, 0.28), 0 3px 10px rgba(45, 36, 24, 0.08)';
+  const cardLightGrad = isDarkLook
+    ? 'linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 100%)'
+    : 'linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(0, 0, 0, 0.03) 100%)';
+  const cardInnerEdge = isDarkLook
+    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.16)'
+    : 'inset 0 1px 0 rgba(255, 255, 255, 0.78)';
 
   // Rich slide tones derived from the active Look's own accent/edge palette, dark-mixed for #FFFFFF readability
   const slide1 = `color-mix(in srgb, ${accentSolid} 64%, #10142A)`;
@@ -549,6 +636,15 @@ export function resolveLookCssVars(
     '--p-on-bg-muted': look.tokens.muted,
     '--p-surface': look.tokens.surface,
     '--p-surface-2': look.tokens.surface2,
+    '--p-card-surface': cardSurface,
+    '--p-input-surface': inputSurface,
+    '--p-card-light-grad': cardLightGrad,
+    '--p-card-inner-edge': cardInnerEdge,
+    '--p-glass-bg': glassBg,
+    '--p-glass-fallback-bg': glassFallbackBg,
+    '--p-glass-border': glassBorder,
+    '--p-glass-shadow': glassShadow,
+    '--p-blur-blobs': blurBlobs,
     '--p-text': look.tokens.text,
     '--p-muted': look.tokens.muted,
     '--p-line': look.tokens.line,
@@ -570,9 +666,15 @@ export function resolveLookCssVars(
     '--p-slide-fg': '#FFFFFF',
     '--p-card-loyalty-bg': loyaltyBg,
     '--p-card-loyalty-fg': look.tokens.text,
+    '--p-pick-bg': pickBg,
+    '--p-pick-fg': look.tokens.text,
     '--p-card-tint': cardTint,
     '--p-ribbon-1': `color-mix(in srgb, ${accentSolid} 26%, ${look.tokens.surface2})`,
     '--p-ribbon-2': `color-mix(in srgb, ${edgeSolid} 22%, ${look.tokens.surface2})`,
+    '--p-ribbon-host': `color-mix(in srgb, ${sh1} 34%, ${look.tokens.surface2})`,
+    '--p-shard-1': sh1,
+    '--p-shard-2': sh2,
+    '--p-shard-3': sh3,
     '--p-tile-tint': tileTint,
     '--p-radius': look.tokens.radius,
     '--p-radius-button': look.tokens.radiusButton,
@@ -581,7 +683,7 @@ export function resolveLookCssVars(
     '--p-align': look.align,
     '--p-cover-bg': look.tokens.coverBg,
     '--p-cover-placeholder': look.tokens.coverPlaceholder,
-    '--p-shadow': look.tokens.shadow,
+    '--p-shadow': look.tokens.shadow !== 'none' ? look.tokens.shadow : glassShadow,
     '--p-texture': look.tokens.texture,
     '--p-texture-size': look.tokens.textureSize,
     '--p-heading-case': look.tokens.headingCase,

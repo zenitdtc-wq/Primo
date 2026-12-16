@@ -59,6 +59,7 @@ import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
 import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
 import { normalizeHostProfile, type VenueHostProfile } from '@/lib/hostProfile';
 import { LookProvider } from '@/components/looks/LookProvider';
+import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 import {
@@ -174,6 +175,7 @@ export function StudioPage() {
   const [orderingSettings, setOrderingSettings] = useState<VenueOrderingSettings>(() =>
     mergeOrderingSettings(null),
   );
+  const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
   const [supportedProductKinds, setSupportedProductKinds] = useState<ProductKind[]>([]);
   const [services, setServices] = useState<ServiceRow[]>([]);
@@ -452,6 +454,15 @@ export function StudioPage() {
       labels?: { product_kinds?: string[] };
       preorder_default?: string | null;
     } | null;
+    const resolvedCatSlug = catMeta?.slug ?? null;
+    setCategorySlug(resolvedCatSlug);
+    setSettings(
+      mergeBookingSettings(
+        v.business_type ?? 'horeca',
+        (settingsRes.data as { booking?: Partial<VenueBookingSettings> } | null)?.booking,
+        resolvedCatSlug,
+      ),
+    );
     const caps = Array.isArray(catMeta?.extra_capabilities) ? catMeta.extra_capabilities : [];
     setCategoryCapabilities(caps);
     const kindsRaw = Array.isArray(catMeta?.labels?.product_kinds)
@@ -649,6 +660,7 @@ export function StudioPage() {
   const lookPanelElement = venue && (
     <StudioLookPanel
       venue={venue}
+      categorySlug={categorySlug}
       lookSettings={lookSettings}
       products={products}
       services={services}
@@ -758,6 +770,9 @@ export function StudioPage() {
       glare={lookSettings.glare ?? 'random'}
       background={lookSettings.background ?? 'foto'}
       edges={lookSettings.edges ?? 'spin'}
+      motifsEnabled={lookSettings.motifs !== false}
+      categorySlug={categorySlug}
+      businessType={venue?.business_type ?? null}
       policy={{
         tone: venue?.tone ?? 'normal',
         isStarter: venue?.plan === 'start',
@@ -990,6 +1005,7 @@ export function StudioPage() {
                     role="tab"
                     aria-selected={tab === 'posts'}
                     className="primo-tab"
+                    data-testid="studio-tab-posts"
                     onClick={() => setTab('posts')}
                   >
                     <FormattedMessage id="studio.posts" />
@@ -1249,7 +1265,18 @@ export function StudioPage() {
             )}
 
             {tab === 'posts' && (
-              <section className="primo-card primo-card--calm primo-stack">
+              <section
+                className="primo-card primo-card--calm primo-card--ribboned primo-stack"
+                data-testid="studio-posts-panel"
+              >
+                <div className="primo-studio-form-rib" aria-hidden="true">
+                  <DemoShardsSvg
+                    fill="var(--p-ribbon-1, #c2361f)"
+                    width={300}
+                    height={26}
+                    variant={(venue.look_slug ?? DEFAULT_LOOK_SLUG) === 'cartoon' ? 'cartoon' : 'refined'}
+                  />
+                </div>
                 <h1 className="primo-heading">
                   <FormattedMessage id="mvp.newPost" />
                 </h1>

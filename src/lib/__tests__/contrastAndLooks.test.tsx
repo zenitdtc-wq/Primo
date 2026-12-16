@@ -263,4 +263,63 @@ describe('Phase 05 — LookProvider, font loading & venue rules', () => {
       secondaryKey: 'starter.portfolio',
     });
   });
+
+  it('P07c Deel B: enforces AA contrast on mix surfaces/picks and renders sector motifs ONLY in Cartoon when enabled', () => {
+    const cartoon = getLookBySlug('cartoon');
+    for (const scheme of ['mango', 'framboos', 'lagune', 'elektrisch', 'pruim', 'limoen', 'zonsondergang', 'rustig']) {
+      const vars = resolveLookCssVars(cartoon, { scheme });
+      expect(contrastRatio(vars['--p-card-surface']!, '#10142A')).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(vars['--p-input-surface']!, '#10142A')).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(vars['--p-pick-bg']!, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // Cartoon with broodjeszaak + motifs ON
+    const { rerender } = render(
+      <LookProvider
+        lookSlug="cartoon"
+        scheme="mango"
+        categorySlug="broodjeszaak"
+        motifsEnabled
+        loadFonts={false}
+      >
+        <span>ok</span>
+      </LookProvider>,
+    );
+    const root = screen.getByTestId('hub-root');
+    expect(root).toHaveAttribute('data-motifs', 'broodjeszaak');
+    expect(root.querySelector('.primo-cartoon-motifs')).toBeTruthy();
+
+    // Motifs toggled OFF in Studio
+    rerender(
+      <LookProvider
+        lookSlug="cartoon"
+        scheme="mango"
+        categorySlug="broodjeszaak"
+        motifsEnabled={false}
+        loadFonts={false}
+      >
+        <span>ok</span>
+      </LookProvider>,
+    );
+    expect(root).toHaveAttribute('data-motifs', 'off');
+    expect(root.querySelector('.primo-cartoon-motifs')).toBeNull();
+
+    // Serious Look (Rose Noir) NEVER shows Cartoon motifs and exposes matglas + shard tokens
+    rerender(
+      <LookProvider
+        lookSlug="rosenoir"
+        categorySlug="bar-cocktailbar"
+        motifsEnabled
+        background="foto"
+        loadFonts={false}
+      >
+        <span>ok</span>
+      </LookProvider>,
+    );
+    expect(root).toHaveAttribute('data-motifs', 'off');
+    expect(root).toHaveAttribute('data-bg', 'foto');
+    expect(root.querySelector('.primo-cartoon-motifs')).toBeNull();
+    expect(root.style.getPropertyValue('--p-shard-1')).toBe('#7A2844');
+    expect(root.style.getPropertyValue('--p-glass-bg')).toContain('color-mix');
+  });
 });

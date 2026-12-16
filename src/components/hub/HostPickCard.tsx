@@ -1,6 +1,7 @@
 import { FormattedMessage } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
+import { SectorMotifSticker } from '@/components/looks/SectorMotifSticker';
 import type { VenueHostProfile } from '@/lib/hostProfile';
 
 export interface HostPickCardProps {
@@ -30,10 +31,13 @@ export function HostPickCard({ host, actionLabelId, onAction }: HostPickCardProp
       data-glare-target="true"
     >
       <div className="primo-hpbg" aria-hidden="true">
-        {isCartoon && (
+        {isCartoon ? (
           <DemoShardsSvg fill="var(--p-pick-bg, #7a3b1e)" width={300} height={150} />
+        ) : (
+          <span className="primo-corner-shard" />
         )}
       </div>
+      <SectorMotifSticker position="top-right" />
       <div className="primo-hpick-inner">
         <span className="primo-hpick-badge">
           {host.name ? (

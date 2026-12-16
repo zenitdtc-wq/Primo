@@ -1,6 +1,7 @@
 import { FormattedMessage } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
+import { SectorMotifSticker } from '@/components/looks/SectorMotifSticker';
 import { HostAvatar } from '@/components/host/HostAvatar';
 import { hasVisibleHostAbout, type VenueHostProfile } from '@/lib/hostProfile';
 
@@ -34,10 +35,14 @@ export function HostAboutCard({ host, venueName }: HostAboutCardProps) {
         {host.name ? ` · ${host.name}` : ''}
       </h2>
       <div className="primo-demo-rib" aria-hidden="true">
-        {isCartoon && (
-          <DemoShardsSvg fill="var(--p-ribbon-host, #e8336d)" width={300} height={30} />
-        )}
+        <DemoShardsSvg
+          fill="var(--p-ribbon-host, #e8336d)"
+          width={300}
+          height={30}
+          variant={isCartoon ? 'cartoon' : 'refined'}
+        />
       </div>
+      <SectorMotifSticker position="top-right" />
       <div className="primo-demo-body">
         <div className="primo-aboutme-head">
           <HostAvatar

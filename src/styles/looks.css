@@ -99,6 +99,7 @@
   inset: -64px;
   width: calc(100% + 128px);
   height: calc(100% + 128px);
+  color: rgba(16, 20, 42, 0.27);
   animation: primo-cartoon-drift 70s linear infinite;
 }
 
@@ -125,19 +126,19 @@
 
 .primo-bglay .primo-bgph {
   position: absolute;
-  inset: -24px;
+  inset: -28px;
   background-size: cover;
   background-position: center;
-  filter: blur(16px) saturate(1.2);
-  transform: scale(1.12);
-  opacity: 0.6;
+  filter: blur(22px) saturate(1.25);
+  transform: scale(1.16);
+  opacity: 0.78;
 }
 
 .primo-bglay .primo-veil {
   position: absolute;
   inset: 0;
   background: var(--p-bg);
-  opacity: 0.56;
+  opacity: 0.36;
 }
 
 .primo-look-content {
@@ -198,10 +199,18 @@
 }
 
 @supports (backdrop-filter: blur(1px)) {
-  .primo-look-root[data-th][data-bg='foto'] .primo-hub-header {
+  .primo-look-root .primo-hub-header {
     background-color: color-mix(in srgb, var(--p-header) 86%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .primo-look-root .primo-hub-header {
+    background-color: var(--p-header);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
@@ -844,7 +853,11 @@
     linear-gradient(308deg, color-mix(in srgb, var(--p-surface-2) 72%, transparent) 0%, color-mix(in srgb, var(--p-surface-2) 72%, transparent) 24%, transparent 24.2%);
 }
 
-.primo-look-root.primo-studio-look[data-no-cartoon='false']::before {
+.primo-look-root.primo-studio-look[data-look='cartoon'] {
+  background-image: none;
+}
+
+.primo-look-root.primo-studio-look[data-no-cartoon='false']:not([data-look='cartoon'])::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -959,11 +972,19 @@
 .primo-look-root .primo-input,
 .primo-look-root .primo-select,
 .primo-look-root .primo-textarea {
-  background: var(--p-surface-2);
+  background: var(--p-input-surface, var(--p-surface-2));
   color: var(--p-text);
-  border: 1px solid var(--p-line);
+  border: 1.5px solid color-mix(in srgb, var(--p-text) 22%, var(--p-line));
   border-radius: var(--p-radius);
   font-family: var(--p-font-body);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-input,
+.primo-look-root[data-look='cartoon'] .primo-select,
+.primo-look-root[data-look='cartoon'] .primo-textarea {
+  background: var(--p-input-surface, #fffdf7);
+  color: #10142a;
+  border: 2px solid #10142a;
 }
 
 .primo-look-root .primo-list-item {
@@ -1211,20 +1232,23 @@
 
 .primo-look-root[data-look='cartoon'] .primo-hub-card,
 .primo-look-root[data-look='cartoon'] .primo-card,
-.primo-look-root[data-look='cartoon'] .primo-about-fact {
-  background: #ffffff;
+.primo-look-root[data-look='cartoon'] .primo-about-fact,
+.primo-look-root[data-look='cartoon'] .primo-hub-tile {
+  background-color: var(--p-card-surface, #fff8e7);
+  background-image: var(--p-card-light-grad);
   color: #10142a;
   border: 2.5px solid #10142a;
   border-radius: 14px;
-  box-shadow: 4px 4px 0 #10142a;
+  box-shadow: var(--p-card-inner-edge), 4px 4px 0 #10142a;
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hub-rows {
-  background: #ffffff;
+  background-color: var(--p-card-surface, #fff8e7);
+  background-image: var(--p-card-light-grad);
   color: #10142a;
   border: 2.5px solid #10142a;
   border-radius: 14px;
-  box-shadow: 4px 4px 0 #10142a;
+  box-shadow: var(--p-card-inner-edge), 4px 4px 0 #10142a;
   padding: 14px 15px;
 }
 
@@ -1254,13 +1278,14 @@
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hub-btn--secondary {
-  background: #ffffff;
+  background-color: var(--p-card-surface, #fff8e7);
+  background-image: var(--p-card-light-grad);
   color: #10142a;
   border: 2.5px solid #10142a;
   border-radius: 12px;
   font-family: var(--font-label);
   font-weight: 400;
-  box-shadow: 3px 3px 0 #10142a;
+  box-shadow: var(--p-card-inner-edge), 3px 3px 0 #10142a;
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hub-btn--outline-accent {
@@ -1391,13 +1416,81 @@
   box-shadow: var(--p-shadow);
 }
 
-/* Translucent surfaces over single blurred photo+veil layer — NO per-card backdrop-filter (cheap Android perf) */
+/* Serious Looks (Stoer, Elegant, Rust) — "effen" solid cards with gentle gradient lighting */
+.primo-look-root[data-no-cartoon='true'] .primo-hub-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-demo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-hub-rows:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-about-fact:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-hub-tile:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-hbub:not(.primo-game-surface *) {
+  background-color: var(--p-card-surface, var(--p-surface));
+  background-image: var(--p-card-light-grad);
+  box-shadow: var(--p-card-inner-edge), var(--p-shadow);
+}
+
+/* Serious Looks (Stoer, Elegant, Rust) — "wazig" matglas experiment (P07c #7) */
 .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-card:not(.primo-game-surface *),
 .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-demo-card:not(.primo-game-surface *),
 .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-rows:not(.primo-game-surface *),
-.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact:not(.primo-game-surface *) {
-  background: var(--p-surface);
-  background: color-mix(in srgb, var(--p-surface) 84%, transparent);
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-tile:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hbub:not(.primo-game-surface *) {
+  background-color: var(--p-glass-fallback-bg, var(--p-surface));
+  background-image: var(--p-card-light-grad);
+  border-color: var(--p-glass-border, var(--p-line));
+  box-shadow: var(--p-glass-shadow, var(--p-shadow));
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hpick:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-loyalty-card:not(.primo-game-surface *) {
+  background-color: color-mix(in srgb, var(--p-pick-bg, var(--p-card-loyalty-bg, var(--p-surface-2))) 95%, transparent);
+  background-image: var(--p-card-light-grad);
+  border-color: var(--p-glass-border, var(--p-line));
+  box-shadow: var(--p-glass-shadow, var(--p-shadow));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-card:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-card:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-demo-card:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-rows:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-tile:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hbub:not(.primo-game-surface *) {
+    background-color: var(--p-glass-bg, var(--p-surface));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hpick:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-loyalty-card:not(.primo-game-surface *) {
+    background-color: color-mix(in srgb, var(--p-pick-bg, var(--p-card-loyalty-bg, var(--p-surface-2))) 78%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-card:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-card:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-demo-card:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-rows:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-tile:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hbub:not(.primo-game-surface *) {
+    background-color: var(--p-glass-fallback-bg, var(--p-surface));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hpick:not(.primo-game-surface *),
+  .primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-loyalty-card:not(.primo-game-surface *) {
+    background-color: color-mix(in srgb, var(--p-pick-bg, var(--p-card-loyalty-bg, var(--p-surface-2))) 95%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Games ALWAYS keep their cartoon style under every Look (§14.1b, TH3) */
@@ -2479,7 +2572,7 @@ button.primo-hub-tile:active {
 }
 
 .primo-look-root[data-look='cartoon'] .primo-reel-caption {
-  background: #ffffff;
+  background: var(--p-card-surface, #fff8e7);
   color: #10142a;
   border-top: 2.5px solid #10142a;
   border-radius: 0 0 11px 11px;
@@ -2714,9 +2807,11 @@ button.primo-hub-tile:active {
 
 .primo-look-root[data-look='cartoon'] .primo-demo-card {
   margin-top: 14px;
+  background-color: var(--p-card-surface, #fff8e7);
+  background-image: var(--p-card-light-grad);
   border: 2.5px solid #10142a;
   border-radius: 14px;
-  box-shadow: 4px 4px 0 #10142a;
+  box-shadow: var(--p-card-inner-edge), 4px 4px 0 #10142a;
 }
 
 .primo-demo-rib {
@@ -2739,8 +2834,14 @@ button.primo-hub-tile:active {
   border-bottom: 2.5px solid #10142a;
 }
 
+/* Serious Looks keep a refined 14px header shard band (never behind body text or inputs) */
 .primo-look-root[data-no-cartoon='true'] .primo-demo-rib {
-  display: none;
+  display: block;
+  order: -1;
+  height: 14px;
+  border-radius: calc(var(--p-radius) - 1px) calc(var(--p-radius) - 1px) 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--p-line) 75%, transparent);
+  background: transparent;
 }
 
 .primo-demo-lbl {
@@ -2990,11 +3091,12 @@ button.primo-hub-tile:active {
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hbub {
-  background: #ffffff;
+  background-color: var(--p-card-surface, #fff8e7);
+  background-image: var(--p-card-light-grad);
   color: #10142a;
   border: 2.5px solid #10142a;
   border-radius: 16px 16px 16px 4px;
-  box-shadow: 3px 3px 0 #10142a;
+  box-shadow: var(--p-card-inner-edge), 3px 3px 0 #10142a;
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hbub::before {
@@ -3057,27 +3159,30 @@ button.primo-hub-tile:active {
 /* Host pick blikvanger (.hpick from demo) */
 .primo-hpick {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--p-line);
-  border-top: 3px solid var(--p-accent-solid, var(--p-accent));
   border-radius: var(--p-radius);
-  background: var(--p-card-loyalty-bg, var(--p-surface-2));
-  color: var(--p-card-loyalty-fg, var(--p-text));
+  background-color: var(--p-pick-bg, var(--p-card-loyalty-bg, var(--p-surface-2)));
+  background-image: var(--p-card-light-grad);
+  color: var(--p-pick-fg, var(--p-card-loyalty-fg, var(--p-text)));
   padding: 14px;
-  box-shadow: var(--p-shadow);
+  box-shadow: var(--p-card-inner-edge), var(--p-shadow);
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hpick {
   border: 3px solid #10142a;
   border-radius: 16px;
-  box-shadow: 4px 4px 0 #10142a;
-  background: var(--p-pick-bg, #7a3b1e);
+  box-shadow: var(--p-card-inner-edge), 4px 4px 0 #10142a;
+  background-color: var(--p-pick-bg, #7a3b1e);
+  background-image: none;
   color: #ffffff;
 }
 
 .primo-hpbg {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -3391,6 +3496,105 @@ button.primo-hub-tile:active {
   border: 2px solid var(--p-line);
   display: block;
 }
+
+/* ===========================================================================
+ * P07c Deel B — Sector motif corner sticker (Cartoon only), Studio form header
+ * shard ribbons, and refined Serious Look corner shards
+ * =========================================================================== */
+.primo-motif-sticker {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid #10142a;
+  background: var(--p-card-surface, #fff8e7);
+  box-shadow: 2px 2px 0 #10142a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.primo-motif-sticker--bottom-right {
+  top: auto;
+  bottom: -12px;
+  right: 12px;
+  transform: rotate(7deg);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-motif-sticker {
+  display: none;
+}
+
+/* Delicate corner shard on Serious Look blikvangers (never behind text/inputs) */
+.primo-corner-shard {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 112px;
+  height: 112px;
+  pointer-events: none;
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--p-shard-1, var(--p-accent-solid)) 24%, transparent) 0%,
+    color-mix(in srgb, var(--p-shard-2, var(--p-edge-color)) 32%, transparent) 52%,
+    color-mix(in srgb, var(--p-shard-3, var(--p-surface-2)) 22%, transparent) 100%
+  );
+}
+
+/* Studio form cards with top shard ribbon (shards ONLY in header band, never behind inputs/text) */
+.primo-look-root .primo-card--ribboned {
+  overflow: hidden;
+  padding-top: 0;
+}
+
+.primo-studio-form-rib {
+  margin: 0 -16px 4px;
+  height: 24px;
+  border-bottom: 2px solid var(--p-line);
+  overflow: hidden;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-studio-form-rib {
+  height: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--p-line) 75%, transparent);
+}
+
+.primo-studio-form-rib svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Studio Look-tinted surfaces for calm tabs, sidebar & bottombar */
+.primo-look-root .primo-card,
+.primo-look-root .primo-card--calm {
+  background-color: var(--p-card-surface, var(--p-surface));
+  background-image: var(--p-card-light-grad);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-studio-sidebar,
+.primo-look-root[data-look='cartoon'] .primo-studio-bottombar {
+  background-color: var(--p-card-surface, #fff8e7);
+  border-color: #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-tab {
+  background: var(--p-surface-2, #fff4d6);
+  border: 2px solid #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-tab[aria-selected='true'] {
+  background: #10142a;
+  color: #ffffff;
+  border-color: #10142a;
+}
+
 
 
 

@@ -20,6 +20,7 @@ import {
   type NormalizedLook,
   type VenueLookPolicyContext,
 } from '@/lib/looks';
+import { getSectorMotifDefinition } from '@/lib/sectorMotifs';
 
 export interface LookContextValue {
   look: NormalizedLook;
@@ -31,6 +32,9 @@ export interface LookContextValue {
   glare: LookGlareMode;
   background: LookBackgroundMode;
   edges: LookEdgesMode;
+  motifsEnabled: boolean;
+  categorySlug: string | null;
+  businessType: string | null;
 }
 
 const LookContext = createContext<LookContextValue | null>(null);
@@ -49,6 +53,9 @@ export function useLook(): LookContextValue {
       glare: 'random',
       background: 'foto',
       edges: 'spin',
+      motifsEnabled: true,
+      categorySlug: null,
+      businessType: null,
     };
   }
   return ctx;
@@ -64,6 +71,9 @@ export interface LookProviderProps {
   glare?: LookGlareMode;
   background?: LookBackgroundMode;
   edges?: LookEdgesMode;
+  motifsEnabled?: boolean;
+  categorySlug?: string | null;
+  businessType?: string | null;
   policy?: VenueLookPolicyContext;
   /** Set true inside embedded phone frames / gallery cards so root is not 100dvh */
   embedded?: boolean;
@@ -100,6 +110,9 @@ export function LookProvider({
   glare = 'random',
   background = 'foto',
   edges = 'spin',
+  motifsEnabled = true,
+  categorySlug = null,
+  businessType = null,
   policy,
   embedded = false,
   loadFonts = true,
@@ -227,17 +240,37 @@ export function LookProvider({
       glare,
       background,
       edges,
+      motifsEnabled,
+      categorySlug: categorySlug ?? null,
+      businessType: businessType ?? null,
     }),
-    [look, effectiveSlug, cssVars, showPrimeurs, showStarterBadge, glare, background, edges],
+    [
+      look,
+      effectiveSlug,
+      cssVars,
+      showPrimeurs,
+      showStarterBadge,
+      glare,
+      background,
+      edges,
+      motifsEnabled,
+      categorySlug,
+      businessType,
+    ],
   );
 
   const isCartoon = look.slug === 'cartoon';
+  const showCartoonMotifs = isCartoon && motifsEnabled;
+  const motifDef = useMemo(
+    () => getSectorMotifDefinition(categorySlug, businessType),
+    [categorySlug, businessType],
+  );
   const showPhotoBgLayer = look.noCartoon && background === 'foto';
   const fxPct = Math.round(Math.min(1, Math.max(0, coverFocalX ?? 0.5)) * 100);
   const fyPct = Math.round(Math.min(1, Math.max(0, coverFocalY ?? 0.5)) * 100);
   const bgLayerStyle: CSSProperties = coverUrl
     ? { backgroundImage: `url("${coverUrl}")`, backgroundPosition: `${fxPct}% ${fyPct}%` }
-    : { backgroundImage: look.tokens.coverPlaceholder };
+    : { backgroundImage: cssVars['--p-blur-blobs'] ?? look.tokens.coverPlaceholder };
 
   const motifPatternId = embedded ? `primo-mot-emb-${testId}` : `primo-mot-${testId}`;
 
@@ -252,7 +285,8 @@ export function LookProvider({
         data-no-cartoon={look.noCartoon ? 'true' : 'false'}
         data-align={look.align}
         data-has-texture={look.tokens.texture !== 'none' ? 'true' : 'false'}
-        data-bg={showPhotoBgLayer ? 'foto' : undefined}
+        data-bg={showPhotoBgLayer ? 'foto' : 'off'}
+        data-motifs={showCartoonMotifs ? motifDef.key : 'off'}
         data-edge={look.noCartoon && edges !== 'off' ? edges : undefined}
         data-glare={look.noCartoon && glare !== 'off' ? glare : undefined}
         data-embedded={embedded ? 'true' : undefined}
@@ -277,24 +311,20 @@ export function LookProvider({
                 opacity="0.55"
               />
             </svg>
-            <svg className="primo-cartoon-motifs">
-              <defs>
-                <pattern id={motifPatternId} width="64" height="64" patternUnits="userSpaceOnUse">
-                  <g
-                    fill="none"
-                    stroke="rgba(16,20,42,.13)"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M8 18h20v14a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z M28 22h4a4 4 0 0 1 0 8h-4" />
-                    <path d="M42 44h14l-2 18H44z M42 48q7-6 14 0" />
-                    <circle cx="54" cy="12" r="2.2" />
-                  </g>
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill={`url(#${motifPatternId})`} />
-            </svg>
+            {showCartoonMotifs && (
+              <svg className="primo-cartoon-motifs" data-motif={motifDef.key}>
+                <defs>
+                  <pattern
+                    id={motifPatternId}
+                    width="64"
+                    height="64"
+                    patternUnits="userSpaceOnUse"
+                    dangerouslySetInnerHTML={{ __html: motifDef.patternSvg }}
+                  />
+                </defs>
+                <rect width="100%" height="100%" fill={`url(#${motifPatternId})`} />
+              </svg>
+            )}
           </div>
         )}
         {showPhotoBgLayer && (

@@ -122,7 +122,12 @@ export function VenueAboutTab({
           <FormattedMessage id="hub.tabAbout" />
         </h2>
         <div className="primo-demo-rib" aria-hidden="true">
-          {isCartoon && <DemoShardsSvg fill="var(--p-ribbon-1)" width={300} height={30} />}
+          <DemoShardsSvg
+            fill="var(--p-ribbon-1)"
+            width={300}
+            height={30}
+            variant={isCartoon ? 'cartoon' : 'refined'}
+          />
         </div>
         <div className="primo-demo-body">
           <div className="primo-row" style={{ alignItems: 'center', gap: 12 }}>
@@ -149,7 +154,12 @@ export function VenueAboutTab({
             {offeringTitle || <FormattedMessage id="cta.viewCatalog" />}
           </h2>
           <div className="primo-demo-rib" aria-hidden="true">
-            {isCartoon && <DemoShardsSvg fill="var(--p-ribbon-2)" width={300} height={30} />}
+            <DemoShardsSvg
+              fill="var(--p-ribbon-2)"
+              width={300}
+              height={30}
+              variant={isCartoon ? 'cartoon' : 'refined'}
+            />
           </div>
           <div className="primo-demo-body">
             {offeringRows.length > 3 && (
@@ -201,7 +211,12 @@ export function VenueAboutTab({
           <FormattedMessage id="hub.practical" />
         </h2>
         <div className="primo-demo-rib" aria-hidden="true">
-          {isCartoon && <DemoShardsSvg fill="var(--p-ribbon-2)" width={300} height={30} />}
+          <DemoShardsSvg
+            fill="var(--p-ribbon-2)"
+            width={300}
+            height={30}
+            variant={isCartoon ? 'cartoon' : 'refined'}
+          />
         </div>
         <div className="primo-demo-body">
           {weeklyHours.some((d) => d.slots.length > 0) ? (

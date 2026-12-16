@@ -52,6 +52,7 @@ export interface StudioLookVenue {
 
 export interface StudioLookPanelProps {
   venue: StudioLookVenue;
+  categorySlug?: string | null;
   lookSettings: VenueLookSettings;
   products: ProductRow[];
   services: ServiceRow[];
@@ -67,6 +68,7 @@ const DEMO_LOOK_GROUPS: ReadonlyArray<{ key: LookGroup; labelId: string }> = [
 
 export function StudioLookPanel({
   venue,
+  categorySlug = null,
   lookSettings,
   products,
   services,
@@ -124,6 +126,9 @@ export function StudioLookPanel({
   );
   const [edges, setEdges] = useState<LookEdgesMode>(
     () => initialDraft?.edges ?? lookSettings.edges ?? 'spin',
+  );
+  const [motifs, setMotifs] = useState<boolean>(
+    () => (initialDraft?.motifs ?? lookSettings.motifs) !== false,
   );
 
   const [uploading, setUploading] = useState(false);
@@ -212,6 +217,7 @@ export function StudioLookPanel({
       p_background: background,
       p_edges: edges,
       p_mode: mode,
+      p_motifs: motifs,
     });
 
     setSaving(false);
@@ -533,7 +539,39 @@ export function StudioLookPanel({
             </div>
           )}
 
-          {/* Premium & Rust settings (§14.1b, §14.1c) */}
+          {/* Speels (Cartoon) sector motifs toggle (P07c #6: Cartoon only) */}
+          {selectedSlug === 'cartoon' && (
+            <div className="primo-stack" style={{ gap: 6 }}>
+              <strong>
+                <FormattedMessage id="looks.motifs" />
+              </strong>
+              <div className="primo-row">
+                <button
+                  type="button"
+                  className={`primo-chip${motifs ? ' primo-chip--active' : ''}`}
+                  data-testid="look-motifs-on"
+                  aria-pressed={motifs}
+                  onClick={() => setMotifs(true)}
+                >
+                  <FormattedMessage id="looks.motifsOn" />
+                </button>
+                <button
+                  type="button"
+                  className={`primo-chip${!motifs ? ' primo-chip--active' : ''}`}
+                  data-testid="look-motifs-off"
+                  aria-pressed={!motifs}
+                  onClick={() => setMotifs(false)}
+                >
+                  <FormattedMessage id="looks.motifsOff" />
+                </button>
+              </div>
+              <span style={{ fontSize: 12 }}>
+                <FormattedMessage id="looks.motifsHelp" />
+              </span>
+            </div>
+          )}
+
+          {/* Premium & Rust settings (§14.1b, §14.1c, P07c #7 matglas experiment) */}
           {activeLook.noCartoon && (
             <div className="primo-stack" style={{ gap: 10 }}>
               <div className="primo-stack" style={{ gap: 6 }}>
@@ -548,7 +586,7 @@ export function StudioLookPanel({
                     aria-pressed={background === 'foto'}
                     onClick={() => setBackground('foto')}
                   >
-                    <FormattedMessage id="looks.bgPhoto" />
+                    <FormattedMessage id="looks.bgBlurred" />
                   </button>
                   <button
                     type="button"
@@ -557,7 +595,7 @@ export function StudioLookPanel({
                     aria-pressed={background === 'off'}
                     onClick={() => setBackground('off')}
                   >
-                    <FormattedMessage id="looks.bgOff" />
+                    <FormattedMessage id="looks.bgSolid" />
                   </button>
                 </div>
                 <span style={{ fontSize: 12 }}>
@@ -723,6 +761,9 @@ export function StudioLookPanel({
               glare={glare}
               background={background}
               edges={edges}
+              motifsEnabled={motifs}
+              categorySlug={categorySlug}
+              businessType={venue.business_type}
               policy={policy}
               embedded
               testId="studio-look-preview-root"

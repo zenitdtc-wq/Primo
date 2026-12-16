@@ -121,6 +121,7 @@ interface LoyaltyProgramRow {
 }
 
 interface CategoryMetaRow {
+  slug?: string;
   name_nl?: string;
   name_en?: string;
   tone?: CategoryTone;
@@ -385,6 +386,7 @@ export function VenueHubPage() {
   const [searchParams] = useSearchParams();
   const inviteToken = searchParams.get('invite');
   const queryLookParam = searchParams.get('look');
+  const queryBgParam = searchParams.get('bg');
   const navigate = useNavigate();
   const intl = useIntl();
   const { locale } = useLocale();
@@ -406,6 +408,7 @@ export function VenueHubPage() {
   const [crowdBubble, setCrowdBubble] = useState<string>('');
   const [pageView, setPageView] = useState<'now' | 'about'>('now');
   const [categorySchema, setCategorySchema] = useState<Record<string, unknown> | null>(null);
+  const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [categoryLabel, setCategoryLabel] = useState<string>('');
   const [categoryTone, setCategoryTone] = useState<CategoryTone>('normal');
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
@@ -576,7 +579,7 @@ export function VenueHubPage() {
       v.category_id
         ? supabase
             .from('categories')
-            .select('name_nl, name_en, tone, extra_capabilities, extra_fields_schema, preorder_default')
+            .select('slug, name_nl, name_en, tone, extra_capabilities, extra_fields_schema, preorder_default')
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -621,9 +624,11 @@ export function VenueHubPage() {
       ordering?: Partial<VenueOrderingSettings>;
     } | null;
     const catRow = categoryRes.data as CategoryMetaRow | null;
+    const resolvedCatSlug = catRow?.slug ?? null;
+    setCategorySlug(resolvedCatSlug);
     const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
     setCategoryCapabilities(caps);
-    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking));
+    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking, resolvedCatSlug));
     setLookSettings(settingsRow?.look ?? {});
     setShopSettings(mergeShopSettings(settingsRow?.shop, caps));
     setOrderingSettings(mergeOrderingSettings(settingsRow?.ordering, catRow?.preorder_default));
@@ -915,6 +920,7 @@ export function VenueHubPage() {
     () =>
       resolveHubSections({
         businessType: venue?.business_type ?? 'horeca',
+        categorySlug,
         tone: effectiveTone,
         showPrimeurs,
         bookingSettings: settings,
@@ -929,6 +935,7 @@ export function VenueHubPage() {
     [
       venue?.business_type,
       venue?.is_demo,
+      categorySlug,
       effectiveTone,
       showPrimeurs,
       settings,
@@ -943,17 +950,30 @@ export function VenueHubPage() {
   );
 
   const ctas = resolveBusinessTypeCtas(venue?.business_type, lookPolicy);
-  const primaryCtaLabel = intl.formatMessage({ id: ctas.primaryKey });
+  const primaryCtaLabel = intl.formatMessage({
+    id:
+      sections.primaryAction === 'order'
+        ? isShop
+          ? ctas.primaryKey
+          : 'cta.horecaOrder'
+        : sections.primaryAction === 'hours'
+          ? sections.isSober
+            ? ctas.primaryKey
+            : 'hub.practical'
+          : ctas.primaryKey,
+  });
   const secondaryCtaLabel = sections.showSecondaryCta
     ? intl.formatMessage({
         id:
           sections.secondaryAction === 'hold'
             ? 'shop.holdAction'
-            : sections.secondaryAction === 'order'
-              ? ctas.secondaryKey
-              : sections.secondaryAction === 'mybook'
-                ? 'booking.mine'
-                : ctas.secondaryKey,
+            : sections.secondaryAction === 'book'
+              ? 'cta.horecaReserve'
+              : sections.secondaryAction === 'order'
+                ? ctas.secondaryKey
+                : sections.secondaryAction === 'mybook'
+                  ? 'booking.mine'
+                  : ctas.secondaryKey,
       })
     : undefined;
 
@@ -1222,11 +1242,17 @@ export function VenueHubPage() {
     />
   );
 
-  const resolvedBg: LookBackgroundMode = lookSettings.background === 'off' ? 'off' : 'foto';
+  const resolvedBg: LookBackgroundMode =
+    venue?.is_demo && (queryBgParam === 'off' || queryBgParam === 'foto')
+      ? queryBgParam
+      : lookSettings.background === 'off'
+        ? 'off'
+        : 'foto';
   const resolvedEdges: LookEdgesMode =
     lookSettings.edges === 'pulse' || lookSettings.edges === 'off' ? lookSettings.edges : 'spin';
   const resolvedGlare: LookGlareMode =
     lookSettings.glare === 'calm' || lookSettings.glare === 'off' ? lookSettings.glare : 'random';
+  const resolvedMotifs = lookSettings.motifs !== false;
 
   if (sampleLookMatch) {
     const sample = getLookReferenceSample(sampleLookMatch.slug);
@@ -1280,6 +1306,9 @@ export function VenueHubPage() {
       background={resolvedBg}
       edges={resolvedEdges}
       glare={resolvedGlare}
+      motifsEnabled={resolvedMotifs}
+      categorySlug={categorySlug}
+      businessType={venue?.business_type ?? null}
       policy={lookPolicy}
     >
       {loading ? (

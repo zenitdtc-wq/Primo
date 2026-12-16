@@ -28,6 +28,8 @@ import {
   type VenueHostProfile,
 } from '@/lib/hostProfile';
 import { HostCard } from '@/components/hub/HostCard';
+import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
+import { useLook } from '@/components/looks/LookProvider';
 
 export interface StudioHostPanelProps {
   venueId: string;
@@ -45,6 +47,8 @@ export function StudioHostPanel({
   onSaved,
 }: StudioHostPanelProps) {
   const intl = useIntl();
+  const { look } = useLook();
+  const isCartoon = look.slug === 'cartoon';
   const base = host ?? EMPTY_HOST_PROFILE;
 
   const [name, setName] = useState(base.name);
@@ -220,9 +224,17 @@ export function StudioHostPanel({
 
   return (
     <section
-      className="primo-card primo-card--calm primo-stack primo-host-studio"
+      className="primo-card primo-card--calm primo-card--ribboned primo-stack primo-host-studio"
       data-testid="studio-host-panel"
     >
+      <div className="primo-studio-form-rib" aria-hidden="true">
+        <DemoShardsSvg
+          fill="var(--p-ribbon-host, #e8336d)"
+          width={300}
+          height={26}
+          variant={isCartoon ? 'cartoon' : 'refined'}
+        />
+      </div>
       <div className="primo-stack" style={{ gap: 4 }}>
         <h1 className="primo-heading" style={{ margin: 0 }}>
           <FormattedMessage id="host.studioTitle" />
