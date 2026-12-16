@@ -25,6 +25,7 @@ Absolute Vite aliases (`@/…`), no magic plugins. GitHub is the only source; mi
 - Follow the phase order of README.md. Never start a phase whose earlier phases are not merged into main, unless Matei explicitly says so.
 - Before saying MIGRATION READY, always run `npx supabase db reset` locally (fresh 0001→latest).
 - Migraties worden NOOIT via GitHub Actions of door de agent gepusht. De agent meldt MIGRATION READY: <bestand>; Matei pusht zelf.
+- Na Matei's 'push': merge de branch in main na groene checks en push main. Nooit --force.
 
 ## Hard rules
 - No fake data presented as real. Demo content is always labelled "Voorbeeld".
