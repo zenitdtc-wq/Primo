@@ -12,8 +12,8 @@ Customers use it without installing anything; venues manage everything from the 
 - docs/OPEN_CHECKS.md: legal/price items still open. Do not invent answers for them.
 
 ## Stack
-React + Vite + TypeScript (strict) · Supabase (Postgres, RLS on every table, RPCs for writes) · Cloudflare Pages · FormatJS · Playwright.
-Absolute Vite aliases (`@/…`), no magic plugins. GitHub is the only source; migrations go through the GitHub Action in deploy/.
+React + Vite + TypeScript (strict) · Supabase (Postgres, RLS on every table, RPCs for writes) · Cloudflare Workers (static assets, wrangler.jsonc) · FormatJS · Playwright.
+Absolute Vite aliases (`@/…`), no magic plugins. GitHub is the only source. Migrations: the agent says MIGRATION READY: <file>; Matei pushes them himself with `npx supabase db push --remote`.
 
 ## How we work
 1. One phase at a time, from prompts/NN_*.md, in the order of README.md. Never start the next phase on your own.
@@ -25,7 +25,10 @@ Absolute Vite aliases (`@/…`), no magic plugins. GitHub is the only source; mi
 - Follow the phase order of README.md. Never start a phase whose earlier phases are not merged into main, unless Matei explicitly says so.
 - Before saying MIGRATION READY, always run `npx supabase db reset` locally (fresh 0001→latest).
 - Migraties worden NOOIT via GitHub Actions of door de agent gepusht. De agent meldt MIGRATION READY: <bestand>; Matei pusht zelf.
-- Na Matei's 'push': merge de branch in main na groene checks en push main. Nooit --force.
+- Na Matei's 'push': eerst git fetch en main bijwerken, dan de branch mergen in main, alle checks opnieuw op de gemergede main, pas bij groen pushen. Bij conflict: stop en meld. Nooit --force.
+- Nooit `supabase config push`. Auth-instellingen (Site URL, redirect URLs, SMTP, e-mailsjablonen) beheert Matei in het Supabase-dashboard.
+- Lokaal inloggen: gebruik de code uit de mail (de knop in de mail wijst naar primoapp.org).
+- Na een afgeronde taak: eigen worktree opruimen met `git worktree remove <pad>` (zonder --force).
 
 ## Hard rules
 - No fake data presented as real. Demo content is always labelled "Voorbeeld".
