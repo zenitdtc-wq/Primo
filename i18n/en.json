@@ -988,7 +988,23 @@
     "moreTabs": "More",
     "selectToInspect": "Select an item on the left to view details and quick actions.",
     "selectedDetail": "Details",
-    "viewAsCustomer": "View as customer"
+    "viewAsCustomer": "View as customer",
+    "businessDetailsTitle": "Business details",
+    "businessDetailsSaved": "Business details saved.",
+    "businessDetailsOwnerOnly": "Only the business owner can view or edit contact, KBO, and billing details.",
+    "businessDetailsContactSave": "Save contact details",
+    "businessDetailsBillingSection": "Company and billing (Peppol)",
+    "businessDetailsBillingSave": "Save KBO and billing",
+    "businessDetailsMfaNotice": "For your security, two-factor authentication (2FA) is required to change your company number or billing details.",
+    "businessDetailsUnlockMfa": "Edit with 2FA",
+    "whatsappOptionalLabel": "Separate WhatsApp number (optional, visible to customers)",
+    "kboNotYetFilled": "Not filled in yet",
+    "trialBannerTitle": "Free trial: {left} of {total} days left",
+    "trialBannerSub": "Try Primo free for 30 days, no payment details needed.",
+    "trialKboReminderDay21": "{left} days left in your free trial. Add your company number (KBO/VAT) before your venue switches to a paid plan.",
+    "trialKboReminderDay27": "Only {left} days left in your free trial. Don't forget to add your company number (KBO/VAT) for Peppol invoicing.",
+    "trialKboReminderDay30": "Your free trial ends today. Add your company number (KBO/VAT) to keep running smoothly.",
+    "trialKboFillCta": "Add your company number"
   },
   "onboarding": {
     "chooseCategory": "What kind of business do you have?",
@@ -1023,7 +1039,33 @@
     "addAnotherVenue": "Add another business",
     "addAnotherConfirmTitle": "Add an extra business?",
     "addAnotherConfirmBody": "Confirm that you want to create a separate new business. Your existing business and Primo code stay unchanged.",
-    "addAnotherConfirmCta": "Yes, create new business"
+    "addAnotherConfirmCta": "Yes, create new business",
+    "businessDetailsTitle": "Business details",
+    "businessDetailsHint": "Fill in your business details below. You can update everything later in your Studio.",
+    "publicSectionTitle": "On your business page",
+    "visibilityPublic": "Visible to customers",
+    "privateSectionTitle": "For Primo and invoicing",
+    "visibilityPrivate": "Private · not visible to customers",
+    "publicEmailLabel": "Public contact email (visible to customers)",
+    "publicEmailPlaceholder": "hello@yourbusiness.be",
+    "publicEmailHint": "Customers will see this email on your business page. Leave it empty if you prefer not to show it.",
+    "phonePublicLabel": "Phone (visible to customers on your page)",
+    "phonePlaceholder": "014 41 23 45 or 0475 12 34 56",
+    "phonePublicHint": "Optional, Belgian number. Leave empty if you prefer not to show a phone number.",
+    "whatsappSame": "Also reachable on WhatsApp at this number",
+    "primoEmailLabel": "Email for Primo (invoices and messages)",
+    "primoEmailHint": "Private for Primo updates and Peppol invoices. Pre-filled with your login email, editable.",
+    "billingEmailDifferent": "Send invoices to a different email address",
+    "billingEmailLabel": "Invoice email address",
+    "billingEmailPlaceholder": "accounting@yourbusiness.be",
+    "kboLabel": "Company number (KBO / VAT)",
+    "kboHint": "Format BE0xxx.xxx.xxx. Required before your venue becomes paid or your free trial ends.",
+    "kboLater": "Fill in later (during the 30-day free trial)",
+    "legalNameLabel": "Legal company name",
+    "legalNamePlaceholder": "e.g. De Linde BV",
+    "legalNameHint": "Can differ from your trading name. Needed for Peppol invoicing and the data processing agreement.",
+    "billingAddressLabel": "Billing address",
+    "billingAddressPlaceholder": "Street and number, postcode and city"
   },
   "moments": {
     "trouw": "Weddings",
@@ -1080,7 +1122,9 @@
     "supplementForbiddenWord": "Medical or disease claims are not allowed for food supplements.",
     "deliveryDisabled": "Delivery is currently disabled for this venue.",
     "invalidDeliveryDay": "The chosen delivery day is not available for this postcode.",
-    "holdNotAllowed": "Holding items aside is disabled for this product."
+    "holdNotAllowed": "Holding items aside is disabled for this product.",
+    "invalidBelgianPhone": "This Belgian phone number isn't valid (e.g. 014 41 23 45 or 0475 12 34 56).",
+    "billingEmailInvalid": "Please enter a valid invoice email address."
   },
   "legal": {
     "terms": "Terms of use",
@@ -1141,7 +1185,10 @@
     "copyCode": "Copy code",
     "copyKitCommand": "Copy kit command",
     "copied": "Copied",
-    "venuesLoadError": "Could not load venues list: {detail}"
+    "venuesLoadError": "Could not load venues list: {detail}",
+    "kboFilled": "KBO filled",
+    "kboYes": "Yes",
+    "kboNo": "No"
   },
   "sober": {
     "notifyHelp": "We are here for you day and night.",

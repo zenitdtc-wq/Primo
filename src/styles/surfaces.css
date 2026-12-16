@@ -1936,3 +1936,171 @@ textarea {
   color: var(--err-ink);
   line-height: 1.35;
 }
+
+/* ---------------------------------------------------------------------------
+ * P13 — Zaakgegevens bij aanmaken & proefkaart (demo-stijl: dikke rand + schaduw)
+ * --------------------------------------------------------------------------- */
+.primo-details-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px;
+  border: 2.5px solid var(--primo-ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--primo-ink);
+  background: #fffdf7;
+  color: var(--primo-ink);
+}
+
+.primo-details-block--private {
+  background: #f7f4eb;
+}
+
+/* Guarantee high-contrast ink & inputs even inside dark Studio Looks (beats .primo-look-root in looks.css) */
+.primo-details-block .primo-label,
+.primo-look-root .primo-details-block .primo-label,
+.primo-details-block .primo-field,
+.primo-look-root .primo-details-block .primo-field,
+.primo-details-block .primo-checkbox-row,
+.primo-look-root .primo-details-block .primo-checkbox-row,
+.primo-details-block .primo-details-block-title,
+.primo-look-root .primo-details-block .primo-details-block-title,
+.primo-details-block dl,
+.primo-details-block strong {
+  color: var(--primo-ink);
+}
+
+.primo-details-block .primo-input,
+.primo-look-root .primo-details-block .primo-input,
+.primo-details-block .primo-textarea,
+.primo-look-root .primo-details-block .primo-textarea {
+  background: #ffffff;
+  color: var(--primo-ink);
+  border-color: var(--primo-ink);
+}
+
+.primo-details-block .primo-input::placeholder,
+.primo-look-root .primo-details-block .primo-input::placeholder,
+.primo-details-block .primo-textarea::placeholder,
+.primo-look-root .primo-details-block .primo-textarea::placeholder {
+  color: #5b574f;
+}
+
+.primo-details-block .primo-field-hint,
+.primo-look-root .primo-details-block .primo-field-hint {
+  color: #3a3833;
+}
+
+.primo-details-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.primo-details-block-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.primo-visibility-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 2px solid var(--primo-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: #fff4d6;
+  color: var(--primo-ink);
+}
+
+.primo-visibility-pill--private {
+  background: #e3ecf8;
+  color: #10203f;
+}
+
+.primo-field-hint {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--primo-ink-soft, #3a3833);
+  line-height: 1.38;
+}
+
+.primo-trial-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 3px solid var(--primo-ink);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--primo-ink);
+  background: linear-gradient(125deg, #138568 0%, #0f6e56 58%, #0b5643 100%);
+  color: #ffffff;
+}
+
+.primo-trial-card-title {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.primo-trial-card-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.4;
+}
+
+.primo-trial-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: 2px solid var(--primo-ink);
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.primo-trial-bar-fill {
+  display: block;
+  height: 100%;
+  background: #ffcb21;
+  transition: width 0.25s ease;
+}
+
+.primo-trial-kbo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--primo-ink);
+  background: #fff4d6;
+  color: var(--primo-ink);
+}
+
+.primo-trial-kbo-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--primo-ink);
+}
+
+.primo-trial-kbo-btn {
+  align-self: flex-start;
+  min-height: 44px;
+}

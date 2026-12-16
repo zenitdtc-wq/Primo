@@ -988,7 +988,23 @@
     "moreTabs": "Meer",
     "selectToInspect": "Kies links een item voor details en snelle acties.",
     "selectedDetail": "Details",
-    "viewAsCustomer": "Bekijk als klant"
+    "viewAsCustomer": "Bekijk als klant",
+    "businessDetailsTitle": "Gegevens van je zaak",
+    "businessDetailsSaved": "Gegevens van je zaak zijn opgeslagen.",
+    "businessDetailsOwnerOnly": "Alleen de eigenaar van de zaak kan contact-, KBO- en facturatiegegevens bekijken of wijzigen.",
+    "businessDetailsContactSave": "Contactgegevens opslaan",
+    "businessDetailsBillingSection": "Onderneming en facturatie (Peppol)",
+    "businessDetailsBillingSave": "KBO en facturatie opslaan",
+    "businessDetailsMfaNotice": "Voor je veiligheid vragen we tweestapsverificatie (2FA) wanneer je het ondernemingsnummer of facturatiegegevens wijzigt.",
+    "businessDetailsUnlockMfa": "Wijzigen met 2FA",
+    "whatsappOptionalLabel": "Apart WhatsApp-nummer (optioneel, zichtbaar voor klanten)",
+    "kboNotYetFilled": "Nog niet ingevuld",
+    "trialBannerTitle": "Gratis proef: nog {left} van {total} dagen",
+    "trialBannerSub": "Je test Primo 30 dagen vrijblijvend uit, zonder betaalgegevens.",
+    "trialKboReminderDay21": "Nog {left} dagen gratis proef. Vul je ondernemingsnummer (KBO/btw) in voor je plek betalend wordt.",
+    "trialKboReminderDay27": "Nog maar {left} dagen gratis proef. Vergeet je ondernemingsnummer (KBO/btw) niet in te vullen voor Peppol-facturatie.",
+    "trialKboReminderDay30": "Je gratis proef loopt vandaag af. Vul je ondernemingsnummer (KBO/btw) in om vlot door te gaan.",
+    "trialKboFillCta": "Vul je ondernemingsnummer in"
   },
   "onboarding": {
     "chooseCategory": "Wat voor zaak heb je?",
@@ -1023,7 +1039,33 @@
     "addAnotherVenue": "Nog een zaak toevoegen",
     "addAnotherConfirmTitle": "Extra zaak toevoegen?",
     "addAnotherConfirmBody": "Bevestig dat je echt een nieuwe, aparte zaak wil aanmaken. Je bestaande zaak en Primo-code blijven ongewijzigd.",
-    "addAnotherConfirmCta": "Ja, nieuwe zaak aanmaken"
+    "addAnotherConfirmCta": "Ja, nieuwe zaak aanmaken",
+    "businessDetailsTitle": "Gegevens van je zaak",
+    "businessDetailsHint": "Vul kort de gegevens van je zaak in. Je kunt alles later nog aanpassen in je Studio.",
+    "publicSectionTitle": "Op je zaakpagina",
+    "visibilityPublic": "Zichtbaar voor klanten",
+    "privateSectionTitle": "Voor Primo en facturatie",
+    "visibilityPrivate": "Privé · niet zichtbaar voor klanten",
+    "publicEmailLabel": "Publiek contact-e-mailadres (zichtbaar voor klanten)",
+    "publicEmailPlaceholder": "hallo@jouwzaak.be",
+    "publicEmailHint": "Klanten zien dit e-mailadres op je zaakpagina. Laat gerust leeg als je dat liever niet toont.",
+    "phonePublicLabel": "Telefoon (zichtbaar voor klanten op je pagina)",
+    "phonePlaceholder": "014 41 23 45 of 0475 12 34 56",
+    "phonePublicHint": "Optioneel, Belgisch nummer. Laat leeg als klanten niet hoeven te bellen.",
+    "whatsappSame": "Ook bereikbaar op WhatsApp op dit nummer",
+    "primoEmailLabel": "E-mail voor Primo (facturen en berichten)",
+    "primoEmailHint": "Privé voor berichten van Primo en Peppol-facturen. Standaard je inlogadres, maar je kunt het aanpassen.",
+    "billingEmailDifferent": "Facturen naar een ander e-mailadres sturen",
+    "billingEmailLabel": "Factuur-e-mailadres",
+    "billingEmailPlaceholder": "boekhouding@jouwzaak.be",
+    "kboLabel": "Ondernemingsnummer (KBO / btw)",
+    "kboHint": "Formaat BE0xxx.xxx.xxx. Verplicht vóór je plek betalend wordt of je gratis proef afloopt.",
+    "kboLater": "Later invullen (tijdens 30 dagen gratis proef)",
+    "legalNameLabel": "Naam van de onderneming (juridische naam)",
+    "legalNamePlaceholder": "Bv. De Linde BV",
+    "legalNameHint": "Mag verschillen van je zaaknaam. Nodig voor Peppol-facturatie en de verwerkersovereenkomst.",
+    "billingAddressLabel": "Facturatieadres",
+    "billingAddressPlaceholder": "Straat en huisnummer, postcode en gemeente"
   },
   "moments": {
     "trouw": "Trouwen",
@@ -1080,7 +1122,9 @@
     "supplementForbiddenWord": "Medische of ziekteclaims zijn niet toegelaten bij voedingssupplementen.",
     "deliveryDisabled": "Levering staat momenteel uit voor deze zaak.",
     "invalidDeliveryDay": "De gekozen leverdag is niet beschikbaar voor deze postcode.",
-    "holdNotAllowed": "Opzij houden staat niet aan voor dit product."
+    "holdNotAllowed": "Opzij houden staat niet aan voor dit product.",
+    "invalidBelgianPhone": "Dit Belgische telefoonnummer klopt niet (bv. 014 41 23 45 of 0475 12 34 56).",
+    "billingEmailInvalid": "Vul een geldig factuur-e-mailadres in."
   },
   "legal": {
     "terms": "Algemene voorwaarden",
@@ -1141,7 +1185,10 @@
     "copyCode": "Kopieer code",
     "copyKitCommand": "Kopieer kit-commando",
     "copied": "Gekopieerd",
-    "venuesLoadError": "Zakenlijst kon niet geladen worden: {detail}"
+    "venuesLoadError": "Zakenlijst kon niet geladen worden: {detail}",
+    "kboFilled": "KBO ingevuld",
+    "kboYes": "Ja",
+    "kboNo": "Nee"
   },
   "sober": {
     "notifyHelp": "Wij staan dag en nacht voor u klaar.",
