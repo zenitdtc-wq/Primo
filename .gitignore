@@ -12,3 +12,5 @@ e2e/.auth/
 Thumbs.db
 supabase/.temp/
 .wrangler/
+prompts/primo-*/
+prompts/archief/
