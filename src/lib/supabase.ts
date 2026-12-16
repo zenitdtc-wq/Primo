@@ -13,7 +13,8 @@ export const supabase: SupabaseClient = createClient(
     auth: {
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true,
+      // AuthCallbackPage exchanges PKCE ?code= explicitly to prevent double exchange.
+      detectSessionInUrl: false,
       flowType: 'pkce',
     },
   },

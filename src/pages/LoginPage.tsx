@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { isSupabaseConfigured, supabase, turnstileSiteKey } from '@/lib/supabase';
+import { isSupabaseConfigured, turnstileSiteKey } from '@/lib/supabase';
 import { sanitizeNextPath } from '@/lib/authRedirect';
+import {
+  clearPendingAuthEmail,
+  isValidOtpCode,
+  normalizeOtpCode,
+  sendEmailOtpCode,
+  useResendCooldown,
+  verifyEmailOtpCode,
+} from '@/lib/authOtp';
 import { fetchMyVenues, resolvePostLoginPath } from '@/lib/myVenues';
 import { useAuth } from '@/auth/AuthProvider';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
@@ -19,11 +27,12 @@ export function LoginPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [showCodeInput, setShowCodeInput] = useState(false);
+  const [mailSent, setMailSent] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const cooldown = useResendCooldown(0);
 
   // Pause slowed pigeon video under prefers-reduced-motion (design/landing/login.html, §11.2.0)
   useEffect(() => {
@@ -46,10 +55,8 @@ export function LoginPage() {
     setCaptchaToken(token);
   }, []);
 
-  const handleSendOtp = async (e: FormEvent) => {
-    e.preventDefault();
+  const triggerSendOtp = async () => {
     setErrorMsg(null);
-    setStatusMsg(null);
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
@@ -71,52 +78,65 @@ export function LoginPage() {
     const redirectUrl = explicitNext
       ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(explicitNext)}`
       : `${window.location.origin}/auth/callback`;
-    const { error } = await supabase.auth.signInWithOtp({
-      email: trimmedEmail,
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: redirectUrl,
-        ...(captchaToken ? { captchaToken } : {}),
-      },
+
+    const result = await sendEmailOtpCode(trimmedEmail, {
+      redirectUrl,
+      captchaToken,
     });
     setBusy(false);
 
-    if (error) {
-      setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
+    if (!result.ok) {
+      setErrorMsg(
+        intl.formatMessage({
+          id: result.serverError ? 'auth.otpServerError' : 'errors.generic',
+        }),
+      );
       return;
     }
 
-    setStep('code');
-    setStatusMsg(intl.formatMessage({ id: 'auth.codeSent' }));
+    setMailSent(true);
+    setShowCodeInput(true);
+    cooldown.start();
   };
 
-  const handleVerifyCode = async (e: FormEvent) => {
+  const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
+    if (!showCodeInput) {
+      await triggerSendOtp();
+      return;
+    }
 
+    setErrorMsg(null);
     const trimmedEmail = email.trim().toLowerCase();
-    const cleanedCode = code.replace(/\s+/g, '');
-    if (!trimmedEmail || cleanedCode.length !== 6) {
+    const cleanedCode = normalizeOtpCode(code);
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setErrorMsg(intl.formatMessage({ id: 'errors.invalidEmail' }));
+      return;
+    }
+    if (!isValidOtpCode(cleanedCode)) {
       setErrorMsg(intl.formatMessage({ id: 'auth.invalidCode' }));
       return;
     }
 
     setBusy(true);
-    const { error } = await supabase.auth.verifyOtp({
-      email: trimmedEmail,
-      token: cleanedCode,
-      type: 'email',
-    });
+    const result = await verifyEmailOtpCode(trimmedEmail, cleanedCode);
     setBusy(false);
 
-    if (error) {
+    if (!result.ok) {
       setErrorMsg(intl.formatMessage({ id: 'auth.invalidCode' }));
       return;
     }
 
+    clearPendingAuthEmail();
     await refreshAuth();
     const venues = explicitNext ? [] : await fetchMyVenues();
     navigate(resolvePostLoginPath(rawNext, venues), { replace: true });
+  };
+
+  const handleCodePaste = (ev: ClipboardEvent<HTMLInputElement>) => {
+    ev.preventDefault();
+    const pasted = ev.clipboardData.getData('text');
+    setCode(normalizeOtpCode(pasted));
   };
 
   return (
@@ -155,95 +175,111 @@ export function LoginPage() {
           <FormattedMessage id="landing.loginBody" />
         </p>
 
-        {statusMsg && (
-          <div className="primo-banner primo-banner--ok" role="status">
-            {statusMsg}
+        {mailSent && (
+          <div className="primo-banner primo-banner--ok" role="status" data-testid="auth-code-sent-banner">
+            <div>
+              <FormattedMessage id="auth.codeSent" />
+            </div>
+            <p style={{ margin: '6px 0 0', fontSize: 13 }} data-testid="auth-spam-hint">
+              <FormattedMessage id="auth.checkSpamHint" />
+            </p>
           </div>
         )}
+
         {errorMsg && (
-          <div className="primo-banner primo-banner--err" role="alert">
+          <div className="primo-banner primo-banner--err" role="alert" data-testid="auth-error-banner">
             {errorMsg}
           </div>
         )}
 
-        {step === 'email' ? (
-          <form onSubmit={handleSendOtp} className="primo-stack">
+        <form onSubmit={(e) => void handleFormSubmit(e)} className="primo-stack" data-testid="auth-login-form">
+          <label className="primo-field">
+            <FormattedMessage id="common.email" />
+            <input
+              type="email"
+              autoComplete="email"
+              className="primo-input"
+              data-testid="auth-email-input"
+              value={email}
+              onChange={(ev) => setEmail(ev.target.value)}
+              placeholder={intl.formatMessage({ id: 'auth.emailPlaceholder' })}
+              required
+            />
+          </label>
+
+          {showCodeInput && (
             <label className="primo-field">
-              <FormattedMessage id="common.email" />
-              <input
-                type="email"
-                autoComplete="email"
-                className="primo-input"
-                value={email}
-                onChange={(ev) => setEmail(ev.target.value)}
-                placeholder={intl.formatMessage({ id: 'auth.emailPlaceholder' })}
-                required
-              />
-            </label>
-
-            <TurnstileWidget onToken={handleCaptcha} />
-
-            <button type="submit" className="primo-btn primo-btn-primary" disabled={busy}>
-              <FormattedMessage id="landing.sendCode" />
-            </button>
-
-            <button
-              type="button"
-              className="primo-btn primo-btn-secondary"
-              onClick={() => {
-                setErrorMsg(null);
-                setStep('code');
-              }}
-            >
-              <FormattedMessage id="landing.haveCode" />
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyCode} className="primo-stack">
-            <label className="primo-field">
-              <FormattedMessage id="common.email" />
-              <input
-                type="email"
-                autoComplete="email"
-                className="primo-input"
-                value={email}
-                onChange={(ev) => setEmail(ev.target.value)}
-                placeholder={intl.formatMessage({ id: 'auth.emailPlaceholder' })}
-                required
-              />
-            </label>
-
-            <label className="primo-field">
-              <FormattedMessage id="auth.codeLabel" />
+              <FormattedMessage id="auth.emailCodeLabel" />
               <input
                 type="text"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={6}
                 className="primo-input"
+                data-testid="auth-code-input"
                 value={code}
-                onChange={(ev) => setCode(ev.target.value)}
-                placeholder={intl.formatMessage({ id: 'auth.codePlaceholder' })}
+                onChange={(ev) => setCode(normalizeOtpCode(ev.target.value))}
+                onPaste={handleCodePaste}
+                placeholder={intl.formatMessage({ id: 'auth.emailCodePlaceholder' })}
                 required
               />
             </label>
+          )}
 
-            <button type="submit" className="primo-btn primo-btn-primary" disabled={busy}>
-              <FormattedMessage id="auth.verifyCode" />
-            </button>
+          <TurnstileWidget onToken={handleCaptcha} />
 
-            <button
-              type="button"
-              className="primo-btn primo-btn-secondary"
-              onClick={() => {
-                setErrorMsg(null);
-                setStep('email');
-              }}
-            >
-              <FormattedMessage id="auth.resendCode" />
-            </button>
-          </form>
-        )}
+          {!showCodeInput ? (
+            <>
+              <button
+                type="submit"
+                className="primo-btn primo-btn-primary"
+                data-testid="auth-send-code-btn"
+                disabled={busy}
+              >
+                <FormattedMessage id="landing.sendCode" />
+              </button>
+
+              <button
+                type="button"
+                className="primo-btn primo-btn-secondary"
+                data-testid="auth-have-code-btn"
+                onClick={() => {
+                  setErrorMsg(null);
+                  setShowCodeInput(true);
+                }}
+              >
+                <FormattedMessage id="landing.haveCode" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="submit"
+                className="primo-btn primo-btn-primary"
+                data-testid="auth-verify-code-btn"
+                disabled={busy}
+              >
+                <FormattedMessage id="auth.verifyCode" />
+              </button>
+
+              <button
+                type="button"
+                className="primo-btn primo-btn-secondary"
+                data-testid="auth-resend-code-btn"
+                disabled={busy || cooldown.remaining > 0}
+                onClick={() => void triggerSendOtp()}
+              >
+                {cooldown.remaining > 0 ? (
+                  <FormattedMessage
+                    id="auth.sendNewCodeCountdown"
+                    values={{ seconds: cooldown.remaining }}
+                  />
+                ) : (
+                  <FormattedMessage id="auth.sendNewCode" />
+                )}
+              </button>
+            </>
+          )}
+        </form>
       </section>
 
       <OnePigeonTag floatingLogin />
