@@ -985,6 +985,12 @@
     "edgeSpin": "Draaiend licht",
     "edgePulse": "Puls",
     "bgPhoto": "Mijn foto, wazig",
+    "bgBlurred": "Wazig (matglas)",
+    "bgSolid": "Effen",
+    "motifs": "Sectormotieven",
+    "motifsOn": "Aan",
+    "motifsOff": "Uit",
+    "motifsHelp": "Subtiele lijn-iconen van jouw sector op de achtergrond en als stickertje (alleen in de Speels-Look).",
     "saveDraft": "Opslaan als concept",
     "discardDraft": "Concept wissen",
     "draftSaved": "Concept opgeslagen. Klanten zien dit pas na publiceren.",
@@ -3147,5 +3153,125 @@
     "productPhoto": "Productfoto (optioneel)",
     "beforeFocus": "Focus voor-foto",
     "afterFocus": "Focus na-foto"
+  },
+  "host": {
+    "studioTab": "Over mij",
+    "studioTitle": "De mens achter de zaak",
+    "studioIntro": "Klanten komen voor jou terug, niet alleen voor je aanbod. Vertel wie er achter de toog of balie staat. Alles is optioneel; lege velden tonen we niet.",
+    "ownerOnly": "Alleen de eigenaar kan de pagina Over mij aanpassen.",
+    "livePreview": "Live voorbeeld op je klantpagina",
+    "savedToast": "Opgeslagen. Je klanten zien {name} meteen.",
+    "greetingMorning": "Goeiemorgen",
+    "greetingAfternoon": "Dag",
+    "greetingEvening": "Goeienavond",
+    "checkedInGreeting": "{greeting}! Fijn dat je er bent. {hello}",
+    "welcomeFallback": "Welkom bij {name}.",
+    "cardAria": "Begroeting van {name}",
+    "hereBadge": "Je bent er",
+    "previewPlaceholderName": "Jouw naam",
+    "recommends": "{name} raadt aan",
+    "recommendsGeneric": "Tip van het huis",
+    "orderIt": "Bestel het",
+    "bookIt": "Boek het",
+    "myTipLabel": "Mijn tip",
+    "factsHeading": "Wat je moet weten over {name}",
+    "avatarHeading": "Jouw afbeelding",
+    "avatarMode": {
+      "svg": "Getekende figuur",
+      "photoCartoon": "Eigen foto · cartoonfilter",
+      "photoPlain": "Eigen foto · gewoon"
+    },
+    "mood": {
+      "happy": "Blij",
+      "wink": "Knipoog",
+      "shock": "Verrast",
+      "lach": "Lach"
+    },
+    "builder": {
+      "skin": "Huidskleur",
+      "hairStyle": "Haarstijl",
+      "hairColor": "Haarkleur",
+      "greyStreaks": "Grijze strepen",
+      "eyebrows": "Wenkbrauwen",
+      "beard": "Baard",
+      "mustache": "Snor",
+      "glasses": "Bril",
+      "earrings": "Oorbellen",
+      "shirtColor": "Kledingkleur",
+      "collar": "Kraag",
+      "reset": "Standaardfiguur"
+    },
+    "hair": {
+      "knot": "Knot",
+      "short": "Kort",
+      "long": "Lang",
+      "curly": "Krullen",
+      "bob": "Bob",
+      "wavy": "Golvend",
+      "quiff": "Kuif",
+      "bald": "Kaal"
+    },
+    "eyebrows": {
+      "thin": "Dun",
+      "normal": "Normaal",
+      "thick": "Dik"
+    },
+    "beard": {
+      "none": "Geen",
+      "stubble": "Stoppels",
+      "short": "Kort",
+      "full": "Vol"
+    },
+    "mustache": {
+      "none": "Geen",
+      "thin": "Fijn",
+      "full": "Vol"
+    },
+    "glasses": {
+      "none": "Geen",
+      "round": "Rond",
+      "square": "Rechthoek",
+      "sunglasses": "Zonnebril"
+    },
+    "earrings": {
+      "none": "Geen",
+      "studs": "Knopjes",
+      "hoops": "Ringetjes"
+    },
+    "collar": {
+      "vneck": "V-hals",
+      "zip": "Rits",
+      "round": "Rond",
+      "collar": "Kraagje"
+    },
+    "photoTip": "Kies een foto met egaal licht en een rustige achtergrond.",
+    "photoUploadLabel": "Kies een foto (JPG, PNG of WebP, max. 5 MB)",
+    "photoProcessing": "Voorbeeld wordt gemaakt…",
+    "photoOriginal": "Origineel (rond)",
+    "photoCartoon": "Met cartoonfilter",
+    "photoRemove": "Terug naar getekende figuur",
+    "photoInvalidType": "Kies een JPG-, PNG- of WebP-foto.",
+    "photoTooLarge": "Deze foto is te groot (max. 5 MB).",
+    "sectionIdentity": "Wie ben jij?",
+    "sectionPick": "Jouw tip van het huis",
+    "sectionStory": "Jouw verhaal & weetjes",
+    "fieldName": "Je voornaam",
+    "fieldNamePlaceholder": "Bv. Rita, Bram, Merel",
+    "fieldRole": "Wat ben je voor je klanten?",
+    "fieldRolePlaceholder": "Bv. de bazin, de baas, de chef",
+    "fieldSince": "Sinds wanneer",
+    "fieldSincePlaceholder": "Bv. Achter de toog sinds 1987",
+    "fieldHello": "Je begroeting (max. 120 tekens)",
+    "fieldHelloPlaceholder": "Bv. Zet je waar je wil, ik kom zo bij je.",
+    "fieldPick": "Tip van het huis",
+    "fieldPickPlaceholder": "Bv. Kroon Tripel van het vat",
+    "fieldPickWhy": "Waarom die tip?",
+    "fieldPickWhyPlaceholder": "Bv. Altijd fris getapt, nooit te koud.",
+    "fieldWhy": "Waarom ik dit doe (verhaal, max. 600 tekens)",
+    "fieldWhyPlaceholder": "Vertel in je eigen woorden waarom je deze zaak doet.",
+    "fieldNote": "Een briefje van jou (handgeschreven op je pagina)",
+    "fieldNotePlaceholder": "Bv. Op vrijdag zet ik zelf verse soep op.",
+    "fieldFacts": "Drie weetjes voor je klanten",
+    "fieldFactPlaceholder": "Weetje {number} (optioneel)"
   }
 }

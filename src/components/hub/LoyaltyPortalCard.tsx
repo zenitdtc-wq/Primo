@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
+import { SectorMotifSticker } from '@/components/looks/SectorMotifSticker';
 
 export interface LoyaltyPortalCardProps {
   stamps: number;
@@ -100,11 +101,14 @@ export function LoyaltyPortalCard({
       data-testid="hub-stamp-card"
       data-edge-candidate="true"
     >
-      {isCartoon && (
-        <div className="primo-loyalty-bg" aria-hidden="true">
+      <div className="primo-loyalty-bg" aria-hidden="true">
+        {isCartoon ? (
           <DemoShardsSvg fill="var(--p-card-loyalty-bg)" width={300} height={200} />
-        </div>
-      )}
+        ) : (
+          <span className="primo-corner-shard" />
+        )}
+      </div>
+      <SectorMotifSticker position="top-right" />
 
       <h2 className="primo-loyalty-title">
         <FormattedMessage id="hub.stampCard" />

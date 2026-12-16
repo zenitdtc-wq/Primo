@@ -589,7 +589,26 @@ export interface VenueBookingSettings {
   home_service_postcodes: string[];
 }
 
-export function defaultBookingSettings(businessType: string): VenueBookingSettings {
+/**
+ * Horeca categories where takeaway / preorder is primary and table reservations are off by default
+ * unless the venue explicitly turns them on in Studio (P07c #5).
+ */
+export const TAKEAWAY_FIRST_HORECA_CATEGORIES: ReadonlySet<string> = new Set([
+  'broodjeszaak',
+  'snackbar-frituur',
+  'pizzeria',
+  'ijssalon',
+]);
+
+export function isTakeawayFirstHoreca(categorySlug?: string | null): boolean {
+  const slug = (categorySlug ?? '').trim().toLowerCase();
+  return Boolean(slug && TAKEAWAY_FIRST_HORECA_CATEGORIES.has(slug));
+}
+
+export function defaultBookingSettings(
+  businessType: string,
+  categorySlug?: string | null,
+): VenueBookingSettings {
   if (businessType === 'appointment') {
     return {
       enabled_kinds: ['appointment'],
@@ -623,6 +642,7 @@ export function defaultBookingSettings(businessType: string): VenueBookingSettin
       home_service_postcodes: [],
     };
   }
+  const takeawayFirst = isTakeawayFirstHoreca(categorySlug);
   return {
     enabled_kinds: ['table', 'group'],
     booking_window_days: 30,
@@ -633,7 +653,7 @@ export function defaultBookingSettings(businessType: string): VenueBookingSettin
     waitlist_enabled: true,
     reminder_24h_enabled: true,
     no_show_block_threshold: 2,
-    table_reservations_enabled: true,
+    table_reservations_enabled: !takeawayFirst,
     max_party_size: 8,
     slot_step_min: 30,
     slot_length_by_party: [
@@ -663,8 +683,9 @@ export function defaultBookingSettings(businessType: string): VenueBookingSettin
 export function mergeBookingSettings(
   businessType: string,
   saved: Partial<VenueBookingSettings> | null | undefined,
+  categorySlug?: string | null,
 ): VenueBookingSettings {
-  const base = defaultBookingSettings(businessType);
+  const base = defaultBookingSettings(businessType, categorySlug);
   if (!saved || typeof saved !== 'object') return base;
   return {
     ...base,

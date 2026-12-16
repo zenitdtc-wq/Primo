@@ -985,6 +985,12 @@
     "edgeSpin": "Running light",
     "edgePulse": "Pulse",
     "bgPhoto": "My photo, blurred",
+    "bgBlurred": "Blurred (frosted glass)",
+    "bgSolid": "Solid",
+    "motifs": "Sector motifs",
+    "motifsOn": "On",
+    "motifsOff": "Off",
+    "motifsHelp": "Subtle line-art icons for your sector in the background and as a corner sticker (Playful Look only).",
     "saveDraft": "Save as draft",
     "discardDraft": "Discard draft",
     "draftSaved": "Draft saved. Customers only see it after publishing.",
@@ -3147,5 +3153,125 @@
     "productPhoto": "Product photo (optional)",
     "beforeFocus": "Before photo focus",
     "afterFocus": "After photo focus"
+  },
+  "host": {
+    "studioTab": "About me",
+    "studioTitle": "The person behind the business",
+    "studioIntro": "Customers come back for you, not just your menu. Share who is behind the counter. Everything is optional; empty fields are hidden.",
+    "ownerOnly": "Only the owner can edit the About me page.",
+    "livePreview": "Live preview on your customer page",
+    "savedToast": "Saved. Customers see {name} right away.",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "checkedInGreeting": "{greeting}! Great to see you here. {hello}",
+    "welcomeFallback": "Welcome to {name}.",
+    "cardAria": "Greeting from {name}",
+    "hereBadge": "You're here",
+    "previewPlaceholderName": "Your name",
+    "recommends": "{name} recommends",
+    "recommendsGeneric": "House pick",
+    "orderIt": "Order it",
+    "bookIt": "Book it",
+    "myTipLabel": "My tip",
+    "factsHeading": "Good to know about {name}",
+    "avatarHeading": "Your portrait",
+    "avatarMode": {
+      "svg": "Drawn character",
+      "photoCartoon": "Own photo · cartoon filter",
+      "photoPlain": "Own photo · plain"
+    },
+    "mood": {
+      "happy": "Happy",
+      "wink": "Wink",
+      "shock": "Surprised",
+      "lach": "Laugh"
+    },
+    "builder": {
+      "skin": "Skin tone",
+      "hairStyle": "Hair style",
+      "hairColor": "Hair colour",
+      "greyStreaks": "Grey streaks",
+      "eyebrows": "Eyebrows",
+      "beard": "Beard",
+      "mustache": "Moustache",
+      "glasses": "Glasses",
+      "earrings": "Earrings",
+      "shirtColor": "Shirt colour",
+      "collar": "Collar",
+      "reset": "Default character"
+    },
+    "hair": {
+      "knot": "Bun",
+      "short": "Short",
+      "long": "Long",
+      "curly": "Curly",
+      "bob": "Bob",
+      "wavy": "Wavy",
+      "quiff": "Quiff",
+      "bald": "Bald"
+    },
+    "eyebrows": {
+      "thin": "Thin",
+      "normal": "Normal",
+      "thick": "Thick"
+    },
+    "beard": {
+      "none": "None",
+      "stubble": "Stubble",
+      "short": "Short",
+      "full": "Full"
+    },
+    "mustache": {
+      "none": "None",
+      "thin": "Thin",
+      "full": "Full"
+    },
+    "glasses": {
+      "none": "None",
+      "round": "Round",
+      "square": "Square",
+      "sunglasses": "Sunglasses"
+    },
+    "earrings": {
+      "none": "None",
+      "studs": "Studs",
+      "hoops": "Hoops"
+    },
+    "collar": {
+      "vneck": "V-neck",
+      "zip": "Zip",
+      "round": "Round",
+      "collar": "Collar"
+    },
+    "photoTip": "Choose a photo with even lighting and a calm background.",
+    "photoUploadLabel": "Choose a photo (JPG, PNG or WebP, max 5 MB)",
+    "photoProcessing": "Creating preview…",
+    "photoOriginal": "Original (round)",
+    "photoCartoon": "With cartoon filter",
+    "photoRemove": "Back to drawn character",
+    "photoInvalidType": "Please choose a JPG, PNG, or WebP photo.",
+    "photoTooLarge": "This photo is too large (max 5 MB).",
+    "sectionIdentity": "Who are you?",
+    "sectionPick": "Your house pick",
+    "sectionStory": "Your story & fun facts",
+    "fieldName": "Your first name",
+    "fieldNamePlaceholder": "E.g. Rita, Bram, Merel",
+    "fieldRole": "Your role",
+    "fieldRolePlaceholder": "E.g. owner, host, chef",
+    "fieldSince": "Since when",
+    "fieldSincePlaceholder": "E.g. Behind the bar since 1987",
+    "fieldHello": "Your greeting (max 120 chars)",
+    "fieldHelloPlaceholder": "E.g. Take a seat wherever you like, I'll be right over.",
+    "fieldPick": "House pick",
+    "fieldPickPlaceholder": "E.g. House Tripel on tap",
+    "fieldPickWhy": "Why this pick?",
+    "fieldPickWhyPlaceholder": "E.g. Always crisp, never too cold.",
+    "fieldWhy": "Why I do this (story, max 600 chars)",
+    "fieldWhyPlaceholder": "Tell customers in your own words why you run this place.",
+    "fieldNote": "A short note from you (handwritten card)",
+    "fieldNotePlaceholder": "E.g. On Fridays I make fresh homemade soup.",
+    "fieldFacts": "Three things customers should know",
+    "fieldFactPlaceholder": "Fact {number} (optional)"
   }
 }

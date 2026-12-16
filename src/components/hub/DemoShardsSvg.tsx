@@ -1,17 +1,42 @@
 /**
- * 3-tone diagonal lightning shards SVG backdrop matching public/demo/index.html `shards()`.
- * Receives a CSS color or custom property (e.g. "var(--p-slide-1)") so zero Look colors
- * are hard-coded inside components.
+ * Diagonal shards SVG backdrop matching public/demo/index.html `shards()` for Cartoon
+ * and refined 2–3 tone diagonal facets for Serious Looks (Stoer, Elegant, Rust) header ribbons
+ * and blikvanger corners (P07c #4 & #7).
  */
 export function DemoShardsSvg({
   fill,
   width = 300,
   height = 170,
+  variant = 'cartoon',
 }: {
   fill: string;
   width?: number;
   height?: number;
+  variant?: 'cartoon' | 'refined';
 }) {
+  if (variant === 'refined') {
+    return (
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+        <rect width={width} height={height} fill="var(--p-shard-1, var(--p-ribbon-1))" opacity="0.28" />
+        <polygon
+          points={`0,0 ${width * 0.48},0 ${width * 0.28},${height} 0,${height}`}
+          fill="var(--p-shard-1, var(--p-accent-solid))"
+          opacity="0.34"
+        />
+        <polygon
+          points={`${width * 0.44},0 ${width * 0.72},0 ${width * 0.56},${height} ${width * 0.28},${height}`}
+          fill="var(--p-shard-2, var(--p-edge-color))"
+          opacity="0.26"
+        />
+        <polygon
+          points={`${width * 0.78},0 ${width},0 ${width},${height} ${width * 0.64},${height}`}
+          fill="var(--p-shard-3, var(--p-surface-2))"
+          opacity="0.32"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
       <rect width={width} height={height} fill={fill} />

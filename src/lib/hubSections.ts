@@ -1,4 +1,4 @@
-import type { VenueBookingSettings } from '@/lib/bookingCore';
+import { isTakeawayFirstHoreca, type VenueBookingSettings } from '@/lib/bookingCore';
 import type { ShopSettings } from '@/lib/shopCore';
 import type { CategoryTone } from '@/lib/categories';
 
@@ -30,6 +30,7 @@ export interface HubSectionsConfig {
   isHoreca: boolean;
   isShop: boolean;
   isAppointment: boolean;
+  isTakeawayFirst: boolean;
   canBook: boolean;
   canOrder: boolean;
   canHold: boolean;
@@ -38,12 +39,13 @@ export interface HubSectionsConfig {
   showReel: boolean;
   showSecondaryCta: boolean;
   primaryAction: 'book' | 'order' | 'hours';
-  secondaryAction: 'order' | 'hold' | 'mybook' | 'hours' | null;
+  secondaryAction: 'book' | 'order' | 'hold' | 'mybook' | 'hours' | null;
   menuGroups: HubMenuGroup[];
 }
 
 export interface HubSectionsInput {
   businessType: string;
+  categorySlug?: string | null;
   tone: CategoryTone;
   showPrimeurs: boolean;
   bookingSettings: VenueBookingSettings;
@@ -57,8 +59,13 @@ export interface HubSectionsInput {
 }
 
 /**
- * Central sector visibility resolver for /v/:slug (P07b #8).
- * Only surfaces capabilities the venue actually has enabled.
+ * Central sector visibility resolver for /v/:slug (P07b #8 + P07c #5).
+ * Primary & secondary CTAs follow sector + enabled venue capabilities:
+ *  - Takeaway-first horeca (broodjeszaak, snackbar-frituur, pizzeria, ijssalon):
+ *    "Bestel & haal af" first; table reservation ONLY if explicitly enabled.
+ *  - Café / bar / restaurant: table reservation first when enabled, else ordering.
+ *  - Shop (bakker, kaas & wijn, winkel): ordering first, hold/appointment secondary.
+ *  - Appointment (kapper, barbier, wellness): appointment booking first.
  */
 export function resolveHubSections(input: HubSectionsInput): HubSectionsConfig {
   const isSober = input.tone === 'sober';
@@ -66,8 +73,14 @@ export function resolveHubSections(input: HubSectionsInput): HubSectionsConfig {
   const isShop = input.businessType === 'shop';
   const isAppointment = input.businessType === 'appointment';
   const isMobileOrQuote = input.businessType === 'mobile' || input.businessType === 'quote';
+  const isTakeawayFirst = isHoreca && isTakeawayFirstHoreca(input.categorySlug);
 
-  const canBook = !isSober && (!isShop || input.hasSecondaryAppointment);
+  const canBook =
+    !isSober &&
+    (isHoreca
+      ? Boolean(input.bookingSettings.table_reservations_enabled)
+      : !isShop || input.hasSecondaryAppointment);
+
   const canOrder =
     !isSober &&
     ((isHoreca &&
@@ -90,9 +103,21 @@ export function resolveHubSections(input: HubSectionsInput): HubSectionsConfig {
     ? 'hours'
     : isShop
       ? 'order'
-      : 'book';
+      : isTakeawayFirst
+        ? canOrder
+          ? 'order'
+          : canBook
+            ? 'book'
+            : 'hours'
+        : isHoreca
+          ? canBook
+            ? 'book'
+            : canOrder
+              ? 'order'
+              : 'hours'
+          : 'book';
 
-  const secondaryAction: 'order' | 'hold' | 'mybook' | 'hours' | null = isSober
+  const secondaryAction: 'book' | 'order' | 'hold' | 'mybook' | 'hours' | null = isSober
     ? 'hours'
     : isShop
       ? canHold
@@ -101,12 +126,20 @@ export function resolveHubSections(input: HubSectionsInput): HubSectionsConfig {
           ? 'mybook'
           : null
       : isHoreca
-        ? canOrder
-          ? 'order'
-          : null
+        ? primaryAction === 'order'
+          ? canBook
+            ? 'book'
+            : null
+          : primaryAction === 'book'
+            ? canOrder
+              ? 'order'
+              : null
+            : null
         : isAppointment && input.hasServices
           ? 'mybook'
-          : 'mybook';
+          : canBook
+            ? 'mybook'
+            : null;
 
   const doItems: HubMenuGroup['items'] = [];
   if (canBook) {
@@ -202,6 +235,7 @@ export function resolveHubSections(input: HubSectionsInput): HubSectionsConfig {
     isHoreca,
     isShop,
     isAppointment,
+    isTakeawayFirst,
     canBook,
     canOrder,
     canHold,

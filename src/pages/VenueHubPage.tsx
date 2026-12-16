@@ -70,7 +70,14 @@ import { HubTilesGrid, type HubSecondaryTile } from '@/components/hub/HubTilesGr
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
 import { LoyaltyPortalCard } from '@/components/hub/LoyaltyPortalCard';
 import { VenueAboutTab } from '@/components/hub/VenueAboutTab';
+import { HostCard } from '@/components/hub/HostCard';
+import { HostPickCard } from '@/components/hub/HostPickCard';
 import { HubInboxSheet, type HubNotificationRow } from '@/components/hub/HubInboxSheet';
+import {
+  DEFAULT_HOST_AVATAR_CONFIG,
+  normalizeHostProfile,
+  type VenueHostProfile,
+} from '@/lib/hostProfile';
 
 interface VenueRow {
   id: string;
@@ -114,6 +121,7 @@ interface LoyaltyProgramRow {
 }
 
 interface CategoryMetaRow {
+  slug?: string;
   name_nl?: string;
   name_en?: string;
   tone?: CategoryTone;
@@ -155,6 +163,7 @@ function buildOfflineDemoFixture(slug: string): {
   products: ProductRow[];
   openingHours: OpeningHourRow[];
   program: LoyaltyProgramRow;
+  host?: VenueHostProfile | null;
   shopSettings?: ShopSettings;
   orderingSettings?: VenueOrderingSettings;
 } | null {
@@ -204,6 +213,29 @@ function buildOfflineDemoFixture(slug: string): {
       program: {
         stamps_required: 10,
         reward_text: 'Gratis handgemaakte zeep',
+      },
+      host: {
+        name: 'Sofie (Voorbeeld)',
+        role: 'de winkelierster',
+        since: 'In de winkel sinds 2015',
+        hello: 'Zie je iets graag? Ik leg het voor je opzij tot zaterdag.',
+        pick: 'Kastanjehoning van hier',
+        pick_why: 'Van een imker uit de Kempen, twee kilometer van de winkel.',
+        why: 'Ik wou een winkel waar je weet van wie je spullen komen. Elke maker ken ik bij naam.',
+        note: 'Breng gerust je eigen potje mee voor het navulstation.',
+        facts: [
+          'Twaalf makers uit de Kempen leveren hier.',
+          'De toonbank is gemaakt van oude wijnkisten.',
+        ],
+        avatar_mode: 'svg',
+        avatar_config: {
+          ...DEFAULT_HOST_AVATAR_CONFIG,
+          hairStyle: 'wavy',
+          hairColor: '#7C4823',
+          shirtColor: '#0F6E56',
+        },
+        avatar_url: null,
+        published: true,
       },
       shopSettings: mergeShopSettings({
         pickup_enabled: true,
@@ -327,6 +359,24 @@ function buildOfflineDemoFixture(slug: string): {
       stamps_required: 10,
       reward_text: 'Gratis koffie of frisdrank',
     },
+    host: {
+      name: 'Rita (Voorbeeld)',
+      role: 'de bazin',
+      since: 'Achter de toog sinds 1987',
+      hello: 'Zet je waar je wil, ik kom zo bij je.',
+      pick: 'Croque De Linde',
+      pick_why: 'Met huisgemaakte ham en krokant brood. Altijd vers gegrild.',
+      why: 'Mijn ouders stonden hier al achter de toog. Ik bleef, omdat ik niets liever doe dan mensen een warme plek geven.',
+      note: 'Vrijdag zet ik zelf verse soep op het vuur.',
+      facts: [
+        'Al sinds 1987 op de Grote Markt in Turnhout.',
+        'Op zondag draait de platenspeler.',
+      ],
+      avatar_mode: 'svg',
+      avatar_config: { ...DEFAULT_HOST_AVATAR_CONFIG },
+      avatar_url: null,
+      published: true,
+    },
     orderingSettings: mergeOrderingSettings({ preorder_enabled: true, min_lead_min: 15, max_per_slot: 8 }),
   };
 }
@@ -336,6 +386,7 @@ export function VenueHubPage() {
   const [searchParams] = useSearchParams();
   const inviteToken = searchParams.get('invite');
   const queryLookParam = searchParams.get('look');
+  const queryBgParam = searchParams.get('bg');
   const navigate = useNavigate();
   const intl = useIntl();
   const { locale } = useLocale();
@@ -357,6 +408,7 @@ export function VenueHubPage() {
   const [crowdBubble, setCrowdBubble] = useState<string>('');
   const [pageView, setPageView] = useState<'now' | 'about'>('now');
   const [categorySchema, setCategorySchema] = useState<Record<string, unknown> | null>(null);
+  const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [categoryLabel, setCategoryLabel] = useState<string>('');
   const [categoryTone, setCategoryTone] = useState<CategoryTone>('normal');
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
@@ -366,6 +418,7 @@ export function VenueHubPage() {
   );
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
+  const [host, setHost] = useState<VenueHostProfile | null>(null);
   const [services, setServices] = useState<ServiceRow[]>([]);
   const [bookableStaff, setBookableStaff] = useState<BookableStaffRow[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
@@ -410,6 +463,7 @@ export function VenueHubPage() {
         setOpeningHours(demo.openingHours);
         setHasOpeningHours(demo.openingHours.length > 0);
         setProgram(demo.program);
+        setHost(demo.host ?? null);
         if (demo.shopSettings) setShopSettings(demo.shopSettings);
         if (demo.orderingSettings) setOrderingSettings(demo.orderingSettings);
         setStamps(3);
@@ -438,6 +492,7 @@ export function VenueHubPage() {
         setOpeningHours(demo.openingHours);
         setHasOpeningHours(demo.openingHours.length > 0);
         setProgram(demo.program);
+        setHost(demo.host ?? null);
         if (demo.shopSettings) setShopSettings(demo.shopSettings);
         if (demo.orderingSettings) setOrderingSettings(demo.orderingSettings);
         setStamps(3);
@@ -467,6 +522,7 @@ export function VenueHubPage() {
       liveRes,
       bundlesRes,
       claimsRes,
+      hostRes,
     ] = await Promise.all([
       supabase
         .from('posts')
@@ -523,7 +579,7 @@ export function VenueHubPage() {
       v.category_id
         ? supabase
             .from('categories')
-            .select('name_nl, name_en, tone, extra_capabilities, extra_fields_schema, preorder_default')
+            .select('slug, name_nl, name_en, tone, extra_capabilities, extra_fields_schema, preorder_default')
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -544,6 +600,13 @@ export function VenueHubPage() {
         .order('sort_order', { ascending: true })
         .limit(20),
       supabase.from('eu_health_claims').select('*').order('sort_order', { ascending: true }),
+      supabase
+        .from('venue_hosts')
+        .select(
+          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, published',
+        )
+        .eq('venue_id', v.id)
+        .maybeSingle(),
     ]);
 
     setPosts((postsRes.data as PostRow[] | null) ?? []);
@@ -561,9 +624,11 @@ export function VenueHubPage() {
       ordering?: Partial<VenueOrderingSettings>;
     } | null;
     const catRow = categoryRes.data as CategoryMetaRow | null;
+    const resolvedCatSlug = catRow?.slug ?? null;
+    setCategorySlug(resolvedCatSlug);
     const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
     setCategoryCapabilities(caps);
-    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking));
+    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking, resolvedCatSlug));
     setLookSettings(settingsRow?.look ?? {});
     setShopSettings(mergeShopSettings(settingsRow?.shop, caps));
     setOrderingSettings(mergeOrderingSettings(settingsRow?.ordering, catRow?.preorder_default));
@@ -571,6 +636,7 @@ export function VenueHubPage() {
     setVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
     setBundles((bundlesRes.data as BundleRow[] | null) ?? []);
     setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
+    setHost(normalizeHostProfile(hostRes?.data ?? null));
     setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
     setBookableStaff(Array.isArray(staffRes.data) ? (staffRes.data as BookableStaffRow[]) : []);
 
@@ -854,6 +920,7 @@ export function VenueHubPage() {
     () =>
       resolveHubSections({
         businessType: venue?.business_type ?? 'horeca',
+        categorySlug,
         tone: effectiveTone,
         showPrimeurs,
         bookingSettings: settings,
@@ -868,6 +935,7 @@ export function VenueHubPage() {
     [
       venue?.business_type,
       venue?.is_demo,
+      categorySlug,
       effectiveTone,
       showPrimeurs,
       settings,
@@ -882,17 +950,30 @@ export function VenueHubPage() {
   );
 
   const ctas = resolveBusinessTypeCtas(venue?.business_type, lookPolicy);
-  const primaryCtaLabel = intl.formatMessage({ id: ctas.primaryKey });
+  const primaryCtaLabel = intl.formatMessage({
+    id:
+      sections.primaryAction === 'order'
+        ? isShop
+          ? ctas.primaryKey
+          : 'cta.horecaOrder'
+        : sections.primaryAction === 'hours'
+          ? sections.isSober
+            ? ctas.primaryKey
+            : 'hub.practical'
+          : ctas.primaryKey,
+  });
   const secondaryCtaLabel = sections.showSecondaryCta
     ? intl.formatMessage({
         id:
           sections.secondaryAction === 'hold'
             ? 'shop.holdAction'
-            : sections.secondaryAction === 'order'
-              ? ctas.secondaryKey
-              : sections.secondaryAction === 'mybook'
-                ? 'booking.mine'
-                : ctas.secondaryKey,
+            : sections.secondaryAction === 'book'
+              ? 'cta.horecaReserve'
+              : sections.secondaryAction === 'order'
+                ? ctas.secondaryKey
+                : sections.secondaryAction === 'mybook'
+                  ? 'booking.mine'
+                  : ctas.secondaryKey,
       })
     : undefined;
 
@@ -1161,11 +1242,17 @@ export function VenueHubPage() {
     />
   );
 
-  const resolvedBg: LookBackgroundMode = lookSettings.background === 'off' ? 'off' : 'foto';
+  const resolvedBg: LookBackgroundMode =
+    venue?.is_demo && (queryBgParam === 'off' || queryBgParam === 'foto')
+      ? queryBgParam
+      : lookSettings.background === 'off'
+        ? 'off'
+        : 'foto';
   const resolvedEdges: LookEdgesMode =
     lookSettings.edges === 'pulse' || lookSettings.edges === 'off' ? lookSettings.edges : 'spin';
   const resolvedGlare: LookGlareMode =
     lookSettings.glare === 'calm' || lookSettings.glare === 'off' ? lookSettings.glare : 'random';
+  const resolvedMotifs = lookSettings.motifs !== false;
 
   if (sampleLookMatch) {
     const sample = getLookReferenceSample(sampleLookMatch.slug);
@@ -1219,6 +1306,9 @@ export function VenueHubPage() {
       background={resolvedBg}
       edges={resolvedEdges}
       glare={resolvedGlare}
+      motifsEnabled={resolvedMotifs}
+      categorySlug={categorySlug}
+      businessType={venue?.business_type ?? null}
       policy={lookPolicy}
     >
       {loading ? (
@@ -1340,6 +1430,7 @@ export function VenueHubPage() {
                 venueName={venue.name}
                 categoryLabel={categoryLabel}
                 tagline={venue.tagline}
+                host={host}
                 address={venueAddress}
                 city={venue.city ?? ''}
                 showAddress={venue.show_address}
@@ -1376,6 +1467,9 @@ export function VenueHubPage() {
               </div>
             )}
 
+            {/* Host greeting card ("De mens achter de zaak", P07c) */}
+            <HostCard host={host} venueName={venue.name} />
+
             {/* Compact active booking/order/hold shortcut strip (only when the customer has active items) */}
             {activeBookingsCount > 0 && (
               <button
@@ -1410,6 +1504,25 @@ export function VenueHubPage() {
               crowdLevel={crowdLevel}
               crowdBubble={crowdBubble}
               tiles={rightTiles}
+            />
+
+            {/* Host pick blikvanger ("<naam> raadt aan", P07c) */}
+            <HostPickCard
+              host={host}
+              actionLabelId={
+                sections.canOrder
+                  ? 'host.orderIt'
+                  : sections.canBook
+                    ? 'host.bookIt'
+                    : null
+              }
+              onAction={
+                sections.canOrder
+                  ? () => setDrawer('order')
+                  : sections.canBook
+                    ? () => setDrawer('book')
+                    : undefined
+              }
             />
 
             {/* "In de kijker" swipeable colorful reel (hidden on Sereen / sober) */}
