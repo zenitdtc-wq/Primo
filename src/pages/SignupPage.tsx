@@ -609,7 +609,7 @@ export function SignupPage() {
                           disabled={kboLater}
                           value={kboLater ? '' : kboNumber}
                           onChange={(e) => setKboNumber(e.target.value)}
-                          placeholder="BE0123.456.789"
+                          placeholder={intl.formatMessage({ id: 'onboarding.kboPlaceholder' })}
                         />
                         <span className="primo-field-hint">
                           <FormattedMessage id="onboarding.kboHint" />

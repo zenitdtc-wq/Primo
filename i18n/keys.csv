@@ -103,7 +103,7 @@ landing.tipCta,Tip een zaak,Suggest a business,Voorpagina §11.2
 landing.tipThanks,Bedankt! We nemen contact op met de zaak.,Thanks! We'll contact the business.,Voorpagina §11.2
 landing.forVenues,Voor ondernemers,For entrepreneurs,Voorpagina §11.2
 landing.forCustomers,Voor klanten,For customers,Voorpagina §11.2
-landing.createHub,Maak je eigen Primo,Create your Primo,Voorpagina §11.2
+landing.createHub,Start je Primo-zaak,Start your Primo venue,Voorpagina §11.2
 landing.howStep1,Kies je sector en je Look,Choose your sector and Look,Voorpagina §11.2
 landing.howStep2,Zet je diensten of producten online,Add your services or products,Voorpagina §11.2
 landing.howStep3,Deel je link of QR-code met je klanten,Share your link or QR code,Voorpagina §11.2
@@ -490,7 +490,7 @@ starter.iStarted,Ik ben gestart!,I've started!,Primo Start (§7)
 starter.iStartedConfirm,Iedereen op je wachtlijst krijgt nu één bericht dat je gestart bent.,Everyone on your waitlist will get one message that you've started.,Primo Start (§7)
 starter.startChecklist,Van idee naar start,From idea to start,Primo Start (§7)
 starter.kboNumber,Ondernemingsnummer (KBO),Company number (KBO),Primo Start (§7)
-starter.kboHelp,Formaat 0123.456.789. Pas met een geldig nummer kun je boekingen ontvangen.,Format 0123.456.789. You can receive bookings only with a valid number.,Primo Start (§7)
+starter.kboHelp,Formaat BE0000.000.097. Pas met een geldig nummer kun je boekingen ontvangen.,Format BE0000.000.097. You can receive bookings only with a valid number.,Primo Start (§7)
 starter.statute,Statuut,Status,Primo Start (§7)
 starter.statuteStudent,Student-zelfstandige,Student self-employed,Primo Start (§7)
 starter.statuteSide,Zelfstandige in bijberoep,Self-employed (side activity),Primo Start (§7)

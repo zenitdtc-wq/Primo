@@ -167,6 +167,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-business-details`
 - `studio-business-kbo`
 - `studio-business-legal-name`
+- `studio-business-legal-name-value`
 - `studio-business-owner-only`
 - `studio-business-phone`
 - `studio-business-primo-email`
@@ -174,6 +175,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-business-save`
 - `studio-business-unlock-billing`
 - `studio-root`
+- `studio-tab-details`
 - `studio-tab-settings`
 - `studio-trial-kbo-banner`
 - `studio-trial-kbo-cta`
