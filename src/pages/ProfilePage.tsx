@@ -7,6 +7,13 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import type { SupportedLocale } from '@/i18n/messages';
 import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
+import { BirthDateSelect } from '@/components/BirthDateSelect';
+import {
+  EMPTY_BIRTH_DATE_PARTS,
+  parseBirthDateIso,
+  validateBirthDate,
+  type BirthDateParts,
+} from '@/lib/birthDate';
 
 interface FollowedVenue {
   venue_id: string;
@@ -27,7 +34,8 @@ export function ProfilePage() {
   const { user, profile, myVenues = [], loading: authLoading, refreshAuth, signOut } = useAuth();
 
   const [displayName, setDisplayName] = useState('');
-  const [birthDate, setBirthDate] = useState('');
+  const [birthParts, setBirthParts] = useState<BirthDateParts>({ ...EMPTY_BIRTH_DATE_PARTS });
+  const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [follows, setFollows] = useState<FollowedVenue[]>([]);
   const [devices, setDevices] = useState<PushDevice[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -44,7 +52,8 @@ export function ProfilePage() {
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.display_name ?? '');
-      setBirthDate(profile.birth_date ?? '');
+      setBirthParts(parseBirthDateIso(profile.birth_date));
+      setBirthDateError(null);
     }
   }, [profile]);
 
@@ -76,16 +85,31 @@ export function ProfilePage() {
     if (!user) return;
     setErrorMsg(null);
     setStatusMsg(null);
-    setBusy(true);
+    setBirthDateError(null);
 
     const payload: Record<string, unknown> = {
       display_name: displayName.trim(),
       locale,
     };
-    if (!profile?.birth_date_locked && birthDate) {
-      payload.birth_date = birthDate;
+
+    if (!profile?.birth_date_locked) {
+      const check = validateBirthDate(birthParts, { required: false });
+      if (!check.valid) {
+        const msgId =
+          check.error === 'incomplete'
+            ? 'auth.birthDateIncomplete'
+            : check.error === 'required'
+              ? 'auth.birthDateRequired'
+              : 'auth.birthDateInvalid';
+        setBirthDateError(intl.formatMessage({ id: msgId }));
+        return;
+      }
+      if (check.iso) {
+        payload.birth_date = check.iso;
+      }
     }
 
+    setBusy(true);
     const { error } = await supabase.from('profiles').update(payload).eq('id', user.id);
     setBusy(false);
 
@@ -276,7 +300,7 @@ export function ProfilePage() {
           </div>
           <div className="primo-stack">
             {statusMsg && (
-              <div className="primo-banner primo-banner--ok" role="status">
+              <div className="primo-banner primo-banner--ok" role="status" data-testid="profile-status-banner">
                 {statusMsg}
               </div>
             )}
@@ -313,23 +337,29 @@ export function ProfilePage() {
                 </select>
               </label>
 
-              <label className="primo-field">
-                <FormattedMessage id="auth.birthDate" />
-                <input
-                  type="date"
-                  className="primo-input"
-                  value={birthDate}
-                  disabled={Boolean(profile?.birth_date_locked)}
-                  onChange={(ev) => setBirthDate(ev.target.value)}
-                />
-                <span style={{ fontSize: 12, fontWeight: 400 }}>
-                  <FormattedMessage
-                    id={profile?.birth_date_locked ? 'me.birthDateLocked' : 'me.birthDateOnceHint'}
-                  />
-                </span>
-              </label>
+              <BirthDateSelect
+                idPrefix="profile-birthdate"
+                testIdPrefix="birthdate"
+                parts={birthParts}
+                disabled={Boolean(profile?.birth_date_locked)}
+                required={false}
+                error={birthDateError}
+                hint={intl.formatMessage({ id: 'auth.birthDateOptionalHint' })}
+                secondaryHint={intl.formatMessage({
+                  id: profile?.birth_date_locked ? 'me.birthDateLocked' : 'me.birthDateOnceHint',
+                })}
+                onChange={(next) => {
+                  setBirthParts(next);
+                  if (birthDateError) setBirthDateError(null);
+                }}
+              />
 
-              <button type="submit" className="primo-btn primo-btn-primary" disabled={busy}>
+              <button
+                type="submit"
+                className="primo-btn primo-btn-primary"
+                data-testid="profile-save-btn"
+                disabled={busy}
+              >
                 <FormattedMessage id="common.save" />
               </button>
             </form>

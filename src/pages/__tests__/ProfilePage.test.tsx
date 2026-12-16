@@ -15,8 +15,8 @@ const { invokeMock, rpcMock, fromMock, signOutMock, refreshAuthMock, mockAuthSta
     profile: {
       id: 'user-1111',
       display_name: 'Jan Klant',
-      phone: null,
-      birth_date: null,
+      phone: null as string | null,
+      birth_date: null as string | null,
       birth_date_locked: false,
       locale: 'nl-BE' as const,
       is_admin: false,
@@ -50,8 +50,16 @@ vi.mock('@/auth/AuthProvider', () => ({
 
 import { ProfilePage } from '@/pages/ProfilePage';
 
-function setupBaseQueries() {
+function setupBaseQueries(updateSpy?: ReturnType<typeof vi.fn>) {
+  const onUpdate = updateSpy ?? vi.fn().mockResolvedValue({ error: null });
   fromMock.mockImplementation((table: string) => {
+    if (table === 'profiles') {
+      return {
+        update: (payload: Record<string, unknown>) => ({
+          eq: (col: string, val: string) => onUpdate(payload, col, val),
+        }),
+      };
+    }
     if (table === 'follows') {
       return {
         select: () => ({
@@ -74,11 +82,12 @@ function setupBaseQueries() {
       }),
     };
   });
+  return onUpdate;
 }
 
-function renderProfile() {
+function renderProfile(initialLocale: 'nl-BE' | 'en' = 'nl-BE') {
   return render(
-    <LocaleProvider initialLocale="nl-BE">
+    <LocaleProvider initialLocale={initialLocale}>
       <MemoryRouter initialEntries={['/me']}>
         <Routes>
           <Route path="/me" element={<ProfilePage />} />
@@ -97,8 +106,8 @@ describe('ProfilePage — account delete flow (Bundel 15 dec Part 1)', () => {
     mockAuthState.profile = {
       id: 'user-1111',
       display_name: 'Jan Klant',
-      phone: null,
-      birth_date: null,
+      phone: null as string | null,
+      birth_date: null as string | null,
       birth_date_locked: false,
       locale: 'nl-BE',
       is_admin: false,
@@ -181,5 +190,162 @@ describe('ProfilePage — account delete flow (Bundel 15 dec Part 1)', () => {
     expect(screen.getByTestId('profile-admin-delete-blocked')).toHaveTextContent(
       'Beheerdersaccounts kunnen niet vanuit het profiel verwijderd worden.',
     );
+  });
+});
+
+describe('ProfilePage — birth date via day/month/year selects (P04)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockAuthState.loading = false;
+    mockAuthState.user = { id: 'user-1111', email: 'klant@example.com' };
+    mockAuthState.profile = {
+      id: 'user-1111',
+      display_name: 'Jan Klant',
+      phone: null as string | null,
+      birth_date: null as string | null,
+      birth_date_locked: false,
+      locale: 'nl-BE',
+      is_admin: false,
+    };
+    setupBaseQueries();
+  });
+
+  it('starts empty with 3 native selects, shows optional age hint, and allows saving without birth date', async () => {
+    const updateSpy = setupBaseQueries();
+    renderProfile('nl-BE');
+
+    const daySel = screen.getByTestId('birthdate-day') as HTMLSelectElement;
+    const monthSel = screen.getByTestId('birthdate-month') as HTMLSelectElement;
+    const yearSel = screen.getByTestId('birthdate-year') as HTMLSelectElement;
+
+    expect(daySel.tagName).toBe('SELECT');
+    expect(monthSel.tagName).toBe('SELECT');
+    expect(yearSel.tagName).toBe('SELECT');
+    expect(daySel.value).toBe('');
+    expect(monthSel.value).toBe('');
+    expect(yearSel.value).toBe('');
+    expect(screen.queryByTestId('birthdate-clear')).not.toBeInTheDocument();
+    expect(screen.getByTestId('birthdate-hint')).toHaveTextContent(
+      'Alleen nodig voor aanbod met leeftijdsgrens (bv. alcohol).',
+    );
+
+    // Year dropdown runs descending from (currentYear - 13) down to 1920
+    const yearValues = Array.from(yearSel.options)
+      .slice(1)
+      .map((o) => Number(o.value));
+    expect(yearValues[0]).toBe(new Date().getFullYear() - 13);
+    expect(yearValues[yearValues.length - 1]).toBe(1920);
+
+    // Optional: saving without selecting a birth date still succeeds and omits birth_date
+    fireEvent.click(screen.getByTestId('profile-save-btn'));
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(updateSpy.mock.calls[0]?.[0]).toEqual({
+      display_name: 'Jan Klant',
+      locale: 'nl-BE',
+    });
+  });
+
+  it('adjusts February days for leap years (2004 = 29, 2005 = 28) and clears invalid day on year switch', () => {
+    renderProfile('nl-BE');
+
+    const daySel = screen.getByTestId('birthdate-day') as HTMLSelectElement;
+    const monthSel = screen.getByTestId('birthdate-month') as HTMLSelectElement;
+    const yearSel = screen.getByTestId('birthdate-year') as HTMLSelectElement;
+
+    fireEvent.change(monthSel, { target: { value: '2' } });
+    fireEvent.change(yearSel, { target: { value: '2004' } });
+    expect(daySel.options.length - 1).toBe(29);
+
+    fireEvent.change(daySel, { target: { value: '29' } });
+    expect(daySel.value).toBe('29');
+
+    // Switch to non-leap year 2005 -> 28 days and day resets to empty
+    fireEvent.change(yearSel, { target: { value: '2005' } });
+    expect(daySel.options.length - 1).toBe(28);
+    expect(daySel.value).toBe('');
+  });
+
+  it('allows clearing a chosen date with "Wissen" and saves 14/maart/1987 as ISO 1987-03-14', async () => {
+    const updateSpy = setupBaseQueries();
+    renderProfile('nl-BE');
+
+    const daySel = screen.getByTestId('birthdate-day') as HTMLSelectElement;
+    const monthSel = screen.getByTestId('birthdate-month') as HTMLSelectElement;
+    const yearSel = screen.getByTestId('birthdate-year') as HTMLSelectElement;
+
+    fireEvent.change(daySel, { target: { value: '14' } });
+    fireEvent.change(monthSel, { target: { value: '3' } });
+    fireEvent.change(yearSel, { target: { value: '1987' } });
+
+    const clearBtn = screen.getByTestId('birthdate-clear');
+    expect(clearBtn).toHaveTextContent('Wissen');
+    fireEvent.click(clearBtn);
+    expect(daySel.value).toBe('');
+    expect(monthSel.value).toBe('');
+    expect(yearSel.value).toBe('');
+    expect(screen.queryByTestId('birthdate-clear')).not.toBeInTheDocument();
+
+    // Re-select 14 / maart / 1987 and save
+    fireEvent.change(daySel, { target: { value: '14' } });
+    fireEvent.change(monthSel, { target: { value: '3' } });
+    fireEvent.change(yearSel, { target: { value: '1987' } });
+
+    fireEvent.click(screen.getByTestId('profile-save-btn'));
+    await waitFor(() => {
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(updateSpy.mock.calls[0]?.[0]).toMatchObject({
+      birth_date: '1987-03-14',
+    });
+  });
+
+  it('blocks partial birth date with translated error in nl-BE and en', () => {
+    const updateSpy = setupBaseQueries();
+    const { unmount } = renderProfile('nl-BE');
+
+    fireEvent.change(screen.getByTestId('birthdate-day'), { target: { value: '14' } });
+    fireEvent.change(screen.getByTestId('birthdate-month'), { target: { value: '3' } });
+    fireEvent.click(screen.getByTestId('profile-save-btn'));
+
+    expect(screen.getByTestId('birthdate-error')).toHaveTextContent(
+      'Kies dag, maand en jaar voor je geboortedatum.',
+    );
+    expect(updateSpy).not.toHaveBeenCalled();
+
+    unmount();
+    renderProfile('en');
+    expect(screen.getByTestId('birthdate-hint')).toHaveTextContent(
+      'Only needed for age-restricted items (e.g. alcohol).',
+    );
+    fireEvent.change(screen.getByTestId('birthdate-day'), { target: { value: '14' } });
+    fireEvent.click(screen.getByTestId('profile-save-btn'));
+
+    expect(screen.getByTestId('birthdate-error')).toHaveTextContent(
+      'Select day, month, and year for your date of birth.',
+    );
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it('pre-fills and disables selects when birth_date_locked is true (no clear button)', () => {
+    mockAuthState.profile = {
+      ...mockAuthState.profile,
+      birth_date: '1987-03-14',
+      birth_date_locked: true,
+    };
+    renderProfile('nl-BE');
+
+    const daySel = screen.getByTestId('birthdate-day') as HTMLSelectElement;
+    const monthSel = screen.getByTestId('birthdate-month') as HTMLSelectElement;
+    const yearSel = screen.getByTestId('birthdate-year') as HTMLSelectElement;
+
+    expect(daySel.value).toBe('14');
+    expect(monthSel.value).toBe('3');
+    expect(yearSel.value).toBe('1987');
+    expect(daySel).toBeDisabled();
+    expect(monthSel).toBeDisabled();
+    expect(yearSel).toBeDisabled();
+    expect(screen.queryByTestId('birthdate-clear')).not.toBeInTheDocument();
   });
 });
