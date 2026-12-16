@@ -2934,4 +2934,463 @@ button.primo-hub-tile:active {
   font-weight: 700;
 }
 
+/* ===========================================================================
+ * P07c — "De mens achter de zaak" (HostCard, HostPickCard, HostAboutCard, StudioHostPanel)
+ * Synced with public/demo/index.html .hcard/.hbub/.hpick/.aboutme/.hnote/.hprev
+ * =========================================================================== */
+.primo-hcard {
+  display: flex;
+  gap: 11px;
+  align-items: flex-end;
+  margin: 2px 0 4px;
+}
+
+.primo-hav {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hav {
+  filter: drop-shadow(3px 3px 0 #10142a);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-hav {
+  filter: none;
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2);
+}
+
+.primo-hav-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hav--photo {
+  border: 3px solid #10142a;
+}
+
+.primo-hbub {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  padding: 10px 12px;
+  box-shadow: var(--p-shadow);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hbub {
+  background: #ffffff;
+  color: #10142a;
+  border: 2.5px solid #10142a;
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hbub::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  bottom: 12px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 0;
+  border-right: 11px solid #10142a;
+}
+
+.primo-hbub-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.primo-hbub-name {
+  font-family: var(--p-font-heading);
+  font-size: 16px;
+  font-weight: var(--p-heading-weight);
+  color: var(--p-text);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hbub-name {
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: 16px;
+  color: #10142a;
+}
+
+.primo-hbub-role {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.primo-hbub-text {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.primo-hbub-here {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Host pick blikvanger (.hpick from demo) */
+.primo-hpick {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--p-line);
+  border-top: 3px solid var(--p-accent-solid, var(--p-accent));
+  border-radius: var(--p-radius);
+  background: var(--p-card-loyalty-bg, var(--p-surface-2));
+  color: var(--p-card-loyalty-fg, var(--p-text));
+  padding: 14px;
+  box-shadow: var(--p-shadow);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hpick {
+  border: 3px solid #10142a;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #10142a;
+  background: var(--p-pick-bg, #7a3b1e);
+  color: #ffffff;
+}
+
+.primo-hpbg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.primo-hpbg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-hpick-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.primo-hpick-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hpick-badge {
+  background: #ffcb21;
+  color: #10142a;
+  border: 2px solid #10142a;
+  border-radius: 20px;
+  padding: 2px 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.primo-hpick-title {
+  display: block;
+  font-family: var(--p-font-heading);
+  font-size: 21px;
+  line-height: 1.12;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  color: inherit;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hpick-title {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  color: #ffffff;
+  -webkit-text-stroke: 1.6px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #10142a;
+}
+
+.primo-hpick-quote {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-style: italic;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hpick-quote {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff8e7;
+}
+
+.primo-hpick-cta {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Host About Card (.aboutme / .hnote / .hfacts from demo) */
+.primo-aboutme-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.primo-aboutme-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.primo-aboutme-name {
+  font-family: var(--p-font-heading);
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-aboutme-name {
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: 21px;
+}
+
+.primo-aboutme-role {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-muted);
+}
+
+.primo-aboutme-since {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--p-accent-text, var(--p-text));
+}
+
+.primo-amwhy {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.primo-ampick {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.primo-aboutme-facts-title {
+  margin: 4px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.primo-hfacts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.primo-hnote {
+  margin: 6px 2px 2px;
+  background: var(--p-surface-2);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  padding: 10px 12px 8px;
+  color: var(--p-text);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hnote {
+  background: #fff7c2;
+  border: 2px solid #10142a;
+  border-radius: 6px;
+  color: #10142a;
+  transform: rotate(-1.2deg);
+  box-shadow: 3px 3px 0 #10142a;
+  font-weight: 700;
+}
+
+.primo-hnote-text {
+  margin: 0;
+}
+
+.primo-hnote-sig {
+  display: block;
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+/* Studio "Over mij" editor & avatar builder */
+.primo-hprev {
+  background: var(--p-surface-2);
+  border: 2px dashed var(--p-line);
+  border-radius: var(--p-radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primo-hprev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.primo-hprev-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--p-muted);
+}
+
+.primo-host-fieldset {
+  margin: 0;
+  padding: 12px;
+  border: 1.5px solid var(--p-line);
+  border-radius: var(--p-radius);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.primo-host-legend {
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.primo-avatar-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.primo-avatar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.primo-avatar-group-lbl {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--p-muted);
+}
+
+.primo-avatar-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.primo-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primo-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--p-line);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.primo-swatch--active {
+  outline: 3px solid var(--p-accent-solid, #2b6cf0);
+  outline-offset: 2px;
+  transform: scale(1.08);
+}
+
+.primo-host-photo-tip {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--p-radius-button);
+  background: var(--p-surface-2);
+  border: 1px solid var(--p-line);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.primo-photo-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.primo-photo-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--p-radius);
+  border: 2px solid var(--p-line);
+  background: var(--p-surface);
+  color: var(--p-text);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.primo-photo-choice--active {
+  outline: 3px solid var(--p-accent-solid, #2b6cf0);
+  outline-offset: 2px;
+}
+
+.primo-photo-choice-img {
+  width: 100%;
+  max-width: 132px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--p-line);
+  display: block;
+}
+
+
 

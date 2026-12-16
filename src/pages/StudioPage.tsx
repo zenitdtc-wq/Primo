@@ -56,6 +56,8 @@ import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCod
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
+import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
+import { normalizeHostProfile, type VenueHostProfile } from '@/lib/hostProfile';
 import { LookProvider } from '@/components/looks/LookProvider';
 import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
@@ -77,6 +79,7 @@ type StudioTab =
   | 'resources'
   | 'settings'
   | 'details'
+  | 'host'
   | 'looks'
   | 'qr'
   | 'primoCode'
@@ -84,7 +87,7 @@ type StudioTab =
   | 'customers'
   | 'staff';
 
-type StudioDrawerMode = null | 'agenda' | 'kaart' | 'delivery' | 'settings' | 'details' | 'orders' | 'skin';
+type StudioDrawerMode = null | 'agenda' | 'kaart' | 'delivery' | 'settings' | 'details' | 'host' | 'orders' | 'skin';
 
 interface StaffRow extends StaffMemberRow {
   venue_id: string;
@@ -157,6 +160,7 @@ export function StudioPage() {
   });
   const [crowdLevel, setCrowdLevel] = useState<CrowdLevel>(1);
   const [lookSettings, setLookSettings] = useState<VenueLookSettings>({});
+  const [hostProfile, setHostProfile] = useState<VenueHostProfile | null>(null);
   const [openScannerImmediately, setOpenScannerImmediately] = useState(false);
   const [membership, setMembership] = useState<StaffRow | null>(null);
   const [bookings, setBookings] = useState<StudioBookingMetaRow[]>([]);
@@ -259,6 +263,7 @@ export function StudioPage() {
       holdsRes,
       claimsRes,
       categoryRes,
+      hostRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -380,6 +385,13 @@ export function StudioPage() {
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      supabase
+        .from('venue_hosts')
+        .select(
+          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, published',
+        )
+        .eq('venue_id', v.id)
+        .maybeSingle(),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -456,6 +468,7 @@ export function StudioPage() {
     setProductVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
     setProductHolds((holdsRes.data as ProductHoldRow[] | null) ?? []);
     setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
+    setHostProfile(normalizeHostProfile(hostRes?.data ?? null));
     if (welcomePackRes.data) {
       const wp = welcomePackRes.data as VenueWelcomePackState;
       setWelcomePack({
@@ -612,6 +625,7 @@ export function StudioPage() {
     ...(isHoreca || isShop ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
     ...(isShop ? [{ id: 'delivery', labelId: 'shop.deliverySettingsTitle' }] : []),
     { id: 'skin', labelId: 'looks.choose' },
+    { id: 'host', labelId: 'host.studioTab' },
     { id: 'settings', labelId: 'booking.settings' },
     { id: 'details', labelId: 'studio.detailsTab' },
   ];
@@ -704,6 +718,16 @@ export function StudioPage() {
     />
   );
 
+  const hostElement = venue && (
+    <StudioHostPanel
+      venueId={venue.id}
+      venueName={venue.name}
+      host={hostProfile}
+      isOwner={membership?.role === 'owner'}
+      onSaved={loadStudio}
+    />
+  );
+
   const settingsElement = venue && (
     <div className="primo-stack" style={{ gap: 16 }}>
       {(isHoreca || isShop) && (
@@ -764,6 +788,7 @@ export function StudioPage() {
                 ['resources', isHoreca ? 'horeca.tablePlanTitle' : 'studio.resources'],
                 ['settings', 'booking.settings'],
                 ['details', 'studio.detailsTab'],
+                ['host', 'host.studioTab'],
                 ['looks', 'looks.choose'],
                 ['qr', 'qr.scan.title'],
                 ['primoCode', 'primoCode.title'],
@@ -916,6 +941,19 @@ export function StudioPage() {
                     }}
                   >
                     <FormattedMessage id="studio.detailsTab" />
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'host'}
+                    className="primo-tab"
+                    data-testid="studio-tab-host"
+                    onClick={() => {
+                      setDrawer(null);
+                      setTab('host');
+                    }}
+                  >
+                    <FormattedMessage id="host.studioTab" />
                   </button>
                   <button
                     type="button"
@@ -1178,6 +1216,8 @@ export function StudioPage() {
 
             {tab === 'details' && drawer !== 'details' && detailsElement}
 
+            {tab === 'host' && drawer !== 'host' && hostElement}
+
             {tab === 'looks' && drawer !== 'skin' && lookPanelElement}
 
             {tab === 'qr' && (
@@ -1392,7 +1432,9 @@ export function StudioPage() {
                           ? 'booking.settings'
                           : drawer === 'details'
                             ? 'studio.businessDetailsTitle'
-                            : drawer === 'skin'
+                            : drawer === 'host'
+                              ? 'host.studioTitle'
+                              : drawer === 'skin'
                               ? 'looks.choose'
                               : drawer === 'orders'
                                 ? 'horeca.orderQueueTitle'
@@ -1407,6 +1449,7 @@ export function StudioPage() {
               {drawer === 'delivery' && deliveryElement}
               {drawer === 'settings' && settingsElement}
               {drawer === 'details' && detailsElement}
+              {drawer === 'host' && hostElement}
               {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
             </VenueActionDrawer>

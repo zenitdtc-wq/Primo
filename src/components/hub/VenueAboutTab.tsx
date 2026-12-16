@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
+import { HostAboutCard } from '@/components/hub/HostAboutCard';
+import type { VenueHostProfile } from '@/lib/hostProfile';
 import type { HubListRow } from '@/components/looks/LookHubRenderer';
 import type { WeeklyHourDisplay } from '@/lib/openingHoursStatus';
 import type { PortfolioItemRow } from '@/lib/bookingCore';
@@ -11,6 +13,7 @@ export interface VenueAboutTabProps {
   venueName: string;
   categoryLabel: string;
   tagline: string;
+  host?: VenueHostProfile | null;
   address: string;
   city: string;
   showAddress: boolean;
@@ -35,6 +38,7 @@ export function VenueAboutTab({
   venueName,
   categoryLabel,
   tagline,
+  host,
   address,
   city,
   showAddress,
@@ -72,6 +76,9 @@ export function VenueAboutTab({
 
   return (
     <div className="primo-stack" data-testid="page-about" style={{ gap: 14 }}>
+      {/* "De mens achter de zaak" (P07c) at the very top, BEFORE venue facts */}
+      <HostAboutCard host={host} venueName={venueName} />
+
       {/* 3-fact quick strip (.facts3 from demo) */}
       <div className="primo-about-facts">
         <div className="primo-about-fact">
