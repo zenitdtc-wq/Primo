@@ -3595,6 +3595,237 @@ button.primo-hub-tile:active {
   border-color: #10142a;
 }
 
+/* ===========================================================================
+ * P07d — Photo uploader, Filter A+ / Pop Art 4-variant picker, Reel photo slides,
+ * Offering thumbnails, and Over ons Pop Art 4-vak
+ * =========================================================================== */
+.primo-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.primo-photo-uploader {
+  padding: 12px;
+  border-radius: var(--p-radius);
+  border: 1px solid var(--p-line);
+  background: var(--p-surface-2);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-photo-uploader {
+  border: 2.5px solid #10142a;
+  box-shadow: 3px 3px 0 #10142a;
+  background: var(--p-card-surface, #fff8e7);
+}
+
+.primo-photo-upload-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.primo-photo-upload-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 44px;
+  width: 100%;
+}
+
+.primo-photo-upload-hint {
+  font-size: 12px;
+  color: var(--p-muted);
+}
+
+.primo-photo-filter-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.primo-photo-choice-img--round {
+  border-radius: 50%;
+}
+
+.primo-photo-choice-img:not(.primo-photo-choice-img--round) {
+  border-radius: 10px;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-photo-choice {
+  border: 2.5px solid #10142a;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-popart-variants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 480px) {
+  .primo-popart-variants {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.primo-popart-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--p-radius);
+  border: 2px solid var(--p-line);
+  background: var(--p-surface);
+  color: var(--p-text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-popart-tile {
+  border: 2.5px solid #10142a;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-popart-tile--active {
+  outline: 3px solid var(--p-accent-solid, #2b6cf0);
+  outline-offset: 2px;
+}
+
+.primo-popart-tile-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid var(--p-line);
+  display: block;
+}
+
+.primo-popart-tile-img--round {
+  border-radius: 50%;
+}
+
+.primo-popart-tile-lbl {
+  text-align: center;
+  line-height: 1.15;
+}
+
+.primo-photo-selected-preview {
+  border-radius: var(--p-radius);
+  overflow: hidden;
+  border: 2px solid var(--p-line);
+  aspect-ratio: 16 / 9;
+  background: var(--p-surface);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-photo-selected-preview {
+  border: 2.5px solid #10142a;
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+.primo-photo-selected-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primo-own-photo-check {
+  padding: 8px 10px;
+  border-radius: var(--p-radius-button);
+  border: 1.5px solid var(--p-line);
+  background: var(--p-input-surface, var(--p-surface));
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Reel slide photo layer (keeps title/burst readable over real photos) */
+.primo-reel-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primo-reel-slide--photo .primo-reel-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 42, 0.48) 0%,
+    rgba(16, 20, 42, 0.1) 45%,
+    rgba(16, 20, 42, 0.52) 100%
+  );
+  pointer-events: none;
+}
+
+/* Offering row product thumbnail */
+.primo-hub-row-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.primo-hub-row-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid var(--p-line);
+  flex-shrink: 0;
+  display: block;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-row-thumb {
+  border: 2px solid #10142a;
+}
+
+/* Post card photo on sober/Sereen pages */
+.primo-post-card-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: calc(var(--p-radius) - 4px);
+  border: 1px solid var(--p-line);
+  display: block;
+}
+
+/* Over ons Pop Art 4-vak showcase */
+.primo-host-popart-grid {
+  margin: 12px 0 4px;
+  border-radius: var(--p-radius);
+  overflow: hidden;
+  border: 2px solid var(--p-line);
+  box-shadow: var(--p-shadow);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-host-popart-grid {
+  border: 3px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+}
+
+.primo-host-popart-grid-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+
 
 
 

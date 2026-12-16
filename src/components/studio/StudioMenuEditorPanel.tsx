@@ -1,8 +1,13 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { type AgeRestriction, type ProductRow } from '@/lib/bookingCore';
-import { uploadResponsiveWebp } from '@/lib/imageResize';
+import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
+import type {
+  FilteredPhotoCandidateSet,
+  PhotoFilterChoice,
+} from '@/lib/photoFilterPipeline';
+import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 
@@ -26,35 +31,45 @@ export function StudioMenuEditorPanel({
   const [newAllergens, setNewAllergens] = useState('');
   const [newAge, setNewAge] = useState<AgeRestriction>('none');
   const [newImageUrl, setNewImageUrl] = useState<string | null>(null);
+  const [photoCandidates, setPhotoCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
+  const [photoChoice, setPhotoChoice] = useState<PhotoFilterChoice>('plain');
+  const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState(false);
+  const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
   const [newFocalX, setNewFocalX] = useState(0.5);
   const [newFocalY, setNewFocalY] = useState(0.5);
-  const [uploading, setUploading] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const handleProductPhotoUpload = async (ev: ChangeEvent<HTMLInputElement>) => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError(null);
-    try {
-      const publicUrl = await uploadResponsiveWebp(supabase, venueId, 'product', file);
-      setNewImageUrl(publicUrl);
-      setNewFocalX(0.5);
-      setNewFocalY(0.5);
-    } catch {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
-    } finally {
-      setUploading(false);
-      ev.target.value = '';
-    }
-  };
-
   const handleAddProduct = async (ev: FormEvent) => {
     ev.preventDefault();
     setError(null);
+
+    if (photoCandidates && !ownPhotoConfirmed) {
+      setShowOwnPhotoError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
+
     setSaving(true);
+    setShowOwnPhotoError(false);
+
+    let uploadedImageUrl = newImageUrl;
+    if (photoCandidates) {
+      try {
+        uploadedImageUrl = await uploadProcessedVenuePhoto(
+          supabase,
+          venueId,
+          'product',
+          photoCandidates.getBlobForChoice(photoChoice),
+        );
+      } catch {
+        setSaving(false);
+        setError(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+    }
+
     const cents = Math.max(0, Math.round(Number(newPriceEur.replace(',', '.')) * 100));
     const allergens = newAllergens
       .split(',')
@@ -65,7 +80,7 @@ export function StudioMenuEditorPanel({
       p_venue_id: venueId,
       p_name: newName,
       p_description: newDesc,
-      p_image_url: newImageUrl,
+      p_image_url: uploadedImageUrl,
       p_category: newCategory,
       p_base_price_cents: Number.isFinite(cents) ? cents : 0,
       p_allergens: allergens,
@@ -86,6 +101,9 @@ export function StudioMenuEditorPanel({
     setNewAllergens('');
     setNewAge('none');
     setNewImageUrl(null);
+    setPhotoCandidates(null);
+    setPhotoChoice('plain');
+    setOwnPhotoConfirmed(false);
     setNewFocalX(0.5);
     setNewFocalY(0.5);
     await onReload();
@@ -200,19 +218,41 @@ export function StudioMenuEditorPanel({
           </select>
         </label>
 
-        <label className="primo-field">
-          <FormattedMessage id="focal.productPhoto" />
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={uploading}
-            onChange={(ev) => void handleProductPhotoUpload(ev)}
+        <div className="primo-stack" style={{ gap: 8 }}>
+          <span className="primo-label" style={{ fontSize: 13.5, fontWeight: 700 }}>
+            <FormattedMessage id="focal.productPhoto" />
+          </span>
+          <PhotoFilterUploader
+            mode="media"
+            choice={photoChoice}
+            onChoiceChange={setPhotoChoice}
+            candidates={photoCandidates}
+            onCandidatesChange={(next) => {
+              setPhotoCandidates(next);
+              setShowOwnPhotoError(false);
+              if (next) {
+                setNewFocalX(0.5);
+                setNewFocalY(0.5);
+              }
+            }}
+            ownPhotoConfirmed={ownPhotoConfirmed}
+            onOwnPhotoConfirmedChange={(ok) => {
+              setOwnPhotoConfirmed(ok);
+              if (ok) setShowOwnPhotoError(false);
+            }}
+            existingImageUrl={newImageUrl}
+            onClearExisting={() => setNewImageUrl(null)}
+            disabled={saving}
+            inputTestId="product-photo-input"
+            showOwnPhotoError={showOwnPhotoError}
           />
-        </label>
+        </div>
 
-        {newImageUrl && (
+        {(photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : newImageUrl) && (
           <FocalPointPicker
-            imageUrl={newImageUrl}
+            imageUrl={
+              photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : newImageUrl!
+            }
             focalX={newFocalX}
             focalY={newFocalY}
             onChange={(x, y) => {
@@ -228,7 +268,7 @@ export function StudioMenuEditorPanel({
           type="submit"
           className="primo-btn primo-btn-primary"
           data-testid="product-add"
-          disabled={saving || uploading}
+          disabled={saving}
         >
           <FormattedMessage id="catalog.add" />
         </button>

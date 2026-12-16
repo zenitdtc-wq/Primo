@@ -1,4 +1,4 @@
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { SectorMotifSticker } from '@/components/looks/SectorMotifSticker';
@@ -15,6 +15,7 @@ export interface HostAboutCardProps {
  * Placed at the top of Over ons, BEFORE venue facts & Praktisch. Empty fields are omitted.
  */
 export function HostAboutCard({ host, venueName }: HostAboutCardProps) {
+  const intl = useIntl();
   const { look } = useLook();
   const isCartoon = look.slug === 'cartoon';
 
@@ -66,6 +67,22 @@ export function HostAboutCard({ host, venueName }: HostAboutCardProps) {
             {host.why}
           </p>
         )}
+
+        {host.avatar_mode === 'photo_popart' &&
+          host.show_popart_grid &&
+          host.avatar_popart_grid_url && (
+            <figure className="primo-host-popart-grid" data-testid="host-popart-grid">
+              <img
+                src={host.avatar_popart_grid_url}
+                alt={intl.formatMessage(
+                  { id: 'host.popartGridAlt' },
+                  { name: host.name || venueName },
+                )}
+                className="primo-host-popart-grid-img"
+                loading="lazy"
+              />
+            </figure>
+          )}
 
         {host.pick && (
           <p className="primo-ampick">

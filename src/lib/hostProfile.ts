@@ -4,7 +4,7 @@
  * full owner customization and zero hard-coded user-facing strings.
  */
 
-export type HostAvatarMode = 'svg' | 'photo_cartoon' | 'photo_plain';
+export type HostAvatarMode = 'svg' | 'photo_popart' | 'photo_cartoon' | 'photo_plain';
 export type HostAvatarMood = 'happy' | 'wink' | 'shock' | 'lach';
 export type HostHairStyle =
   | 'knot'
@@ -50,6 +50,8 @@ export interface VenueHostProfile {
   avatar_mode: HostAvatarMode;
   avatar_config: HostAvatarConfig;
   avatar_url: string | null;
+  avatar_popart_grid_url?: string | null;
+  show_popart_grid?: boolean;
   published?: boolean;
 }
 
@@ -138,6 +140,8 @@ export const EMPTY_HOST_PROFILE: VenueHostProfile = {
   avatar_mode: 'svg',
   avatar_config: { ...DEFAULT_HOST_AVATAR_CONFIG },
   avatar_url: null,
+  avatar_popart_grid_url: null,
+  show_popart_grid: false,
   published: true,
 };
 
@@ -183,11 +187,16 @@ export function normalizeHostProfile(raw: unknown): VenueHostProfile | null {
 
   const mode = pickEnum<HostAvatarMode>(
     r.avatar_mode,
-    ['svg', 'photo_cartoon', 'photo_plain'],
+    ['svg', 'photo_popart', 'photo_cartoon', 'photo_plain'],
     'svg',
   );
   const avatarUrl =
     typeof r.avatar_url === 'string' && r.avatar_url.trim().length > 0 ? r.avatar_url.trim() : null;
+  const popartGridUrl =
+    typeof r.avatar_popart_grid_url === 'string' && r.avatar_popart_grid_url.trim().length > 0
+      ? r.avatar_popart_grid_url.trim()
+      : null;
+  const showPopartGrid = mode === 'photo_popart' && Boolean(r.show_popart_grid) && Boolean(popartGridUrl);
 
   return {
     name: str('name'),
@@ -202,6 +211,8 @@ export function normalizeHostProfile(raw: unknown): VenueHostProfile | null {
     avatar_mode: mode,
     avatar_config: normalizeAvatarConfig(r.avatar_config),
     avatar_url: mode === 'svg' ? null : avatarUrl,
+    avatar_popart_grid_url: showPopartGrid ? popartGridUrl : null,
+    show_popart_grid: showPopartGrid,
     published: r.published === false ? false : true,
   };
 }

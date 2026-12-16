@@ -10,6 +10,7 @@ export interface HubReelSlide {
   title: string;
   caption: string;
   badge?: string | null;
+  imageUrl?: string | null;
   icon: ReelSlideIcon;
   onClick?: () => void;
 }
@@ -178,24 +179,38 @@ export function SpotlightReel({
       >
         {effectiveSlides.map((slide, idx) => {
           const slideColor = SLIDE_COLOR_VARS[idx % SLIDE_COLOR_VARS.length]!;
+          const hasPhoto = Boolean(slide.imageUrl);
           return (
             <button
               key={slide.id}
               type="button"
-              className="primo-reel-slide"
+              className={`primo-reel-slide${hasPhoto ? ' primo-reel-slide--photo' : ''}`}
               style={{ ['--slide-bg' as string]: slideColor }}
+              data-has-photo={hasPhoto ? 'true' : 'false'}
               data-edge-candidate={idx === 0 ? 'true' : undefined}
               data-glare-target="true"
               aria-label={`${slide.title}: ${slide.caption}`}
               onClick={slide.onClick}
             >
               <span className="primo-reel-in">
-                {isCartoon && <DemoShardsSvg fill={slideColor} width={300} height={170} />}
+                {hasPhoto ? (
+                  <img
+                    src={slide.imageUrl!}
+                    alt=""
+                    className="primo-reel-photo"
+                    data-testid="reel-slide-photo"
+                    loading="lazy"
+                  />
+                ) : (
+                  isCartoon && <DemoShardsSvg fill={slideColor} width={300} height={170} />
+                )}
               </span>
-              <span className="primo-reel-gloss" aria-hidden="true" />
-              <span className="primo-reel-icon" aria-hidden="true">
-                <SlideIconSvg icon={slide.icon} />
-              </span>
+              {!hasPhoto && <span className="primo-reel-gloss" aria-hidden="true" />}
+              {!hasPhoto && (
+                <span className="primo-reel-icon" aria-hidden="true">
+                  <SlideIconSvg icon={slide.icon} />
+                </span>
+              )}
               <span className="primo-reel-title" data-testid="reel-slide-title">
                 {slide.title}
               </span>

@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
-import {
-  buildPhotoCandidates,
-  HOST_AVATAR_MAX_PX,
-  uploadProcessedVenuePhoto,
-  type PhotoCandidateSet,
-} from '@/lib/cartoonFilter';
+import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
+import type {
+  FilteredPhotoCandidateSet,
+  PhotoFilterChoice,
+} from '@/lib/photoFilterPipeline';
+import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import {
   DEFAULT_HOST_AVATAR_CONFIG,
   EMPTY_HOST_PROFILE,
@@ -69,11 +69,23 @@ export function StudioHostPanel({
     normalizeAvatarConfig(base.avatar_config),
   );
   const [savedAvatarUrl, setSavedAvatarUrl] = useState<string | null>(base.avatar_url);
+  const [savedPopArtGridUrl, setSavedPopArtGridUrl] = useState<string | null>(
+    base.avatar_popart_grid_url ?? null,
+  );
+  const [showPopArtGrid, setShowPopArtGrid] = useState<boolean>(Boolean(base.show_popart_grid));
   const [previewMood, setPreviewMood] = useState<HostAvatarMood>(
     base.avatar_config.defaultMood || 'happy',
   );
-  const [candidates, setCandidates] = useState<PhotoCandidateSet | null>(null);
-  const [processingPhoto, setProcessingPhoto] = useState(false);
+  const [candidates, setCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
+  const [filterChoice, setFilterChoice] = useState<PhotoFilterChoice>(() =>
+    base.avatar_mode === 'photo_popart'
+      ? 'popart_0'
+      : base.avatar_mode === 'photo_plain'
+        ? 'plain'
+        : 'cartoon',
+  );
+  const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState(false);
+  const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -90,19 +102,28 @@ export function StudioHostPanel({
     setNote(next.note);
     setFacts([next.facts[0] ?? '', next.facts[1] ?? '', next.facts[2] ?? '']);
     setAvatarMode(next.avatar_mode);
+    setFilterChoice(
+      next.avatar_mode === 'photo_popart'
+        ? 'popart_0'
+        : next.avatar_mode === 'photo_plain'
+          ? 'plain'
+          : 'cartoon',
+    );
     const normCfg = normalizeAvatarConfig(next.avatar_config);
     setAvatarConfig(normCfg);
     setPreviewMood(normCfg.defaultMood);
     setSavedAvatarUrl(next.avatar_url);
+    setSavedPopArtGridUrl(next.avatar_popart_grid_url ?? null);
+    setShowPopArtGrid(Boolean(next.show_popart_grid));
   }, [host]);
 
   const activePreviewUrl = useMemo(() => {
     if (avatarMode === 'svg') return null;
     if (candidates) {
-      return avatarMode === 'photo_cartoon' ? candidates.cartoonDataUrl : candidates.originalDataUrl;
+      return candidates.getDataUrlForChoice(filterChoice);
     }
     return savedAvatarUrl;
-  }, [avatarMode, candidates, savedAvatarUrl]);
+  }, [avatarMode, candidates, filterChoice, savedAvatarUrl]);
 
   const draftProfile: VenueHostProfile = useMemo(
     () => ({
@@ -118,9 +139,27 @@ export function StudioHostPanel({
       avatar_mode: avatarMode,
       avatar_config: avatarConfig,
       avatar_url: activePreviewUrl,
+      avatar_popart_grid_url:
+        avatarMode === 'photo_popart' && showPopArtGrid ? savedPopArtGridUrl : null,
+      show_popart_grid: avatarMode === 'photo_popart' && showPopArtGrid,
       published: true,
     }),
-    [name, role, since, hello, pick, pickWhy, why, note, facts, avatarMode, avatarConfig, activePreviewUrl],
+    [
+      name,
+      role,
+      since,
+      hello,
+      pick,
+      pickWhy,
+      why,
+      note,
+      facts,
+      avatarMode,
+      avatarConfig,
+      activePreviewUrl,
+      showPopArtGrid,
+      savedPopArtGridUrl,
+    ],
   );
 
   const patchConfig = <K extends keyof HostAvatarConfig>(key: K, val: HostAvatarConfig[K]) => {
@@ -131,57 +170,73 @@ export function StudioHostPanel({
     setFeedback(null);
   };
 
-  const handlePhotoChange = async (ev: ChangeEvent<HTMLInputElement>) => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
-    setProcessingPhoto(true);
-    setError(null);
-    setFeedback(null);
-    try {
-      const built = await buildPhotoCandidates(file, {
-        maxDimension: HOST_AVATAR_MAX_PX,
-        squareCrop: true,
-      });
-      setCandidates(built);
-      if (avatarMode === 'svg') {
-        setAvatarMode('photo_cartoon');
-      }
-    } catch (err) {
-      const code = err instanceof Error ? err.message : '';
-      if (code === 'INVALID_IMAGE_TYPE') {
-        setError(intl.formatMessage({ id: 'host.photoInvalidType' }));
-      } else if (code === 'FILE_TOO_LARGE') {
-        setError(intl.formatMessage({ id: 'host.photoTooLarge' }));
-      } else {
-        setError(intl.formatMessage({ id: 'errors.generic' }));
-      }
-    } finally {
-      setProcessingPhoto(false);
+  const handleFilterChoiceChange = (nextChoice: PhotoFilterChoice) => {
+    setFilterChoice(nextChoice);
+    if (nextChoice.startsWith('popart_')) {
+      setAvatarMode('photo_popart');
+    } else if (nextChoice === 'cartoon') {
+      setAvatarMode('photo_cartoon');
+    } else {
+      setAvatarMode('photo_plain');
     }
+    setFeedback(null);
+  };
+
+  const handleAvatarModeClick = (nextMode: HostAvatarMode) => {
+    setAvatarMode(nextMode);
+    if (nextMode === 'photo_popart' && !filterChoice.startsWith('popart_')) {
+      setFilterChoice('popart_0');
+    } else if (nextMode === 'photo_cartoon') {
+      setFilterChoice('cartoon');
+    } else if (nextMode === 'photo_plain') {
+      setFilterChoice('plain');
+    }
+    setFeedback(null);
   };
 
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
     if (!isOwner) return;
 
+    if (avatarMode !== 'svg' && candidates && !ownPhotoConfirmed) {
+      setShowOwnPhotoError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
+
     setSaving(true);
     setError(null);
+    setShowOwnPhotoError(false);
     setFeedback(null);
 
     try {
       let finalAvatarUrl: string | null = avatarMode === 'svg' ? null : savedAvatarUrl;
+      let finalGridUrl: string | null =
+        avatarMode === 'photo_popart' && showPopArtGrid ? savedPopArtGridUrl : null;
 
       if (avatarMode !== 'svg' && candidates) {
-        const chosenBlob =
-          avatarMode === 'photo_cartoon' ? candidates.cartoonBlob : candidates.originalBlob;
+        const chosenBlob = candidates.getBlobForChoice(filterChoice);
         finalAvatarUrl = await uploadProcessedVenuePhoto(
           supabase,
           venueId,
           'host-avatar',
           chosenBlob,
         );
+        if (avatarMode === 'photo_popart' && showPopArtGrid) {
+          const gridBlob = await candidates.buildPopArtGridBlob();
+          finalGridUrl = await uploadProcessedVenuePhoto(
+            supabase,
+            venueId,
+            'host-popart-grid',
+            gridBlob,
+          );
+        } else {
+          finalGridUrl = null;
+        }
         setSavedAvatarUrl(finalAvatarUrl);
+        setSavedPopArtGridUrl(finalGridUrl);
         setCandidates(null);
+        setOwnPhotoConfirmed(false);
       }
 
       const cleanFacts = facts.map((f) => f.trim()).filter(Boolean).slice(0, 3);
@@ -200,6 +255,8 @@ export function StudioHostPanel({
         p_avatar_config: avatarConfig,
         p_avatar_url: finalAvatarUrl,
         p_published: true,
+        p_avatar_popart_grid_url: finalGridUrl,
+        p_show_popart_grid: avatarMode === 'photo_popart' && showPopArtGrid && Boolean(finalGridUrl),
       });
 
       if (rpcErr) {
@@ -294,7 +351,7 @@ export function StudioHostPanel({
       </div>
 
       <form onSubmit={(ev) => void handleSubmit(ev)} className="primo-stack" style={{ gap: 14 }}>
-        {/* Avatar choice: 3 modes */}
+        {/* Avatar choice: 4 modes (SVG builder remains default) */}
         <fieldset className="primo-host-fieldset" disabled={!isOwner}>
           <legend className="primo-host-legend">
             <FormattedMessage id="host.avatarHeading" />
@@ -305,16 +362,25 @@ export function StudioHostPanel({
               className={`primo-chip${avatarMode === 'svg' ? ' primo-chip--active' : ''}`}
               data-testid="host-avatar-mode-svg"
               aria-pressed={avatarMode === 'svg'}
-              onClick={() => setAvatarMode('svg')}
+              onClick={() => handleAvatarModeClick('svg')}
             >
               <FormattedMessage id="host.avatarMode.svg" />
+            </button>
+            <button
+              type="button"
+              className={`primo-chip${avatarMode === 'photo_popart' ? ' primo-chip--active' : ''}`}
+              data-testid="host-avatar-mode-photo-popart"
+              aria-pressed={avatarMode === 'photo_popart'}
+              onClick={() => handleAvatarModeClick('photo_popart')}
+            >
+              <FormattedMessage id="host.avatarMode.photoPopart" />
             </button>
             <button
               type="button"
               className={`primo-chip${avatarMode === 'photo_cartoon' ? ' primo-chip--active' : ''}`}
               data-testid="host-avatar-mode-photo-cartoon"
               aria-pressed={avatarMode === 'photo_cartoon'}
-              onClick={() => setAvatarMode('photo_cartoon')}
+              onClick={() => handleAvatarModeClick('photo_cartoon')}
             >
               <FormattedMessage id="host.avatarMode.photoCartoon" />
             </button>
@@ -323,7 +389,7 @@ export function StudioHostPanel({
               className={`primo-chip${avatarMode === 'photo_plain' ? ' primo-chip--active' : ''}`}
               data-testid="host-avatar-mode-photo-plain"
               aria-pressed={avatarMode === 'photo_plain'}
-              onClick={() => setAvatarMode('photo_plain')}
+              onClick={() => handleAvatarModeClick('photo_plain')}
             >
               <FormattedMessage id="host.avatarMode.photoPlain" />
             </button>
@@ -561,90 +627,35 @@ export function StudioHostPanel({
               </div>
             </div>
           ) : (
-            <div className="primo-stack" style={{ gap: 10, marginTop: 8 }}>
-              <p className="primo-host-photo-tip" data-testid="host-photo-tip">
-                <FormattedMessage id="host.photoTip" />
-              </p>
-              <label className="primo-field">
-                <FormattedMessage id="host.photoUploadLabel" />
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  data-testid="host-photo-input"
-                  disabled={!isOwner || processingPhoto}
-                  onChange={(ev) => void handlePhotoChange(ev)}
-                />
-              </label>
-              {processingPhoto && (
-                <p style={{ margin: 0, fontSize: 13 }}>
-                  <FormattedMessage id="host.photoProcessing" />
-                </p>
-              )}
-
-              {/* Side-by-side Original vs Cartoonfilter comparison so owner always picks */}
-              {candidates && (
-                <div className="primo-photo-compare" data-testid="host-photo-compare">
-                  <button
-                    type="button"
-                    className={`primo-photo-choice${avatarMode === 'photo_plain' ? ' primo-photo-choice--active' : ''}`}
-                    data-testid="host-photo-preview-original"
-                    aria-pressed={avatarMode === 'photo_plain'}
-                    onClick={() => setAvatarMode('photo_plain')}
-                  >
-                    <img
-                      src={candidates.originalDataUrl}
-                      alt={intl.formatMessage({ id: 'host.photoOriginal' })}
-                      className="primo-photo-choice-img"
-                    />
-                    <strong>
-                      <FormattedMessage id="host.photoOriginal" />
-                    </strong>
-                  </button>
-                  <button
-                    type="button"
-                    className={`primo-photo-choice${avatarMode === 'photo_cartoon' ? ' primo-photo-choice--active' : ''}`}
-                    data-testid="host-photo-preview-cartoon"
-                    aria-pressed={avatarMode === 'photo_cartoon'}
-                    onClick={() => setAvatarMode('photo_cartoon')}
-                  >
-                    <img
-                      src={candidates.cartoonDataUrl}
-                      alt={intl.formatMessage({ id: 'host.photoCartoon' })}
-                      className="primo-photo-choice-img"
-                    />
-                    <strong>
-                      <FormattedMessage id="host.photoCartoon" />
-                    </strong>
-                  </button>
-                </div>
-              )}
-
-              {!candidates && savedAvatarUrl && (
-                <div className="primo-row" style={{ gap: 10, alignItems: 'center' }}>
-                  <img
-                    src={savedAvatarUrl}
-                    alt={name || venueName}
-                    style={{
-                      width: 64,
-                      height: 64,
-                      borderRadius: '50%',
-                      objectFit: 'cover',
-                      border: '2px solid var(--p-line)',
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="primo-btn primo-btn-secondary"
-                    style={{ minHeight: 38, fontSize: 13 }}
-                    onClick={() => {
-                      setSavedAvatarUrl(null);
-                      setAvatarMode('svg');
-                    }}
-                  >
-                    <FormattedMessage id="host.photoRemove" />
-                  </button>
-                </div>
-              )}
+            <div style={{ marginTop: 8 }}>
+              <PhotoFilterUploader
+                mode="avatar"
+                choice={filterChoice}
+                onChoiceChange={handleFilterChoiceChange}
+                candidates={candidates}
+                onCandidatesChange={(next) => {
+                  setCandidates(next);
+                  setShowOwnPhotoError(false);
+                }}
+                ownPhotoConfirmed={ownPhotoConfirmed}
+                onOwnPhotoConfirmedChange={(ok) => {
+                  setOwnPhotoConfirmed(ok);
+                  if (ok) setShowOwnPhotoError(false);
+                }}
+                existingImageUrl={savedAvatarUrl}
+                onClearExisting={() => {
+                  setSavedAvatarUrl(null);
+                  setSavedPopArtGridUrl(null);
+                  setShowPopArtGrid(false);
+                  setAvatarMode('svg');
+                }}
+                showPopArtGridToggle
+                showPopArtGrid={showPopArtGrid}
+                onShowPopArtGridChange={setShowPopArtGrid}
+                disabled={!isOwner || saving}
+                inputTestId="host-photo-input"
+                showOwnPhotoError={showOwnPhotoError}
+              />
             </div>
           )}
         </fieldset>
@@ -809,7 +820,7 @@ export function StudioHostPanel({
             type="submit"
             className="primo-btn primo-btn-primary"
             data-testid="story-save"
-            disabled={saving || processingPhoto}
+            disabled={saving}
           >
             <FormattedMessage id={saving ? 'common.loading' : 'common.save'} />
           </button>

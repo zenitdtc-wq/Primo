@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
+import { useMemo, useState, type DragEvent, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -19,7 +19,12 @@ import {
   type ProductKind,
   type ProductUnit,
 } from '@/lib/shopCore';
-import { uploadResponsiveWebp } from '@/lib/imageResize';
+import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
+import type {
+  FilteredPhotoCandidateSet,
+  PhotoFilterChoice,
+} from '@/lib/photoFilterPipeline';
+import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 
@@ -79,9 +84,12 @@ export function StudioShopCatalogPanel({
   const [featured, setFeatured] = useState(false);
   const [allowPrerequest, setAllowPrerequest] = useState(true);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [photoCandidates, setPhotoCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
+  const [photoChoice, setPhotoChoice] = useState<PhotoFilterChoice>('plain');
+  const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState(false);
+  const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
   const [focalX, setFocalX] = useState(0.5);
   const [focalY, setFocalY] = useState(0.5);
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -138,6 +146,10 @@ export function StudioShopCatalogPanel({
     setFeatured(false);
     setAllowPrerequest(true);
     setImageUrl(null);
+    setPhotoCandidates(null);
+    setPhotoChoice('plain');
+    setOwnPhotoConfirmed(false);
+    setShowOwnPhotoError(false);
     setFocalX(0.5);
     setFocalY(0.5);
   };
@@ -163,34 +175,26 @@ export function StudioShopCatalogPanel({
     setFeatured(Boolean(p.featured));
     setAllowPrerequest(Boolean(p.allow_prerequest));
     setImageUrl(p.image_url);
+    setPhotoCandidates(null);
+    setPhotoChoice('plain');
+    setOwnPhotoConfirmed(false);
+    setShowOwnPhotoError(false);
     setFocalX(p.focal_x ?? 0.5);
     setFocalY(p.focal_y ?? 0.5);
     setError(null);
     setFeedback(null);
   };
 
-  const handlePhotoUpload = async (ev: ChangeEvent<HTMLInputElement>) => {
-    const file = ev.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError(null);
-    try {
-      const publicUrl = await uploadResponsiveWebp(supabase, venueId, 'product', file);
-      setImageUrl(publicUrl);
-      setFocalX(0.5);
-      setFocalY(0.5);
-    } catch {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
-    } finally {
-      setUploading(false);
-      ev.target.value = '';
-    }
-  };
-
   const handleSaveProduct = async (ev: FormEvent) => {
     ev.preventDefault();
     setError(null);
     setFeedback(null);
+
+    if (photoCandidates && !ownPhotoConfirmed) {
+      setShowOwnPhotoError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
 
     if (productKind === 'supplement' && forbiddenWords.length > 0) {
       setError(
@@ -203,6 +207,24 @@ export function StudioShopCatalogPanel({
     }
 
     setSaving(true);
+    setShowOwnPhotoError(false);
+
+    let finalImageUrl = imageUrl;
+    if (photoCandidates) {
+      try {
+        finalImageUrl = await uploadProcessedVenuePhoto(
+          supabase,
+          venueId,
+          'product',
+          photoCandidates.getBlobForChoice(photoChoice),
+        );
+      } catch {
+        setSaving(false);
+        setError(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+    }
+
     const cents = Math.max(0, Math.round(Number(priceEur.replace(',', '.')) * 100));
     const parsedMinQty = Math.max(0.001, Number(minQty.replace(',', '.')) || 1);
     const parsedStep = Math.max(0.001, Number(qtyStep.replace(',', '.')) || 1);
@@ -219,7 +241,7 @@ export function StudioShopCatalogPanel({
       p_id: editingId,
       p_name: name.trim(),
       p_description: desc.trim(),
-      p_image_url: imageUrl,
+      p_image_url: finalImageUrl,
       p_category: category.trim(),
       p_base_price_cents: Number.isFinite(cents) ? cents : 0,
       p_unit: unit,
@@ -753,19 +775,41 @@ export function StudioShopCatalogPanel({
             </p>
           )}
 
-          <label className="primo-field">
-            <FormattedMessage id="focal.productPhoto" />
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={uploading}
-              onChange={(ev) => void handlePhotoUpload(ev)}
+          <div className="primo-stack" style={{ gap: 8 }}>
+            <span className="primo-label" style={{ fontSize: 13.5, fontWeight: 700 }}>
+              <FormattedMessage id="focal.productPhoto" />
+            </span>
+            <PhotoFilterUploader
+              mode="media"
+              choice={photoChoice}
+              onChoiceChange={setPhotoChoice}
+              candidates={photoCandidates}
+              onCandidatesChange={(next) => {
+                setPhotoCandidates(next);
+                setShowOwnPhotoError(false);
+                if (next) {
+                  setFocalX(0.5);
+                  setFocalY(0.5);
+                }
+              }}
+              ownPhotoConfirmed={ownPhotoConfirmed}
+              onOwnPhotoConfirmedChange={(ok) => {
+                setOwnPhotoConfirmed(ok);
+                if (ok) setShowOwnPhotoError(false);
+              }}
+              existingImageUrl={imageUrl}
+              onClearExisting={() => setImageUrl(null)}
+              disabled={saving}
+              inputTestId="product-photo-input"
+              showOwnPhotoError={showOwnPhotoError}
             />
-          </label>
+          </div>
 
-          {imageUrl && (
+          {(photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : imageUrl) && (
             <FocalPointPicker
-              imageUrl={imageUrl}
+              imageUrl={
+                photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : imageUrl!
+              }
               focalX={focalX}
               focalY={focalY}
               onChange={(x, y) => {
@@ -782,7 +826,7 @@ export function StudioShopCatalogPanel({
               type="submit"
               className="primo-btn primo-btn-primary"
               data-testid="product-add"
-              disabled={saving || uploading || forbiddenWords.length > 0}
+              disabled={saving || forbiddenWords.length > 0}
             >
               <FormattedMessage id={editingId ? 'common.save' : 'catalog.add'} />
             </button>

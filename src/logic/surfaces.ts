@@ -132,9 +132,10 @@ export interface PriceHistoryPoint {
 
 export interface PublicPost {
   id: string;
-  type: 'update' | 'offer';
+  type: 'update' | 'offer' | 'primeur';
   title: string;
   body: string;
+  image_url?: string | null;
   valid_until?: string | null;
   is_sample?: boolean;
   created_at: string;
@@ -215,6 +216,7 @@ export interface ReelSlide {
   title: string;
   subtitle?: string;
   badge?: string;
+  imageUrl?: string | null;
 }
 
 export interface PortalItem {
@@ -318,6 +320,7 @@ export function reelSlides(
         title: fp.name,
         subtitle: fp.description || undefined,
         badge: fp.is_sample ? 'Voorbeeld' : 'In de kijker',
+        imageUrl: fp.image_url ?? null,
       });
     }
   }
@@ -336,12 +339,16 @@ export function reelSlides(
   }
 
   if (enabled('post')) {
-    for (const post of (state.posts ?? []).slice(0, 3)) {
+    const visiblePosts = (state.posts ?? []).filter(
+      (post) => showPrimeurs || (post.type !== 'offer' && post.type !== 'primeur'),
+    );
+    for (const post of visiblePosts.slice(0, 3)) {
       slides.push({
         id: `post:${post.id}`,
         kind: 'post',
         title: post.title,
         subtitle: post.body,
+        imageUrl: post.image_url ?? null,
       });
     }
   }

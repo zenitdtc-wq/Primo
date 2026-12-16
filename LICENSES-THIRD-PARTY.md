@@ -13,6 +13,8 @@ Per `docs/OPEN_CHECKS.md` (#13, #21, #31) and `docs/DEPLOY.md` §9, Primo bundle
 | `@supabase/supabase-js` | MIT | Supabase Postgres, Auth & Edge Function client |
 | `react-intl` (FormatJS) | BSD-3-Clause | ICU MessageFormat i18n (`nl-BE` / `en`) |
 | `@tanstack/react-query` | MIT | Query caching & invalidation |
+| `@mediapipe/tasks-vision` | Apache-2.0 | Bundled client-side MediaPipe Vision WASM runtime for Selfie Segmenter (local in `public/models/wasm/`, zero CDN requests) |
+| MediaPipe `selfie_segmenter.tflite` (float16) | Apache-2.0 | Bundled Google AI Edge / MediaPipe Selfie Segmentation model (~250 KB, local in `public/models/`, commercial use permitted under Apache-2.0) |
 | `react`, `react-dom`, `react-router-dom` | MIT | Frontend framework & routing |
 
 Full licence texts are bundled inside `node_modules/<package>/LICENSE*`.

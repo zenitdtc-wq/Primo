@@ -107,9 +107,10 @@ interface VenueRow {
 
 interface PostRow {
   id: string;
-  type: 'update' | 'offer';
+  type: 'update' | 'offer' | 'primeur';
   title: string;
   body: string;
+  image_url?: string | null;
   valid_until: string | null;
   is_sample: boolean;
   created_at: string;
@@ -526,7 +527,7 @@ export function VenueHubPage() {
     ] = await Promise.all([
       supabase
         .from('posts')
-        .select('id, type, title, body, valid_until, is_sample, created_at')
+        .select('id, type, title, body, image_url, valid_until, is_sample, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
         .limit(20),
@@ -603,7 +604,7 @@ export function VenueHubPage() {
       supabase
         .from('venue_hosts')
         .select(
-          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, published',
+          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, avatar_popart_grid_url, show_popart_grid, published',
         )
         .eq('venue_id', v.id)
         .maybeSingle(),
@@ -913,7 +914,9 @@ export function VenueHubPage() {
   const crowdLabelText = intl.formatMessage({ id: crowdI18nKeyFor(crowdLevel) });
 
   // Sereen & sober venues hide primeurs, offers, stamp cards & countdowns (§14.3)
-  const visiblePosts = showPrimeurs ? posts : posts.filter((p) => p.type !== 'offer');
+  const visiblePosts = showPrimeurs
+    ? posts
+    : posts.filter((p) => p.type !== 'offer' && p.type !== 'primeur');
   const visibleProgram = showPrimeurs ? program : null;
 
   const sections = useMemo(
@@ -989,10 +992,26 @@ export function VenueHubPage() {
     setInboxSeenAt(now);
   };
 
-  // Build swipeable "In de kijker" slides from offers, featured products, and updates
+  // Build swipeable "In de kijker" slides from primeurs, offers, featured products, and updates
   const reelSlides: HubReelSlide[] = useMemo(() => {
     if (!sections.showReel) return [];
     const out: HubReelSlide[] = [];
+
+    for (const post of visiblePosts) {
+      if (post.type === 'primeur') {
+        out.push({
+          id: `primeur:${post.id}`,
+          title: post.title,
+          caption: post.body,
+          imageUrl: post.image_url ?? null,
+          badge: post.is_sample
+            ? intl.formatMessage({ id: 'mvp.demoBadge' })
+            : intl.formatMessage({ id: 'hub.reelBadgePrimeur' }),
+          icon: 'star',
+          onClick: () => setDrawer(sections.canOrder ? 'order' : sections.canBook ? 'book' : 'hours'),
+        });
+      }
+    }
 
     for (const post of visiblePosts) {
       if (post.type === 'offer') {
@@ -1000,6 +1019,7 @@ export function VenueHubPage() {
           id: `offer:${post.id}`,
           title: post.title,
           caption: post.body,
+          imageUrl: post.image_url ?? null,
           badge: post.is_sample
             ? intl.formatMessage({ id: 'mvp.demoBadge' })
             : intl.formatMessage({ id: 'hub.reelBadgeOffer' }),
@@ -1015,6 +1035,7 @@ export function VenueHubPage() {
         id: `featured:${fp.id}`,
         title: fp.name,
         caption: fp.description || formatPriceCents(fp.base_price_cents, locale),
+        imageUrl: fp.image_url ?? null,
         badge: fp.is_sample
           ? intl.formatMessage({ id: 'mvp.demoBadge' })
           : intl.formatMessage({ id: 'hub.reelBadgeNew' }),
@@ -1029,6 +1050,7 @@ export function VenueHubPage() {
           id: `update:${post.id}`,
           title: post.title,
           caption: post.body,
+          imageUrl: post.image_url ?? null,
           badge: post.is_sample
             ? intl.formatMessage({ id: 'mvp.demoBadge' })
             : intl.formatMessage({ id: 'hub.reelBadgeNew' }),
@@ -1104,6 +1126,9 @@ export function VenueHubPage() {
             name: p.name,
             subtitle: p.description || undefined,
             price: formatPriceCents(p.base_price_cents, locale),
+            imageUrl: p.image_url ?? null,
+            focalX: p.focal_x ?? undefined,
+            focalY: p.focal_y ?? undefined,
           }))
         : services.map((s) => ({
             id: s.id,
@@ -1548,7 +1573,7 @@ export function VenueHubPage() {
               />
             )}
 
-            {/* Calm news updates on Sereen / sober venues (offers already filtered out) */}
+            {/* Calm news updates on Sereen / sober venues (offers/primeurs already filtered out) */}
             {!sections.showReel && visiblePosts.length > 0 && (
               <section className="primo-hub-card" data-testid="hub-posts-card">
                 <h2 className="primo-hub-section-title">
@@ -1556,7 +1581,15 @@ export function VenueHubPage() {
                 </h2>
                 <ul className="primo-list">
                   {visiblePosts.map((post) => (
-                    <li key={post.id} className="primo-list-item primo-stack" style={{ gap: 4 }}>
+                    <li key={post.id} className="primo-list-item primo-stack" style={{ gap: 6 }}>
+                      {post.image_url && (
+                        <img
+                          src={post.image_url}
+                          alt={post.title}
+                          className="primo-post-card-img"
+                          loading="lazy"
+                        />
+                      )}
                       <strong>{post.title}</strong>
                       <p style={{ margin: 0 }}>{post.body}</p>
                     </li>

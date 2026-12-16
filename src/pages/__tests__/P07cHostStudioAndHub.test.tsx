@@ -165,10 +165,10 @@ describe('P07c — Host cards (Nu & Over ons) and Studio "Over mij" editor', () 
     expect(screen.getByTestId('host-live-preview')).toHaveTextContent('Matei');
     expect(screen.getByTestId('host-card-avatar')).toHaveAttribute('data-mood', 'lach');
 
-    // Photo mode shows required upload tip
+    // Photo mode shows required upload tip (updated in P07d)
     fireEvent.click(screen.getByTestId('host-avatar-mode-photo-cartoon'));
     expect(screen.getByTestId('host-photo-tip')).toHaveTextContent(
-      'Kies een foto met egaal licht en een rustige achtergrond.',
+      'Egaal licht en een rustige achtergrond geven het mooiste resultaat.',
     );
 
     // Switch back to SVG & save
