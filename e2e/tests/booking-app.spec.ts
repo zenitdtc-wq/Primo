@@ -24,6 +24,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
     });
     const page = await ctx.newPage();
     await page.goto(`/v/${horecaSlug}`);
+    await page.getByTestId('hub-cta-primary').click();
 
     const strip = page.getByTestId('booking-day-strip');
     await expect(strip).toBeVisible();
@@ -58,6 +59,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
 
     const groupName = `Groep R2 ${Date.now()}`;
     await cp.goto(`/v/${horecaSlug}`);
+    await cp.getByTestId('hub-cta-primary').click();
     await cp.getByTestId('booking-kind-group').click();
     await cp.getByTestId('book-name').fill(groupName);
     await cp.getByTestId('book-submit').click();
@@ -84,6 +86,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
     });
     const page = await ctx.newPage();
     await page.goto(`/v/${appointmentSlug}`);
+    await page.getByTestId('hub-cta-primary').click();
 
     await expect(page.getByTestId('booking-service-select')).toBeVisible();
     await page.getByTestId('booking-first-free').click();
@@ -104,6 +107,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
     });
     const page = await ctx.newPage();
     await page.goto(`/v/${horecaSlug}`);
+    await page.getByTestId('hub-cta-primary').click();
     await expect(page.getByTestId('book-submit')).toBeEnabled();
 
     const initialCount = await page.getByTestId('booking-reschedule').count();
@@ -149,6 +153,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
     await expect(op.getByRole('status')).toContainText(/opgeslagen/i);
 
     await cp.goto(`/v/${horecaSlug}`);
+    await cp.getByTestId('hub-cta-primary').click();
     await expect(cp.getByText(/48 uur/)).toBeVisible({ timeout: 10_000 });
     await ownerCtx.close();
     await custCtx.close();
@@ -187,6 +192,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
     });
 
     await cp.goto(`/v/${horecaSlug}`);
+    await cp.getByTestId('hub-cta-primary').click();
     await cp.getByTestId('booking-pick-date-open').click();
     await expect(cp.getByTestId('booking-month-calendar')).toBeVisible();
     await expect(cp.getByTestId('booking-month-next')).toBeEnabled();

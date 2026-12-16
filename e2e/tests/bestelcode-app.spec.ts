@@ -31,7 +31,8 @@ test.describe('Phase 06b — Bestelcode on real Primo app', () => {
 
     await page.goto('/v/winkel-voorbeeld', { waitUntil: 'networkidle' });
 
-    // Add item to cart and switch to counter Bestelcode mode
+    // Open order sheet via primary CTA (P07b #7), add item and switch to counter Bestelcode mode
+    await page.getByTestId('hub-cta-primary').click();
     await page.getByTestId('shop-add-to-cart').first().click();
     await page.getByTestId('order-mode-counter').click();
     await page.getByTestId('order-submit').click();
@@ -85,6 +86,7 @@ test.describe('Phase 06b — Bestelcode on real Primo app', () => {
     if (shotsDir) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/v/winkel-voorbeeld?look=atelier', { waitUntil: 'networkidle' });
+      await page.getByTestId('hub-cta-primary').click();
       // Cached order code reloads immediately from localStorage!
       await expect(page.getByTestId('order-code-display')).toBeVisible();
       await page.getByTestId('order-code-display').scrollIntoViewIfNeeded();

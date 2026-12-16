@@ -29,6 +29,8 @@ test.describe('Phase 06 — Winkel (Shop) on real Primo app', () => {
     await page.goto('/v/winkel-voorbeeld', { waitUntil: 'networkidle' });
 
     await expect(page.getByTestId('hub-name')).toContainText('De Buurtwinkel');
+    // Open catalog & order form in sheet via primary CTA (P07b #7)
+    await page.getByTestId('hub-cta-primary').click();
     await expect(page.getByTestId('shop-featured-strip')).toBeVisible();
     await expect(page.getByTestId('shop-supplement-disclaimer')).toContainText(
       'Een voedingssupplement vervangt geen gevarieerde voeding.',
@@ -84,6 +86,7 @@ test.describe('Phase 06 — Winkel (Shop) on real Primo app', () => {
     });
     const rmPage = await rmCtx.newPage();
     await rmPage.goto('/v/winkel-voorbeeld', { waitUntil: 'networkidle' });
+    await rmPage.getByTestId('hub-cta-primary').click();
     await expect(rmPage.getByTestId('shop-featured-strip')).toBeVisible();
     await rmCtx.close();
 

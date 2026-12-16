@@ -153,9 +153,12 @@ describe('Phase 03 Screens — VenueHubPage & StudioPage shared core integration
       expect(screen.getByTestId('header-status')).toHaveTextContent('Salon Velours');
     });
 
-    // Demo badge & service select & slot chip rendered
+    // Demo badge visible on hub; booking form opens in sheet via primary CTA (P07b #7)
     expect(screen.getByText('Voorbeeld')).toBeInTheDocument();
-    expect(screen.getByTestId('book-name')).toBeInTheDocument();
+    expect(screen.queryByTestId('book-name')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('hub-cta-primary'));
+
+    expect(await screen.findByTestId('book-name')).toBeInTheDocument();
     expect(screen.getByText(/\+ 10 min buffertijd/)).toBeInTheDocument();
 
     const slotRadio = await screen.findByRole('radio', { name: '10:00' });

@@ -1,7 +1,7 @@
 import rawLooksJson from '../../design/looks/looks.json';
 import rawColorSchemesJson from '../../seed/color_schemes.json';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { computeOnAccent, normalizeHex, resolveAccentText } from '@/lib/contrast';
+import { computeOnAccent, extractHexColors, normalizeHex, resolveAccentText } from '@/lib/contrast';
 import type { BusinessTypeSlug, CategoryTone } from '@/lib/categories';
 
 export type LookGroup = 'speels' | 'standard' | 'stoer' | 'elegant' | 'rust';
@@ -445,6 +445,20 @@ export function resolveLookCssVars(
     const primoBtnFg = schemeDef.primo_button_text;
     const primoDot = primoBtnBg.toLowerCase() === '#ffffff' ? '#C2410C' : '#FF7A1A';
 
+    // Demo-matched rich slide & portal palette, avoiding collision with the active Cartoon scheme
+    const slidePaletteByScheme: Record<string, [string, string, string, string, string]> = {
+      mango: ['#2F6FE0', '#C2361F', '#7B2CBF', '#0F6E56', '#7B2CBF'],
+      framboos: ['#2F6FE0', '#0F6E56', '#7B2CBF', '#C2551F', '#185FA5'],
+      lagune: ['#C2361F', '#7B2CBF', '#2F6FE0', '#B5651D', '#7B2CBF'],
+      elektrisch: ['#C2361F', '#0F6E56', '#7B2CBF', '#B5651D', '#0F6E56'],
+      pruim: ['#0F6E56', '#C2361F', '#2F6FE0', '#B5651D', '#0F6E56'],
+      limoen: ['#2F6FE0', '#C2361F', '#7B2CBF', '#0F6E56', '#7B2CBF'],
+      zonsondergang: ['#2F6FE0', '#0F6E56', '#7B2CBF', '#185FA5', '#7B2CBF'],
+      rustig: ['#2F6FE0', '#C2361F', '#7B2CBF', '#0F6E56', '#7B2CBF'],
+    };
+    const [s1, s2, s3, s4, loyaltyBg] =
+      slidePaletteByScheme[schemeDef.key] ?? slidePaletteByScheme.mango!;
+
     return {
       '--p-bg': shades.base,
       '--p-on-bg': onBg,
@@ -458,6 +472,7 @@ export function resolveLookCssVars(
       '--p-muted': '#4A4A46',
       '--p-line': '#10142A',
       '--p-accent': '#FFCB21',
+      '--p-accent-solid': '#FFCB21',
       '--p-accent-text': '#10142A',
       '--p-on-accent': '#10142A',
       '--p-header': shades.base,
@@ -466,6 +481,21 @@ export function resolveLookCssVars(
       '--p-primo-btn-fg': primoBtnFg,
       '--p-primo-dot': primoDot,
       '--p-edge-color': '#10142A',
+      '--p-badge-bg': '#7A3B1E',
+      '--p-badge-fg': '#FFFFFF',
+      '--p-burst-bg': '#E0302A',
+      '--p-burst-fg': '#FFFFFF',
+      '--p-slide-1': s1,
+      '--p-slide-2': s2,
+      '--p-slide-3': s3,
+      '--p-slide-4': s4,
+      '--p-slide-fg': '#FFFFFF',
+      '--p-card-loyalty-bg': loyaltyBg,
+      '--p-card-loyalty-fg': '#FFFFFF',
+      '--p-card-tint': schemeDef.soft,
+      '--p-ribbon-1': '#C2361F',
+      '--p-ribbon-2': '#7A3B1E',
+      '--p-tile-tint': 'rgba(255, 203, 33, 0.35)',
       '--p-radius': '14px',
       '--p-radius-button': '12px',
       '--p-font-heading': look.tokens.fontHeading,
@@ -485,6 +515,10 @@ export function resolveLookCssVars(
 
   // Premium & Rust Looks always keep their signature --p-accent from looks.json (§14.1b, §14.1c)
   const activeAccent = !look.premium && customHex ? customHex : look.tokens.accent;
+  const accentSolid =
+    normalizeHex(activeAccent) ?? extractHexColors(activeAccent)[0] ?? '#2B6CF0';
+  const edgeSolid =
+    normalizeHex(look.tokens.edge) ?? extractHexColors(look.tokens.edge)[0] ?? accentSolid;
 
   const computedOnAccent = look.premium
     ? look.tokens.onAccent
@@ -498,6 +532,17 @@ export function resolveLookCssVars(
   const headerBg = schemeDef ? schemeDef.background : look.tokens.header;
   const onHeader = schemeDef ? schemeDef.text_on_background : look.tokens.onHeader;
 
+  // Distinct surface tinting per Look ("nooit plain on plain") while preserving high contrast
+  const loyaltyBg = `color-mix(in srgb, ${accentSolid} 18%, ${look.tokens.surface2})`;
+  const cardTint = `color-mix(in srgb, ${accentSolid} 8%, ${look.tokens.surface2})`;
+  const tileTint = `color-mix(in srgb, ${accentSolid} 22%, transparent)`;
+
+  // Rich slide tones derived from the active Look's own accent/edge palette, dark-mixed for #FFFFFF readability
+  const slide1 = `color-mix(in srgb, ${accentSolid} 64%, #10142A)`;
+  const slide2 = `color-mix(in srgb, ${edgeSolid} 54%, #1E1624)`;
+  const slide3 = `color-mix(in srgb, ${accentSolid} 44%, #14362D)`;
+  const slide4 = `color-mix(in srgb, ${edgeSolid} 48%, #2C1B18)`;
+
   return {
     '--p-bg': look.tokens.bg,
     '--p-on-bg': look.tokens.text,
@@ -508,11 +553,27 @@ export function resolveLookCssVars(
     '--p-muted': look.tokens.muted,
     '--p-line': look.tokens.line,
     '--p-accent': activeAccent,
+    '--p-accent-solid': accentSolid,
     '--p-accent-text': accentText,
     '--p-on-accent': computedOnAccent,
     '--p-header': headerBg,
     '--p-on-header': onHeader,
     '--p-edge-color': look.tokens.edge,
+    '--p-badge-bg': activeAccent,
+    '--p-badge-fg': computedOnAccent,
+    '--p-burst-bg': activeAccent,
+    '--p-burst-fg': computedOnAccent,
+    '--p-slide-1': slide1,
+    '--p-slide-2': slide2,
+    '--p-slide-3': slide3,
+    '--p-slide-4': slide4,
+    '--p-slide-fg': '#FFFFFF',
+    '--p-card-loyalty-bg': loyaltyBg,
+    '--p-card-loyalty-fg': look.tokens.text,
+    '--p-card-tint': cardTint,
+    '--p-ribbon-1': `color-mix(in srgb, ${accentSolid} 26%, ${look.tokens.surface2})`,
+    '--p-ribbon-2': `color-mix(in srgb, ${edgeSolid} 22%, ${look.tokens.surface2})`,
+    '--p-tile-tint': tileTint,
     '--p-radius': look.tokens.radius,
     '--p-radius-button': look.tokens.radiusButton,
     '--p-font-heading': look.tokens.fontHeading,
