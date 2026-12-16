@@ -173,7 +173,7 @@ describe('Phase 01 Screens', () => {
     expect(screen.getByLabelText('Een product van OnePigeon')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ik heb al een code' }));
-    expect(screen.getByLabelText('Code van 6 cijfers')).toBeInTheDocument();
+    expect(screen.getByLabelText('De code uit je mail')).toBeInTheDocument();
     pauseSpy.mockRestore();
   });
 });
