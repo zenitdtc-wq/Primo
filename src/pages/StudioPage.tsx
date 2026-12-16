@@ -50,6 +50,8 @@ import { StudioShopOrdersPanel } from '@/components/studio/StudioShopOrdersPanel
 import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCatalogPanel';
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
+import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDetailsPanel';
+import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
 import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
@@ -118,6 +120,9 @@ interface StudioVenue {
   draft_config?: Record<string, unknown> | null;
   published_config?: Record<string, unknown> | null;
   primo_code?: string | null;
+  kbo_number?: string | null;
+  pilot_status?: string | null;
+  is_demo?: boolean | null;
   created_at?: string | null;
 }
 
@@ -198,7 +203,7 @@ export function StudioPage() {
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, pilot_status, is_demo, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -689,6 +694,11 @@ export function StudioPage() {
 
   const settingsElement = venue && (
     <div className="primo-stack" style={{ gap: 16 }}>
+      <StudioBusinessDetailsPanel
+        venueId={venue.id}
+        isOwner={membership?.role === 'owner'}
+        onSaved={loadStudio}
+      />
       {(isHoreca || isShop) && (
         <StudioOrderCodeSettingsPanel
           venueId={venue.id}
@@ -881,6 +891,7 @@ export function StudioPage() {
                     role="tab"
                     aria-selected={tab === 'settings'}
                     className="primo-tab"
+                    data-testid="studio-tab-settings"
                     onClick={() => setTab('settings')}
                   >
                     <FormattedMessage id="booking.settings" />
@@ -1038,6 +1049,18 @@ export function StudioPage() {
                 />
               </div>
             </section>
+
+            <StudioTrialKboBanner
+              createdAt={venue.created_at}
+              kboNumber={venue.kbo_number}
+              pilotStatus={venue.pilot_status}
+              isDemo={Boolean(venue.is_demo)}
+              isOwner={membership.role === 'owner'}
+              onOpenBusinessDetails={() => {
+                setDrawer(null);
+                setTab('settings');
+              }}
+            />
 
             {message && (
               <div className="primo-banner primo-banner--ok" role="status">

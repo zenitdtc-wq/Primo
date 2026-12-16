@@ -23,3 +23,9 @@ export function formatKbo(raw: string): string {
   if (digits.length !== 10) return raw.trim();
   return `${digits.slice(0, 4)}.${digits.slice(4, 7)}.${digits.slice(7, 10)}`;
 }
+
+export function formatKboWithBe(raw: string): string {
+  const digits = normalizeKboDigits(raw);
+  if (digits.length !== 10) return raw.trim();
+  return `BE${digits.slice(0, 4)}.${digits.slice(4, 7)}.${digits.slice(7, 10)}`;
+}

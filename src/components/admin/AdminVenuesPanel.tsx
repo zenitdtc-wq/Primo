@@ -19,6 +19,8 @@ export interface AdminVenueRow {
   pilot_status: 'pilot' | 'active' | 'paused' | 'demo' | string;
   plan: string;
   is_demo: boolean;
+  kbo_filled?: boolean;
+  kbo_status?: string;
 }
 
 function escapeShellDoubleQuoted(value: string): string {
@@ -136,6 +138,7 @@ export function AdminVenuesPanel({ venues, error = null, onRetry }: AdminVenuesP
                 <th><FormattedMessage id="admin.primoCode" /></th>
                 <th><FormattedMessage id="admin.ownerEmail" /></th>
                 <th><FormattedMessage id="admin.createdAt" /></th>
+                <th><FormattedMessage id="admin.kboFilled" /></th>
                 <th><FormattedMessage id="admin.pilotStatus" /></th>
                 <th><FormattedMessage id="admin.actions" /></th>
               </tr>
@@ -175,6 +178,14 @@ export function AdminVenuesPanel({ venues, error = null, onRetry }: AdminVenuesP
                     <td style={{ fontSize: 13 }}>{row.owner_email || '—'}</td>
                     <td style={{ fontSize: 13 }}>
                       {row.created_at ? formatBrusselsDateTime(row.created_at, locale) : '—'}
+                    </td>
+                    <td>
+                      <span
+                        className={`primo-badge${row.kbo_filled ? ' primo-badge--ok' : ''}`}
+                        data-testid={`admin-venue-kbo-${row.slug}`}
+                      >
+                        <FormattedMessage id={row.kbo_filled ? 'admin.kboYes' : 'admin.kboNo'} />
+                      </span>
                     </td>
                     <td>
                       <span className="primo-badge">

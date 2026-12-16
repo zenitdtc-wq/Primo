@@ -2043,3 +2043,29 @@ describe('Phase 06 — Winkel (Shop) migration RLS & server guardrails (static v
     expect(phase06Sql).toContain('FUNCTION public.seed_algemene_winkel_demo');
   });
 });
+
+describe('P13 — Venue business details & venue_billing RLS (static verification)', () => {
+  const p13Sql = fs.readFileSync(
+    path.resolve('supabase/migrations/202612160026_venue_business_details_and_billing_rls.sql'),
+    'utf8',
+  );
+
+  it('enables and forces RLS on venue_billing and restricts reads/writes to owner (+ aal2) or admin', () => {
+    expect(p13Sql).toContain('ALTER TABLE public.venue_billing ENABLE ROW LEVEL SECURITY;');
+    expect(p13Sql).toContain('ALTER TABLE public.venue_billing FORCE ROW LEVEL SECURITY;');
+    expect(p13Sql).toContain('CREATE POLICY venue_billing_select_owner_or_admin');
+    expect(p13Sql).toContain('USING (public.is_venue_owner(venue_id) OR public.is_platform_admin())');
+    expect(p13Sql).toContain('CREATE POLICY venue_billing_insert_owner_aal2');
+    expect(p13Sql).toContain('CREATE POLICY venue_billing_update_owner_aal2');
+    expect(p13Sql).toContain('public.is_venue_owner_aal2(venue_id)');
+  });
+
+  it('supports BE-prefix KBO normalization, enforces aal2 on billing/KBO edits, and exposes kbo_filled in admin_list_venues', () => {
+    expect(p13Sql).toContain('FUNCTION public.normalize_kbo');
+    expect(p13Sql).toContain("regexp_replace(btrim(p_kbo), '^BE', '', 'i')");
+    expect(p13Sql).toContain('FUNCTION public.get_venue_business_details');
+    expect(p13Sql).toContain('FUNCTION public.update_venue_business_details');
+    expect(p13Sql).toContain("Owner with 2FA (aal2) required");
+    expect(p13Sql).toContain('kbo_filled boolean');
+  });
+});

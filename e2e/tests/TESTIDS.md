@@ -2,6 +2,7 @@
 
 The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` → `menu-item-promos`.
 
+- `admin-venue-kbo-${slug}`
 - `admin-venues-error`
 - `artist-links`
 - `book-name`
@@ -136,8 +137,20 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `shop-tab-holds`
 - `signup-add-another`
 - `signup-add-another-confirm`
+- `signup-billing-address`
+- `signup-billing-email`
+- `signup-billing-email-toggle`
+- `signup-business-name`
+- `signup-city`
 - `signup-existing-venue-guard`
 - `signup-go-studio`
+- `signup-kbo`
+- `signup-kbo-later`
+- `signup-legal-name`
+- `signup-phone`
+- `signup-primo-email`
+- `signup-public-email`
+- `signup-whatsapp-same`
 - `spot-name`
 - `spot-off`
 - `spot-save`
@@ -146,7 +159,24 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `still-here-prompt`
 - `story-save`
 - `story-text`
+- `studio-business-billing-address`
+- `studio-business-billing-email`
+- `studio-business-billing-email-toggle`
+- `studio-business-billing-form`
+- `studio-business-contact-save`
+- `studio-business-details`
+- `studio-business-kbo`
+- `studio-business-legal-name`
+- `studio-business-owner-only`
+- `studio-business-phone`
+- `studio-business-primo-email`
+- `studio-business-public-email`
+- `studio-business-save`
+- `studio-business-unlock-billing`
 - `studio-root`
+- `studio-tab-settings`
+- `studio-trial-kbo-banner`
+- `studio-trial-kbo-cta`
 - `studio-view-as-customer`
 - `ticket-accept`
 - `ticket-refuse`

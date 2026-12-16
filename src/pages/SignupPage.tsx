@@ -4,7 +4,8 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isValidKbo } from '@/lib/kbo';
+import { formatKbo, isValidKbo } from '@/lib/kbo';
+import { isValidBelgianPhone, isValidEmail } from '@/lib/venueDetails';
 import {
   fetchAllCategories,
   resolveCategoryName,
@@ -54,9 +55,23 @@ export function SignupPage() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<CategoryRow | null>(null);
 
+  // Public customer-visible business fields (venues table)
   const [businessName, setBusinessName] = useState('');
   const [city, setCity] = useState('');
+  const [publicEmail, setPublicEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [whatsappSame, setWhatsappSame] = useState(false);
+
+  // Private Primo & billing fields (venue_billing table + KBO)
+  const [primoEmail, setPrimoEmail] = useState(() => user?.email ?? '');
+  const primoEmailTouchedRef = useRef(false);
+  const [billingEmailDifferent, setBillingEmailDifferent] = useState(false);
+  const [billingEmail, setBillingEmail] = useState('');
   const [kboNumber, setKboNumber] = useState('');
+  const [kboLater, setKboLater] = useState(false);
+  const [legalName, setLegalName] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+
   const [licenceNote, setLicenceNote] = useState('');
   const [isStarter, setIsStarter] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -65,6 +80,13 @@ export function SignupPage() {
   const [confirmedNewVenue, setConfirmedNewVenue] = useState(false);
   const submittingRef = useRef(false);
   const idempotencyKeyRef = useRef<string>(getOrCreateSignupIdempotencyKey(false));
+
+  // Pre-fill ONLY private Primo email with login email (public email stays strictly empty)
+  useEffect(() => {
+    if (user?.email && !primoEmailTouchedRef.current && !primoEmail) {
+      setPrimoEmail(user.email);
+    }
+  }, [user?.email, primoEmail]);
 
   const ownedVenues = (() => {
     const owned = myVenues.filter((v) => v.role === 'owner');
@@ -120,7 +142,30 @@ export function SignupPage() {
       return;
     }
 
-    if (kboNumber.trim() && !isValidKbo(kboNumber.trim())) {
+    if (publicEmail.trim() && !isValidEmail(publicEmail)) {
+      setError(intl.formatMessage({ id: 'errors.invalidEmail' }));
+      return;
+    }
+
+    if (phone.trim() && !isValidBelgianPhone(phone)) {
+      setError(intl.formatMessage({ id: 'errors.invalidBelgianPhone' }));
+      return;
+    }
+
+    if (!primoEmail.trim() || !isValidEmail(primoEmail)) {
+      setError(intl.formatMessage({ id: 'errors.invalidEmail' }));
+      return;
+    }
+
+    if (billingEmailDifferent) {
+      if (!billingEmail.trim() || !isValidEmail(billingEmail)) {
+        setError(intl.formatMessage({ id: 'errors.billingEmailInvalid' }));
+        return;
+      }
+    }
+
+    const trimmedKbo = kboLater ? '' : kboNumber.trim();
+    if (trimmedKbo && !isValidKbo(trimmedKbo)) {
       setError(intl.formatMessage({ id: 'errors.kboInvalid' }));
       return;
     }
@@ -133,14 +178,22 @@ export function SignupPage() {
     submittingRef.current = true;
     setSubmitting(true);
     try {
+      const cleanedPhone = phone.trim() || null;
       const { data, error: rpcErr } = await supabase.rpc('create_venue_onboarding', {
         p_category_id: selected.id,
         p_name: businessName.trim(),
         p_city: city.trim(),
-        p_kbo_number: kboNumber.trim() || null,
+        p_kbo_number: trimmedKbo ? formatKbo(trimmedKbo) : null,
         p_is_starter: selected.starter_allowed ? isStarter : false,
         p_licence_note: selected.regulated ? licenceNote.trim() || null : null,
         p_idempotency_key: idempotencyKeyRef.current,
+        p_public_email: publicEmail.trim() || null,
+        p_phone: cleanedPhone,
+        p_whatsapp: cleanedPhone && whatsappSame ? cleanedPhone : null,
+        p_primo_email: primoEmail.trim(),
+        p_billing_email: billingEmailDifferent && billingEmail.trim() ? billingEmail.trim() : null,
+        p_legal_name: legalName.trim() || null,
+        p_billing_address: billingAddress.trim() || null,
       });
 
       if (rpcErr || !data || typeof data !== 'object' || !('slug' in data)) {
@@ -177,10 +230,14 @@ export function SignupPage() {
           </div>
           <div className="primo-stack">
             <h1 className={stageTone === 'sober' ? 'primo-heading' : 'primo-display'}>
-              <FormattedMessage id="onboarding.chooseCategory" />
+              <FormattedMessage
+                id={selected && user ? 'onboarding.businessDetailsTitle' : 'onboarding.chooseCategory'}
+              />
             </h1>
             <p style={{ margin: 0 }}>
-              <FormattedMessage id="onboarding.prefillHint" />
+              <FormattedMessage
+                id={selected && user ? 'onboarding.businessDetailsHint' : 'onboarding.prefillHint'}
+              />
             </p>
           </div>
         </section>
@@ -193,7 +250,7 @@ export function SignupPage() {
 
         {showExistingOwnerGuard && primaryOwnedVenue ? (
           <section
-            className="primo-card primo-card--calm primo-stack"
+            className="primo-card primo-stack"
             data-testid="signup-existing-venue-guard"
           >
             <h2 className="primo-heading" style={{ fontSize: 22 }}>
@@ -272,11 +329,15 @@ export function SignupPage() {
             <FormattedMessage id="common.loading" />
           </section>
         ) : !selected ? (
-          <section className="primo-card primo-card--calm">
+          <section className="primo-card">
             <CategoryPicker categories={categories} onSelect={handleSelectCategory} />
           </section>
         ) : (
-          <section className="primo-card primo-card--calm primo-stack">
+          <section className="primo-card primo-stack">
+            <div className="primo-card-ribbon">
+              <FormattedMessage id="onboarding.businessDetailsTitle" />
+            </div>
+
             <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <div className="primo-stack" style={{ gap: 4 }}>
                 <span style={{ fontSize: 13, fontWeight: 700 }}>
@@ -352,7 +413,7 @@ export function SignupPage() {
                 )}
 
                 {error && (
-                  <div className="primo-banner primo-banner--err" role="alert">
+                  <div className="primo-banner primo-banner--err" role="alert" data-testid="signup-error-banner">
                     {error}
                   </div>
                 )}
@@ -372,55 +433,238 @@ export function SignupPage() {
                     className="primo-stack"
                     onSubmit={(e) => void handleCreateVenue(e)}
                     data-testid="signup-onboarding-form"
+                    noValidate
                   >
-                    <div className="primo-grid-2">
-                      <div className="primo-field">
-                        <label className="primo-label" htmlFor="signup-business-name">
-                          <FormattedMessage id="onboarding.businessName" />
-                        </label>
-                        <input
-                          id="signup-business-name"
-                          data-testid="signup-business-name"
-                          className="primo-input"
-                          required
-                          minLength={2}
-                          maxLength={120}
-                          value={businessName}
-                          onChange={(e) => setBusinessName(e.target.value)}
-                          placeholder={resolveYourVenueLabel(selected, locale, yourVenueFallback)}
-                        />
+                    {/* Block 1: Public customer-visible business info (public.venues) */}
+                    <div className="primo-details-block">
+                      <div className="primo-details-block-head">
+                        <h2 className="primo-details-block-title">
+                          <FormattedMessage id="onboarding.publicSectionTitle" />
+                        </h2>
+                        <span className="primo-visibility-pill">
+                          <FormattedMessage id="onboarding.visibilityPublic" />
+                        </span>
+                      </div>
+
+                      <div className="primo-grid-2">
+                        <div className="primo-field">
+                          <label className="primo-label" htmlFor="signup-business-name">
+                            <FormattedMessage id="onboarding.businessName" />
+                          </label>
+                          <input
+                            id="signup-business-name"
+                            data-testid="signup-business-name"
+                            className="primo-input"
+                            required
+                            minLength={2}
+                            maxLength={120}
+                            value={businessName}
+                            onChange={(e) => setBusinessName(e.target.value)}
+                            placeholder={resolveYourVenueLabel(selected, locale, yourVenueFallback)}
+                          />
+                        </div>
+
+                        <div className="primo-field">
+                          <label className="primo-label" htmlFor="signup-city">
+                            <FormattedMessage id="common.city" />
+                          </label>
+                          <input
+                            id="signup-city"
+                            data-testid="signup-city"
+                            className="primo-input"
+                            required
+                            minLength={2}
+                            maxLength={120}
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                          />
+                        </div>
                       </div>
 
                       <div className="primo-field">
-                        <label className="primo-label" htmlFor="signup-city">
-                          <FormattedMessage id="common.city" />
+                        <label className="primo-label" htmlFor="signup-public-email">
+                          <FormattedMessage id="onboarding.publicEmailLabel" />
                         </label>
                         <input
-                          id="signup-city"
-                          data-testid="signup-city"
+                          id="signup-public-email"
+                          data-testid="signup-public-email"
+                          type="email"
+                          autoComplete="off"
                           className="primo-input"
-                          required
-                          minLength={2}
-                          maxLength={120}
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
+                          value={publicEmail}
+                          onChange={(e) => setPublicEmail(e.target.value)}
+                          placeholder={intl.formatMessage({ id: 'onboarding.publicEmailPlaceholder' })}
                         />
+                        <span className="primo-field-hint">
+                          <FormattedMessage id="onboarding.publicEmailHint" />
+                        </span>
                       </div>
+
+                      <div className="primo-field">
+                        <label className="primo-label" htmlFor="signup-phone">
+                          <FormattedMessage id="onboarding.phonePublicLabel" />
+                        </label>
+                        <input
+                          id="signup-phone"
+                          data-testid="signup-phone"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          className="primo-input"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder={intl.formatMessage({ id: 'onboarding.phonePlaceholder' })}
+                        />
+                        <span className="primo-field-hint">
+                          <FormattedMessage id="onboarding.phonePublicHint" />
+                        </span>
+                      </div>
+
+                      <label className="primo-checkbox-row" htmlFor="signup-whatsapp-same">
+                        <input
+                          id="signup-whatsapp-same"
+                          data-testid="signup-whatsapp-same"
+                          type="checkbox"
+                          checked={whatsappSame}
+                          onChange={(e) => setWhatsappSame(e.target.checked)}
+                        />
+                        <span>
+                          <FormattedMessage id="onboarding.whatsappSame" />
+                        </span>
+                      </label>
                     </div>
 
-                    <div className="primo-field">
-                      <label className="primo-label" htmlFor="signup-kbo">
-                        <FormattedMessage id="onboarding.kboOptional" />
+                    {/* Block 2: Private Primo & Peppol/B2B billing info (public.venue_billing + KBO) */}
+                    <div className="primo-details-block primo-details-block--private">
+                      <div className="primo-details-block-head">
+                        <h2 className="primo-details-block-title">
+                          <FormattedMessage id="onboarding.privateSectionTitle" />
+                        </h2>
+                        <span className="primo-visibility-pill primo-visibility-pill--private">
+                          <FormattedMessage id="onboarding.visibilityPrivate" />
+                        </span>
+                      </div>
+
+                      <div className="primo-field">
+                        <label className="primo-label" htmlFor="signup-primo-email">
+                          <FormattedMessage id="onboarding.primoEmailLabel" />
+                        </label>
+                        <input
+                          id="signup-primo-email"
+                          data-testid="signup-primo-email"
+                          type="email"
+                          autoComplete="email"
+                          className="primo-input"
+                          required
+                          value={primoEmail}
+                          onChange={(e) => {
+                            primoEmailTouchedRef.current = true;
+                            setPrimoEmail(e.target.value);
+                          }}
+                        />
+                        <span className="primo-field-hint">
+                          <FormattedMessage id="onboarding.primoEmailHint" />
+                        </span>
+                      </div>
+
+                      <label className="primo-checkbox-row" htmlFor="signup-billing-email-toggle">
+                        <input
+                          id="signup-billing-email-toggle"
+                          data-testid="signup-billing-email-toggle"
+                          type="checkbox"
+                          checked={billingEmailDifferent}
+                          onChange={(e) => setBillingEmailDifferent(e.target.checked)}
+                        />
+                        <span>
+                          <FormattedMessage id="onboarding.billingEmailDifferent" />
+                        </span>
                       </label>
-                      <input
-                        id="signup-kbo"
-                        data-testid="signup-kbo"
-                        className="primo-input"
-                        inputMode="numeric"
-                        value={kboNumber}
-                        onChange={(e) => setKboNumber(e.target.value)}
-                        placeholder="0123.456.789"
-                      />
+
+                      {billingEmailDifferent && (
+                        <div className="primo-field">
+                          <label className="primo-label" htmlFor="signup-billing-email">
+                            <FormattedMessage id="onboarding.billingEmailLabel" />
+                          </label>
+                          <input
+                            id="signup-billing-email"
+                            data-testid="signup-billing-email"
+                            type="email"
+                            className="primo-input"
+                            value={billingEmail}
+                            onChange={(e) => setBillingEmail(e.target.value)}
+                            placeholder={intl.formatMessage({ id: 'onboarding.billingEmailPlaceholder' })}
+                          />
+                        </div>
+                      )}
+
+                      <div className="primo-field">
+                        <label className="primo-label" htmlFor="signup-kbo">
+                          <FormattedMessage id="onboarding.kboLabel" />
+                        </label>
+                        <input
+                          id="signup-kbo"
+                          data-testid="signup-kbo"
+                          className="primo-input"
+                          inputMode="text"
+                          disabled={kboLater}
+                          value={kboLater ? '' : kboNumber}
+                          onChange={(e) => setKboNumber(e.target.value)}
+                          placeholder="BE0123.456.789"
+                        />
+                        <span className="primo-field-hint">
+                          <FormattedMessage id="onboarding.kboHint" />
+                        </span>
+                      </div>
+
+                      <label className="primo-checkbox-row" htmlFor="signup-kbo-later">
+                        <input
+                          id="signup-kbo-later"
+                          data-testid="signup-kbo-later"
+                          type="checkbox"
+                          checked={kboLater}
+                          onChange={(e) => {
+                            setKboLater(e.target.checked);
+                            if (e.target.checked) setKboNumber('');
+                          }}
+                        />
+                        <span>
+                          <FormattedMessage id="onboarding.kboLater" />
+                        </span>
+                      </label>
+
+                      <div className="primo-field">
+                        <label className="primo-label" htmlFor="signup-legal-name">
+                          <FormattedMessage id="onboarding.legalNameLabel" />
+                        </label>
+                        <input
+                          id="signup-legal-name"
+                          data-testid="signup-legal-name"
+                          className="primo-input"
+                          maxLength={160}
+                          value={legalName}
+                          onChange={(e) => setLegalName(e.target.value)}
+                          placeholder={intl.formatMessage({ id: 'onboarding.legalNamePlaceholder' })}
+                        />
+                        <span className="primo-field-hint">
+                          <FormattedMessage id="onboarding.legalNameHint" />
+                        </span>
+                      </div>
+
+                      <div className="primo-field">
+                        <label className="primo-label" htmlFor="signup-billing-address">
+                          <FormattedMessage id="onboarding.billingAddressLabel" />
+                        </label>
+                        <textarea
+                          id="signup-billing-address"
+                          data-testid="signup-billing-address"
+                          className="primo-textarea"
+                          rows={2}
+                          maxLength={280}
+                          value={billingAddress}
+                          onChange={(e) => setBillingAddress(e.target.value)}
+                          placeholder={intl.formatMessage({ id: 'onboarding.billingAddressPlaceholder' })}
+                        />
+                      </div>
                     </div>
 
                     {selected.regulated && (
@@ -459,6 +703,7 @@ export function SignupPage() {
                         className="primo-btn primo-btn-primary"
                         data-testid="signup-submit"
                         disabled={submitting}
+                        style={{ width: '100%' }}
                       >
                         <FormattedMessage id={submitting ? 'common.loading' : 'onboarding.createVenueCta'} />
                       </button>
