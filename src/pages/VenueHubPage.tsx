@@ -280,11 +280,10 @@ export function VenueHubPage() {
   const { user, profile } = useAuth();
   const userId = user?.id ?? null;
 
-  // Offline reference sample preview (/v/sample-<lookSlug>) for Step C visual parity QA
-  const sampleLookMatch =
-    !isSupabaseConfigured && slug.startsWith('sample-')
-      ? STANDARD_LOOKS.find((l) => `sample-${l.slug}` === slug) ?? null
-      : null;
+  // Reference sample preview (/v/sample-<lookSlug>) for Step C visual parity QA (always labelled "Voorbeeld")
+  const sampleLookMatch = slug.startsWith('sample-')
+    ? STANDARD_LOOKS.find((l) => `sample-${l.slug}` === slug) ?? null
+    : null;
 
   const [venue, setVenue] = useState<VenueRow | null>(null);
   const [lookSettings, setLookSettings] = useState<VenueLookSettings>({});
@@ -330,7 +329,7 @@ export function VenueHubPage() {
   const [reschedulingBooking, setReschedulingBooking] = useState<HubBookingSummary | null>(null);
 
   const loadHub = useCallback(async () => {
-    if (!slug) {
+    if (!slug || sampleLookMatch) {
       setLoading(false);
       return;
     }
@@ -600,7 +599,7 @@ export function VenueHubPage() {
     }
 
     setLoading(false);
-  }, [slug, userId, locale]);
+  }, [slug, sampleLookMatch, userId, locale]);
 
   useEffect(() => {
     void loadHub();
