@@ -7,6 +7,16 @@ export const OTP_MIN_LENGTH = 6;
 export const OTP_MAX_LENGTH = 10;
 export const RESEND_COOLDOWN_SECONDS = 60;
 
+export type ConfirmOtpType = 'email' | 'signup' | 'magiclink';
+
+export function resolveConfirmOtpType(raw: string | null | undefined): ConfirmOtpType {
+  const normalized = (raw ?? '').trim().toLowerCase();
+  if (normalized === 'signup' || normalized === 'magiclink') {
+    return normalized;
+  }
+  return 'email';
+}
+
 export interface SupabaseErrorSummary {
   code: string | null;
   status: number | null;
@@ -116,14 +126,18 @@ export function extractAuthUrlError(search: string, hash: string): AuthUrlError 
 }
 
 /**
- * Removes sensitive auth query/hash parameters (?code=, error, error_code, error_description)
- * from the browser address bar while preserving safe parameters such as ?next=.
+ * Removes sensitive auth query/hash parameters (?code=, token_hash, type, redirect_to,
+ * error, error_code, error_description) from the browser address bar while preserving
+ * safe parameters such as ?next=.
  */
 export function stripAuthParamsFromUrl(): void {
   try {
     const url = new URL(window.location.href);
     const hadSensitiveQuery =
       url.searchParams.has('code') ||
+      url.searchParams.has('token_hash') ||
+      url.searchParams.has('type') ||
+      url.searchParams.has('redirect_to') ||
       url.searchParams.has('error') ||
       url.searchParams.has('error_code') ||
       url.searchParams.has('error_description');
@@ -132,6 +146,9 @@ export function stripAuthParamsFromUrl(): void {
     if (!hadSensitiveQuery && !hadHash) return;
 
     url.searchParams.delete('code');
+    url.searchParams.delete('token_hash');
+    url.searchParams.delete('type');
+    url.searchParams.delete('redirect_to');
     url.searchParams.delete('error');
     url.searchParams.delete('error_code');
     url.searchParams.delete('error_description');
@@ -233,6 +250,35 @@ export async function verifyEmailOtpCode(
     return { ok: false };
   } catch (err) {
     logAuthError('verifyOtp:signup', err);
+    return { ok: false };
+  }
+}
+
+/**
+ * Verifies a cross-browser `token_hash` link using Supabase `verifyOtp({ token_hash, type })`.
+ * Logs only error metadata, never the token_hash itself.
+ */
+export async function verifyTokenHash(
+  tokenHash: string,
+  type: ConfirmOtpType,
+): Promise<{ ok: true } | { ok: false }> {
+  const cleanedHash = tokenHash.trim();
+  if (!cleanedHash) {
+    return { ok: false };
+  }
+
+  try {
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: cleanedHash,
+      type,
+    });
+    if (!error) {
+      return { ok: true };
+    }
+    logAuthError(`verifyOtp:token_hash:${type}`, error);
+    return { ok: false };
+  } catch (err) {
+    logAuthError(`verifyOtp:token_hash:${type}`, err);
     return { ok: false };
   }
 }

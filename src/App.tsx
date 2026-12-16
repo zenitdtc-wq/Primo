@@ -16,6 +16,9 @@ const LoginPage = lazy(() =>
 const AuthCallbackPage = lazy(() =>
   import('@/pages/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })),
 );
+const AuthConfirmPage = lazy(() =>
+  import('@/pages/AuthConfirmPage').then((m) => ({ default: m.AuthConfirmPage })),
+);
 const VenueHubPage = lazy(() =>
   import('@/pages/VenueHubPage').then((m) => ({ default: m.VenueHubPage })),
 );
@@ -74,6 +77,7 @@ export function App() {
                   <Route path="/hulp/gsm" element={<Navigate to="/gsm" replace />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                  <Route path="/auth/confirm" element={<AuthConfirmPage />} />
                   <Route path="/signup" element={<SignupPage />} />
                   <Route path="/sectoren" element={<SectorsPage />} />
                   <Route path="/sectoren/:slug" element={<SectorDetailPage />} />
