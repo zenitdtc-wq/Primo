@@ -270,6 +270,16 @@ A customer loads money on **one venue** and spends it there (café first; any ve
 - **Data:** `wallet_entries` (id, venue_id, customer_id, kind: topup|bonus|spend|refund|expiry|correction, amount_cents (+/-), payment_id nullable, staff_id nullable, order_id nullable, created_at). View `wallet_balances` (venue_id, customer_id, balance_cents, bonus_cents, last_topup_at). `wallet_settings` (venue_id, enabled, amounts_cents[], bonus jsonb, min_cents, max_cents, validity_months, spend_roles[]).
 - **Acceptance:** two staff scanning the same QR at the same time → one spend; a QR older than 60 s is refused; a customer of venue A cannot spend at venue B; balance = sum of entries after 1 000 random top-ups and spends; a refund never exceeds the paid (non-bonus) balance; staff without the spend role cannot spend.
 
+#### 5.11.1 Fraude en witwassen bij tegoed (15 Dec 2026)
+Goal: money comes in traceably, goes out only the way it came in, and nobody can turn a tegoed into a payment channel.
+- **Hard limits (platform, not changeable by a venue):** top-ups per customer per venue **max €500 per calendar month** (Europe/Brussels); max balance per customer per venue default €250, a venue may raise it up to €500, never higher; max 3 top-ups per customer per venue per day. Values in `platform_settings`; the RPC enforces them, never only the UI. Platform alert when one customer tops up more than €1 000 in a month across all venues.
+- **Money in:** only via §5.9 online payment (Bancontact, card, Wero, Apple/Google Pay). **No cash top-ups** (decision 15 Dec 2026). Only verified accounts (confirmed e-mail) can top up.
+- **Money out:** a refund only to the original payment(s), newest first, never in cash, never to another account or IBAN; bonus is never refunded; never paid out as change; never transferable between customers or venues.
+- **Roles:** refunds and corrections only by the owner with 2FA (aal2) and a mandatory reason; staff cannot top up or spend on their own customer account at their own venue (`venue_staff.user_id` = customer → refused); every spend/refund/correction in `audit_log` with staff_id.
+- **Signals (admin screen "Tegoed-signalen", no automatic blame, no automatic contact with the customer):** top-up followed by a refund within 7 days; ≥ 3 customer accounts topping up the same venue with the same payment fingerprint (card/IBAN hash from the provider) or the same device within 30 days; top-ups by accounts that are staff of that venue; repeated top-ups at the maximum amount; total open balance of a venue above a platform threshold (default €5 000). A chargeback freezes that customer's balance at that venue until the admin releases it.
+- **Data:** `wallet_signals` (id, venue_id, customer_id nullable, kind, details jsonb, created_at, status open|reviewed|dismissed, reviewed_by). Payment fingerprints stored only as hashes from the provider, never card numbers (§17).
+- **Acceptance:** a 4th top-up on the same day is refused; a top-up that would bring the month above €500 is refused with the remaining amount shown; a venue cannot set a max balance above €500; a staff member cannot top up their own account at their own venue; a refund to any destination other than the original payment is impossible via the API; a top-up followed by a refund within 7 days creates exactly one signal; a chargeback freezes the balance.
+
 ### 5.12 Van de boer (hoevewinkel, fruitteler, pluktuin, hoeve-ijs, zuivel, groentepakket, hoeveslagerij, imker) (7 Dec 2026)
 Group "Van de boer" in seed/categories.csv (8 categories, status Binnenkort), template base `Van de boer` in seed/category_templates.json. Business type mostly Winkel (§5.4), pluktuin is Capaciteit (§5.3). Farmers sell straight to the customer; customers want to buy from the farmer and see what is new. Everything below is built on existing blocks (products, pre-orders §6, launches, posts, capacity sessions, recurring orders, payments §5.9).
 - **Oogstkalender (what is ripe):** the farmer ticks per product *nu*, *binnenkort (± week)*, *gedaan voor dit seizoen*. The hub shows "Nu vers" on top and "Binnenkort" below; a customer can tap **"Laat me weten"** on a binnenkort product → one push/in-app notice when the farmer switches it to *nu* (uses launches §6; never more than one notice per product per season).
@@ -507,6 +517,40 @@ Limits live in `platform_settings`, never hard-coded. When a limit is reached: f
 - **After the trial without a plan:** the venue page stays visible; orders, stamps, broadcasts, chat and live moments pause until a plan is picked; customers, the circle and all data are kept. Customers see nothing about plans or prices.
 - SMS is never included: paid add-on per message. Web push is included.
 - Benchmarks used (Dec 2026, excl. VAT): Joyn €59,95; Salonized Pro €35; Planobook €39,95; resos €0–125; Zenchef from €109. Willingness to pay in Turnhout is NOT validated yet (OPEN_CHECKS B).
+
+
+### 7.10 Plekken (licenties) — the owner pays for a place, not for one fixed venue (15 Dec 2026)
+**Idea:** an owner buys a **plek** (licence) on Primo for a period. Inside that plek he builds one venue: any sector, any name, any Look. Not happy? He removes the venue and builds a new one in the same plek, as often as he likes. The plek, the plan and the Primo-code stay. One plek = one venue at a time; two venues = two plekken.
+
+**Plek and code**
+- `venue_slots` (id, owner_user_id, plan (basis|pro|primo_start|founders), billing_period (semester|year), status (trial|active|paused|ended), trial_ends_at, period_end, price_locked_until nullable, primo_code char(6) unique not null, code_created_at, current_venue_id nullable, created_at).
+- **The Primo-code belongs to the plek, not to the venue** (amends §16.7.22). A new venue in the same plek gets the same code, so every printed sticker, toogkaart, tafelkaart and welcome pack keeps working. `venues.slot_id` references the plek; `venues.primo_code` stays as a read-only mirror for existing queries until all code reads use the plek.
+- **New code only on request** (Primo-code screen → "Nieuwe code aanvragen", owner + 2FA): warning *"Je oude stickers en kaartjes werken dan niet meer. Klanten die de oude code scannen, zien dat de code niet meer actief is."* Max once per 30 days. The old code stays reserved forever, is never reused, and shows "Deze Primo-code is niet meer actief." `primo_code_history` (slot_id, code, active_from, active_to, reason: requested|abuse|admin).
+- Migration: every existing venue gets a plek with its current code (no code changes).
+
+**Removing a venue (by the owner)**
+- Studio → Instellingen → "Zaak verwijderen" (owner + 2FA). First a check screen; removal is **blocked** while any of these is open, each shown with a link to fix it: tegoed balances > 0 (§5.11: refund first), open orders, future bookings (cancel them; customers get a notice), unpaid payouts.
+- Warning before confirm: *"Je klanten verliezen hun stempels en hun zaak in Mijn zaken. Je plek en je Primo-code blijven. Je kunt meteen een nieuwe zaak maken."*
+- **Soft delete, 30 days:** status `removed`, page offline, restorable by the owner with one tap. After 30 days: personal data of customers at that venue is erased or anonymised (§17), counts kept for the plek's history.
+- Customers who had the venue in Mijn zaken see once *"{naam} is niet meer actief op Primo."* Followers, chat, stamps and broadcast consent are **never** moved to the new venue (consent was given to the old venue). Scanning the code shows the new venue as a fresh page.
+
+**New venue in the plek:** "Nieuwe zaak maken" → choose sector → name → Look → done; the code is attached at once. During the soft-delete window the owner must first restore or finally delete the old venue (one venue per plek).
+
+**Removal by the platform admin (§10):** suspend (page offline, data kept) or remove, always with a reason sent to the owner by mail and in-app; `audit_log`. What happens with the paid period follows the terms (OPEN_CHECKS).
+
+**Transfer of a plek** (e.g. the business is sold): only via the platform admin, new owner logs in and verifies KBO, tegoed balances 0; the plan and period move with the plek.
+
+**Billing per plek (extends §7.9; amounts in `platform_settings`)**
+- **Billing in semesters (decision 15 Dec 2026).** A plek runs in blocks of 6 months counted from its start date (semester 1 = month 1–6, semester 2 = month 7–12, …). Periods offered: **semester** (6 months, paid up front) and **jaar** (2 semesters, paid up front, with discount). Monthly billing only during/just after the trial if ever needed (OPEN_CHECKS 15).
+- **Rule: a started semester is due in full.** One day into a new semester = that whole semester is due; there is no pro rata per month or per day.
+- **Stopping a yearly plek:** stop before semester 2 starts → semester 2 is refunded. The refund is *amount paid for the year − the semester price* (not simply half), so a year paid and stopped after 6 months never costs less than a semester bought on its own. Stopping after semester 2 has started → no refund; the plek runs until `period_end`.
+- Prices (proposal, *voorlopig* until OPEN_CHECKS 15, amounts in `platform_settings`): semester = 6 × monthly price; jaar = 10 × monthly price. Founders lock (§7.9) applies per plek.
+- Reminders: 30 and 7 days before a new semester or year starts ("Op {datum} start je volgende semester. Stoppen kan tot en met {datum − 1}."). The stop button shows exactly what is refunded and from when.
+- Data: `venue_slots.billing_period` (semester|year), `period_start`, `period_end`, `next_semester_at`; refunds as rows in `slot_payments` (kind: charge|refund, amount_cents, semester_no, provider_id).
+- **Payment vs invoice:** the owner pays via a Mollie subscription for the plek (Primo's own revenue, not Mollie Connect of §5.9); payment status only from the webhook. **The invoice is not made in the app:** OnePigeon is btw-plichtig (21% VAT on Belgian B2B) and Belgian B2B invoices must be structured e-invoices via **Peppol** since 1 Jan 2026, so invoices are created in the bookkeeping package (Accountable or another Peppol-capable tool). Primo stores only payment status, the plek period and an invoice reference. Collect the venue's VAT/KBO number at onboarding.
+- After the last paid period the plek becomes `ended`; the venue page stays visible as in §7.9 "After the trial without a plan", data kept 12 months, then erased.
+
+**Acceptance:** stopping a yearly plek one day before semester 2 refunds (year price − semester price); stopping one day after semester 2 started refunds nothing; a venue with a tegoed balance > 0 cannot be removed; after removing and creating a new venue in the same plek the old QR opens the new venue; old followers do not receive broadcasts of the new venue; "Nieuwe code aanvragen" twice within 30 days is refused; a scanned retired code shows "niet meer actief" and never another venue; restore within 30 days brings back the venue with its stamps; one plek can never hold two live venues.
 
 ---
 
@@ -1476,10 +1520,10 @@ Players are on the field, not in a chat with the organiser. So a tournament in P
 
 **The code**
 - **Made at the moment the venue account is created** (the signup RPC creates the `venues` row and its code in one transaction, before the owner's first login finishes), so it exists before any print or welcome pack.
-- Format: 6 characters from Crockford base32 without look-alikes (no 0, O, 1, I, L, U), random (not sequential, not derived from the name), unique across all venues ever, **never reused, never changed** — also not when the venue changes its name, slug, category, owner or plan. Shown as **`PR 7K4Q 2M`** under every QR. ≈ 1 billion combinations; a collision is retried inside the transaction.
+- Format: 6 characters from Crockford base32 without look-alikes (no 0, O, 1, I, L, U), random (not sequential, not derived from the name), unique across all venues ever, **never reused**; it belongs to the plek (§7.10) and only changes when the owner explicitly asks for a new one — not when the venue changes its name, slug, category, owner or plan, and not when the venue is removed and rebuilt in the same plek. Shown as **`PR 7K4Q 2M`** under every QR. ≈ 1 billion combinations; a collision is retried inside the transaction.
 - URL `https://primoapp.org/q/{code}` (+ `?via=raam|toog|tafel|flyer|kaart|pakket` for cookieless source counts). The URL only identifies the venue; it carries no secret and no personal data.
 - Stored as `venues.primo_code char(6) unique not null`; a migration gives every existing venue a code. A deleted venue keeps its code reserved (the URL shows "Deze zaak is niet meer actief op Primo").
-- **QR engine for the owner:** pinned at the top of the Primo-knop ("Jouw Primo-code", §16.7.4) and in Organisatie → **Primo-code**: the QR (inline SVG, §16.7.19), the short code, "Gemaakt bij je eerste aanmelding op Primo, {date}. Dit is je code voor altijd." (the date is `venues.created_at`), and print buttons (raamsticker, toonbankkaart A6, 8 tafelkaartjes on A4, all drukwerk §16.7.21) in the venue's skin; plus the check-in settings of §16.7.18 and the "Nu binnen" list with today's count and average stay.
+- **QR engine for the owner:** pinned at the top of the Primo-knop ("Jouw Primo-code", §16.7.4) and in Organisatie → **Primo-code**: the QR (inline SVG, §16.7.19), the short code, "Gemaakt bij je eerste aanmelding op Primo, {date}. Deze code blijft bij je plek, ook als je je zaak opnieuw maakt (§7.10)." (the date is `venues.created_at`), and print buttons (raamsticker, toonbankkaart A6, 8 tafelkaartjes on A4, all drukwerk §16.7.21) in the venue's skin; plus the check-in settings of §16.7.18 and the "Nu binnen" list with today's count and average stay.
 
 **Welkomstpakket (welcome pack)**
 - Contents (first version): 2 window stickers (outside + mirrored inside-glass), 1 A6 counter stand, 10 table cards, 50 paper stamp cards, a one-page "Zo werkt Primo" for staff — every item with the venue's own Primo-code and name, in its skin colours.
