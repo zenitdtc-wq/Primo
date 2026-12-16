@@ -160,6 +160,7 @@ Toon de diff. Commit "docs: sessie 14–15 dec — plekken, semesters, tegoed-fr
 | B27 | Oppervlakken = **mix**: formulieren/tekstkaarten in bijpassende lichte Look-tint, blikvangers in contrastkleur uit het Look-palet, doorschijnend alleen kopbalk. Kaarten en formulieren krijgen **scherven** (kopband/hoek, nooit achter tekst) en **schaduw/verloop** zoals de demo. |
 | B28 | **Motieven per sector** (achtergrondpatroon + stickertje op kaarten): café bier/koffie, bar cocktail/citroen, bakker brood/croissant/graan, broodjeszaak broodje/koffie, kaas & wijn, kapper schaar/kam/mes, winkel tas/label, restaurant bestek/bord/wijn. |
 | B29 | Motieven alleen in **Speels/Cartoon**. Ernstige Looks: **wazige achtergrond + matglas-kaarten + fijne scherven in de kopband + zachte schaduw** (experiment, schakelbaar; Matei kiest na screenshots). Doel: zo weinig mogelijk vlakke kaarten/formulieren. |
+| B30 | Avatar "Over mij": uitbater kiest 1 van 4 — getekende figuur (standaard), **pop art** (4 kleurvarianten, uitbater kiest er één; optioneel 4-vak op Over ons), **filter A+** (geschilderd), foto zonder filter. Alles in de browser, model meegeleverd (MediaPipe, Apache-2.0); geen niet-commerciële modellen. → P07d |
 | B26 | Foto's bij acties/nieuws/producten, met optioneel **cartoonfilter in de browser** (geen AI-dienst, geen kosten); alleen eigen foto's (vinkje). |
 
 **Status na de middag:** P13b ✅ (8f3f500), P07a Looks ✅ (0d1a7b3, migratie 0027 live), P07b klantpagina-structuur ✅ (gepusht).
@@ -170,7 +171,7 @@ Toon de diff. Commit "docs: sessie 14–15 dec — plekken, semesters, tegoed-fr
 ## 10. Later-lijst (bijgewerkt 16 dec)
 - Sudo-modus 2FA (KBO/facturatie alleen met 2FA van max. 15 min oud).
 - WhatsApp-bevestigingen via WhatsApp Business Platform (feb–mrt).
-- Echt getekend portret uit een foto via betaalde AI-dienst (optie, met toestemming + verwerkersovereenkomst).
+- Commerciële licentie AnimeGAN vragen of echt getekend portret via betaalde AI-dienst (optie, met toestemming + verwerkersovereenkomst).
 - Standaard-accentkleur Cartoon `#FFCB21` vs demo `#FFB627` gelijktrekken.
 - Demo: tabtitel "Primo café prototype" en "2 reservaties" bij winkels.
 - npm audit (2 critical), code-splitting (888 KB), Node 22 lokaal, backup/keepalive-secrets, DMARC naar quarantine, primo-prod.

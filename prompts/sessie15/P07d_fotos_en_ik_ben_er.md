@@ -9,6 +9,15 @@ A. Foto's
 4. Opslag: Supabase Storage, bucket per zaak-map; owner/staff schrijven, publiek leest alleen gepubliceerde items. Client-side verkleinen (max 1600px, webp/jpeg ~80%), EXIF/GPS verwijderen, max 5 MB invoer, alleen image/*.
 5. Zonder foto: kleurrijke slide uit het Look-palet (zoals nu), nooit een witte doos.
 
+A2. Gezichtsfoto's voor "Over mij" (bouwt op de gedeelde module src/lib/cartoonFilter.ts uit P07c)
+Uitbater kiest één van vier (avatar-bouwer blijft standaard):
+   1) Getekende figuur (P07c).
+   2) **Pop art**: achtergrond weg (segmentatie) → gezicht in 4 vlakke kleurtonen → halftoonstippen (Ben-Day) in de middentonen en in de achtergrond → dikke zwarte omlijning + hoofdlijnen. Toon **4 kleurvarianten naast elkaar** (afgeleid van de Look: bv. Mango geel/oranje, Rose Noir roze/goud, plus 3 contrastsets); **de uitbater tikt er één aan → wordt de ronde avatar**. Optioneel vinkje "Toon ook het 4-vak op Over ons" (alle 4 varianten in een raster).
+   3) **Filter A+** ("geschilderd"): achtergrond weg → lichte lichtcorrectie (CLAHE zacht) → bilateral-smoothing + ~8 kleuren → rustige lijnen (adaptive threshold + kleine vlekjes < ~60px weg) → donkere omtrek; achtergrond in Look-kleur.
+   4) Eigen foto zonder filter (rond).
+   Techniek: segmentatie met MediaPipe Selfie Segmenter (bevestig licentie Apache-2.0 in het plan); het modelbestand (~250 KB) wordt **meegeleverd in de app** (public/models/), niet geladen van een externe server; alles client-side (canvas/WebGL/WASM), foto verlaat de browser niet. Altijd voorbeeld vóór opslaan; alleen het gekozen resultaat bewaren (max 800px, EXIF/GPS weg). Tip op het scherm: "Egaal licht en een rustige achtergrond geven het mooiste resultaat." Lazy-load: model + filtercode alleen laden als de uitbater dit scherm opent (geen extra gewicht voor klanten).
+   Geen niet-commerciële modellen (AnimeGAN, White-box Cartoonization: licentie verbiedt commercieel gebruik).
+
 B. "Ik ben er" (klant)
 6. Knop "Ik ben er" op de klantpagina (kopbalk of Nu-tab, zoals de demo), met "Ik ben er nog · verleng".
 7. Volgens P14: check-in vraagt pas dan een account (e-mail + code, geen wachtwoord), als beloning ("bewaar je stempel"), nooit vooraf.
