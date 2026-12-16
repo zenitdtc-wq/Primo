@@ -3666,15 +3666,133 @@ button.primo-hub-tile:active {
   box-shadow: 2px 2px 0 #10142a;
 }
 
-.primo-popart-variants {
+.primo-popart-panel {
+  padding: 10px;
+  border-radius: var(--p-radius);
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-popart-panel {
+  border: 2.5px solid #10142a;
+  box-shadow: 3px 3px 0 #10142a;
+  background: #ffffff;
+}
+
+.primo-popart-step-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--p-text);
+  letter-spacing: 0.01em;
+}
+
+.primo-popart-styles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-@media (min-width: 480px) {
-  .primo-popart-variants {
+@media (min-width: 520px) {
+  .primo-popart-styles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.primo-popart-style-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 5px 6px;
+  border-radius: var(--p-radius-button);
+  border: 2px solid var(--p-line);
+  background: var(--p-surface-2, var(--p-surface));
+  color: var(--p-text);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: left;
+  transition: transform 0.1s ease;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-popart-style-btn {
+  border: 2.5px solid #10142a;
+  box-shadow: 2px 2px 0 #10142a;
+  background: #fff8e7;
+}
+
+.primo-popart-style-btn--active {
+  outline: 3px solid var(--p-accent-solid, #2b6cf0);
+  outline-offset: 2px;
+  background: var(--p-surface);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-popart-style-btn--active {
+  background: var(--p-accent-solid, #ffcb21);
+  color: #10142a;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+.primo-popart-style-img {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1.5px solid var(--p-line);
+  display: block;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-popart-style-img {
+  border: 2px solid #10142a;
+}
+
+.primo-popart-style-img--round {
+  border-radius: 50%;
+}
+
+.primo-popart-style-lbl {
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.primo-popart-bubble-field {
+  padding: 8px 10px;
+  border-radius: var(--p-radius-button);
+  border: 1.5px dashed var(--p-line);
+  background: var(--p-surface-2, var(--p-surface));
+  gap: 6px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-popart-bubble-field {
+  border: 2px solid #10142a;
+  background: #fff8e7;
+}
+
+.primo-popart-bubble-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.primo-popart-bubble-count {
+  font-size: 12px;
+  color: var(--p-muted);
+  font-weight: 700;
+}
+
+.primo-popart-variants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 520px) {
+  .primo-popart-variants {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -3682,14 +3800,14 @@ button.primo-hub-tile:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 6px;
   border-radius: var(--p-radius);
   border: 2px solid var(--p-line);
   background: var(--p-surface);
   color: var(--p-text);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
 }
 

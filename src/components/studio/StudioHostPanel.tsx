@@ -2,10 +2,17 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
-import type {
-  FilteredPhotoCandidateSet,
-  PhotoFilterChoice,
-} from '@/lib/photoFilterPipeline';
+import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
+import {
+  clearPhotoFilterSession,
+  DEFAULT_POPART_CHOICE,
+  DEFAULT_POPART_STYLE,
+  getPhotoFilterSession,
+  isPopArtChoice,
+  parsePopArtChoice,
+  setPhotoFilterSession,
+  type PhotoFilterChoice,
+} from '@/lib/photoFilterSession';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import {
   DEFAULT_HOST_AVATAR_CONFIG,
@@ -50,6 +57,8 @@ export function StudioHostPanel({
   const { look } = useLook();
   const isCartoon = look.slug === 'cartoon';
   const base = host ?? EMPTY_HOST_PROFILE;
+  const sessionKey = `host:${venueId}`;
+  const initialSession = useMemo(() => getPhotoFilterSession(sessionKey), [sessionKey]);
 
   const [name, setName] = useState(base.name);
   const [role, setRole] = useState(base.role);
@@ -64,7 +73,14 @@ export function StudioHostPanel({
     base.facts[1] ?? '',
     base.facts[2] ?? '',
   ]);
-  const [avatarMode, setAvatarMode] = useState<HostAvatarMode>(base.avatar_mode);
+  const [avatarMode, setAvatarMode] = useState<HostAvatarMode>(() => {
+    if (initialSession?.candidates) {
+      if (isPopArtChoice(initialSession.choice)) return 'photo_popart';
+      if (initialSession.choice === 'cartoon') return 'photo_cartoon';
+      return 'photo_plain';
+    }
+    return base.avatar_mode;
+  });
   const [avatarConfig, setAvatarConfig] = useState<HostAvatarConfig>(() =>
     normalizeAvatarConfig(base.avatar_config),
   );
@@ -72,23 +88,47 @@ export function StudioHostPanel({
   const [savedPopArtGridUrl, setSavedPopArtGridUrl] = useState<string | null>(
     base.avatar_popart_grid_url ?? null,
   );
-  const [showPopArtGrid, setShowPopArtGrid] = useState<boolean>(Boolean(base.show_popart_grid));
+  const [showPopArtGrid, setShowPopArtGrid] = useState<boolean>(() =>
+    initialSession?.candidates && initialSession.showPopArtGrid !== undefined
+      ? initialSession.showPopArtGrid
+      : Boolean(base.show_popart_grid),
+  );
   const [previewMood, setPreviewMood] = useState<HostAvatarMood>(
     base.avatar_config.defaultMood || 'happy',
   );
-  const [candidates, setCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
-  const [filterChoice, setFilterChoice] = useState<PhotoFilterChoice>(() =>
-    base.avatar_mode === 'photo_popart'
-      ? 'popart_0'
+  const [candidates, setCandidates] = useState<FilteredPhotoCandidateSet | null>(
+    () => initialSession?.candidates ?? null,
+  );
+  const [filterChoice, setFilterChoice] = useState<PhotoFilterChoice>(() => {
+    if (initialSession) return initialSession.choice;
+    return base.avatar_mode === 'photo_popart'
+      ? DEFAULT_POPART_CHOICE
       : base.avatar_mode === 'photo_plain'
         ? 'plain'
-        : 'cartoon',
+        : 'cartoon';
+  });
+  const [bubbleText, setBubbleText] = useState<string>(
+    () => initialSession?.bubbleText ?? intl.formatMessage({ id: 'photo.popartBubbleDefault' }),
   );
-  const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState(false);
+  const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState<boolean>(
+    () => initialSession?.ownPhotoConfirmed ?? false,
+  );
   const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (candidates) {
+      setPhotoFilterSession(sessionKey, {
+        candidates,
+        choice: filterChoice,
+        bubbleText,
+        ownPhotoConfirmed,
+        showPopArtGrid,
+      });
+    }
+  }, [sessionKey, candidates, filterChoice, bubbleText, ownPhotoConfirmed, showPopArtGrid]);
 
   useEffect(() => {
     const next = host ?? EMPTY_HOST_PROFILE;
@@ -101,29 +141,34 @@ export function StudioHostPanel({
     setWhy(next.why);
     setNote(next.note);
     setFacts([next.facts[0] ?? '', next.facts[1] ?? '', next.facts[2] ?? '']);
-    setAvatarMode(next.avatar_mode);
-    setFilterChoice(
-      next.avatar_mode === 'photo_popart'
-        ? 'popart_0'
-        : next.avatar_mode === 'photo_plain'
-          ? 'plain'
-          : 'cartoon',
-    );
     const normCfg = normalizeAvatarConfig(next.avatar_config);
     setAvatarConfig(normCfg);
     setPreviewMood(normCfg.defaultMood);
     setSavedAvatarUrl(next.avatar_url);
     setSavedPopArtGridUrl(next.avatar_popart_grid_url ?? null);
-    setShowPopArtGrid(Boolean(next.show_popart_grid));
-  }, [host]);
+
+    // Keep active in-session source photo + chosen Pop Art style/variant/bubble intact across saves
+    const activeSession = getPhotoFilterSession(sessionKey);
+    if (!activeSession?.candidates) {
+      setAvatarMode(next.avatar_mode);
+      setFilterChoice(
+        next.avatar_mode === 'photo_popart'
+          ? DEFAULT_POPART_CHOICE
+          : next.avatar_mode === 'photo_plain'
+            ? 'plain'
+            : 'cartoon',
+      );
+      setShowPopArtGrid(Boolean(next.show_popart_grid));
+    }
+  }, [host, sessionKey]);
 
   const activePreviewUrl = useMemo(() => {
     if (avatarMode === 'svg') return null;
     if (candidates) {
-      return candidates.getDataUrlForChoice(filterChoice);
+      return candidates.getDataUrlForChoice(filterChoice, bubbleText);
     }
     return savedAvatarUrl;
-  }, [avatarMode, candidates, filterChoice, savedAvatarUrl]);
+  }, [avatarMode, candidates, filterChoice, bubbleText, savedAvatarUrl]);
 
   const draftProfile: VenueHostProfile = useMemo(
     () => ({
@@ -172,7 +217,7 @@ export function StudioHostPanel({
 
   const handleFilterChoiceChange = (nextChoice: PhotoFilterChoice) => {
     setFilterChoice(nextChoice);
-    if (nextChoice.startsWith('popart_')) {
+    if (isPopArtChoice(nextChoice)) {
       setAvatarMode('photo_popart');
     } else if (nextChoice === 'cartoon') {
       setAvatarMode('photo_cartoon');
@@ -184,8 +229,11 @@ export function StudioHostPanel({
 
   const handleAvatarModeClick = (nextMode: HostAvatarMode) => {
     setAvatarMode(nextMode);
-    if (nextMode === 'photo_popart' && !filterChoice.startsWith('popart_')) {
-      setFilterChoice('popart_0');
+    if (nextMode === 'photo_popart' && !isPopArtChoice(filterChoice)) {
+      const remembered = getPhotoFilterSession(sessionKey)?.choice;
+      setFilterChoice(
+        remembered && isPopArtChoice(remembered) ? remembered : DEFAULT_POPART_CHOICE,
+      );
     } else if (nextMode === 'photo_cartoon') {
       setFilterChoice('cartoon');
     } else if (nextMode === 'photo_plain') {
@@ -215,7 +263,7 @@ export function StudioHostPanel({
         avatarMode === 'photo_popart' && showPopArtGrid ? savedPopArtGridUrl : null;
 
       if (avatarMode !== 'svg' && candidates) {
-        const chosenBlob = candidates.getBlobForChoice(filterChoice);
+        const chosenBlob = await candidates.getBlobForChoice(filterChoice, bubbleText);
         finalAvatarUrl = await uploadProcessedVenuePhoto(
           supabase,
           venueId,
@@ -223,7 +271,12 @@ export function StudioHostPanel({
           chosenBlob,
         );
         if (avatarMode === 'photo_popart' && showPopArtGrid) {
-          const gridBlob = await candidates.buildPopArtGridBlob();
+          const parsed = parsePopArtChoice(filterChoice);
+          const gridBlob = await candidates.buildPopArtGridBlob(
+            parsed?.style ?? DEFAULT_POPART_STYLE,
+            parsed?.variantIndex ?? 0,
+            bubbleText,
+          );
           finalGridUrl = await uploadProcessedVenuePhoto(
             supabase,
             venueId,
@@ -235,8 +288,6 @@ export function StudioHostPanel({
         }
         setSavedAvatarUrl(finalAvatarUrl);
         setSavedPopArtGridUrl(finalGridUrl);
-        setCandidates(null);
-        setOwnPhotoConfirmed(false);
       }
 
       const cleanFacts = facts.map((f) => f.trim()).filter(Boolean).slice(0, 3);
@@ -636,14 +687,24 @@ export function StudioHostPanel({
                 onCandidatesChange={(next) => {
                   setCandidates(next);
                   setShowOwnPhotoError(false);
+                  if (!next) {
+                    clearPhotoFilterSession(sessionKey);
+                  }
                 }}
                 ownPhotoConfirmed={ownPhotoConfirmed}
                 onOwnPhotoConfirmedChange={(ok) => {
                   setOwnPhotoConfirmed(ok);
                   if (ok) setShowOwnPhotoError(false);
                 }}
+                bubbleText={bubbleText}
+                onBubbleTextChange={(next) => {
+                  setBubbleText(next);
+                  setFeedback(null);
+                }}
                 existingImageUrl={savedAvatarUrl}
                 onClearExisting={() => {
+                  clearPhotoFilterSession(sessionKey);
+                  setCandidates(null);
                   setSavedAvatarUrl(null);
                   setSavedPopArtGridUrl(null);
                   setShowPopArtGrid(false);

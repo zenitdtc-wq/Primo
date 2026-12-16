@@ -55,32 +55,83 @@ export interface CartoonFilterOptions {
   backgroundColor?: RgbTuple;
 }
 
+export type PopArtStyleId = 'kleurblokken' | 'stripverhaal' | 'poster' | 'neon';
+
+export const POP_ART_STYLES: readonly PopArtStyleId[] = [
+  'kleurblokken',
+  'stripverhaal',
+  'poster',
+  'neon',
+];
+
+export const POP_ART_BUBBLE_MAX_CHARS = 10;
+export const DEFAULT_POP_ART_BUBBLE_TEXT = 'HALLO!';
+
 export interface PopArtPalette {
-  id: 'look' | 'contrast1' | 'contrast2' | 'contrast3';
-  labelKey:
-    | 'photo.popartVariant.look'
-    | 'photo.popartVariant.contrast1'
-    | 'photo.popartVariant.contrast2'
-    | 'photo.popartVariant.contrast3';
-  /** Flat background fill (and Ben-Day background base). */
+  /** Style this palette belongs to. */
+  style: PopArtStyleId;
+  /** Stable variant key within the style ('a' | 'b' | 'c' | 'd' | 'look'). */
+  id: 'a' | 'b' | 'c' | 'd' | 'look';
+  /** i18n key for the variant swatch label. */
+  labelKey: string;
+  /** Flat background fill (and Ben-Day / fine dot background base). */
   bg: RgbTuple;
-  /** Ben-Day dot color drawn on the background. */
+  /** Dot color drawn on the background (same as bg for dotless Poster). */
   bgDot: RgbTuple;
-  /** 4 luminance tones from darkest shadow to brightest highlight. */
+  /** 4 luminance tones [dark, mid, light, highlight] from darkest shadow to brightest highlight. */
   tones: readonly [RgbTuple, RgbTuple, RgbTuple, RgbTuple];
-  /** Ben-Day dot color drawn in the midtones. */
+  /** Ben-Day dot color drawn in the darker midtone band (band 1). */
   midDot: RgbTuple;
-  /** Ink contour color (default #10142a). */
+  /** Ben-Day dot color drawn in the lighter midtone band (band 2). */
+  midDotLight?: RgbTuple;
+  /** Ink contour color (default #10142a; darkest tone for Poster; neon core for Neon). */
   ink: RgbTuple;
+  /** Bottom horizontal color band for Poster style. */
+  band?: RgbTuple;
+  /** Outer halo glow color for Neon style. */
+  glowOuter?: RgbTuple;
+  /** Bright inner core glow color for Neon style. */
+  glowCore?: RgbTuple;
 }
 
 export interface PopArtFilterOptions {
   /** Optional person foreground confidence mask [0..1] of length width * height (null = full-frame). */
   personMask?: Float32Array | null;
-  /** Dot spacing in pixels at 480px reference (default 7). */
+  /** Dot spacing in pixels at 420px reference (style-dependent default). */
   dotPeriod?: number;
   /** Edge threshold offset for main lines (default 13). */
   edgeThreshold?: number;
+}
+
+export interface PopArtPreparedSource {
+  width: number;
+  height: number;
+  sourceAlpha: Uint8ClampedArray;
+  lum: Float32Array;
+  lo: number;
+  hi: number;
+  range: number;
+  cleanEdges: Float32Array;
+  boldEdges: Float32Array;
+  posterEdges: Float32Array;
+  personMask: Float32Array | null;
+  silhouette: Float32Array | null;
+  silhouetteThick: Float32Array | null;
+  neonGlowHalo: Float32Array;
+  neonEdgeCore: Float32Array;
+}
+
+export interface SpeechBubbleBounds {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  tailTipX: number;
+  tailTipY: number;
+  /** Maximum radial distance of bubble body + outline from canvas center, normalized by min(w,h). */
+  maxRadiusNorm: number;
+  /** Top-most Y of the bubble body (excluding small tail), normalized by height. */
+  topNorm: number;
 }
 
 export interface PixelBufferLike {
@@ -738,217 +789,722 @@ export function applyFilterAPlusToPixels(
   });
 }
 
-/**
- * Derives 4 Pop Art color palettes:
- *  - Variant 0: tailored to the active Look / Cartoon scheme (e.g. Mango yellow/orange, Rose Noir rose/gold)
- *  - Variants 1–3: 3 distinct high-contrast Warhol/Lichtenstein sets
- */
-export function derivePopArtPalettes(options?: {
+export interface DerivePopArtLookOptions {
   lookSlug?: string | null;
   scheme?: string | null;
   accentHex?: string | null;
-}): readonly [PopArtPalette, PopArtPalette, PopArtPalette, PopArtPalette] {
+}
+
+function rgb(hex: string): RgbTuple {
+  return hexToRgb(hex, [16, 20, 42]);
+}
+
+function deriveKleurblokkenLookPalette(options?: DerivePopArtLookOptions): PopArtPalette {
   const slug = (options?.lookSlug ?? 'cartoon').toLowerCase();
   const scheme = (options?.scheme ?? 'mango').toLowerCase();
 
-  let lookPalette: PopArtPalette;
   if (slug === 'rosenoir') {
-    lookPalette = {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [122, 40, 68], // deep rose noir
-      bgDot: [246, 215, 176], // gold dots
-      tones: [
-        [24, 14, 22],
-        [158, 42, 84],
-        [232, 130, 152],
-        [252, 232, 198],
-      ],
-      midDot: [201, 152, 114],
+      bg: rgb('#7a2844'),
+      bgDot: rgb('#f6d7b0'),
+      tones: [rgb('#180e16'), rgb('#9e2a54'), rgb('#e88298'), rgb('#fce8c6')],
+      midDot: rgb('#180e16'),
+      midDotLight: rgb('#9e2a54'),
       ink: DEFAULT_INK,
     };
-  } else if (slug === 'cartoon' && scheme === 'lagune') {
-    lookPalette = {
+  }
+  if (slug === 'cartoon' && scheme === 'lagune') {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [0, 166, 166],
-      bgDot: [255, 224, 102],
-      tones: [
-        [16, 28, 52],
-        [214, 62, 74],
-        [255, 179, 71],
-        [255, 245, 214],
-      ],
-      midDot: [4, 122, 122],
+      bg: rgb('#00a6a6'),
+      bgDot: rgb('#ffe066'),
+      tones: [rgb('#101c34'), rgb('#d63e4a'), rgb('#ffb347'), rgb('#fff5d6')],
+      midDot: rgb('#101c34'),
+      midDotLight: rgb('#d63e4a'),
       ink: DEFAULT_INK,
     };
-  } else if (slug === 'cartoon' && scheme === 'framboos') {
-    lookPalette = {
+  }
+  if (slug === 'cartoon' && scheme === 'framboos') {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [232, 51, 109],
-      bgDot: [255, 203, 33],
-      tones: [
-        [22, 16, 48],
-        [176, 30, 84],
-        [255, 178, 122],
-        [255, 246, 224],
-      ],
-      midDot: [255, 203, 33],
+      bg: rgb('#e8336d'),
+      bgDot: rgb('#ffcb21'),
+      tones: [rgb('#161030'), rgb('#b01e54'), rgb('#ffb27a'), rgb('#fff6e0')],
+      midDot: rgb('#161030'),
+      midDotLight: rgb('#b01e54'),
       ink: DEFAULT_INK,
     };
-  } else if (slug === 'cartoon' && scheme === 'elektrisch') {
-    lookPalette = {
+  }
+  if (slug === 'cartoon' && scheme === 'elektrisch') {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [58, 77, 255],
-      bgDot: [255, 214, 10],
-      tones: [
-        [16, 20, 56],
-        [216, 48, 96],
-        [255, 184, 77],
-        [255, 248, 220],
-      ],
-      midDot: [0, 212, 255],
+      bg: rgb('#3a4dff'),
+      bgDot: rgb('#ffd60a'),
+      tones: [rgb('#101438'), rgb('#d83060'), rgb('#ffb84d'), rgb('#fff8dc')],
+      midDot: rgb('#101438'),
+      midDotLight: rgb('#d83060'),
       ink: DEFAULT_INK,
     };
-  } else if (slug === 'cartoon' && scheme === 'pruim') {
-    lookPalette = {
+  }
+  if (slug === 'cartoon' && scheme === 'pruim') {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [123, 44, 191],
-      bgDot: [255, 203, 33],
-      tones: [
-        [26, 14, 46],
-        [194, 54, 106],
-        [255, 166, 94],
-        [255, 244, 214],
-      ],
-      midDot: [166, 226, 46],
+      bg: rgb('#7b2cbf'),
+      bgDot: rgb('#ffcb21'),
+      tones: [rgb('#1a0e2e'), rgb('#c2366a'), rgb('#ffa65e'), rgb('#fff4d6')],
+      midDot: rgb('#1a0e2e'),
+      midDotLight: rgb('#c2366a'),
       ink: DEFAULT_INK,
     };
-  } else if (slug === 'cartoon' && scheme === 'limoen') {
-    lookPalette = {
+  }
+  if (slug === 'cartoon' && scheme === 'limoen') {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [166, 226, 46],
-      bgDot: [16, 20, 42],
-      tones: [
-        [18, 24, 46],
-        [47, 111, 224],
-        [255, 128, 72],
-        [255, 248, 214],
-      ],
-      midDot: [232, 51, 109],
+      bg: rgb('#a6e22e'),
+      bgDot: rgb('#6fa314'),
+      tones: [rgb('#12182e'), rgb('#2f6fe0'), rgb('#ff8048'), rgb('#fff8d6')],
+      midDot: rgb('#12182e'),
+      midDotLight: rgb('#2f6fe0'),
       ink: DEFAULT_INK,
     };
-  } else if (slug === 'cartoon' || !options?.accentHex) {
+  }
+  if (slug === 'cartoon' && scheme === 'zonsondergang') {
+    return {
+      style: 'kleurblokken',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#ff6b35'),
+      bgDot: rgb('#d14b1a'),
+      tones: [rgb('#1b1636'), rgb('#c8325a'), rgb('#ffd166'), rgb('#fff7df')],
+      midDot: rgb('#1b1636'),
+      midDotLight: rgb('#c8325a'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'rustig') {
+    return {
+      style: 'kleurblokken',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#e5dccb'),
+      bgDot: rgb('#c9bda7'),
+      tones: [rgb('#1f2937'), rgb('#c45b42'), rgb('#e8b272'), rgb('#fdf8ee')],
+      midDot: rgb('#1f2937'),
+      midDotLight: rgb('#c45b42'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' || !options?.accentHex) {
     // Mango & default playful yellow/orange
-    lookPalette = {
+    return {
+      style: 'kleurblokken',
       id: 'look',
       labelKey: 'photo.popartVariant.look',
-      bg: [255, 182, 39], // Mango gold
-      bgDot: [224, 72, 38], // warm orange-red dots
-      tones: [
-        [22, 24, 52], // deep marine ink
-        [214, 64, 34], // burnt orange-red
-        [255, 168, 52], // vivid mango
-        [255, 244, 206], // warm cream highlight
-      ],
-      midDot: [232, 51, 109],
-      ink: DEFAULT_INK,
-    };
-  } else {
-    // Derive dynamically from custom/premium Look accent color
-    const acc = hexToRgb(options.accentHex, [255, 182, 39]);
-    lookPalette = {
-      id: 'look',
-      labelKey: 'photo.popartVariant.look',
-      bg: acc,
-      bgDot: mixRgb(acc, [255, 255, 255], 0.55),
-      tones: [
-        [18, 20, 42],
-        mixRgb(acc, [20, 20, 42], 0.35),
-        mixRgb(acc, [255, 214, 150], 0.45),
-        [255, 248, 232],
-      ],
-      midDot: mixRgb(acc, [16, 20, 42], 0.45),
+      bg: rgb('#ffb627'),
+      bgDot: rgb('#e08e0b'),
+      tones: [rgb('#161834'), rgb('#d64022'), rgb('#ffa834'), rgb('#fff4ce')],
+      midDot: rgb('#161834'),
+      midDotLight: rgb('#d64022'),
       ink: DEFAULT_INK,
     };
   }
 
-  const contrastPool: PopArtPalette[] = [
-    {
-      id: 'contrast1',
-      labelKey: 'photo.popartVariant.contrast1',
-      bg: [0, 194, 209], // Electric turquoise
-      bgDot: [255, 230, 0], // Canary yellow dots
-      tones: [
-        [20, 18, 56],
-        [232, 38, 122], // Hot magenta
-        [255, 178, 132], // Warm peach
-        [255, 249, 214], // Pale yellow
-      ],
-      midDot: [255, 46, 126],
+  const acc = hexToRgb(options.accentHex, [255, 182, 39]);
+  const darkTone = mixRgb(acc, [16, 20, 42], 0.78);
+  const midTone = mixRgb(acc, [28, 22, 48], 0.25);
+  const lightTone = mixRgb(acc, [255, 224, 172], 0.52);
+  return {
+    style: 'kleurblokken',
+    id: 'look',
+    labelKey: 'photo.popartVariant.look',
+    bg: acc,
+    bgDot: mixRgb(acc, [16, 20, 42], 0.24),
+    tones: [darkTone, midTone, lightTone, [255, 248, 232]],
+    midDot: darkTone,
+    midDotLight: midTone,
+    ink: DEFAULT_INK,
+  };
+}
+
+function deriveStripverhaalLookPalette(options?: DerivePopArtLookOptions): PopArtPalette {
+  const slug = (options?.lookSlug ?? 'cartoon').toLowerCase();
+  const scheme = (options?.scheme ?? 'mango').toLowerCase();
+
+  if (slug === 'rosenoir') {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#8f244d'),
+      bgDot: rgb('#5e1330'),
+      tones: [rgb('#141829'), rgb('#d49a5a'), rgb('#f9dec4'), rgb('#fff7ec')],
+      midDot: rgb('#d49a5a'),
+      midDotLight: rgb('#b82d60'),
       ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'lagune') {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#00a6a6'),
+      bgDot: rgb('#047a7a'),
+      tones: [rgb('#141829'), rgb('#e84a36'), rgb('#ffe2b8'), rgb('#fff8e8')],
+      midDot: rgb('#e84a36'),
+      midDotLight: rgb('#e84a36'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'framboos') {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#e8336d'),
+      bgDot: rgb('#b01c4b'),
+      tones: [rgb('#141829'), rgb('#2059d6'), rgb('#ffe2bc'), rgb('#fff7e8')],
+      midDot: rgb('#2059d6'),
+      midDotLight: rgb('#2059d6'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'elektrisch') {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#3a4dff'),
+      bgDot: rgb('#2130b8'),
+      tones: [rgb('#141829'), rgb('#ff5238'), rgb('#ffe4b8'), rgb('#fff8ea')],
+      midDot: rgb('#ff5238'),
+      midDotLight: rgb('#ff5238'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'pruim') {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#7b2cbf'),
+      bgDot: rgb('#511982'),
+      tones: [rgb('#141829'), rgb('#ff7a1a'), rgb('#ffe4b8'), rgb('#fff7e6')],
+      midDot: rgb('#ff7a1a'),
+      midDotLight: rgb('#ff7a1a'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'limoen') {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#7ab81d'),
+      bgDot: rgb('#507d0e'),
+      tones: [rgb('#141829'), rgb('#2059d6'), rgb('#ffe6be'), rgb('#fff9ea')],
+      midDot: rgb('#2059d6'),
+      midDotLight: rgb('#2059d6'),
+      ink: DEFAULT_INK,
+    };
+  }
+  if (slug === 'cartoon' && (scheme === 'mango' || scheme === 'zonsondergang' || !options?.accentHex)) {
+    return {
+      style: 'stripverhaal',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#ffb627'),
+      bgDot: rgb('#d98600'),
+      tones: [rgb('#141829'), rgb('#d93829'), rgb('#ffe6bc'), rgb('#fff9ea')],
+      midDot: rgb('#d93829'),
+      midDotLight: rgb('#d93829'),
+      ink: DEFAULT_INK,
+    };
+  }
+
+  const acc = hexToRgb(options?.accentHex, [255, 182, 39]);
+  const shadow = mixRgb(acc, [224, 48, 42], 0.45);
+  return {
+    style: 'stripverhaal',
+    id: 'look',
+    labelKey: 'photo.popartVariant.look',
+    bg: acc,
+    bgDot: mixRgb(acc, [16, 20, 42], 0.28),
+    tones: [rgb('#141829'), shadow, rgb('#ffe2b8'), rgb('#fff7e8')],
+    midDot: shadow,
+    midDotLight: shadow,
+    ink: DEFAULT_INK,
+  };
+}
+
+function derivePosterLookPalette(options?: DerivePopArtLookOptions): PopArtPalette {
+  const slug = (options?.lookSlug ?? 'cartoon').toLowerCase();
+  const scheme = (options?.scheme ?? 'mango').toLowerCase();
+
+  if (slug === 'rosenoir') {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#f7ebe4'),
+      bgDot: rgb('#f7ebe4'),
+      tones: [rgb('#2a101d'), rgb('#b83862'), rgb('#f7ebe4'), rgb('#f7ebe4')],
+      midDot: rgb('#b83862'),
+      ink: rgb('#2a101d'),
+      band: rgb('#b83862'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'lagune') {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#f2f6ef'),
+      bgDot: rgb('#f2f6ef'),
+      tones: [rgb('#0e2f38'), rgb('#009e9e'), rgb('#f2f6ef'), rgb('#f2f6ef')],
+      midDot: rgb('#009e9e'),
+      ink: rgb('#0e2f38'),
+      band: rgb('#009e9e'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'framboos') {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#faf0eb'),
+      bgDot: rgb('#faf0eb'),
+      tones: [rgb('#2b1124'), rgb('#d62b63'), rgb('#faf0eb'), rgb('#faf0eb')],
+      midDot: rgb('#d62b63'),
+      ink: rgb('#2b1124'),
+      band: rgb('#d62b63'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'elektrisch') {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#f3f2e8'),
+      bgDot: rgb('#f3f2e8'),
+      tones: [rgb('#111b4a'), rgb('#3449e8'), rgb('#f3f2e8'), rgb('#f3f2e8')],
+      midDot: rgb('#3449e8'),
+      ink: rgb('#111b4a'),
+      band: rgb('#3449e8'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'pruim') {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#f5efe6'),
+      bgDot: rgb('#f5efe6'),
+      tones: [rgb('#27123d'), rgb('#8635c4'), rgb('#f5efe6'), rgb('#f5efe6')],
+      midDot: rgb('#8635c4'),
+      ink: rgb('#27123d'),
+      band: rgb('#8635c4'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'limoen') {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#f4f3e4'),
+      bgDot: rgb('#f4f3e4'),
+      tones: [rgb('#1b2e16'), rgb('#7ab31d'), rgb('#f4f3e4'), rgb('#f4f3e4')],
+      midDot: rgb('#7ab31d'),
+      ink: rgb('#1b2e16'),
+      band: rgb('#7ab31d'),
+    };
+  }
+  if (slug === 'cartoon' || !options?.accentHex) {
+    return {
+      style: 'poster',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#fbf1da'),
+      bgDot: rgb('#fbf1da'),
+      tones: [rgb('#1b223c'), rgb('#e08a14'), rgb('#fbf1da'), rgb('#fbf1da')],
+      midDot: rgb('#e08a14'),
+      ink: rgb('#1b223c'),
+      band: rgb('#e08a14'),
+    };
+  }
+
+  const acc = hexToRgb(options.accentHex, [224, 138, 20]);
+  const dark = mixRgb(acc, [18, 20, 32], 0.78);
+  const cream: RgbTuple = [245, 238, 224];
+  return {
+    style: 'poster',
+    id: 'look',
+    labelKey: 'photo.popartVariant.look',
+    bg: cream,
+    bgDot: cream,
+    tones: [dark, acc, cream, cream],
+    midDot: acc,
+    ink: dark,
+    band: acc,
+  };
+}
+
+function deriveNeonLookPalette(options?: DerivePopArtLookOptions): PopArtPalette {
+  const slug = (options?.lookSlug ?? 'cartoon').toLowerCase();
+  const scheme = (options?.scheme ?? 'mango').toLowerCase();
+
+  if (slug === 'rosenoir') {
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#1b0816'),
+      bgDot: rgb('#4d183d'),
+      tones: [rgb('#2c0e24'), rgb('#ff4d94'), rgb('#ffd166'), rgb('#fff5d6')],
+      midDot: rgb('#ff4d94'),
+      ink: rgb('#ffe6a3'),
+      glowOuter: rgb('#ff4d94'),
+      glowCore: rgb('#ffd166'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'lagune') {
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#061a1e'),
+      bgDot: rgb('#124b54'),
+      tones: [rgb('#0c2c33'), rgb('#00e6d6'), rgb('#ffca3a'), rgb('#ebfffd')],
+      midDot: rgb('#00e6d6'),
+      ink: rgb('#a6fff7'),
+      glowOuter: rgb('#00e6d6'),
+      glowCore: rgb('#ffca3a'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'framboos') {
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#1e0818'),
+      bgDot: rgb('#541642'),
+      tones: [rgb('#2e0d25'), rgb('#ff3b82'), rgb('#ffd93b'), rgb('#fff4d6')],
+      midDot: rgb('#ff3b82'),
+      ink: rgb('#ffd93b'),
+      glowOuter: rgb('#ff3b82'),
+      glowCore: rgb('#ffd93b'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'elektrisch') {
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#080d29'),
+      bgDot: rgb('#1b286b'),
+      tones: [rgb('#111a4a'), rgb('#4c6bff'), rgb('#2ef2ff'), rgb('#e8fcff')],
+      midDot: rgb('#4c6bff'),
+      ink: rgb('#9ef8ff'),
+      glowOuter: rgb('#4c6bff'),
+      glowCore: rgb('#2ef2ff'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'pruim') {
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#140824'),
+      bgDot: rgb('#3b1866'),
+      tones: [rgb('#230e3d'), rgb('#b35cff'), rgb('#39ff9c'), rgb('#ecfff5')],
+      midDot: rgb('#b35cff'),
+      ink: rgb('#8effc6'),
+      glowOuter: rgb('#b35cff'),
+      glowCore: rgb('#39ff9c'),
+    };
+  }
+  if (slug === 'cartoon' && scheme === 'limoen') {
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#0b1909'),
+      bgDot: rgb('#224a1b'),
+      tones: [rgb('#152e11'), rgb('#b6ff2b'), rgb('#22e5ff'), rgb('#f0ffdf')],
+      midDot: rgb('#b6ff2b'),
+      ink: rgb('#d8ff8a'),
+      glowOuter: rgb('#b6ff2b'),
+      glowCore: rgb('#22e5ff'),
+    };
+  }
+  if (slug === 'cartoon' || !options?.accentHex) {
+    // Mango warm gold / magenta neon
+    return {
+      style: 'neon',
+      id: 'look',
+      labelKey: 'photo.popartVariant.look',
+      bg: rgb('#1a0f08'),
+      bgDot: rgb('#4f2e16'),
+      tones: [rgb('#2b180c'), rgb('#ff6b2b'), rgb('#ffd43b'), rgb('#fff7d6')],
+      midDot: rgb('#ff6b2b'),
+      ink: rgb('#ffe37d'),
+      glowOuter: rgb('#ff6b2b'),
+      glowCore: rgb('#ffd43b'),
+    };
+  }
+
+  const acc = hexToRgb(options.accentHex, [255, 182, 39]);
+  const nightBg = mixRgb(acc, [10, 8, 22], 0.88);
+  const darkTone = mixRgb(acc, [18, 12, 34], 0.76);
+  const brightNeon = mixRgb(acc, [255, 255, 255], 0.22);
+  return {
+    style: 'neon',
+    id: 'look',
+    labelKey: 'photo.popartVariant.look',
+    bg: nightBg,
+    bgDot: mixRgb(acc, nightBg, 0.68),
+    tones: [darkTone, acc, brightNeon, mixRgb(brightNeon, [255, 255, 255], 0.65)],
+    midDot: acc,
+    ink: mixRgb(brightNeon, [255, 255, 255], 0.55),
+    glowOuter: acc,
+    glowCore: brightNeon,
+  };
+}
+
+/**
+ * Hand-picked palettes per Pop Art style (P07d2):
+ * 4 fixed variants (A..D) + 1 Look-derived variant (index 4).
+ * Never uses naive hue rotation.
+ */
+export function derivePopArtStylePalettes(
+  style: PopArtStyleId,
+  options?: DerivePopArtLookOptions,
+): readonly [PopArtPalette, PopArtPalette, PopArtPalette, PopArtPalette, PopArtPalette] {
+  if (style === 'kleurblokken') {
+    return [
+      {
+        style: 'kleurblokken',
+        id: 'a',
+        labelKey: 'photo.popartColor.geelRoze',
+        tones: [rgb('#2b1d6e'), rgb('#e8336d'), rgb('#ff9ec4'), rgb('#fff3f8')],
+        bg: rgb('#ffd400'),
+        bgDot: rgb('#ffb000'),
+        midDot: rgb('#2b1d6e'),
+        midDotLight: rgb('#e8336d'),
+        ink: DEFAULT_INK,
+      },
+      {
+        style: 'kleurblokken',
+        id: 'b',
+        labelKey: 'photo.popartColor.roodBlauw',
+        tones: [rgb('#103a7a'), rgb('#1fa3ff'), rgb('#ffd400'), rgb('#ffffff')],
+        bg: rgb('#ff3d7f'),
+        bgDot: rgb('#e0215f'),
+        midDot: rgb('#103a7a'),
+        midDotLight: rgb('#1fa3ff'),
+        ink: DEFAULT_INK,
+      },
+      {
+        style: 'kleurblokken',
+        id: 'c',
+        labelKey: 'photo.popartColor.tealOranje',
+        tones: [rgb('#5a1a00'), rgb('#ff6a00'), rgb('#ffd23f'), rgb('#fff8e1')],
+        bg: rgb('#00c2b8'),
+        bgDot: rgb('#009c94'),
+        midDot: rgb('#5a1a00'),
+        midDotLight: rgb('#ff6a00'),
+        ink: DEFAULT_INK,
+      },
+      {
+        style: 'kleurblokken',
+        id: 'd',
+        labelKey: 'photo.popartColor.rozePaars',
+        tones: [rgb('#1b1b1b'), rgb('#7b2ff7'), rgb('#38e8a0'), rgb('#f4fff9')],
+        bg: rgb('#ff7ad9'),
+        bgDot: rgb('#e055bd'),
+        midDot: rgb('#1b1b1b'),
+        midDotLight: rgb('#7b2ff7'),
+        ink: DEFAULT_INK,
+      },
+      deriveKleurblokkenLookPalette(options),
+    ];
+  }
+
+  if (style === 'stripverhaal') {
+    return [
+      {
+        style: 'stripverhaal',
+        id: 'a',
+        labelKey: 'photo.popartColor.blauw',
+        tones: [rgb('#141829'), rgb('#e0302a'), rgb('#ffd9a8'), rgb('#fff6e0')],
+        bg: rgb('#1e63d6'),
+        bgDot: rgb('#13449e'),
+        midDot: rgb('#e0302a'),
+        midDotLight: rgb('#e0302a'),
+        ink: DEFAULT_INK,
+      },
+      {
+        style: 'stripverhaal',
+        id: 'b',
+        labelKey: 'photo.popartColor.rood',
+        tones: [rgb('#141829'), rgb('#1e63d6'), rgb('#ffe0b5'), rgb('#fff8e8')],
+        bg: rgb('#e0302a'),
+        bgDot: rgb('#a81e1a'),
+        midDot: rgb('#1e63d6'),
+        midDotLight: rgb('#1e63d6'),
+        ink: DEFAULT_INK,
+      },
+      {
+        style: 'stripverhaal',
+        id: 'c',
+        labelKey: 'photo.popartColor.geel',
+        tones: [rgb('#141829'), rgb('#e0302a'), rgb('#fff0c4'), rgb('#ffffff')],
+        bg: rgb('#ffd400'),
+        bgDot: rgb('#e09b00'),
+        midDot: rgb('#e0302a'),
+        midDotLight: rgb('#e0302a'),
+        ink: DEFAULT_INK,
+      },
+      {
+        style: 'stripverhaal',
+        id: 'd',
+        labelKey: 'photo.popartColor.groen',
+        tones: [rgb('#141829'), rgb('#ff7a1a'), rgb('#ffe4b8'), rgb('#fff7e6')],
+        bg: rgb('#2fae5a'),
+        bgDot: rgb('#1e7e3e'),
+        midDot: rgb('#ff7a1a'),
+        midDotLight: rgb('#ff7a1a'),
+        ink: DEFAULT_INK,
+      },
+      deriveStripverhaalLookPalette(options),
+    ];
+  }
+
+  if (style === 'poster') {
+    return [
+      {
+        style: 'poster',
+        id: 'a',
+        labelKey: 'photo.popartColor.navyRood',
+        tones: [rgb('#13294b'), rgb('#c8322a'), rgb('#f3e6c8'), rgb('#f3e6c8')],
+        bg: rgb('#f3e6c8'),
+        bgDot: rgb('#f3e6c8'),
+        midDot: rgb('#c8322a'),
+        ink: rgb('#13294b'),
+        band: rgb('#c8322a'),
+      },
+      {
+        style: 'poster',
+        id: 'b',
+        labelKey: 'photo.popartColor.bosgroenOker',
+        tones: [rgb('#1f3d2b'), rgb('#d99a2b'), rgb('#f4ecd8'), rgb('#f4ecd8')],
+        bg: rgb('#f4ecd8'),
+        bgDot: rgb('#f4ecd8'),
+        midDot: rgb('#d99a2b'),
+        ink: rgb('#1f3d2b'),
+        band: rgb('#d99a2b'),
+      },
+      {
+        style: 'poster',
+        id: 'c',
+        labelKey: 'photo.popartColor.aubergineRoze',
+        tones: [rgb('#3a1838'), rgb('#e0607e'), rgb('#f2e3d5'), rgb('#f2e3d5')],
+        bg: rgb('#f2e3d5'),
+        bgDot: rgb('#f2e3d5'),
+        midDot: rgb('#e0607e'),
+        ink: rgb('#3a1838'),
+        band: rgb('#e0607e'),
+      },
+      {
+        style: 'poster',
+        id: 'd',
+        labelKey: 'photo.popartColor.zwartGoud',
+        tones: [rgb('#141414'), rgb('#c9a24a'), rgb('#f6f0e2'), rgb('#f6f0e2')],
+        bg: rgb('#f6f0e2'),
+        bgDot: rgb('#f6f0e2'),
+        midDot: rgb('#c9a24a'),
+        ink: rgb('#141414'),
+        band: rgb('#c9a24a'),
+      },
+      derivePosterLookPalette(options),
+    ];
+  }
+
+  // Neon
+  return [
+    {
+      style: 'neon',
+      id: 'a',
+      labelKey: 'photo.popartColor.rozeCyaan',
+      tones: [rgb('#1b0e3d'), rgb('#ff2bd6'), rgb('#22e5ff'), rgb('#e8feff')],
+      bg: rgb('#120a2a'),
+      bgDot: rgb('#3b1c6e'),
+      midDot: rgb('#ff2bd6'),
+      ink: rgb('#a3f5ff'),
+      glowOuter: rgb('#ff2bd6'),
+      glowCore: rgb('#22e5ff'),
     },
     {
-      id: 'contrast2',
-      labelKey: 'photo.popartVariant.contrast2',
-      bg: [255, 82, 119], // Pop coral pink
-      bgDot: [255, 224, 66],
-      tones: [
-        [18, 22, 64],
-        [45, 92, 255], // Cobalt blue
-        [255, 205, 56], // Bright yellow
-        [255, 248, 236],
-      ],
-      midDot: [45, 92, 255],
-      ink: DEFAULT_INK,
+      style: 'neon',
+      id: 'b',
+      labelKey: 'photo.popartColor.oranjePaars',
+      tones: [rgb('#281030'), rgb('#7b2ff7'), rgb('#ff7a1a'), rgb('#fff1e0')],
+      bg: rgb('#1a0b1e'),
+      bgDot: rgb('#4a1c5e'),
+      midDot: rgb('#7b2ff7'),
+      ink: rgb('#ffc696'),
+      glowOuter: rgb('#7b2ff7'),
+      glowCore: rgb('#ff7a1a'),
     },
     {
-      id: 'contrast3',
-      labelKey: 'photo.popartVariant.contrast3',
-      bg: [132, 60, 246], // Pop violet
-      bgDot: [158, 240, 26], // Acid lime dots
-      tones: [
-        [16, 18, 42],
-        [0, 168, 150], // Emerald teal
-        [255, 159, 67], // Tangerine
-        [254, 246, 212],
-      ],
-      midDot: [158, 240, 26],
-      ink: DEFAULT_INK,
+      style: 'neon',
+      id: 'c',
+      labelKey: 'photo.popartColor.limoenRoze',
+      tones: [rgb('#13291b'), rgb('#ff2b8a'), rgb('#b6ff2b'), rgb('#f5ffe0')],
+      bg: rgb('#0d1a12'),
+      bgDot: rgb('#234a31'),
+      midDot: rgb('#ff2b8a'),
+      ink: rgb('#d8ff8a'),
+      glowOuter: rgb('#ff2b8a'),
+      glowCore: rgb('#b6ff2b'),
     },
     {
-      id: 'contrast1',
-      labelKey: 'photo.popartVariant.contrast1',
-      bg: [255, 209, 26], // Warhol yellow
-      bgDot: [230, 48, 42],
-      tones: [
-        [16, 20, 46],
-        [218, 44, 56],
-        [68, 184, 226],
-        [255, 248, 225],
-      ],
-      midDot: [218, 44, 56],
-      ink: DEFAULT_INK,
+      style: 'neon',
+      id: 'd',
+      labelKey: 'photo.popartColor.cyaanGeel',
+      tones: [rgb('#0b2938'), rgb('#22e5ff'), rgb('#ffe02b'), rgb('#fffce0')],
+      bg: rgb('#061a24'),
+      bgDot: rgb('#124861'),
+      midDot: rgb('#22e5ff'),
+      ink: rgb('#fff39e'),
+      glowOuter: rgb('#22e5ff'),
+      glowCore: rgb('#ffe02b'),
     },
+    deriveNeonLookPalette(options),
   ];
+}
 
-  // Pick 3 contrast sets that are visibly distinct from lookPalette.bg
-  const distinct = contrastPool.filter((cand) => {
-    const dr = cand.bg[0] - lookPalette.bg[0];
-    const dg = cand.bg[1] - lookPalette.bg[1];
-    const db = cand.bg[2] - lookPalette.bg[2];
-    return Math.hypot(dr, dg, db) > 75;
-  });
-
-  const c1: PopArtPalette = { ...distinct[0]!, id: 'contrast1', labelKey: 'photo.popartVariant.contrast1' };
-  const c2: PopArtPalette = { ...distinct[1]!, id: 'contrast2', labelKey: 'photo.popartVariant.contrast2' };
-  const c3: PopArtPalette = { ...distinct[2]!, id: 'contrast3', labelKey: 'photo.popartVariant.contrast3' };
-
-  return [lookPalette, c1, c2, c3];
+/**
+ * Backward-compatible helper returning the 4 fixed Kleurblokken palettes + Look variant (first 4).
+ */
+export function derivePopArtPalettes(
+  options?: DerivePopArtLookOptions,
+): readonly [PopArtPalette, PopArtPalette, PopArtPalette, PopArtPalette] {
+  const [a, b, c, , look] = derivePopArtStylePalettes('kleurblokken', options);
+  return [look, a, b, c];
 }
 
 /**
@@ -956,7 +1512,6 @@ export function derivePopArtPalettes(options?: {
  * Returns true when the pixel falls inside a dot of the given relative radius (0..0.5).
  */
 function isInBenDayDot(x: number, y: number, period: number, radiusFraction: number): boolean {
-  // Rotate 45 degrees: u = (x + y) / sqrt2, v = (x - y) / sqrt2
   const invSqrt2 = 0.70710678;
   const u = (x + y) * invSqrt2;
   const v = (x - y) * invSqrt2;
@@ -967,34 +1522,98 @@ function isInBenDayDot(x: number, y: number, period: number, radiusFraction: num
 }
 
 /**
- * Pop Art (Warhol / Lichtenstein) pixel filter (P07d):
- *   1. Optional person cutout -> background replaced with flat Pop Art bg + Ben-Day dots
- *   2. 4 flat luminance color tones (calibrated on foreground percentile range)
- *   3. Ben-Day halftone dots in the midtones (and background)
- *   4. Thick black ink outline + despeckled main contour lines
+ * Fast separable 1D horizontal + vertical box blur for the Neon glowing outline halo.
  */
-export function applyPopArtFilterToPixels(
+function separableBoxBlur(
+  src: Float32Array,
+  width: number,
+  height: number,
+  radius: number,
+): Float32Array {
+  const n = width * height;
+  if (n === 0 || radius <= 0) return new Float32Array(src);
+  const r = Math.max(1, Math.min(12, Math.round(radius)));
+  const horiz = new Float32Array(n);
+  const out = new Float32Array(n);
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    let sum = 0;
+    let count = 0;
+    for (let x = 0; x <= Math.min(width - 1, r); x += 1) {
+      sum += src[rowOff + x] ?? 0;
+      count += 1;
+    }
+    for (let x = 0; x < width; x += 1) {
+      horiz[rowOff + x] = count > 0 ? sum / count : 0;
+      const addX = x + r + 1;
+      if (addX < width) {
+        sum += src[rowOff + addX] ?? 0;
+        count += 1;
+      }
+      const remX = x - r;
+      if (remX >= 0) {
+        sum -= src[rowOff + remX] ?? 0;
+        count -= 1;
+      }
+    }
+  }
+
+  for (let x = 0; x < width; x += 1) {
+    let sum = 0;
+    let count = 0;
+    for (let y = 0; y <= Math.min(height - 1, r); y += 1) {
+      sum += horiz[y * width + x] ?? 0;
+      count += 1;
+    }
+    for (let y = 0; y < height; y += 1) {
+      out[y * width + x] = count > 0 ? sum / count : 0;
+      const addY = y + r + 1;
+      if (addY < height) {
+        sum += horiz[addY * width + x] ?? 0;
+        count += 1;
+      }
+      const remY = y - r;
+      if (remY >= 0) {
+        sum -= horiz[remY * width + x] ?? 0;
+        count -= 1;
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Precomputes shared CLAHE, bilateral smoothing, luminance percentiles, edges, silhouette,
+ * and neon glow halo ONCE per source photo so switching between 4 styles x 5 variants is instant.
+ */
+export function preparePopArtSource(
   input: PixelBufferLike,
-  palette: PopArtPalette,
   options?: PopArtFilterOptions,
-): Uint8ClampedArray {
+): PopArtPreparedSource {
   const width = Math.max(1, Math.floor(input.width));
   const height = Math.max(1, Math.floor(input.height));
   const n = width * height;
   const personMask = options?.personMask ?? null;
-  const dotPeriod = Math.max(4, Math.round((options?.dotPeriod ?? 7) * Math.max(0.65, Math.min(1.4, Math.max(width, height) / 420))));
 
-  // Smooth lightly first so 4 tone bands stay clean and graphic
+  const sourceAlpha = new Uint8ClampedArray(n);
+  for (let i = 0; i < n; i += 1) {
+    sourceAlpha[i] = input.data[i * 4 + 3] ?? 255;
+  }
+
   const lit = applySoftClahe(input.data, width, height, 2.0, 0.42);
   const smoothed = bilateralSmooth(lit, width, height, 2, 38);
 
-  // Compute luminance & subject dynamic range (5th..95th percentile) for balanced 4-tone split
   const lum = new Float32Array(n);
   const hist = new Uint32Array(256);
   let fgSamples = 0;
   for (let i = 0; i < n; i += 1) {
     const off = i * 4;
-    const l = 0.299 * (smoothed[off] ?? 0) + 0.587 * (smoothed[off + 1] ?? 0) + 0.114 * (smoothed[off + 2] ?? 0);
+    const l =
+      0.299 * (smoothed[off] ?? 0) +
+      0.587 * (smoothed[off + 1] ?? 0) +
+      0.114 * (smoothed[off + 2] ?? 0);
     lum[i] = l;
     if (!personMask || (personMask[i] ?? 0) >= 0.45) {
       hist[clampByte(l)] = (hist[clampByte(l)] ?? 0) + 1;
@@ -1030,9 +1649,10 @@ export function applyPopArtFilterToPixels(
   }
   const range = Math.max(1, hi - lo);
 
-  // Thick main contour lines (adaptive edges + despeckle + 1px dilation for bold comic ink)
   const rawEdges = computeAdaptiveEdgeMask(smoothed, width, height, options?.edgeThreshold ?? 13);
   const cleanEdges = despeckleEdgeMask(rawEdges, width, height, 48);
+  const posterEdges = despeckleEdgeMask(rawEdges, width, height, 72, 0.34);
+
   const boldEdges = new Float32Array(n);
   for (let y = 0; y < height; y += 1) {
     const y0 = Math.max(0, y - 1);
@@ -1055,8 +1675,260 @@ export function applyPopArtFilterToPixels(
   }
 
   const silhouette = personMask ? computeMaskOutline(personMask, width, height, 3) : null;
-  const [inkR, inkG, inkB] = palette.ink;
+  const silhouetteThick = personMask ? computeMaskOutline(personMask, width, height, 4) : null;
+
+  // Neon glow halo: combine silhouette (or strong contours when full-frame) and blur twice
+  const neonEdgeCore = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const isFg = !personMask || (personMask[i] ?? 0) >= 0.45;
+    const s = silhouette ? silhouette[i] ?? 0 : 0;
+    const e = isFg ? (cleanEdges[i] ?? 0) * 0.75 : 0;
+    neonEdgeCore[i] = Math.min(1, Math.max(s, e));
+  }
+  const glowRadius = Math.max(3, Math.round(Math.max(width, height) / 70));
+  const neonGlowHalo = separableBoxBlur(
+    separableBoxBlur(neonEdgeCore, width, height, glowRadius),
+    width,
+    height,
+    glowRadius,
+  );
+
+  return {
+    width,
+    height,
+    sourceAlpha,
+    lum,
+    lo,
+    hi,
+    range,
+    cleanEdges,
+    boldEdges,
+    posterEdges,
+    personMask,
+    silhouette,
+    silhouetteThick,
+    neonGlowHalo,
+    neonEdgeCore,
+  };
+}
+
+/**
+ * Renders a single Pop Art variant from a precomputed `PopArtPreparedSource` in one linear pass.
+ */
+export function renderPopArtVariantFromPrepared(
+  prepared: PopArtPreparedSource,
+  palette: PopArtPalette,
+  options?: Pick<PopArtFilterOptions, 'dotPeriod'>,
+): Uint8ClampedArray {
+  const { width, height, lum, lo, range, personMask, sourceAlpha } = prepared;
+  const n = width * height;
+  const scaleFactor = Math.max(0.65, Math.min(1.4, Math.max(width, height) / 420));
   const out = new Uint8ClampedArray(n * 4);
+  const [inkR, inkG, inkB] = palette.ink;
+
+  if (palette.style === 'poster') {
+    // 3 flat tones, zero dots, horizontal color band at bottom, ink in darkest tone
+    const bandTop = Math.floor(height * 0.8);
+    const ruleThickness = Math.max(2, Math.round(height * 0.01));
+    const bandColor = palette.band ?? palette.tones[1];
+    const darkInk = palette.tones[0];
+
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width;
+      const inBandRule = y >= bandTop && y < bandTop + ruleThickness;
+      const inBand = y >= bandTop + ruleThickness;
+
+      for (let x = 0; x < width; x += 1) {
+        const i = rowOff + x;
+        const off = i * 4;
+        let r: number;
+        let g: number;
+        let b: number;
+
+        if (inBandRule) {
+          r = darkInk[0];
+          g = darkInk[1];
+          b = darkInk[2];
+        } else if (inBand) {
+          r = bandColor[0];
+          g = bandColor[1];
+          b = bandColor[2];
+        } else {
+          const isFg = !personMask || (personMask[i] ?? 0) >= 0.48;
+          if (!isFg) {
+            r = palette.bg[0];
+            g = palette.bg[1];
+            b = palette.bg[2];
+          } else {
+            const norm = Math.max(0, Math.min(1, ((lum[i] ?? 128) - lo) / range));
+            const col =
+              norm < 0.34 ? palette.tones[0] : norm < 0.68 ? palette.tones[1] : palette.tones[2];
+            r = col[0];
+            g = col[1];
+            b = col[2];
+
+            const e = (prepared.posterEdges[i] ?? 0) * 0.9;
+            if (e > 0) {
+              r = r * (1 - e) + darkInk[0] * e;
+              g = g * (1 - e) + darkInk[1] * e;
+              b = b * (1 - e) + darkInk[2] * e;
+            }
+          }
+
+          if (prepared.silhouette) {
+            const s = prepared.silhouette[i] ?? 0;
+            if (s > 0.2) {
+              const k = Math.min(1, s * 1.05);
+              r = r * (1 - k) + darkInk[0] * k;
+              g = g * (1 - k) + darkInk[1] * k;
+              b = b * (1 - k) + darkInk[2] * k;
+            }
+          }
+        }
+
+        out[off] = clampByte(r);
+        out[off + 1] = clampByte(g);
+        out[off + 2] = clampByte(b);
+        out[off + 3] = sourceAlpha[i] ?? 255;
+      }
+    }
+    return out;
+  }
+
+  if (palette.style === 'neon') {
+    // Dark background with fine dots, 3 neon tones, glowing outline (halo + bright core)
+    const finePeriod = Math.max(4, Math.round((options?.dotPeriod ?? 5.5) * scaleFactor));
+    const glowOuter = palette.glowOuter ?? palette.tones[1];
+    const glowCore = palette.glowCore ?? palette.tones[2];
+
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width;
+      for (let x = 0; x < width; x += 1) {
+        const i = rowOff + x;
+        const off = i * 4;
+        const isFg = !personMask || (personMask[i] ?? 0) >= 0.48;
+
+        let r: number;
+        let g: number;
+        let b: number;
+
+        if (!isFg) {
+          const fineDot = isInBenDayDot(x, y, finePeriod, 0.17);
+          const col = fineDot ? palette.bgDot : palette.bg;
+          r = col[0];
+          g = col[1];
+          b = col[2];
+        } else {
+          const norm = Math.max(0, Math.min(1, ((lum[i] ?? 128) - lo) / range));
+          const col =
+            norm < 0.34 ? palette.tones[0] : norm < 0.7 ? palette.tones[1] : palette.tones[2];
+          r = col[0];
+          g = col[1];
+          b = col[2];
+        }
+
+        // Additive neon glow halo around silhouette & key contours
+        const halo = Math.min(1, (prepared.neonGlowHalo[i] ?? 0) * 2.1);
+        if (halo > 0.02) {
+          r += glowOuter[0] * halo * 0.72;
+          g += glowOuter[1] * halo * 0.72;
+          b += glowOuter[2] * halo * 0.72;
+        }
+
+        // Bright glowing tube core directly on contour/silhouette
+        const core = prepared.neonEdgeCore[i] ?? 0;
+        if (core > 0.18) {
+          const k = Math.min(1, (core - 0.18) * 1.35);
+          const tubeR = glowCore[0] * 0.55 + inkR * 0.45;
+          const tubeG = glowCore[1] * 0.55 + inkG * 0.45;
+          const tubeB = glowCore[2] * 0.55 + inkB * 0.45;
+          r = r * (1 - k) + tubeR * k;
+          g = g * (1 - k) + tubeG * k;
+          b = b * (1 - k) + tubeB * k;
+        }
+
+        out[off] = clampByte(r);
+        out[off + 1] = clampByte(g);
+        out[off + 2] = clampByte(b);
+        out[off + 3] = sourceAlpha[i] ?? 255;
+      }
+    }
+    return out;
+  }
+
+  if (palette.style === 'stripverhaal') {
+    // 3 primary comic tones, dark hair, large 45-deg Ben-Day dots on skin & bg, thick ink lines
+    const comicPeriod = Math.max(6, Math.round((options?.dotPeriod ?? 10.5) * scaleFactor));
+    const skinDot = palette.midDot;
+
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width;
+      for (let x = 0; x < width; x += 1) {
+        const i = rowOff + x;
+        const off = i * 4;
+        const isFg = !personMask || (personMask[i] ?? 0) >= 0.48;
+
+        let r: number;
+        let g: number;
+        let b: number;
+
+        if (!isFg) {
+          const bgDot = isInBenDayDot(x, y, comicPeriod, 0.33);
+          const col = bgDot ? palette.bgDot : palette.bg;
+          r = col[0];
+          g = col[1];
+          b = col[2];
+        } else {
+          const norm = Math.max(0, Math.min(1, ((lum[i] ?? 128) - lo) / range));
+          let col: RgbTuple;
+          if (norm < 0.28) {
+            // Dark hair & deep comic shadow
+            col = palette.tones[0];
+          } else if (norm < 0.56) {
+            // Mid/skin shadow: large 45-degree primary-color dots over skin tone
+            col = isInBenDayDot(x, y, comicPeriod, 0.34) ? skinDot : palette.tones[2];
+          } else if (norm < 0.84) {
+            // Lit skin with crisp smaller 45-degree comic dots
+            col = isInBenDayDot(x, y, comicPeriod, 0.2) ? skinDot : palette.tones[2];
+          } else {
+            col = palette.tones[3];
+          }
+          r = col[0];
+          g = col[1];
+          b = col[2];
+
+          const e = prepared.boldEdges[i] ?? 0;
+          if (e > 0) {
+            const k = Math.min(1, e * 1.15);
+            r = r * (1 - k) + inkR * k;
+            g = g * (1 - k) + inkG * k;
+            b = b * (1 - k) + inkB * k;
+          }
+        }
+
+        if (prepared.silhouetteThick) {
+          const s = prepared.silhouetteThick[i] ?? 0;
+          if (s > 0.12) {
+            const k = Math.min(1, s * 1.2);
+            r = r * (1 - k) + inkR * k;
+            g = g * (1 - k) + inkG * k;
+            b = b * (1 - k) + inkB * k;
+          }
+        }
+
+        out[off] = clampByte(r);
+        out[off + 1] = clampByte(g);
+        out[off + 2] = clampByte(b);
+        out[off + 3] = sourceAlpha[i] ?? 255;
+      }
+    }
+    return out;
+  }
+
+  // Kleurblokken (default): 4 flat tones, 45-deg Ben-Day dots in midtones + bg, thick black outline
+  const dotPeriod = Math.max(4, Math.round((options?.dotPeriod ?? 7) * scaleFactor));
+  const midDotDark = palette.midDot;
+  const midDotLight = palette.midDotLight ?? palette.midDot;
 
   for (let y = 0; y < height; y += 1) {
     const rowOff = y * width;
@@ -1070,22 +1942,20 @@ export function applyPopArtFilterToPixels(
       let b: number;
 
       if (!isFg) {
-        // Pop Art background with Ben-Day halftone dots
         const bgDot = isInBenDayDot(x, y, dotPeriod, 0.27);
         const col = bgDot ? palette.bgDot : palette.bg;
         r = col[0];
         g = col[1];
         b = col[2];
       } else {
-        // 4 flat tones + Ben-Day halftone dots in midtones (bands 1 and 2)
         const norm = Math.max(0, Math.min(1, ((lum[i] ?? 128) - lo) / range));
         let col: RgbTuple;
         if (norm < 0.24) {
           col = palette.tones[0];
         } else if (norm < 0.52) {
-          col = isInBenDayDot(x, y, dotPeriod, 0.28) ? palette.midDot : palette.tones[1];
+          col = isInBenDayDot(x, y, dotPeriod, 0.26) ? midDotDark : palette.tones[1];
         } else if (norm < 0.78) {
-          col = isInBenDayDot(x, y, dotPeriod, 0.21) ? palette.midDot : palette.tones[2];
+          col = isInBenDayDot(x, y, dotPeriod, 0.22) ? midDotLight : palette.tones[2];
         } else {
           col = palette.tones[3];
         }
@@ -1093,8 +1963,7 @@ export function applyPopArtFilterToPixels(
         g = col[1];
         b = col[2];
 
-        // Bold internal ink contours
-        const e = boldEdges[i] ?? 0;
+        const e = prepared.boldEdges[i] ?? 0;
         if (e > 0) {
           r = r * (1 - e) + inkR * e;
           g = g * (1 - e) + inkG * e;
@@ -1102,9 +1971,8 @@ export function applyPopArtFilterToPixels(
         }
       }
 
-      // Bold silhouette outline when segmented
-      if (silhouette) {
-        const s = silhouette[i] ?? 0;
+      if (prepared.silhouette) {
+        const s = prepared.silhouette[i] ?? 0;
         if (s > 0.15) {
           const k = Math.min(1, s * 1.1);
           r = r * (1 - k) + inkR * k;
@@ -1116,11 +1984,149 @@ export function applyPopArtFilterToPixels(
       out[off] = clampByte(r);
       out[off + 1] = clampByte(g);
       out[off + 2] = clampByte(b);
-      out[off + 3] = input.data[off + 3] ?? 255;
+      out[off + 3] = sourceAlpha[i] ?? 255;
     }
   }
 
   return out;
+}
+
+/**
+ * Convenience single-call Pop Art pixel filter (supports all 4 styles via `palette.style`).
+ */
+export function applyPopArtFilterToPixels(
+  input: PixelBufferLike,
+  palette: PopArtPalette,
+  options?: PopArtFilterOptions,
+): Uint8ClampedArray {
+  const prepared = preparePopArtSource(input, options);
+  return renderPopArtVariantFromPrepared(prepared, palette, options);
+}
+
+/**
+ * Sanitizes Stripverhaal speech bubble text (trimmed, collapsed whitespace, max 10 chars).
+ */
+export function sanitizePopArtBubbleText(raw: string | null | undefined): string {
+  if (!raw) return '';
+  return raw.replace(/\s+/g, ' ').trim().slice(0, POP_ART_BUBBLE_MAX_CHARS);
+}
+
+/**
+ * Computes deterministic speech bubble geometry for Stripverhaal.
+ * Placed in the lower safe band so that:
+ *  - Every point of the bubble + ink outline + shadow stays strictly inside the circular avatar crop
+ *    (max radial distance from center <= 0.44 * min(w, h) < 0.50).
+ *  - The bubble NEVER overlaps the eye band (y in [0.30, 0.55]).
+ */
+export function computeSpeechBubbleBounds(width: number, height: number): SpeechBubbleBounds {
+  const w = Math.max(1, width);
+  const h = Math.max(1, height);
+  const minSide = Math.min(w, h);
+
+  const cx = w * 0.5;
+  const cy = h * 0.8;
+  const rx = minSide * 0.245;
+  const ry = minSide * 0.088;
+  const tailTipX = cx - rx * 0.28;
+  const tailTipY = cy - ry - minSide * 0.055;
+
+  // Verify farthest point on the rounded pill from center (0.5w, 0.5h)
+  const dx = rx / minSide;
+  const dy = (cy - h * 0.5 + ry * 0.65) / minSide;
+  const maxRadiusNorm = Math.hypot(dx, dy);
+
+  return {
+    cx,
+    cy,
+    rx,
+    ry,
+    tailTipX,
+    tailTipY,
+    maxRadiusNorm,
+    topNorm: (cy - ry) / h,
+  };
+}
+
+/**
+ * Draws a crisp comic speech bubble onto a Stripverhaal Canvas 2D context.
+ * Empty text draws nothing so the owner can optionally hide the bubble.
+ */
+export function drawComicSpeechBubble(canvas: HTMLCanvasElement, rawText: string | null | undefined): void {
+  const text = sanitizePopArtBubbleText(rawText);
+  if (!text) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const minSide = Math.min(w, h);
+  const b = computeSpeechBubbleBounds(w, h);
+  const lineW = Math.max(2, Math.round(minSide * 0.011));
+  const shadowOff = Math.max(2, Math.round(minSide * 0.012));
+
+  const traceBubblePath = (offsetX: number, offsetY: number) => {
+    const cx = b.cx + offsetX;
+    const cy = b.cy + offsetY;
+    const rx = b.rx;
+    const ry = b.ry;
+    const r = ry;
+    const left = cx - rx;
+    const right = cx + rx;
+    const top = cy - ry;
+    const bottom = cy + ry;
+
+    const tailBaseLeft = cx - rx * 0.34;
+    const tailBaseRight = cx - rx * 0.06;
+
+    ctx.beginPath();
+    ctx.moveTo(left + r, top);
+    ctx.lineTo(tailBaseLeft, top);
+    ctx.lineTo(b.tailTipX + offsetX, b.tailTipY + offsetY);
+    ctx.lineTo(tailBaseRight, top);
+    ctx.lineTo(right - r, top);
+    ctx.arcTo(right, top, right, bottom, r);
+    ctx.arcTo(right, bottom, left, bottom, r);
+    ctx.lineTo(left + r, bottom);
+    ctx.arcTo(left, bottom, left, top, r);
+    ctx.arcTo(left, top, right, top, r);
+    ctx.closePath();
+  };
+
+  ctx.save();
+
+  // Solid comic offset drop shadow
+  traceBubblePath(shadowOff, shadowOff);
+  ctx.fillStyle = '#10142a';
+  ctx.fill();
+
+  // Crisp white comic bubble + thick black ink border
+  traceBubblePath(0, 0);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = lineW;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#10142a';
+  ctx.stroke();
+
+  // Auto-fitted bold uppercase comic lettering
+  const display = text.toUpperCase();
+  const maxTextW = b.rx * 1.66;
+  let fontPx = Math.max(10, Math.round(b.ry * 1.12));
+  const fontFamily = '"Lilita One", "Space Grotesk", "Arial Black", sans-serif';
+  ctx.font = `900 ${fontPx}px ${fontFamily}`;
+  const measured = ctx.measureText(display).width;
+  if (measured > maxTextW && measured > 0) {
+    fontPx = Math.max(9, Math.floor((fontPx * maxTextW) / measured));
+    ctx.font = `900 ${fontPx}px ${fontFamily}`;
+  }
+
+  ctx.fillStyle = '#10142a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(display, b.cx, b.cy + fontPx * 0.04, maxTextW);
+
+  ctx.restore();
 }
 
 /**

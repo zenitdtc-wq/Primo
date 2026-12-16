@@ -20,10 +20,11 @@ import {
   type ProductUnit,
 } from '@/lib/shopCore';
 import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
-import type {
-  FilteredPhotoCandidateSet,
-  PhotoFilterChoice,
-} from '@/lib/photoFilterPipeline';
+import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
+import {
+  DEFAULT_POP_ART_BUBBLE_TEXT,
+  type PhotoFilterChoice,
+} from '@/lib/photoFilterSession';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
@@ -86,6 +87,7 @@ export function StudioShopCatalogPanel({
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [photoCandidates, setPhotoCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
   const [photoChoice, setPhotoChoice] = useState<PhotoFilterChoice>('plain');
+  const [photoBubbleText, setPhotoBubbleText] = useState<string>(DEFAULT_POP_ART_BUBBLE_TEXT);
   const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState(false);
   const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
   const [focalX, setFocalX] = useState(0.5);
@@ -216,7 +218,7 @@ export function StudioShopCatalogPanel({
           supabase,
           venueId,
           'product',
-          photoCandidates.getBlobForChoice(photoChoice),
+          await photoCandidates.getBlobForChoice(photoChoice, photoBubbleText),
         );
       } catch {
         setSaving(false);
@@ -797,6 +799,8 @@ export function StudioShopCatalogPanel({
                 setOwnPhotoConfirmed(ok);
                 if (ok) setShowOwnPhotoError(false);
               }}
+              bubbleText={photoBubbleText}
+              onBubbleTextChange={setPhotoBubbleText}
               existingImageUrl={imageUrl}
               onClearExisting={() => setImageUrl(null)}
               disabled={saving}
@@ -805,10 +809,14 @@ export function StudioShopCatalogPanel({
             />
           </div>
 
-          {(photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : imageUrl) && (
+          {(photoCandidates
+            ? photoCandidates.getDataUrlForChoice(photoChoice, photoBubbleText)
+            : imageUrl) && (
             <FocalPointPicker
               imageUrl={
-                photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : imageUrl!
+                photoCandidates
+                  ? photoCandidates.getDataUrlForChoice(photoChoice, photoBubbleText)
+                  : imageUrl!
               }
               focalX={focalX}
               focalY={focalY}

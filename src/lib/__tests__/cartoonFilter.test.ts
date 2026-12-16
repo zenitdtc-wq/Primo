@@ -4,9 +4,16 @@ import {
   applyFilterAPlusToPixels,
   applyPopArtFilterToPixels,
   applySoftClahe,
+  computeSpeechBubbleBounds,
   derivePopArtPalettes,
+  derivePopArtStylePalettes,
   despeckleEdgeMask,
+  hexToRgb,
   MAX_PHOTO_INPUT_BYTES,
+  POP_ART_STYLES,
+  preparePopArtSource,
+  renderPopArtVariantFromPrepared,
+  sanitizePopArtBubbleText,
   validatePhotoFile,
 } from '@/lib/cartoonFilter';
 import { evaluatePersonMask, resampleAndFeatherMask } from '@/lib/selfieSegmenter';
@@ -183,5 +190,83 @@ describe('cartoonFilter & selfieSegmenter (P07c + P07d)', () => {
 
     const resampled = resampleAndFeatherMask(portrait, 10, 10, 20, 20);
     expect(resampled.length).toBe(400);
+  });
+
+  it('derives 4 hand-picked palettes + 1 Look-derived palette for every Pop Art style (P07d2)', () => {
+    for (const style of POP_ART_STYLES) {
+      const mango = derivePopArtStylePalettes(style, { lookSlug: 'cartoon', scheme: 'mango' });
+      const rose = derivePopArtStylePalettes(style, { lookSlug: 'rosenoir' });
+      expect(mango).toHaveLength(5);
+      expect(rose).toHaveLength(5);
+      expect(mango[4].id).toBe('look');
+      expect(mango[4].labelKey).toBe('photo.popartVariant.look');
+      // Look-derived 5th variant differs across Looks
+      expect(mango[4].tones).not.toEqual(rose[4].tones);
+    }
+
+    // Verify Matei's approved Kleurblokken hexes
+    const kb = derivePopArtStylePalettes('kleurblokken');
+    expect(kb[0].tones[0]).toEqual(hexToRgb('#2b1d6e'));
+    expect(kb[0].tones[1]).toEqual(hexToRgb('#e8336d'));
+    expect(kb[0].bg).toEqual(hexToRgb('#ffd400'));
+    expect(kb[0].bgDot).toEqual(hexToRgb('#ffb000'));
+    expect(kb[1].bg).toEqual(hexToRgb('#ff3d7f'));
+    expect(kb[2].bg).toEqual(hexToRgb('#00c2b8'));
+    expect(kb[3].bg).toEqual(hexToRgb('#ff7ad9'));
+
+    // Verify Stripverhaal, Poster, Neon fixed palettes
+    const strip = derivePopArtStylePalettes('stripverhaal');
+    expect(strip[0].bg).toEqual(hexToRgb('#1e63d6'));
+    expect(strip[0].tones[1]).toEqual(hexToRgb('#e0302a'));
+    expect(strip[3].bg).toEqual(hexToRgb('#2fae5a'));
+
+    const poster = derivePopArtStylePalettes('poster');
+    expect(poster[0].tones[0]).toEqual(hexToRgb('#13294b'));
+    expect(poster[0].ink).toEqual(hexToRgb('#13294b'));
+    expect(poster[0].band).toEqual(hexToRgb('#c8322a'));
+    expect(poster[3].tones[1]).toEqual(hexToRgb('#c9a24a'));
+
+    const neon = derivePopArtStylePalettes('neon');
+    expect(neon[0].bg).toEqual(hexToRgb('#120a2a'));
+    expect(neon[0].tones[1]).toEqual(hexToRgb('#ff2bd6'));
+    expect(neon[0].tones[2]).toEqual(hexToRgb('#22e5ff'));
+  });
+
+  it('renders Poster (0 dots, bottom band), Neon (dark fine dots + glow), and Stripverhaal (safe bubble bounds)', () => {
+    const w = 64;
+    const h = 64;
+    const { pixels, personMask } = makeSyntheticFaceScene(w, h);
+    const prepared = preparePopArtSource({ width: w, height: h, data: pixels }, { personMask });
+
+    // Poster: flat dotless upper background + horizontal color band at bottom
+    const posterPal = derivePopArtStylePalettes('poster')[0];
+    const posterOut = renderPopArtVariantFromPrepared(prepared, posterPal);
+    const upperBgSet = new Set<string>();
+    for (let y = 0; y < 8; y += 1) {
+      for (let x = 0; x < 8; x += 1) {
+        const off = (y * w + x) * 4;
+        upperBgSet.add(`${posterOut[off]},${posterOut[off + 1]},${posterOut[off + 2]}`);
+      }
+    }
+    expect(upperBgSet.size).toBe(1);
+    expect([...upperBgSet][0]).toBe(posterPal.bg.join(','));
+    const bandOff = (Math.floor(h * 0.9) * w + Math.floor(w * 0.5)) * 4;
+    expect([posterOut[bandOff], posterOut[bandOff + 1], posterOut[bandOff + 2]]).toEqual(
+      posterPal.band,
+    );
+
+    // Neon: dark background + glow brightening silhouette boundary
+    const neonPal = derivePopArtStylePalettes('neon')[0];
+    const neonOut = renderPopArtVariantFromPrepared(prepared, neonPal);
+    const cornerLum =
+      0.299 * (neonOut[0] ?? 0) + 0.587 * (neonOut[1] ?? 0) + 0.114 * (neonOut[2] ?? 0);
+    expect(cornerLum).toBeLessThan(55);
+
+    // Stripverhaal speech bubble: strictly inside inscribed circle and below eye region
+    const bounds = computeSpeechBubbleBounds(400, 400);
+    expect(bounds.maxRadiusNorm).toBeLessThan(0.46);
+    expect(bounds.topNorm).toBeGreaterThan(0.65);
+    expect(sanitizePopArtBubbleText('  HALLO WERELD!!  ')).toBe('HALLO WERE');
+    expect(sanitizePopArtBubbleText('   ')).toBe('');
   });
 });

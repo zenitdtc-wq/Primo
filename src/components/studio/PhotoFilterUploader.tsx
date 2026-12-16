@@ -1,11 +1,20 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { HOST_AVATAR_MAX_PX, MEDIA_PHOTO_MAX_PX } from '@/lib/cartoonFilter';
-import type {
-  FilteredPhotoCandidateSet,
-  PhotoFilterChoice,
-} from '@/lib/photoFilterPipeline';
+import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
+import {
+  DEFAULT_POPART_CHOICE,
+  DEFAULT_POPART_STYLE,
+  isPopArtChoice,
+  makePopArtChoice,
+  parsePopArtChoice,
+  POP_ART_BUBBLE_MAX_CHARS,
+  POP_ART_STYLES,
+  type PhotoFilterChoice,
+  type PopArtChoice,
+  type PopArtStyleId,
+} from '@/lib/photoFilterSession';
 
 export interface PhotoFilterUploaderProps {
   /** 'media' = max 1600px landscape/original ratio; 'avatar' = max 800px square circular preview. */
@@ -19,6 +28,9 @@ export interface PhotoFilterUploaderProps {
   /** Mandatory "own photo" confirmation checkbox (must start false on every new upload). */
   ownPhotoConfirmed: boolean;
   onOwnPhotoConfirmedChange: (confirmed: boolean) => void;
+  /** Optional Stripverhaal speech bubble text (max 10 chars, defaults to "HALLO!"). */
+  bubbleText?: string;
+  onBubbleTextChange?: (next: string) => void;
   /** Optional saved remote image URL when editing an existing item without a new upload yet. */
   existingImageUrl?: string | null;
   onClearExisting?: () => void;
@@ -34,9 +46,9 @@ export interface PhotoFilterUploaderProps {
 }
 
 /**
- * Shared client-side photo uploader with filter choice (Geen / Cartoon A+ / Pop art 4 variants)
- * and mandatory "own photo" confirmation (P07d — reused by Posts, Primeurs, Products, Host Avatar,
- * and P07e Spotlight / Team).
+ * Shared client-side photo uploader with filter choice:
+ *   Geen filter · Cartoon (filter A+) · Pop art (2-step: 4 styles -> 5 color variants + Stripverhaal bubble)
+ * and mandatory "own photo" confirmation (P07d + P07d2).
  *
  * Strictly lazy-loads `@/lib/photoFilterPipeline` (and MediaPipe Selfie Segmenter) only when
  * the owner picks a photo, keeping customer routes at 0 KB extra bundle weight.
@@ -49,6 +61,8 @@ export function PhotoFilterUploader({
   onCandidatesChange,
   ownPhotoConfirmed,
   onOwnPhotoConfirmedChange,
+  bubbleText,
+  onBubbleTextChange,
   existingImageUrl,
   onClearExisting,
   showPopArtGridToggle = false,
@@ -63,8 +77,33 @@ export function PhotoFilterUploader({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [processing, setProcessing] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [internalBubbleText, setInternalBubbleText] = useState<string>(() =>
+    intl.formatMessage({ id: 'photo.popartBubbleDefault' }),
+  );
+  const lastPopArtChoiceRef = useRef<PopArtChoice>(
+    isPopArtChoice(choice) ? choice : DEFAULT_POPART_CHOICE,
+  );
 
-  const isPopArtActive = choice.startsWith('popart_');
+  useEffect(() => {
+    if (isPopArtChoice(choice)) {
+      lastPopArtChoiceRef.current = choice;
+    }
+  }, [choice]);
+
+  const effectiveBubbleText = bubbleText !== undefined ? bubbleText : internalBubbleText;
+  const setEffectiveBubbleText = (next: string) => {
+    const trimmed = next.slice(0, POP_ART_BUBBLE_MAX_CHARS);
+    if (onBubbleTextChange) {
+      onBubbleTextChange(trimmed);
+    } else {
+      setInternalBubbleText(trimmed);
+    }
+  };
+
+  const parsedPopArt = parsePopArtChoice(choice);
+  const isPopArtActive = parsedPopArt !== null;
+  const activeStyle: PopArtStyleId = parsedPopArt?.style ?? DEFAULT_POPART_STYLE;
+  const activeVariantIndex = parsedPopArt?.variantIndex ?? 0;
   const isAvatar = mode === 'avatar';
 
   const handleFileChange = async (ev: ChangeEvent<HTMLInputElement>) => {
@@ -86,6 +125,7 @@ export function PhotoFilterUploader({
         scheme,
         accentHex: accentColor ?? look.accentDefault,
         lookBgHex: look.slug === 'cartoon' ? undefined : look.tokens.bg,
+        initialBubbleText: effectiveBubbleText,
       });
       onCandidatesChange(built);
     } catch (err) {
@@ -103,7 +143,22 @@ export function PhotoFilterUploader({
     }
   };
 
-  const activePreviewUrl = candidates ? candidates.getDataUrlForChoice(choice) : existingImageUrl ?? null;
+  const activePreviewUrl = candidates
+    ? candidates.getDataUrlForChoice(choice, effectiveBubbleText)
+    : existingImageUrl ?? null;
+
+  const activePopArtVariants =
+    candidates && isPopArtActive
+      ? candidates.getPopArtVariants(activeStyle, effectiveBubbleText)
+      : null;
+
+  const popArtTabThumbUrl = candidates
+    ? isPopArtActive
+      ? candidates.getDataUrlForChoice(choice, effectiveBubbleText)
+      : candidates.popArtStylePreviews[
+          parsePopArtChoice(lastPopArtChoiceRef.current)?.style ?? DEFAULT_POPART_STYLE
+        ]
+    : '';
 
   return (
     <div className="primo-photo-uploader primo-stack" style={{ gap: 10 }}>
@@ -166,8 +221,12 @@ export function PhotoFilterUploader({
             />
           </p>
 
-          {/* Main 3 filter style tabs: Geen filter | Cartoon (filter A+) | Pop art */}
-          <div className="primo-photo-filter-tabs" role="group" aria-label={intl.formatMessage({ id: 'photo.filterHeading' })}>
+          {/* Main 3 filter tabs: Geen filter | Cartoon (filter A+) | Pop art */}
+          <div
+            className="primo-photo-filter-tabs"
+            role="group"
+            aria-label={intl.formatMessage({ id: 'photo.filterHeading' })}
+          >
             <button
               type="button"
               className={`primo-photo-choice${choice === 'plain' ? ' primo-photo-choice--active' : ''}`}
@@ -214,12 +273,12 @@ export function PhotoFilterUploader({
               disabled={disabled}
               onClick={() => {
                 if (!isPopArtActive) {
-                  onChoiceChange('popart_0');
+                  onChoiceChange(lastPopArtChoiceRef.current);
                 }
               }}
             >
               <img
-                src={candidates.popArtVariants[0].dataUrl}
+                src={popArtTabThumbUrl}
                 alt={intl.formatMessage({ id: 'photo.filterPopart' })}
                 className={`primo-photo-choice-img${isAvatar ? ' primo-photo-choice-img--round' : ''}`}
               />
@@ -229,37 +288,107 @@ export function PhotoFilterUploader({
             </button>
           </div>
 
-          {/* Pop art: 4 Look-derived color variants side-by-side */}
-          {isPopArtActive && (
-            <div className="primo-stack" style={{ gap: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>
-                <FormattedMessage id="photo.popartPickHint" />
-              </span>
-              <div className="primo-popart-variants">
-                {candidates.popArtVariants.map((variant, idx) => (
-                  <button
-                    key={variant.choice}
-                    type="button"
-                    className={`primo-popart-tile${choice === variant.choice ? ' primo-popart-tile--active' : ''}`}
-                    data-testid={`photo-popart-variant-${idx}`}
-                    aria-pressed={choice === variant.choice}
+          {/* Pop art 2-step selector: 1) Style (4 buttons) -> 2) Color (4 fixed + Look) */}
+          {isPopArtActive && activePopArtVariants && (
+            <div className="primo-popart-panel primo-stack" style={{ gap: 10 }}>
+              {/* Step 1: Style picker */}
+              <div className="primo-stack" style={{ gap: 6 }}>
+                <span className="primo-popart-step-label">
+                  <FormattedMessage id="photo.popartStepStyle" />
+                </span>
+                <div
+                  className="primo-popart-styles"
+                  role="group"
+                  aria-label={intl.formatMessage({ id: 'photo.popartStepStyle' })}
+                >
+                  {POP_ART_STYLES.map((styleId) => {
+                    const selected = activeStyle === styleId;
+                    return (
+                      <button
+                        key={styleId}
+                        type="button"
+                        className={`primo-popart-style-btn${selected ? ' primo-popart-style-btn--active' : ''}`}
+                        data-testid={`photo-popart-style-${styleId}`}
+                        aria-pressed={selected}
+                        disabled={disabled}
+                        onClick={() => onChoiceChange(makePopArtChoice(styleId, activeVariantIndex))}
+                      >
+                        <img
+                          src={candidates.popArtStylePreviews[styleId]}
+                          alt={intl.formatMessage({ id: `photo.popartStyle.${styleId}` })}
+                          className={`primo-popart-style-img${isAvatar ? ' primo-popart-style-img--round' : ''}`}
+                        />
+                        <span className="primo-popart-style-lbl">
+                          <FormattedMessage id={`photo.popartStyle.${styleId}`} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Stripverhaal speech bubble input */}
+              {activeStyle === 'stripverhaal' && (
+                <label className="primo-field primo-popart-bubble-field">
+                  <span className="primo-popart-bubble-head">
+                    <strong>
+                      <FormattedMessage id="photo.popartBubbleLabel" />
+                    </strong>
+                    <small className="primo-popart-bubble-count">
+                      {effectiveBubbleText.length}/{POP_ART_BUBBLE_MAX_CHARS}
+                    </small>
+                  </span>
+                  <input
+                    type="text"
+                    className="primo-input"
+                    data-testid="photo-popart-bubble-input"
+                    maxLength={POP_ART_BUBBLE_MAX_CHARS}
+                    value={effectiveBubbleText}
+                    placeholder={intl.formatMessage({ id: 'photo.popartBubblePlaceholder' })}
                     disabled={disabled}
-                    onClick={() => onChoiceChange(variant.choice)}
-                  >
-                    <img
-                      src={variant.dataUrl}
-                      alt={intl.formatMessage({ id: variant.palette.labelKey })}
-                      className={`primo-popart-tile-img${isAvatar ? ' primo-popart-tile-img--round' : ''}`}
-                    />
-                    <span className="primo-popart-tile-lbl">
-                      <FormattedMessage id={variant.palette.labelKey} />
-                    </span>
-                  </button>
-                ))}
+                    onChange={(ev) => setEffectiveBubbleText(ev.target.value)}
+                  />
+                  <small className="primo-photo-upload-hint">
+                    <FormattedMessage id="photo.popartBubbleHint" />
+                  </small>
+                </label>
+              )}
+
+              {/* Step 2: Color variants for the chosen style (4 fixed + 1 Look variant) */}
+              <div className="primo-stack" style={{ gap: 6 }}>
+                <span className="primo-popart-step-label">
+                  <FormattedMessage id="photo.popartStepColor" />
+                </span>
+                <div
+                  className="primo-popart-variants"
+                  role="group"
+                  aria-label={intl.formatMessage({ id: 'photo.popartStepColor' })}
+                >
+                  {activePopArtVariants.map((variant) => (
+                    <button
+                      key={variant.choice}
+                      type="button"
+                      className={`primo-popart-tile${choice === variant.choice ? ' primo-popart-tile--active' : ''}`}
+                      data-testid={`photo-popart-variant-${variant.variantIndex}`}
+                      aria-pressed={choice === variant.choice}
+                      disabled={disabled}
+                      onClick={() => onChoiceChange(variant.choice)}
+                    >
+                      <img
+                        src={variant.dataUrl}
+                        alt={intl.formatMessage({ id: variant.palette.labelKey })}
+                        className={`primo-popart-tile-img${isAvatar ? ' primo-popart-tile-img--round' : ''}`}
+                      />
+                      <span className="primo-popart-tile-lbl">
+                        <FormattedMessage id={variant.palette.labelKey} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {showPopArtGridToggle && onShowPopArtGridChange && (
-                <label className="primo-checkbox-row" style={{ marginTop: 4 }}>
+                <label className="primo-checkbox-row" style={{ marginTop: 2 }}>
                   <input
                     type="checkbox"
                     checked={showPopArtGrid}
