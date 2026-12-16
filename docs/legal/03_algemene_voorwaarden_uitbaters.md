@@ -2,7 +2,7 @@
 *Versie 1.0 · CONCEPT*
 
 ## 1. Partijen en toepassing
-OnePigeon, Harmoniestraat 42, 2300 Turnhout, ondernemingsnummer [BE 0xxx.xxx.xxx], handelend als Primo ("Primo"), en de onderneming die een plek activeert ("de uitbater"). Deze voorwaarden gelden alleen voor ondernemingen (met ondernemingsnummer). Afwijkende voorwaarden van de uitbater gelden niet.
+OnePigeon, Harmoniestraat 42, 2300 Turnhout, ondernemingsnummer BE 1038.239.894, handelend als Primo ("Primo"), en de onderneming die een plek activeert ("de uitbater"). Deze voorwaarden gelden alleen voor ondernemingen (met ondernemingsnummer). Afwijkende voorwaarden van de uitbater gelden niet.
 
 ## 2. De plek
 1. De uitbater koopt een **plek**: het recht om één zaak tegelijk op Primo te hebben, gedurende de betaalde periode.

@@ -2,7 +2,7 @@
 *Laatst bijgewerkt: [datum] · versie 1.0 · CONCEPT*
 
 ## 1. Wie zijn wij
-Primo is een handelsnaam van **OnePigeon**, Harmoniestraat 42, 2300 Turnhout, België, ondernemingsnummer **[BE 0xxx.xxx.xxx]**. Contact over privacy: **hallo@primoapp.org** · 0483 46 56 70.
+Primo is een handelsnaam van **OnePigeon**, Harmoniestraat 42, 2300 Turnhout, België, ondernemingsnummer **BE 1038.239.894**. Contact over privacy: **hallo@primoapp.org** · 0483 46 56 70.
 
 ## 2. Twee rollen
 - Voor je **Primo-account** (inloggen, profiel, "Mijn zaken", je instellingen) beslissen **wij** wat er met je gegevens gebeurt. Wij zijn dan *verwerkingsverantwoordelijke*.
@@ -46,3 +46,7 @@ Primo is bedoeld voor personen vanaf [13/16] jaar. [Leeftijd nakijken met jurist
 
 ## 8. Wijzigingen
 Wij passen deze verklaring aan als de dienst verandert. Bij belangrijke wijzigingen krijg je een melding in de app.
+
+
+## Reserveren of bestellen zonder account (gast)
+Reserveer of bestel je zonder Primo-account, dan vragen we je naam en e-mailadres (telefoon is optioneel). We gebruiken die alleen om je reservatie of bestelling te bevestigen, je te herinneren en je een link te geven om te annuleren of te wijzigen. Ze gaan niet naar een mailinglijst. Nieuws van de zaak krijg je alleen als je daar apart een vinkje voor aanzet. We bewaren deze gegevens **90 dagen na de datum** van de reservatie of afhaling; daarna worden ze verwijderd of anoniem gemaakt. De zaak ziet ze alleen voor haar eigen reservaties en bestellingen (Primo is daarbij verwerker voor de zaak).

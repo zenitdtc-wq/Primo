@@ -2,7 +2,7 @@
 *Versie 1.0 · CONCEPT · art. 28 AVG/GDPR*
 
 **Tussen** de uitbater (de "Verantwoordelijke"), zoals geïdentificeerd bij het activeren van de plek (naam, ondernemingsnummer, adres),
-**en** OnePigeon, Harmoniestraat 42, 2300 Turnhout, ondernemingsnummer [BE 0xxx.xxx.xxx], handelend onder de naam Primo (de "Verwerker").
+**en** OnePigeon, Harmoniestraat 42, 2300 Turnhout, ondernemingsnummer BE 1038.239.894, handelend onder de naam Primo (de "Verwerker").
 
 ## 1. Onderwerp
 De Verwerker verwerkt persoonsgegevens van klanten van de Verantwoordelijke uitsluitend om de Primo-diensten te leveren die de Verantwoordelijke gebruikt (zaakpagina, stempelkaart, bestellen, reserveren, berichten, tegoed, klantenkaart, statistieken).

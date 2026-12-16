@@ -145,7 +145,7 @@ The booking kinds of §3.4 and §5.1–5.7 share one customer experience. Refere
 
 ### 5.1 Horeca (café, bar, restaurant, pizzeria, ijssalon…)
 - **Building blocks:** resources(kind=table), bookings(kind=table), products (menu), orders (pickup), posts, loyalty, launches (§6).
-- **Options (venue toggles):** table reservations on/off; max party size; booking window (§5.0: 14–365 days, override per kind); slot length per party size; deposit later; "order & collect" on/off with pickup slots and lead time; menu as live catalog (replaces static menu block); allergens shown per dish; age confirmation for alcohol orders; "veilig naar huis" partner link (taxi, §9).
+- **Options (venue toggles):** table reservations on/off; max party size; booking window (14/30/90/180/365 days, separate window for groups); slot length per party size; deposit later; "order & collect" on/off with pickup slots and lead time; menu as live catalog (replaces static menu block); allergens shown per dish; age confirmation for alcohol orders; "veilig naar huis" partner link (taxi, §9).
 - **Venue screens:** today's reservations by time, table plan (simple list of tables with capacity), order queue (new → preparing → ready), menu editor, primeurs.
 - **Customer screens:** reserve (date → party size → time → confirm), order (menu → cart → pickup slot → confirm), my reservations/orders.
 - **Statuses:** table: requested → confirmed → seated → done | no_show | cancelled. Order: placed → accepted → preparing → ready → picked_up | rejected | cancelled.
@@ -166,10 +166,6 @@ The booking kinds of §3.4 and §5.1–5.7 share one customer experience. Refere
 - **Venue screens:** sessions calendar with fill rate, attendee list, check-in, create session series.
 - **Customer screens:** pick date → see sessions with free places → book N places → confirm; my credits.
 - **Statuses:** booking: reserved → checked_in → done | no_show | cancelled; session: open → full → done | cancelled (cancelling notifies all attendees).
-- **Booking & overlap decision:**
-  - Instructor (`staff_id`) and room (`resource_id`) live on the `sessions` row.
-  - Attendee bookings use `kind = 'session'` with `staff_id = NULL` (summed `party_size` enforced transactionally up to capacity).
-  - Every shared-seat kind (events, quiz seats) uses `kind = 'session'`, so `excl_bookings_resource_overlap` and `excl_bookings_staff_overlap` stay unchanged.
 - **Acceptance:** booking above remaining capacity rejected in a transaction; freed place offered to first waitlisted customer; credit decremented exactly once on check-in.
 
 ### 5.4 Winkel / Shop (algemene winkel, bakker, slager, bloemist, exotische winkel, wijn, drankhandel, bandenzaak, mazout…)
@@ -584,7 +580,7 @@ Limits live in `platform_settings`, never hard-coded. When a limit is reached: f
 Built for one person (Matei) walking a route through town and preparing a demo on the pavement in front of the venue, on a phone, in under 2 minutes.
 
 **Quick demo ("Snelle demo") — admin, mobile-first**
-1. Type the venue name → pick a category (search the 121) → Look and accent are prefilled from the registry.
+1. Type the venue name → pick a category (search all categories) → Look and accent are prefilled from the registry.
 2. Optional: take a photo of the shop sign or logo with the camera → auto-crop square, and suggest the accent colour from the photo (dominant colour, must pass the §14 contrast rule, else keep the registry accent).
 3. Optional: address (pre-fills the §11.1 location block; skip if unknown).
 4. "Maak demo" → venue created with `is_demo = true`, sample content from `seed/demo_templates.json` for its business type, and its own demo QR + claim QR ready to show.
@@ -814,7 +810,7 @@ For massage, wellness, yoga, tea houses and every venue that wants neither playf
 
 ### 14.5 Category previews
 - `/sectoren/{slug}` (§11) shows a phone-frame preview of that category in its default Look with sample content generated from the category (name pattern like "[Naam van je zaak]", its pitch_nl as tagline, its default services/products, its business type CTA).
-- Onboarding shows the same preview before the venue enters its own data, so every one of the 121 categories looks finished from the first minute.
+- Onboarding shows the same preview before the venue enters its own data, so every category looks finished from the first minute.
 
 ### 14.6 Acceptance
 - Every non-excluded category renders a preview in its default Look without missing fonts, broken contrast or empty sections.
@@ -1074,7 +1070,7 @@ In the venue app the owner keeps the daily actions on screen (bookings, orders, 
 - **Waterfall menu, vertical:** tapping PRIMO• drops an **opaque** white panel straight down from under the button (right-aligned, 264 px wide, max 90 % of the screen width). The panel unrolls top to bottom (clip reveal, 240 ms), then its rows fall in one after another from above (translateY −14 px → 0, 35 ms apart, 200 ms each). The panel is only as tall as its content (max 75 % of the screen height, scrolls inside beyond that) — no empty space below the last row. The tabs are **stacked vertically** as full-width section headers (icon + label, 44 px, one under the other, never side by side): tapping a header opens it like an accordion and its rows fall in below it (vertical cascade); the other headers move down; only one section is open at a time (first time: Mijn pagina, afterwards the last used). Rows: 48 px high, icon + label (15 px, marine `#10142a`) + hint (12 px, dark grey `#4a4a46`, 8.9:1 on white), thin dividers, flat. No light-grey text anywhere in the menu: every label meets 4.5:1 against its background (§16.7.8); the open header is marine on a soft tint of the venue colour with a 4 px left bar in the venue colour (or marine if that colour is below 3:1 on white). A light dim layer covers the rest of the screen; tap it to close.
 - **Detail window from the right:** tapping a row opens that item's window, which slides in **from right to left** over the menu (260 ms), right-aligned under the header, 92 % of the screen width. Its height follows its content (min 40 %, max 85 % of the screen height, scrolls inside beyond that), so short settings never leave a big blank area. Top bar of the window: "‹ Terug" (back to the menu, same tab), the item title, ×. Swipe right or Android back = Terug.
 - Default visual theme is **Vlak cartoon** (flat: outline + hard offset shadow); no floating button at the bottom.
-**Pinned on top of the owner's waterfall, above the tabs: "Jouw Primo-code"** — a 52 px QR thumbnail, the short code (`PR 7K4Q 2M`) and the line "Gemaakt bij je eerste aanmelding · {date}" on a soft tint of the venue colour; tap → the Primo-code screen (§16.7.22), which repeats "Gemaakt bij je eerste aanmelding op Primo, {date}. Dit is je code voor altijd." Always visible for owners and managers, also for Sereen venues; staff see it too (they need it at the counter).
+**Pinned on top of the owner's waterfall, above the tabs: "Jouw Primo-code"** — a 52 px QR thumbnail, the short code (`PR 7K4Q 2M`) and the line "Gemaakt bij je eerste aanmelding · {date}" on a soft tint of the venue colour; tap → the Primo-code screen (§16.7.22), which repeats "Gemaakt bij je eerste aanmelding op Primo, {date}. Deze code blijft bij je plek, ook als je je zaak opnieuw maakt (§7.10)." Always visible for owners and managers, also for Sereen venues; staff see it too (they need it at the counter).
 
 **Items, in five tabs (only those the role may use, §3.8).** The menu opens on the last tab used (first time: Mijn pagina); long tabs scroll inside the panel.
 - **Mijn pagina (the venue's own landing page, §16.7.14):** Voorkant (hero photo with Verbeter, name, slogan, sticker) · Ons verhaal · Foto's (gallery) · Kenmerken · Openingsuren en contact · Aanbod (bulk lists) · Uitgelicht · Bekijk als klant (switches to the customer view of the page, with a "Terug naar bewerken" bar).

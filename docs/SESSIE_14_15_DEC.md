@@ -56,6 +56,7 @@ Alle prompts staan als bestand in **`prompts/sessie15/`**; de volgorde staat in 
 | – | `P02_agents_ui_regel.md` | tekst voor AGENTS.md (demo = visuele bron van waarheid) |
 | 2 | `P03_auth_code_vangnet.md` | code-invoer bij mislukte link, OTP 6–10 cijfers, duidelijke foutmeldingen (**live bug**) |
 | 3 | `P04_geboortedatum.md` | dag/maand/jaar i.p.v. kalender (**live bug**) |
+| ✅ | `P03b` (in chat 16 dec) | /auth/confirm met token_hash — gedaan |
 | 4 | `P10_pwa_installeren.md` | installeerbare Primo + knop/uitleg |
 | 5 | `P05_delen_whatsapp_qr.md` | Primo-link delen via WhatsApp, kopiëren, QR-download |
 | 6 | `P06_admin_zaken_melding.md` | admin-zakenlijst met code + mail bij nieuwe zaak |
@@ -112,3 +113,79 @@ Toon de diff. Commit "docs: sessie 14–15 dec — plekken, semesters, tegoed-fr
 ## 7. Drukwerk (✅ klaar, niet in de repo)
 - `visitekaartje_85x55.pdf` (QR → `primoapp.org/?via=kaart`), `flyer_A5_148x210.pdf` (QR → demo), `bestelbon_kopiecenter.pdf`, `prospectielijst_A4.pdf` (pilots voorgevuld), `onboardingfiche_A4.pdf`, QR-bestanden. Pakket: `primo-drukwerk-14dec.zip`.
 - Laten drukken zodra beide QR's getest zijn (gebeurd: site en demo werken).
+
+---
+
+## 8. Voortgang sessie 16 dec 2026 (ochtend)
+| Wat | Status | Detail |
+|---|---|---|
+| P00 voorbereiding | ✅ | 7 oude worktrees en 15 gemergede branches opgeruimd; oude prompts naar `prompts/archief/`; `.gitignore` (bd62cf4). Alle 25 migraties stonden al op remote. |
+| P01 spec + overzicht in repo | ✅ | 42b9e87 |
+| P05 delen WhatsApp/QR, P06 admin-zakenlijst | ✅ (al eerder) | 389138d, 3d112e0 — nog te testen op gsm; check of de mail-melding (Edge Function + Resend-secret) gedeployd is |
+| 05d eigenaar-thuis | ✅ (al eerder) | 67984b7, migratie 0025 live |
+| P03 code-vangnet, OTP 6–10, foutmeldingen | ✅ | 4238e7f |
+| P03b `/auth/confirm` met token_hash | ✅ | link werkt in elke browser (Chrome, Yahoo-app, Gmail-app); getest bestaande + nieuwe gebruiker |
+| P04 geboortedatum | ✅ | 37e8b55; dag/maand/jaar-keuzelijsten, slot na opslaan |
+| AGENTS.md bijgewerkt | ✅ | 44a5c96 (Workers, MIGRATION READY, merge-volgorde, nooit config push, UI-regel) |
+| P13 zaakgegevens bij aanmaken | ✅ | 8ce21b5, migratie 0026 live. Privétabel `venue_billing` (FORCE RLS, owner/admin + aal2), KBO met BE-prefix, publiek e-mail standaard leeg. Getest op gsm: signup, 2FA-poort, publieke pagina toont geen privégegevens |
+| P13b nazorg | 🟡 bezig | tab "Gegevens", geldige KBO-placeholder, checkbox-labels, "Start je Primo-zaak" |
+
+**Supabase-instellingen (dashboard, door Matei):**
+- Site URL = `https://primoapp.org` (stond per ongeluk op localhost).
+- Redirect URLs: `https://primoapp.org/**`, `https://www.primoapp.org/**`, `https://primo.zenit-dtc.workers.dev/**`, `http://localhost:5173/**`.
+- Sjabloon **Magic link or OTP**: onderwerp "Je inlogcode voor Primo"; knop → `https://primoapp.org/auth/confirm?token_hash={{ .TokenHash }}&type=email&redirect_to={{ .RedirectTo }}`.
+- Sjabloon **Confirm sign up**: onderwerp "Welkom bij Primo – je inlogcode"; knop → `…&type=signup&…`.
+- OTP-lengte 6.
+
+**Nieuwe vaste regels (AGENTS.md toevoegen):**
+- Na Matei's "push": branch mergen in main na groene checks en main pushen. Nooit --force.
+- Nooit `supabase config push`. Auth-instellingen (Site URL, redirects, SMTP, sjablonen) beheert Matei in het dashboard.
+- Lokaal inloggen: gebruik de code (de mailknop wijst naar primoapp.org).
+
+
+## 9. Beslissingen 16 dec 2026 (na de middag)
+| # | Beslissing |
+|---|---|
+| B18 | **Volgorde bij een migratie:** lokaal mergen in main → `npx supabase db push --remote` → `migration list` controleren (beide kanten) → pas dan `git push`. (Op 16 dec stond 0026 nog alleen op de branch; `db push` zei "up to date".) |
+| B19 | OnePigeon KBO/btw: **BE 1038.239.894** — invullen in de juridische concepten (docs/legal). |
+| B20 | 2FA geldt voor de hele sessie (aal2). "Sudo-modus" (KBO/facturatie alleen met 2FA van max. 15 min oud) → Later. |
+| B21 | Standaard-Look klantpagina = **Cartoon** (zoals de demo). Hele Look-systeem uit de demo 1:1 overnemen (Stoer/Elegant/Rust/Speels + Achtergrond, Randen, Glans) → prompt **P07a**. Regel "geen cartoon" geldt voor illustraties/figuren, niet voor deze Look. |
+| B22 | Klanten boeken zonder account, maar met **e-mail verplicht** (telefoon optioneel): bevestiging + .ics + annuleerlink met token. E-mail alleen voor die reservatie; nieuwsbrief alleen via apart vinkje (standaard uit). **Bewaartermijn 90 dagen** na de datum. → in P14. |
+| B23 | **WhatsApp-bevestigingen**: niet nu. Later via WhatsApp Business Platform (Cloud API), één Primo-afzendernummer, utility-sjablonen (~€0,014/bericht in België), opt-in. Gepland feb–mrt. |
+| B24 | Menuknop "Maak je eigen Primo" → **"Start je Primo-zaak"** / "Start your Primo venue". |
+
+**Later (toegevoegd):** sudo-modus 2FA; WhatsApp Business Platform; demo-tabtitel + "2 reservaties" bij winkels (stond al).
+
+| B25 | **Host-figuur ("de mens achter de zaak", zoals Rita in de demo) mag op de klantpagina**: getekend gezichtje of eigen foto, met begroeting, tip en verhaal. Andere cartoonfiguren niet. |
+| B27 | Oppervlakken = **mix**: formulieren/tekstkaarten in bijpassende lichte Look-tint, blikvangers in contrastkleur uit het Look-palet, doorschijnend alleen kopbalk. Kaarten en formulieren krijgen **scherven** (kopband/hoek, nooit achter tekst) en **schaduw/verloop** zoals de demo. |
+| B28 | **Motieven per sector** (achtergrondpatroon + stickertje op kaarten): café bier/koffie, bar cocktail/citroen, bakker brood/croissant/graan, broodjeszaak broodje/koffie, kaas & wijn, kapper schaar/kam/mes, winkel tas/label, restaurant bestek/bord/wijn. |
+| B29 | Motieven alleen in **Speels/Cartoon**. Ernstige Looks: **wazige achtergrond + matglas-kaarten + fijne scherven in de kopband + zachte schaduw** (experiment, schakelbaar; Matei kiest na screenshots). Doel: zo weinig mogelijk vlakke kaarten/formulieren. |
+| B26 | Foto's bij acties/nieuws/producten, met optioneel **cartoonfilter in de browser** (geen AI-dienst, geen kosten); alleen eigen foto's (vinkje). |
+
+**Status na de middag:** P13b ✅ (8f3f500), P07a Looks ✅ (0d1a7b3, migratie 0027 live), P07b klantpagina-structuur ✅ (gepusht).
+
+**Volgende prompts:** P07c mens achter de zaak + verhaal + minder wit + sectorknoppen → P07d foto's + "Ik ben er" → P10 PWA → P14 gastflows.
+
+
+## 10. Later-lijst (bijgewerkt 16 dec)
+- Sudo-modus 2FA (KBO/facturatie alleen met 2FA van max. 15 min oud).
+- WhatsApp-bevestigingen via WhatsApp Business Platform (feb–mrt).
+- Echt getekend portret uit een foto via betaalde AI-dienst (optie, met toestemming + verwerkersovereenkomst).
+- Standaard-accentkleur Cartoon `#FFCB21` vs demo `#FFB627` gelijktrekken.
+- Demo: tabtitel "Primo café prototype" en "2 reservaties" bij winkels.
+- npm audit (2 critical), code-splitting (888 KB), Node 22 lokaal, backup/keepalive-secrets, DMARC naar quarantine, primo-prod.
+- Admin "geboortedatum ontgrendelen" met reden.
+- Redirect URL `http://localhost:5173` → `http://localhost:5173/**` (nakijken).
+
+## 11. Nog te testen op gsm
+- P05 "Deel via WhatsApp" (Studio → Primo-code).
+- P06 mail naar hallo@primoapp.org bij een nieuwe zaak (Edge Function + Resend-secret gedeployd?).
+- P07b live: Moromăt en roasto na P07c opnieuw bekijken.
+
+## 12. Nog te doen buiten de app
+- Juridische concepten (docs/legal) laten nalezen door Liantis/UNIZO; KBO is ingevuld, nog open: Supabase-regio, leeftijd 13/16, rechtbank.
+- Nagaan of Accountable Peppol ondersteunt.
+- Drukwerk: levering uiterlijk do 17 dec — QR's scannen bij ontvangst.
+- Aan het einde van de sessie: docs/ en prompts/ committen (`git add docs prompts/sessie15` → commit → push).
+
+Zie `prompts/sessie15/00_VOLGORDE.md` voor de resterende fasen.

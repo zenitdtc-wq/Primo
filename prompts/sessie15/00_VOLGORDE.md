@@ -1,17 +1,25 @@
-# Volgorde prompts sessie 14–15 dec (Antigravity)
-1. P01 spec en overzicht invoegen (incl. P02 UI-regel in AGENTS.md)
-2. P03 auth vangnet + OTP 6–10   ← live bug, eerst
-3. P04 geboortedatum              ← live bug
-4. P13 zaakgegevens bij aanmaken (e-mail zaak, telefoon, KBO, facturatie)
-5. P14 gastflows zonder login
-6. P10 PWA installeren
-5. P05 delen WhatsApp/QR
-6. P06 admin zakenlijst + melding
-7. P07 UI-kit uit de demo  → akkoord
-8. P08 uitbaters-app Fase A → akkoord → Fase B
-9. prompts/25_plekken_licenties.md (Fase A → akkoord → B)
-10. P12 juridische pagina's (live pas na juridische nalezing)
-11. P11 onderhoud
-Zie ook docs/TIJDLIJN_PRIORITEITEN.md.
+# Volgorde prompts (bijgewerkt 16 dec 2026, avond)
+
+## ✅ Gedaan
+P00 voorbereiding · P01 spec · P02 UI-regel (AGENTS.md 44a5c96) · P03 auth-vangnet · P03b /auth/confirm · P04 geboortedatum · P05 delen WhatsApp/QR · P06 admin-zakenlijst · P13 zaakgegevens (migratie 0026) · P13b nazorg · P07a Looks uit de demo (migratie 0027) · P07b klantpagina-structuur
+
+## ⏭️ Vóór de pilots (21 dec)
+1. P07c mens achter de zaak + verhaal + oppervlakken (mix, scherven, schaduw) + sectorknoppen + motieven (Speels) + matglas (ernstige Looks) — mag in 2 delen
+2. P07d foto's (cartoonfilter) + "Ik ben er"
+3. P14 gastflows zonder login (e-mail verplicht, 90 dagen bewaren)
+4. P10 PWA installeren
+5. P08 uitbaters-app zoals de demo (Fase A plan → akkoord → Fase B) — als tijd krap: na de pilots
+
+## 📅 Januari
+6. P12 juridische pagina's (pas na nalezing Liantis/UNIZO)
+7. prompts/25_plekken_licenties.md (plekken + semesterfacturatie, Mollie, Peppol via boekhoudpakket)
+8. P11 onderhoud
+
+P07 (UI-kit uit de demo) is grotendeels opgegaan in P07a–d; restpunten nemen we mee in P08.
 Tegoed-fraude (§5.11.1) wordt gebouwd samen met fase 22 (aanbod + betalen).
-Regel voor alles: één prompt per gesprek, kleine commits, wachten op "push", nooit db push/reset/repair, nooit force-push, nooit sleutels in de chat.
+
+## Vaste regels
+- Eén prompt per gesprek (nieuw gesprek, Planning-modus), kleine commits, wachten op "push".
+- **Volgorde bij een migratie (B18):** agent merget lokaal in main → "MAIN KLAAR" → Matei `npx supabase migration list --remote` → `npx supabase db push --remote` → opnieuw `migration list` (beide kanten) → pas dan "git push".
+- Nooit db push/reset/repair op remote door de agent, nooit `supabase config push`, nooit force-push, nooit sleutels in de chat.
+- Docs/prompts die Matei lokaal kopieert, zijn niet zichtbaar in een agent-worktree tot ze gecommit zijn.
