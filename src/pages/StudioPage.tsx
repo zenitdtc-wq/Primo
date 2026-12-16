@@ -59,10 +59,11 @@ import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
 import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
-import type {
-  FilteredPhotoCandidateSet,
-  PhotoFilterChoice,
-} from '@/lib/photoFilterPipeline';
+import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
+import {
+  DEFAULT_POP_ART_BUBBLE_TEXT,
+  type PhotoFilterChoice,
+} from '@/lib/photoFilterSession';
 import { normalizeHostProfile, type VenueHostProfile } from '@/lib/hostProfile';
 import { LookProvider } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
@@ -207,6 +208,7 @@ export function StudioPage() {
     null,
   );
   const [postPhotoChoice, setPostPhotoChoice] = useState<PhotoFilterChoice>('plain');
+  const [postPhotoBubbleText, setPostPhotoBubbleText] = useState<string>(DEFAULT_POP_ART_BUBBLE_TEXT);
   const [postOwnPhotoConfirmed, setPostOwnPhotoConfirmed] = useState(false);
   const [postShowOwnPhotoError, setPostShowOwnPhotoError] = useState(false);
   const [publishingPost, setPublishingPost] = useState(false);
@@ -595,7 +597,7 @@ export function StudioPage() {
           supabase,
           venue.id,
           `post-${postType}`,
-          postPhotoCandidates.getBlobForChoice(postPhotoChoice),
+          await postPhotoCandidates.getBlobForChoice(postPhotoChoice, postPhotoBubbleText),
         );
       } catch {
         setPublishingPost(false);
@@ -1385,6 +1387,8 @@ export function StudioPage() {
                         setPostOwnPhotoConfirmed(ok);
                         if (ok) setPostShowOwnPhotoError(false);
                       }}
+                      bubbleText={postPhotoBubbleText}
+                      onBubbleTextChange={setPostPhotoBubbleText}
                       disabled={publishingPost}
                       inputTestId="post-photo-input"
                       showOwnPhotoError={postShowOwnPhotoError}

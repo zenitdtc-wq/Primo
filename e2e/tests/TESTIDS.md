@@ -110,6 +110,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `photo-filter-none`
 - `photo-filter-popart`
 - `photo-own-confirm`
+- `photo-popart-bubble-input`
+- `photo-popart-style-${style}`
 - `photo-popart-variant-${index}`
 - `popup`
 - `popup-button`

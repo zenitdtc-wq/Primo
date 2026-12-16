@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { MESSAGES } from '@/i18n/messages';
@@ -7,10 +7,21 @@ import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
 import { SpotlightReel } from '@/components/hub/SpotlightReel';
 import { HostAboutCard } from '@/components/hub/HostAboutCard';
 import { DEFAULT_HOST_AVATAR_CONFIG, type VenueHostProfile } from '@/lib/hostProfile';
-import type { FilteredPhotoCandidateSet, PhotoFilterChoice } from '@/lib/photoFilterPipeline';
+import { derivePopArtStylePalettes } from '@/lib/cartoonFilter';
+import type { FilteredPhotoCandidateSet, PopArtVariantPreview } from '@/lib/photoFilterPipeline';
+import {
+  clearAllPhotoFilterSessions,
+  makePopArtChoice,
+  parsePopArtChoice,
+  type PhotoFilterChoice,
+  type PopArtStyleId,
+  type PopArtVariantIndex,
+} from '@/lib/photoFilterSession';
 
 const rpcMock = vi.fn().mockResolvedValue({ data: { venue_id: 'v1' }, error: null });
 const uploadMock = vi.fn().mockResolvedValue({ error: null });
+const gridBuildSpy = vi.fn();
+const blobChoiceSpy = vi.fn();
 let uploadCounter = 0;
 
 vi.mock('@/lib/supabase', () => ({
@@ -32,104 +43,50 @@ const FAKE_BLOB = new Blob(['webp-data'], { type: 'image/webp' });
 const FAKE_GRID_BLOB = new Blob(['grid-webp-data'], { type: 'image/webp' });
 
 function makeFakeCandidates(): FilteredPhotoCandidateSet {
-  const urls: Record<PhotoFilterChoice, string> = {
-    plain: 'data:image/webp;base64,PLAIN',
-    cartoon: 'data:image/webp;base64,CARTOON',
-    popart_0: 'data:image/webp;base64,POP0',
-    popart_1: 'data:image/webp;base64,POP1',
-    popart_2: 'data:image/webp;base64,POP2',
-    popart_3: 'data:image/webp;base64,POP3',
+  const makeVariants = (style: PopArtStyleId, bubbleText = 'HALLO!'): PopArtVariantPreview[] => {
+    const pals = derivePopArtStylePalettes(style, { lookSlug: 'cartoon', scheme: 'mango' });
+    return pals.map((palette, idx) => ({
+      choice: makePopArtChoice(style, idx as PopArtVariantIndex),
+      style,
+      variantIndex: idx as PopArtVariantIndex,
+      palette,
+      dataUrl: `data:image/webp;base64,${style.toUpperCase()}_${idx}_${encodeURIComponent(bubbleText)}`,
+    }));
   };
+
   return {
     width: 400,
     height: 400,
     personDetected: true,
     personRatio: 0.42,
-    originalDataUrl: urls.plain,
-    originalBlob: FAKE_BLOB,
-    cartoonDataUrl: urls.cartoon,
-    cartoonBlob: FAKE_BLOB,
-    popArtVariants: [
-      {
-        choice: 'popart_0',
-        palette: {
-          id: 'look',
-          labelKey: 'photo.popartVariant.look',
-          bg: [255, 182, 39],
-          bgDot: [224, 72, 38],
-          tones: [
-            [22, 24, 52],
-            [214, 64, 34],
-            [255, 168, 52],
-            [255, 244, 206],
-          ],
-          midDot: [232, 51, 109],
-          ink: [16, 20, 42],
-        },
-        dataUrl: urls.popart_0,
-        blob: FAKE_BLOB,
-      },
-      {
-        choice: 'popart_1',
-        palette: {
-          id: 'contrast1',
-          labelKey: 'photo.popartVariant.contrast1',
-          bg: [0, 194, 209],
-          bgDot: [255, 230, 0],
-          tones: [
-            [20, 18, 56],
-            [232, 38, 122],
-            [255, 178, 132],
-            [255, 249, 214],
-          ],
-          midDot: [255, 46, 126],
-          ink: [16, 20, 42],
-        },
-        dataUrl: urls.popart_1,
-        blob: FAKE_BLOB,
-      },
-      {
-        choice: 'popart_2',
-        palette: {
-          id: 'contrast2',
-          labelKey: 'photo.popartVariant.contrast2',
-          bg: [255, 82, 119],
-          bgDot: [255, 224, 66],
-          tones: [
-            [18, 22, 64],
-            [45, 92, 255],
-            [255, 205, 56],
-            [255, 248, 236],
-          ],
-          midDot: [45, 92, 255],
-          ink: [16, 20, 42],
-        },
-        dataUrl: urls.popart_2,
-        blob: FAKE_BLOB,
-      },
-      {
-        choice: 'popart_3',
-        palette: {
-          id: 'contrast3',
-          labelKey: 'photo.popartVariant.contrast3',
-          bg: [132, 60, 246],
-          bgDot: [158, 240, 26],
-          tones: [
-            [16, 18, 42],
-            [0, 168, 150],
-            [255, 159, 67],
-            [254, 246, 212],
-          ],
-          midDot: [158, 240, 26],
-          ink: [16, 20, 42],
-        },
-        dataUrl: urls.popart_3,
-        blob: FAKE_BLOB,
-      },
-    ],
-    getBlobForChoice: () => FAKE_BLOB,
-    getDataUrlForChoice: (c) => urls[c],
-    buildPopArtGridBlob: async () => FAKE_GRID_BLOB,
+    originalDataUrl: 'data:image/webp;base64,PLAIN',
+    cartoonDataUrl: 'data:image/webp;base64,CARTOON',
+    popArtStylePreviews: {
+      kleurblokken: 'data:image/webp;base64,STYLE_KLEURBLOKKEN',
+      stripverhaal: 'data:image/webp;base64,STYLE_STRIPVERHAAL',
+      poster: 'data:image/webp;base64,STYLE_POSTER',
+      neon: 'data:image/webp;base64,STYLE_NEON',
+    },
+    getPopArtVariants: (style, bubbleText) => makeVariants(style, bubbleText),
+    getDataUrlForChoice: (choice: PhotoFilterChoice, bubbleText = 'HALLO!') => {
+      if (choice === 'plain') return 'data:image/webp;base64,PLAIN';
+      if (choice === 'cartoon') return 'data:image/webp;base64,CARTOON';
+      const parsed = parsePopArtChoice(choice);
+      if (!parsed) return 'data:image/webp;base64,PLAIN';
+      return makeVariants(parsed.style, bubbleText)[parsed.variantIndex]!.dataUrl;
+    },
+    getBlobForChoice: async (choice: PhotoFilterChoice, bubbleText?: string) => {
+      blobChoiceSpy(choice, bubbleText);
+      return FAKE_BLOB;
+    },
+    buildPopArtGridBlob: async (
+      style: PopArtStyleId,
+      selectedVariantIndex: PopArtVariantIndex,
+      bubbleText?: string,
+    ) => {
+      gridBuildSpy(style, selectedVariantIndex, bubbleText);
+      return FAKE_GRID_BLOB;
+    },
   };
 }
 
@@ -147,10 +104,16 @@ function wrap(ui: React.ReactNode) {
   );
 }
 
-describe('P07d — Photo filters, mandatory own-photo check, Pop Art 4-vak & Reel photos', () => {
-  it('enforces own-photo checkbox, previews Geen / Cartoon A+ / 4 Pop Art variants, and uploads chosen avatar + optional 4-vak only on save', async () => {
+describe('P07d + P07d2 — Photo filters, 4 Pop Art styles x colors, speech bubble & session retention', () => {
+  beforeEach(() => {
+    clearAllPhotoFilterSessions();
     rpcMock.mockClear();
     uploadMock.mockClear();
+    gridBuildSpy.mockClear();
+    blobChoiceSpy.mockClear();
+  });
+
+  it('enforces own-photo checkbox, previews Geen / Cartoon A+ / 4 Pop Art styles x 5 variants, and uploads chosen avatar + optional 4-vak only on save', async () => {
     uploadCounter += 1;
 
     render(
@@ -183,8 +146,16 @@ describe('P07d — Photo filters, mandatory own-photo check, Pop Art 4-vak & Ree
     });
     expect(screen.getByTestId('photo-filter-none')).toBeInTheDocument();
     expect(screen.getByTestId('photo-filter-cartoon')).toBeInTheDocument();
+
+    // Step 1: all 4 Pop Art styles visible
+    expect(screen.getByTestId('photo-popart-style-kleurblokken')).toBeInTheDocument();
+    expect(screen.getByTestId('photo-popart-style-stripverhaal')).toBeInTheDocument();
+    expect(screen.getByTestId('photo-popart-style-poster')).toBeInTheDocument();
+    expect(screen.getByTestId('photo-popart-style-neon')).toBeInTheDocument();
+
+    // Step 2: 5 color variants (4 fixed + Jouw Look)
     expect(screen.getByTestId('photo-popart-variant-0')).toBeInTheDocument();
-    expect(screen.getByTestId('photo-popart-variant-3')).toBeInTheDocument();
+    expect(screen.getByTestId('photo-popart-variant-4')).toBeInTheDocument();
     expect(uploadMock).not.toHaveBeenCalled();
 
     // Tap variant 2 & enable 4-vak on Over ons
@@ -210,6 +181,63 @@ describe('P07d — Photo filters, mandatory own-photo check, Pop Art 4-vak & Ree
       );
     });
     expect(uploadMock).toHaveBeenCalledTimes(2);
+    expect(gridBuildSpy).toHaveBeenCalledWith('kleurblokken', 2, 'HALLO!');
+  });
+
+  it('supports Stripverhaal custom speech bubble (max 10 chars) and keeps source photo in session for re-picking after save', async () => {
+    uploadCounter += 1;
+
+    render(
+      wrap(
+        <StudioHostPanel
+          venueId={`00000000-0000-4000-8000-0000000000${uploadCounter}`}
+          venueName="Café De Kroon"
+          host={null}
+          isOwner
+          onSaved={vi.fn()}
+        />,
+      ),
+    );
+
+    fireEvent.click(screen.getByTestId('host-avatar-mode-photo-popart'));
+    const input = screen.getByTestId('host-photo-input') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1, 2, 3])], 'portrait.jpg', { type: 'image/jpeg' })] },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('photo-popart-style-stripverhaal')).toBeInTheDocument();
+    });
+
+    // Switch to Stripverhaal -> speech bubble input appears with default "HALLO!"
+    fireEvent.click(screen.getByTestId('photo-popart-style-stripverhaal'));
+    const bubbleInput = screen.getByTestId('photo-popart-bubble-input') as HTMLInputElement;
+    expect(bubbleInput.value).toBe('HALLO!');
+
+    // Type > 10 chars -> capped to 10 chars
+    fireEvent.change(bubbleInput, { target: { value: 'PROOST ALLEMAAL!' } });
+    expect(bubbleInput.value).toBe('PROOST ALL');
+
+    fireEvent.click(screen.getByTestId('photo-popart-variant-1'));
+    fireEvent.click(screen.getByTestId('host-photo-popart-grid-toggle'));
+    fireEvent.click(screen.getByTestId('photo-own-confirm'));
+    fireEvent.click(screen.getByTestId('story-save'));
+
+    await waitFor(() => {
+      expect(blobChoiceSpy).toHaveBeenCalledWith('popart:stripverhaal:1', 'PROOST ALL');
+    });
+    expect(gridBuildSpy).toHaveBeenCalledWith('stripverhaal', 1, 'PROOST ALL');
+
+    // Without re-uploading, switch to Neon + Look variant (4) and save again!
+    expect(screen.getByTestId('photo-popart-style-neon')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('photo-popart-style-neon'));
+    fireEvent.click(screen.getByTestId('photo-popart-variant-4'));
+    fireEvent.click(screen.getByTestId('story-save'));
+
+    await waitFor(() => {
+      expect(blobChoiceSpy).toHaveBeenCalledWith('popart:neon:4', 'PROOST ALL');
+    });
+    expect(gridBuildSpy).toHaveBeenCalledWith('neon', 4, 'PROOST ALL');
   });
 
   it('renders SpotlightReel with photo slide when imageUrl is present and colorful Look slide when absent', () => {

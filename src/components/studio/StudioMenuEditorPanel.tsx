@@ -3,10 +3,11 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { type AgeRestriction, type ProductRow } from '@/lib/bookingCore';
 import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
-import type {
-  FilteredPhotoCandidateSet,
-  PhotoFilterChoice,
-} from '@/lib/photoFilterPipeline';
+import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
+import {
+  DEFAULT_POP_ART_BUBBLE_TEXT,
+  type PhotoFilterChoice,
+} from '@/lib/photoFilterSession';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
@@ -33,6 +34,7 @@ export function StudioMenuEditorPanel({
   const [newImageUrl, setNewImageUrl] = useState<string | null>(null);
   const [photoCandidates, setPhotoCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
   const [photoChoice, setPhotoChoice] = useState<PhotoFilterChoice>('plain');
+  const [photoBubbleText, setPhotoBubbleText] = useState<string>(DEFAULT_POP_ART_BUBBLE_TEXT);
   const [ownPhotoConfirmed, setOwnPhotoConfirmed] = useState(false);
   const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
   const [newFocalX, setNewFocalX] = useState(0.5);
@@ -61,7 +63,7 @@ export function StudioMenuEditorPanel({
           supabase,
           venueId,
           'product',
-          photoCandidates.getBlobForChoice(photoChoice),
+          await photoCandidates.getBlobForChoice(photoChoice, photoBubbleText),
         );
       } catch {
         setSaving(false);
@@ -240,6 +242,8 @@ export function StudioMenuEditorPanel({
               setOwnPhotoConfirmed(ok);
               if (ok) setShowOwnPhotoError(false);
             }}
+            bubbleText={photoBubbleText}
+            onBubbleTextChange={setPhotoBubbleText}
             existingImageUrl={newImageUrl}
             onClearExisting={() => setNewImageUrl(null)}
             disabled={saving}
@@ -248,10 +252,14 @@ export function StudioMenuEditorPanel({
           />
         </div>
 
-        {(photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : newImageUrl) && (
+        {(photoCandidates
+          ? photoCandidates.getDataUrlForChoice(photoChoice, photoBubbleText)
+          : newImageUrl) && (
           <FocalPointPicker
             imageUrl={
-              photoCandidates ? photoCandidates.getDataUrlForChoice(photoChoice) : newImageUrl!
+              photoCandidates
+                ? photoCandidates.getDataUrlForChoice(photoChoice, photoBubbleText)
+                : newImageUrl!
             }
             focalX={newFocalX}
             focalY={newFocalY}
