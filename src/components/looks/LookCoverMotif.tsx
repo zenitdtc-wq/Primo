@@ -38,6 +38,7 @@ export function LookCoverMotif({
           className="primo-hub-cover-img"
           testId="hub-cover-img"
         />
+        {look.slug === 'cartoon' && <span className="primo-cover-gloss" aria-hidden="true" />}
         {look.slug === 'zen' && (
           <span className="primo-zen-seal" aria-hidden="true">
             {initial}
@@ -49,6 +50,21 @@ export function LookCoverMotif({
 
   return (
     <div className="primo-hub-cover" data-testid="hub-cover" aria-hidden="true">
+      {look.coverMotif === 'shards' && (
+        <div className="primo-motif-layer primo-motif-cartoon-shards">
+          <svg viewBox="0 0 390 180" preserveAspectRatio="none" width="100%" height="100%">
+            <rect width="390" height="180" fill="var(--p-cartoon-base, #FFB627)" />
+            <polygon points="0,0 170,0 50,180 0,180" fill="rgba(255,255,255,.24)" />
+            <polygon
+              points="170,0 225,0 130,95 182,95 66,180 90,180 234,85 178,85 262,0"
+              fill="rgba(255,255,255,.12)"
+            />
+            <polygon points="390,0 390,180 296,180 350,0" fill="rgba(16,20,42,.18)" />
+          </svg>
+          <span className="primo-cover-gloss" aria-hidden="true" />
+        </div>
+      )}
+
       {look.coverMotif === 'placeholder' && (
         <div className="primo-hub-cover-placeholder" />
       )}

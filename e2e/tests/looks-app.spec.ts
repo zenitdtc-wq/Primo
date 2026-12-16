@@ -25,7 +25,43 @@ test.describe('Phase 05 — Looks on real Primo app (Step 0 + A + B)', () => {
   const venueSlug = process.env.PRIMO_VENUE || 'cafe-de-linde';
   const shotsDir = process.env.LOOK_SHOTS_DIR || '';
 
-  test('TH2 + TH4 (app) · All 9 premium & Rust Looks render with zero cartoon strokes/shadows and zero page errors', async ({
+  test('P07a · Cartoon Look renders shards backdrop, thick marine borders & offset shadows with zero page errors', async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({
+      baseURL: base,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.goto(`/v/${venueSlug}?look=cartoon`, { waitUntil: 'networkidle' });
+    const root = page.getByTestId('hub-root');
+    await expect(root).toHaveAttribute('data-look', 'cartoon');
+    await expect(root).not.toHaveAttribute('data-th', /.+/);
+    await expect(root.locator('.primo-cartoon-bg')).toHaveCount(1);
+
+    const cardCheck = await page.getByTestId('hub-quick-actions').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { borderWidth: cs.borderTopWidth, shadow: cs.boxShadow, backdrop: cs.backdropFilter };
+    });
+    expect(parseFloat(cardCheck.borderWidth)).toBeGreaterThanOrEqual(2);
+    expect(cardCheck.shadow).not.toBe('none');
+    expect(cardCheck.backdrop).toBe('none');
+
+    if (shotsDir) {
+      await page.screenshot({
+        path: `${shotsDir}/app-look-cartoon.png`,
+        fullPage: false,
+      });
+    }
+
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+
+  test('TH2 + TH4 (app) · All 9 premium & Rust Looks render with zero cartoon strokes/shadows, no per-card backdrop-filter, and zero page errors', async ({
     browser,
   }) => {
     const ctx = await browser.newContext({
@@ -59,6 +95,20 @@ test.describe('Phase 05 — Looks on real Primo app (Step 0 + A + B)', () => {
       expect(ctaCheck.stroke).toBe('0px');
       expect(ctaCheck.shadow).toBe('none');
       expect(ctaCheck.font).not.toMatch(/Luckiest Guy|Lilita One/i);
+
+      // P07a #6: cheap Android performance — no per-card backdrop-filter
+      const cardBackdrop = await page.getByTestId('hub-quick-actions').evaluate((el) => {
+        return getComputedStyle(el).backdropFilter;
+      });
+      expect(cardBackdrop).toBe('none');
+
+      // Rust Looks (zen, wabi, matcha) carry soft 3D shadow on cards
+      if (look === 'zen' || look === 'wabi' || look === 'matcha') {
+        const cardShadow = await page.getByTestId('hub-quick-actions').evaluate((el) => {
+          return getComputedStyle(el).boxShadow;
+        });
+        expect(cardShadow).not.toBe('none');
+      }
 
       if (shotsDir) {
         await page.screenshot({

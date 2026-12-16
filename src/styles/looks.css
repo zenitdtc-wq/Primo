@@ -7,31 +7,47 @@
  * everywhere except inside .primo-game-surface (TH2, TH3).
  * =========================================================================== */
 
+@property --p-ea {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .primo-look-root {
-  --p-bg: #1f1a17;
-  --p-text: #f4ece1;
-  --p-muted: #c9bba8;
-  --p-surface: #2b2420;
-  --p-surface-2: #332a25;
-  --p-line: #3d332c;
-  --p-accent: #e07a5f;
-  --p-accent-text: #e07a5f;
-  --p-on-accent: #1f1a17;
-  --p-header: #1f1a17;
-  --p-on-header: #f4ece1;
+  --p-bg: #ffb627;
+  --p-on-bg: #10142a;
+  --p-on-bg-muted: #262a3e;
+  --p-cartoon-base: #ffb627;
+  --p-cartoon-light: #ffcf66;
+  --p-cartoon-deep: #e08e0b;
+  --p-text: #10142a;
+  --p-muted: #4a4a46;
+  --p-surface: #ffffff;
+  --p-surface-2: #fff4d6;
+  --p-line: #10142a;
+  --p-accent: #ffcb21;
+  --p-accent-text: #10142a;
+  --p-on-accent: #10142a;
+  --p-header: #ffb627;
+  --p-on-header: #10142a;
+  --p-primo-btn-bg: #10203f;
+  --p-primo-btn-fg: #ffffff;
+  --p-primo-dot: #ff7a1a;
   --p-radius: 14px;
-  --p-radius-button: 14px;
-  --p-font-heading: 'Fraunces', Georgia, serif;
-  --p-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --p-radius-button: 12px;
+  --p-font-heading: 'Luckiest Guy', 'Lilita One', sans-serif;
+  --p-font-body: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
   --p-align: left;
-  --p-cover-bg: #3a2a22;
+  --p-cover-bg: #ffcf66;
   --p-cover-height: 104px;
   --p-cover-placeholder: none;
   --p-shadow: none;
   --p-texture: none;
+  --p-texture-size: auto;
   --p-heading-case: none;
   --p-heading-style: normal;
   --p-heading-weight: 700;
+  --p-letter-spacing: 0;
   --p-edge-color: var(--p-accent);
 
   position: relative;
@@ -50,10 +66,46 @@
   padding-bottom: 0;
 }
 
-/* Optional subtle paper/linen texture for Rust Looks (§14.1c) */
+/* Optional subtle paper/linen texture for Rust Looks (§14.1c, synced with demo texs) */
 .primo-look-root[data-has-texture='true'] {
   background-image: var(--p-texture);
-  background-size: 16px 16px, 24px 24px;
+  background-size: var(--p-texture-size, auto);
+}
+
+/* ---------------------------------------------------------------------------
+ * Cartoon Look 3-tone shards + drifting motifs backdrop (public/demo/index.html)
+ * --------------------------------------------------------------------------- */
+.primo-cartoon-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.primo-look-root[data-embedded='true'] .primo-cartoon-bg {
+  position: absolute;
+}
+
+.primo-cartoon-bg > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-cartoon-bg > .primo-cartoon-motifs {
+  inset: -64px;
+  width: calc(100% + 128px);
+  height: calc(100% + 128px);
+  animation: primo-cartoon-drift 70s linear infinite;
+}
+
+@keyframes primo-cartoon-drift {
+  to {
+    transform: translate(-64px, -64px);
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -76,8 +128,9 @@
   inset: -24px;
   background-size: cover;
   background-position: center;
-  filter: blur(16px) saturate(1.18);
-  transform: scale(1.06);
+  filter: blur(16px) saturate(1.2);
+  transform: scale(1.12);
+  opacity: 0.6;
 }
 
 .primo-bglay .primo-veil {
@@ -127,17 +180,52 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Hub Header (W20 target [data-testid="header"] uses --p-header / --p-on-header)
+ * Hub Header (sticky; W20 target [data-testid="header"] uses --p-header / --p-on-header)
+ * backdrop-filter ONLY on sticky header (+ drawer backdrop & single background layer)
  * --------------------------------------------------------------------------- */
 .primo-hub-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   background-color: var(--p-header);
   color: var(--p-on-header);
   border-bottom: 1px solid var(--p-line);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .primo-look-root[data-th][data-bg='foto'] .primo-hub-header {
+    background-color: color-mix(in srgb, var(--p-header) 86%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+.primo-hub-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.primo-hub-header-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--p-radius-button);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-family: var(--p-font-heading);
+  font-size: 13px;
+  font-weight: var(--p-heading-weight);
+  line-height: 1;
 }
 
 .primo-hub-header-status {
@@ -405,6 +493,7 @@
   font-weight: var(--p-heading-weight);
   font-style: var(--p-heading-style);
   text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
   color: var(--p-text);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -511,9 +600,10 @@
   font-family: var(--p-font-heading);
   font-size: 18px;
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: var(--p-heading-weight, 600);
   font-style: var(--p-heading-style);
   text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
   color: var(--p-text);
   text-align: var(--p-align);
 }
@@ -955,8 +1045,20 @@
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
 }
 
+.primo-look-root .primo-group-heading {
+  color: var(--p-text);
+  border-bottom-color: var(--p-line);
+}
+
 .primo-look-root .primo-drawer-backdrop {
-  backdrop-filter: blur(8px);
+  background: rgba(16, 20, 42, 0.55);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .primo-look-root .primo-drawer-backdrop {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }
 
 .primo-look-root .primo-drawer {
@@ -971,36 +1073,337 @@
 }
 
 /* ===========================================================================
- * No-Cartoon Rules for Premium & Rust Looks (§14.1b, §14.1c, TH2)
+ * Cartoon Look (Speels — default for new venues, synced with public/demo/index.html)
+ * Thick 2.5-3px marine borders, hard offset shadows, 3-tone shards, glossy cover
+ * =========================================================================== */
+.primo-look-root[data-look='cartoon']:not(.primo-studio-look) .primo-hub-column {
+  background: transparent;
+  border-color: #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-header {
+  border-bottom: 1.5px solid rgba(16, 20, 42, 0.24);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-header-badge {
+  background: #7a3b1e;
+  color: #ffffff;
+  border-radius: 8px;
+  font-family: var(--font-label);
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-brand-btn {
+  background: var(--p-primo-btn-bg, #10203f);
+  color: var(--p-primo-btn-fg, #ffffff);
+  border: 0;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  letter-spacing: 1px;
+  box-shadow: none;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-brand-dot {
+  color: var(--p-primo-dot, #ff7a1a);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-tabs {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-tab {
+  min-height: 36px;
+  border: 2px solid #10142a;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #10142a;
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-tab[aria-selected='true'] {
+  background: #10142a;
+  color: #ffffff;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-cover {
+  margin: 12px 16px 0;
+  border: 3px solid #10142a;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 #10142a;
+  height: 156px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-cover--photo {
+  height: auto;
+}
+
+.primo-cover-gloss {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.primo-cover-gloss::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 36%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+}
+
+.primo-cover-gloss::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 36%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.52),
+    rgba(255, 255, 255, 0)
+  );
+  transform: skewX(-20deg);
+  animation: primo-cover-sweep 1s ease-out 0.3s 1;
+}
+
+@keyframes primo-cover-sweep {
+  from {
+    left: -60%;
+  }
+  to {
+    left: 130%;
+  }
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-identity {
+  color: var(--p-on-bg);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-category {
+  background: rgba(255, 255, 255, 0.88);
+  color: #10142a;
+  border: 1.5px solid #10142a;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-title {
+  color: var(--p-on-bg);
+  font-size: 32px;
+  line-height: 1.04;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-tagline {
+  color: var(--p-on-bg);
+  font-weight: 600;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-card,
+.primo-look-root[data-look='cartoon'] .primo-card,
+.primo-look-root[data-look='cartoon'] .primo-about-fact {
+  background: #ffffff;
+  color: #10142a;
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-rows {
+  background: #ffffff;
+  color: #10142a;
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+  padding: 14px 15px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-section-title {
+  font-family: var(--font-label);
+  font-size: 20px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-btn--primary {
+  background: #ffcb21;
+  color: #10142a;
+  border: 3px solid #10142a;
+  border-radius: 12px;
+  font-family: var(--font-label);
+  font-size: 18px;
+  font-weight: 400;
+  box-shadow: 0 5px 0 #b8860b;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-btn--primary:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-btn--secondary {
+  background: #ffffff;
+  color: #10142a;
+  border: 2.5px solid #10142a;
+  border-radius: 12px;
+  font-family: var(--font-label);
+  font-weight: 400;
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-btn--outline-accent {
+  background: #fff4d6;
+  color: #10142a;
+  border: 2px solid #10142a;
+  border-radius: 12px;
+  font-family: var(--font-label);
+  font-weight: 400;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-btn {
+  border: 2.5px solid #10142a;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #10142a;
+  font-family: var(--font-label);
+  font-weight: 400;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-btn-primary {
+  background: #ffcb21;
+  color: #10142a;
+  border-color: #10142a;
+  box-shadow: 0 4px 0 #b8860b;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-info-line {
+  background: rgba(255, 255, 255, 0.92);
+  color: #10142a;
+  border: 2px solid #10142a;
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-footer {
+  color: var(--p-on-bg);
+  font-weight: 700;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-footer a {
+  color: var(--p-on-bg) !important;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-sticker {
+  border: 2px solid #10142a;
+  background: #ffcb21;
+  color: #10142a;
+  font-family: var(--font-label);
+  font-weight: 400;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+/* ===========================================================================
+ * No-Cartoon Rules for Sleek / Elegant / Rust Looks (§14.1b, §14.1c, TH2)
+ * Games (.primo-game-surface) are ALWAYS excluded and stay cartoon (TH3).
  * =========================================================================== */
 .primo-look-root[data-no-cartoon='true'] *:not(.primo-game-surface):not(.primo-game-surface *) {
   -webkit-text-stroke-width: 0px;
 }
 
-.primo-look-root[data-no-cartoon='true'] .primo-hub-btn,
-.primo-look-root[data-no-cartoon='true'] .primo-btn,
-.primo-look-root[data-no-cartoon='true'] .primo-brand-btn {
+.primo-look-root[data-no-cartoon='true'] .primo-hub-btn:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-btn:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-brand-btn:not(.primo-game-surface *) {
   box-shadow: none;
   text-shadow: none;
   font-family: var(--p-font-heading);
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
 }
 
-.primo-look-root[data-no-cartoon='true'] .primo-hub-card,
-.primo-look-root[data-no-cartoon='true'] .primo-card {
+.primo-look-root[data-th] .primo-brand-btn {
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  border: 0;
+  letter-spacing: 0.12em;
+}
+
+.primo-look-root[data-th] .primo-brand-dot {
+  display: none;
+}
+
+.primo-look-root[data-th] .primo-hub-tabs {
+  background: transparent;
+  border: 0;
+  gap: 8px;
+}
+
+.primo-look-root[data-th] .primo-hub-tab {
+  background: transparent;
+  color: color-mix(in srgb, var(--p-on-header) 72%, transparent);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-family: var(--p-font-heading);
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+}
+
+.primo-look-root[data-th] .primo-hub-tab[aria-selected='true'] {
+  background: transparent;
+  color: var(--p-on-header);
+  border-bottom-color: var(--p-on-header);
+}
+
+.primo-look-root[data-th] .primo-hub-rows:not(.primo-game-surface *) {
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  padding: 14px 15px;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-hub-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-hub-rows:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'] .primo-about-fact:not(.primo-game-surface *) {
   box-shadow: var(--p-shadow);
 }
 
-/* Frosted translucent cards when photo background + veil is active (§14.1b, TH6) */
-.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-card,
-.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-card,
-.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact {
-  background: color-mix(in srgb, var(--p-surface) 80%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+.primo-look-root[data-th] .primo-hub-cover {
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+}
+
+/* Translucent surfaces over single blurred photo+veil layer — NO per-card backdrop-filter (cheap Android perf) */
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-rows:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-about-fact:not(.primo-game-surface *) {
+  background: var(--p-surface);
+  background: color-mix(in srgb, var(--p-surface) 84%, transparent);
 }
 
 /* Games ALWAYS keep their cartoon style under every Look (§14.1b, TH3) */
 .primo-game-surface {
+  --p-font-heading: var(--font-display);
+  --p-font-body: var(--font-body);
   font-family: var(--font-body);
   color: var(--primo-ink);
   background: var(--skin-soft);
@@ -1013,15 +1416,24 @@
   font-family: var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.primo-game-surface button {
+  font-family: var(--font-label);
+  border: 2.5px solid var(--primo-ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--primo-ink);
 }
 
 /* ===========================================================================
- * Per-Look Premium & Rust Signatures (§14.1b, §14.1c)
+ * Per-Look Demo Signatures (public/demo/index.html THEMES & Rust-Looks 3D)
  * =========================================================================== */
 
-/* Strak: Ken Burns cover zoom, blue edge */
+/* Strak: Ken Burns cover zoom, light-blue demo edge */
 .primo-look-root[data-th='strak'] {
-  --p-edge-color: #2b6cf0;
+  --p-edge-color: #6ea8ff;
 }
 
 .primo-look-root[data-th='strak'] .primo-hub-cover-img,
@@ -1040,7 +1452,7 @@
 
 /* Rosso: racing red edge, angled primary button, accent bar */
 .primo-look-root[data-th='rosso'] {
-  --p-edge-color: #d7141a;
+  --p-edge-color: #ff3b3b;
 }
 
 .primo-look-root[data-th='rosso'] .primo-hub-btn--primary {
@@ -1060,6 +1472,10 @@
 /* Werf: animated hazard stripe under cover, bold spec-sheet feel */
 .primo-look-root[data-th='werf'] {
   --p-edge-color: #111111;
+}
+
+.primo-look-root[data-th='werf'] .primo-hub-btn--outline-accent {
+  border-color: #111111;
 }
 
 .primo-look-root[data-th='werf'] .primo-hub-cover::after {
@@ -1089,16 +1505,16 @@
 
 /* Couture: editorial hairline, gold edge */
 .primo-look-root[data-th='couture'] {
-  --p-edge-color: #b8985a;
-}
-
-.primo-look-root[data-th='couture'] .primo-hub-title {
-  letter-spacing: 0.01em;
+  --p-edge-color: #b08d57;
 }
 
 /* Rose Noir: gold gradient button, arched cover frame, rose glow */
 .primo-look-root[data-th='rosenoir'] {
   --p-edge-color: #f6d7b0;
+}
+
+.primo-look-root[data-th='rosenoir'] .primo-hub-btn--outline-accent {
+  border-color: var(--p-edge-color);
 }
 
 .primo-look-root[data-th='rosenoir'] .primo-hub-cover {
@@ -1107,14 +1523,23 @@
   border: 1px solid rgba(246, 215, 176, 0.28);
 }
 
-/* Champagne: slow satin glow, warm gold edge */
+/* Champagne: satin palette, warm gold edge */
 .primo-look-root[data-th='champagne'] {
-  --p-edge-color: #b89464;
+  --p-edge-color: #c9a46a;
 }
 
-/* Zen: red initial seal, gentle float cover, seal-red edge */
+/* ---------------------------------------------------------------------------
+ * Rust-Looks: zachte diepte (3D), papier en linnen (public/demo/index.html L467-476)
+ * --------------------------------------------------------------------------- */
+
+/* Zen: red initial seal & header badge (#a8402e), paper grain, gentle float */
 .primo-look-root[data-th='zen'] {
-  --p-edge-color: #b93b2f;
+  --p-edge-color: #a8402e;
+}
+
+.primo-look-root[data-th='zen'] .primo-hub-header-badge {
+  background: #a8402e;
+  color: #f3efe7;
 }
 
 .primo-zen-seal {
@@ -1124,9 +1549,9 @@
   width: 34px;
   height: 34px;
   border-radius: 4px;
-  border: 1.5px solid #b93b2f;
-  background: rgba(185, 59, 47, 0.12);
-  color: #b93b2f;
+  border: 1.5px solid #a8402e;
+  background: #a8402e;
+  color: #f3efe7;
   font-family: var(--p-font-heading);
   font-size: 16px;
   font-weight: 700;
@@ -1135,108 +1560,243 @@
   justify-content: center;
 }
 
-.primo-look-root[data-th='zen'] .primo-hub-cover {
-  animation: primo-zen-float 9s ease-in-out infinite;
+.primo-look-root[data-th='zen'] .primo-hub-cover,
+.primo-look-root[data-th='wabi'] .primo-hub-cover {
+  animation: primo-rfloat 8s ease-in-out infinite;
 }
 
-@keyframes primo-zen-float {
+@keyframes primo-rfloat {
   0%, 100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-3px);
+    transform: translateY(-5px);
   }
 }
 
-/* Wabi: arch cover, clay edge */
+/* Wabi: arch cover (120px), linen weave, floating cover, clay edge */
 .primo-look-root[data-th='wabi'] {
-  --p-edge-color: #9a5b3a;
+  --p-edge-color: #d08c5c;
 }
 
 .primo-look-root[data-th='wabi'] .primo-hub-cover {
   margin: 12px 20px 0;
-  border-radius: 110px 110px 10px 10px;
+  border-radius: 120px 120px 10px 10px;
 }
 
-/* Matcha: soft 3D cover tilt, sage edge */
+/* Matcha: soft 3D cover tilt (rtilt 10s), deep soft shadow, sage edge */
 .primo-look-root[data-th='matcha'] {
-  --p-edge-color: #56703c;
+  --p-edge-color: #9fc26a;
 }
 
 .primo-look-root[data-th='matcha'] .primo-hub-cover {
   margin: 12px 20px 0;
   border-radius: 18px;
   box-shadow: var(--p-shadow);
-  transform: perspective(700px) rotateX(2deg);
+  animation: primo-rtilt 10s ease-in-out infinite;
+}
+
+@keyframes primo-rtilt {
+  0%, 100% {
+    transform: perspective(700px) rotateX(3deg) rotateY(-4deg);
+  }
+  50% {
+    transform: perspective(700px) rotateX(-2deg) rotateY(4deg);
+  }
 }
 
 /* ---------------------------------------------------------------------------
- * Dynamic Single-Element Edge ([data-edge="spin"|"pulse"]) & Glare (§14.1b, TH6)
+ * Dynamic Single-Element Edge ([data-edge="spin"|"pulse"]) & Glare (demo L457-466, L421-427)
  * --------------------------------------------------------------------------- */
-.primo-look-root[data-edge='spin'] .edge-on {
-  outline: 2px solid var(--p-edge-color);
-  outline-offset: 2px;
+.primo-look-root[data-th][data-edge] .edge-on {
+  position: relative;
 }
 
-.primo-look-root[data-edge='pulse'] .edge-on {
-  outline: 2px solid var(--p-edge-color);
-  outline-offset: 1px;
-  animation: primo-edge-pulse 2.6s ease-in-out infinite;
-}
-
-@keyframes primo-edge-pulse {
-  0%, 100% {
-    outline-color: color-mix(in srgb, var(--p-edge-color) 35%, transparent);
-  }
-  50% {
-    outline-color: var(--p-edge-color);
-  }
-}
-
-.primo-look-root[data-no-cartoon='true'][data-glare='random'] .primo-hub-btn--primary::after,
-.primo-look-root[data-no-cartoon='true'][data-glare='calm'] .primo-hub-btn--primary::after {
+.primo-look-root[data-th][data-edge] .edge-on::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 80%
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  animation: primo-efade 0.6s ease both;
+}
+
+.primo-look-root[data-th][data-edge='spin'] .edge-on::before {
+  padding: 2px;
+  background: conic-gradient(
+    from var(--p-ea),
+    transparent 0deg 240deg,
+    var(--p-edge-color) 315deg,
+    #ffffff 338deg,
+    transparent 360deg
   );
-  transform: translateX(-120%);
-  animation: primo-glare-sweep 6.5s ease-in-out infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: primo-espin 3.4s linear infinite, primo-efade 0.6s ease both;
+}
+
+@supports not (mask-composite: exclude) {
+  .primo-look-root[data-th][data-edge='spin'] .edge-on::before {
+    background: none;
+    padding: 0;
+    box-shadow: inset 0 0 0 2px var(--p-edge-color);
+  }
+}
+
+.primo-look-root[data-th][data-edge='pulse'] .edge-on::before {
+  animation: primo-epulse 2.6s ease-in-out infinite, primo-efade 0.6s ease both;
+}
+
+@keyframes primo-efade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes primo-espin {
+  to {
+    --p-ea: 360deg;
+  }
+}
+
+@keyframes primo-epulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-edge-color) 35%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 2px var(--p-edge-color),
+      inset 0 0 18px color-mix(in srgb, var(--p-edge-color) 50%, transparent);
+  }
+}
+
+/* Glans & reflecties: only on strict Looks ([data-th][data-glare]), random vs calm via CSS vars */
+.primo-look-root[data-th][data-glare] [data-glare-target],
+.primo-look-root[data-th][data-glare] .primo-hub-btn--primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.primo-look-root[data-th][data-glare] [data-glare-target]:not(.primo-game-surface *)::after,
+.primo-look-root[data-th][data-glare] .primo-hub-btn--primary:not(.primo-game-surface *)::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -45%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: skewX(-18deg);
+  animation: primo-glare-sweep var(--p-glare-duration, 7s) ease-in-out var(--p-glare-delay, 0s)
+    infinite;
   pointer-events: none;
 }
 
 @keyframes primo-glare-sweep {
-  0%, 72%, 100% {
-    transform: translateX(-120%);
+  0%, 70% {
+    left: -45%;
   }
-  88% {
-    transform: translateX(120%);
+  100% {
+    left: 130%;
   }
 }
 
 /* Reduced motion fallback (§14.1b, §14.1c, DESIGN_STANDARD.md §5) */
 @media (prefers-reduced-motion: reduce) {
-  .primo-look-root * {
+  .primo-look-root *,
+  .primo-look-root *::before,
+  .primo-look-root *::after,
+  .primo-cartoon-bg > .primo-cartoon-motifs {
     animation: none !important;
     transition: none !important;
   }
 
-  .primo-look-root[data-th='matcha'] .primo-hub-cover {
-    transform: none;
+  .primo-look-root[data-th='matcha'] .primo-hub-cover,
+  .primo-look-root[data-th='zen'] .primo-hub-cover,
+  .primo-look-root[data-th='wabi'] .primo-hub-cover {
+    transform: none !important;
   }
 }
 
 /* ---------------------------------------------------------------------------
- * Step D & E — Studio Look gallery, focal picker, phone frame & Admin grid
+ * Studio Look gallery (demo .thg / .thc cards), focal picker, phone frame & Admin grid
  * --------------------------------------------------------------------------- */
+.primo-thg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.primo-thc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 112px;
+  padding: 12px;
+  border: 1.5px solid #10142a;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.primo-thc-name {
+  font-size: 22px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.primo-thc-bar {
+  display: block;
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.primo-thc-desc {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.primo-thc--selected {
+  outline: 3px solid #2b6cf0;
+  outline-offset: 2px;
+}
+
+.primo-thc:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.primo-legacy-looks {
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  padding: 10px 12px;
+  background: var(--p-surface-2);
+}
+
+.primo-legacy-looks > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--p-text);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
 .primo-look-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
   gap: 8px;
+  margin-top: 10px;
 }
 
 .primo-look-mini {

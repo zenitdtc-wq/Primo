@@ -4,10 +4,33 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { computeOnAccent, normalizeHex, resolveAccentText } from '@/lib/contrast';
 import type { BusinessTypeSlug, CategoryTone } from '@/lib/categories';
 
-export type LookGroup = 'standard' | 'stoer' | 'elegant' | 'rust';
+export type LookGroup = 'speels' | 'standard' | 'stoer' | 'elegant' | 'rust';
 export type LookGlareMode = 'random' | 'calm' | 'off';
 export type LookBackgroundMode = 'foto' | 'off';
 export type LookEdgesMode = 'spin' | 'pulse' | 'off';
+
+export const DEFAULT_LOOK_SLUG = 'cartoon';
+
+export interface CartoonSchemeShades {
+  base: string;
+  light: string;
+  deep: string;
+}
+
+/**
+ * 3-tone shards palette per Cartoon color scheme (matching public/demo/index.html SCH
+ * plus the extended schemes in seed/color_schemes.json).
+ */
+export const CARTOON_SCHEME_SHADES: Readonly<Record<string, CartoonSchemeShades>> = {
+  mango: { base: '#FFB627', light: '#FFCF66', deep: '#E08E0B' },
+  framboos: { base: '#E8336D', light: '#F36A93', deep: '#B81E50' },
+  lagune: { base: '#00A6A6', light: '#35C4C4', deep: '#047A7A' },
+  elektrisch: { base: '#3A4DFF', light: '#6C7BFF', deep: '#2232C4' },
+  pruim: { base: '#7B2CBF', light: '#9B5AD6', deep: '#5A1D93' },
+  limoen: { base: '#A6E22E', light: '#C4F066', deep: '#7BB016' },
+  zonsondergang: { base: '#FF6B35', light: '#FF976D', deep: '#D14B1A' },
+  rustig: { base: '#F6F1E7', light: '#FFFFFF', deep: '#E5DCCB' },
+};
 
 export interface LookSample {
   name?: string;
@@ -23,6 +46,7 @@ export interface NormalizedLook {
   group: LookGroup;
   premium: boolean;
   noCartoon: boolean;
+  descriptionKey: string;
   bestFor: string;
   effectsNl: string;
   suggestedForNl: string;
@@ -49,6 +73,7 @@ export interface NormalizedLook {
     onAccent: string;
     header: string;
     onHeader: string;
+    edge: string;
     radius: string;
     radiusButton: string;
     fontHeading: string;
@@ -56,10 +81,12 @@ export interface NormalizedLook {
     headingCase: string;
     headingStyle: string;
     headingWeight: string;
+    letterSpacing: string;
     coverBg: string;
     coverPlaceholder: string;
     shadow: string;
     texture: string;
+    textureSize: string;
   };
 }
 
@@ -125,19 +152,27 @@ function normalizeRawLook(raw: RawLookEntry): NormalizedLook {
     const s = raw.shape;
     const l = raw.layout;
     const onAccent = computeOnAccent(c.accent_default).color;
+    const isCartoon = raw.slug === 'cartoon';
     const cardRadius = s.radius_px === 999 ? '18px' : `${s.radius_px}px`;
-    const buttonRadius = s.button === 'pill' ? '999px' : `${s.radius_px}px`;
+    const buttonRadius = isCartoon
+      ? '12px'
+      : s.button === 'pill'
+        ? '999px'
+        : `${s.radius_px}px`;
+    const rawGroup = 'group' in raw ? raw.group : undefined;
+    const group: LookGroup = rawGroup === 'speels' ? 'speels' : 'standard';
 
     return {
       slug: raw.slug,
       name: raw.name,
-      group: 'standard',
+      group,
       premium: false,
       noCartoon: false,
+      descriptionKey: `looks.${raw.slug}Desc`,
       bestFor: raw.best_for ?? '',
       effectsNl: '',
       suggestedForNl: '',
-      referenceFile: raw.reference_file ?? null,
+      referenceFile: 'reference_file' in raw ? (raw.reference_file ?? null) : null,
       sample: raw.sample ?? {},
       googleFamilies: [...(f.google_families ?? [])],
       accentOptions: [...(c.accent_options ?? [c.accent_default])],
@@ -152,30 +187,33 @@ function normalizeRawLook(raw: RawLookEntry): NormalizedLook {
       tokens: {
         bg: c.background,
         surface: c.surface,
-        surface2: c.surface,
+        surface2: isCartoon ? '#FFF4D6' : c.surface,
         text: c.text,
         muted: c.muted,
         line: c.line,
         accent: c.accent_default,
-        onAccent,
+        onAccent: isCartoon ? '#10142A' : onAccent,
         header: c.background,
         onHeader: c.text,
+        edge: c.accent_default,
         radius: cardRadius,
         radiusButton: buttonRadius,
         fontHeading: f.heading,
         fontBody: f.body,
-        headingCase: 'none',
+        headingCase: isCartoon ? 'uppercase' : 'none',
         headingStyle: 'normal',
-        headingWeight: '700',
+        headingWeight: isCartoon ? '400' : '700',
+        letterSpacing: isCartoon ? '0.02em' : '0',
         coverBg: c.cover_background,
         coverPlaceholder: 'none',
-        shadow: 'none',
+        shadow: isCartoon ? '4px 4px 0 #10142a' : 'none',
         texture: 'none',
+        textureSize: 'auto',
       },
     };
   }
 
-  // Premium Stoer / Elegant / Rust Look (§14.1b, §14.1c)
+  // Premium Stoer / Elegant / Rust Look (§14.1b, §14.1c, public/demo/index.html THEMES)
   const prem = raw as Extract<RawLookEntry, { tokens: Record<string, string> }>;
   const t = prem.tokens;
   const headingFam = extractPrimaryFontFamily(t['--p-font-heading'] ?? '');
@@ -197,6 +235,7 @@ function normalizeRawLook(raw: RawLookEntry): NormalizedLook {
     group,
     premium: Boolean(prem.premium),
     noCartoon: Boolean(prem.no_cartoon),
+    descriptionKey: `looks.${prem.slug}Desc`,
     bestFor: prem.suggested_for_nl ?? '',
     effectsNl: prem.effects_nl ?? '',
     suggestedForNl: prem.suggested_for_nl ?? '',
@@ -223,6 +262,7 @@ function normalizeRawLook(raw: RawLookEntry): NormalizedLook {
       onAccent: t['--p-on-accent'] ?? computeOnAccent(accent).color,
       header: t['--p-header'] ?? t['--p-bg'] ?? '#0a0a0b',
       onHeader: t['--p-on-header'] ?? t['--p-text'] ?? '#ffffff',
+      edge: t['--p-edge'] ?? accentHex ?? '#ffffff',
       radius: t['--p-radius'] ?? '4px',
       radiusButton: t['--p-radius-button'] ?? t['--p-radius'] ?? '4px',
       fontHeading: t['--p-font-heading'] ?? "'Inter', sans-serif",
@@ -230,17 +270,24 @@ function normalizeRawLook(raw: RawLookEntry): NormalizedLook {
       headingCase: t['--p-heading-case'] ?? 'none',
       headingStyle: t['--p-heading-style'] ?? 'normal',
       headingWeight: t['--p-heading-weight'] ?? '700',
+      letterSpacing: t['--p-letter-spacing'] ?? '0',
       coverBg: t['--p-bg'] ?? '#0a0a0b',
       coverPlaceholder: t['--p-cover-placeholder'] ?? 'none',
       shadow: t['--p-shadow'] ?? 'none',
       texture: t['--p-texture'] ?? 'none',
+      textureSize: t['--p-texture-size'] ?? 'auto',
     },
   };
 }
 
 export const ALL_LOOKS: ReadonlyArray<NormalizedLook> = rawLooksJson.looks.map(normalizeRawLook);
-export const STANDARD_LOOKS: ReadonlyArray<NormalizedLook> = ALL_LOOKS.filter((l) => !l.premium);
+export const STANDARD_LOOKS: ReadonlyArray<NormalizedLook> = ALL_LOOKS.filter(
+  (l) => l.group === 'standard',
+);
 export const PREMIUM_LOOKS: ReadonlyArray<NormalizedLook> = ALL_LOOKS.filter((l) => l.premium);
+export const DEMO_LOOKS: ReadonlyArray<NormalizedLook> = ALL_LOOKS.filter(
+  (l) => l.group === 'speels' || l.premium,
+);
 
 const LOOK_BY_SLUG = new Map<string, NormalizedLook>(
   ALL_LOOKS.map((l) => [l.slug.toLowerCase(), l]),
@@ -248,7 +295,7 @@ const LOOK_BY_SLUG = new Map<string, NormalizedLook>(
 
 export function getLookBySlug(slug: string | null | undefined): NormalizedLook {
   const key = (slug ?? '').trim().toLowerCase();
-  return LOOK_BY_SLUG.get(key) ?? LOOK_BY_SLUG.get('bistro')!;
+  return LOOK_BY_SLUG.get(key) ?? LOOK_BY_SLUG.get(DEFAULT_LOOK_SLUG)!;
 }
 
 export function isValidLookSlug(slug: string | null | undefined): boolean {
@@ -326,14 +373,15 @@ export function resolveEffectiveLookSlug(
   if (isStarterPreActive(ctx)) {
     return 'start';
   }
-  return LOOK_BY_SLUG.has(candidate) ? candidate : 'bistro';
+  return LOOK_BY_SLUG.has(candidate) ? candidate : DEFAULT_LOOK_SLUG;
 }
 
 /**
  * Builds the exact Google Fonts CSS2 URL for ONLY the active Look's 1–2 font families
- * with font-display: swap (PRIMO_SPEC.md §14.3).
+ * with font-display: swap (PRIMO_SPEC.md §14.3, synced with public/demo/index.html).
  */
 const GOOGLE_FONT_SPEC: Readonly<Record<string, string>> = {
+  Nunito: 'Nunito:wght@500;700',
   Fraunces: 'Fraunces:opsz,wght@9..144,600;9..144,700',
   Inter: 'Inter:wght@400;500;600',
   'DM Serif Display': 'DM+Serif+Display',
@@ -342,22 +390,22 @@ const GOOGLE_FONT_SPEC: Readonly<Record<string, string>> = {
   Jost: 'Jost:wght@400;500;600',
   Archivo: 'Archivo:wght@400;500;700;900',
   'Space Grotesk': 'Space+Grotesk:wght@500;700',
-  'Playfair Display': 'Playfair+Display:wght@500;600',
+  'Playfair Display': 'Playfair+Display:wght@500;600;700',
   Karla: 'Karla:wght@400;500;700',
   Cormorant: 'Cormorant:wght@500;600',
   Montserrat: 'Montserrat:wght@400;500',
   Lora: 'Lora:wght@500;600',
   'Source Sans 3': 'Source+Sans+3:wght@400;500;600',
   'Bricolage Grotesque': 'Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800',
-  'Archivo Narrow': 'Archivo+Narrow:wght@600;700',
-  'Barlow Condensed': 'Barlow+Condensed:ital,wght@1,700;1,800',
+  'Archivo Narrow': 'Archivo+Narrow:wght@500;600;700',
+  'Barlow Condensed': 'Barlow+Condensed:ital,wght@0,700;1,800',
   'Barlow Semi Condensed': 'Barlow+Semi+Condensed:wght@400;500;600',
   'Big Shoulders Display': 'Big+Shoulders+Display:wght@800;900',
   'IBM Plex Sans Condensed': 'IBM+Plex+Sans+Condensed:wght@400;500;600',
-  'Bodoni Moda': 'Bodoni+Moda:opsz,wght@6..96,500;6..96,600',
+  'Bodoni Moda': 'Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400',
   'Gilda Display': 'Gilda+Display',
-  Manrope: 'Manrope:wght@400;500;600',
-  'Shippori Mincho': 'Shippori+Mincho:wght@500;700',
+  Manrope: 'Manrope:wght@400;500;600;700',
+  'Shippori Mincho': 'Shippori+Mincho:wght@500;600;700',
   'Zen Old Mincho': 'Zen+Old+Mincho:wght@500;700',
   'Zen Maru Gothic': 'Zen+Maru+Gothic:wght@500;700',
   'Zen Kaku Gothic New': 'Zen+Kaku+Gothic+New:wght@400;500;700',
@@ -383,7 +431,58 @@ export function resolveLookCssVars(
     scheme?: string | null;
   },
 ): Record<string, string> {
+  const isCartoon = look.slug === 'cartoon';
   const customHex = options?.accentColor ? normalizeHex(options.accentColor) : null;
+
+  if (isCartoon) {
+    const schemeKey = (options?.scheme ?? 'mango').trim().toLowerCase();
+    const schemeDef = getColorScheme(schemeKey) ?? getColorScheme('mango')!;
+    const shades = CARTOON_SCHEME_SHADES[schemeDef.key] ?? CARTOON_SCHEME_SHADES.mango!;
+    const onBg =
+      schemeDef.key === 'framboos' ? '#000000' : schemeDef.text_on_background;
+    const onBgMuted = onBg === '#ffffff' ? '#F3F4F6' : '#262A3E';
+    const primoBtnBg = schemeDef.primo_button;
+    const primoBtnFg = schemeDef.primo_button_text;
+    const primoDot = primoBtnBg.toLowerCase() === '#ffffff' ? '#C2410C' : '#FF7A1A';
+
+    return {
+      '--p-bg': shades.base,
+      '--p-on-bg': onBg,
+      '--p-on-bg-muted': onBgMuted,
+      '--p-cartoon-base': shades.base,
+      '--p-cartoon-light': shades.light,
+      '--p-cartoon-deep': shades.deep,
+      '--p-surface': '#FFFFFF',
+      '--p-surface-2': schemeDef.soft,
+      '--p-text': '#10142A',
+      '--p-muted': '#4A4A46',
+      '--p-line': '#10142A',
+      '--p-accent': '#FFCB21',
+      '--p-accent-text': '#10142A',
+      '--p-on-accent': '#10142A',
+      '--p-header': shades.base,
+      '--p-on-header': onBg,
+      '--p-primo-btn-bg': primoBtnBg,
+      '--p-primo-btn-fg': primoBtnFg,
+      '--p-primo-dot': primoDot,
+      '--p-edge-color': '#10142A',
+      '--p-radius': '14px',
+      '--p-radius-button': '12px',
+      '--p-font-heading': look.tokens.fontHeading,
+      '--p-font-body': look.tokens.fontBody,
+      '--p-align': 'left',
+      '--p-cover-bg': shades.light,
+      '--p-cover-placeholder': 'none',
+      '--p-shadow': '4px 4px 0 #10142a',
+      '--p-texture': 'none',
+      '--p-texture-size': 'auto',
+      '--p-heading-case': 'uppercase',
+      '--p-heading-style': 'normal',
+      '--p-heading-weight': '400',
+      '--p-letter-spacing': '0.02em',
+    };
+  }
+
   // Premium & Rust Looks always keep their signature --p-accent from looks.json (§14.1b, §14.1c)
   const activeAccent = !look.premium && customHex ? customHex : look.tokens.accent;
 
@@ -394,13 +493,15 @@ export function resolveLookCssVars(
   // §14.3: Accent used as text only when >= 4.5:1 on surface; otherwise falls back to --p-text
   const accentText = resolveAccentText(activeAccent, look.tokens.surface, look.tokens.text).color;
 
-  // W20: active color scheme overrides header color for standard Looks
+  // W20: active color scheme overrides header color for non-strict Looks
   const schemeDef = !look.noCartoon ? getColorScheme(options?.scheme) : null;
   const headerBg = schemeDef ? schemeDef.background : look.tokens.header;
   const onHeader = schemeDef ? schemeDef.text_on_background : look.tokens.onHeader;
 
   return {
     '--p-bg': look.tokens.bg,
+    '--p-on-bg': look.tokens.text,
+    '--p-on-bg-muted': look.tokens.muted,
     '--p-surface': look.tokens.surface,
     '--p-surface-2': look.tokens.surface2,
     '--p-text': look.tokens.text,
@@ -411,6 +512,7 @@ export function resolveLookCssVars(
     '--p-on-accent': computedOnAccent,
     '--p-header': headerBg,
     '--p-on-header': onHeader,
+    '--p-edge-color': look.tokens.edge,
     '--p-radius': look.tokens.radius,
     '--p-radius-button': look.tokens.radiusButton,
     '--p-font-heading': look.tokens.fontHeading,
@@ -420,9 +522,11 @@ export function resolveLookCssVars(
     '--p-cover-placeholder': look.tokens.coverPlaceholder,
     '--p-shadow': look.tokens.shadow,
     '--p-texture': look.tokens.texture,
+    '--p-texture-size': look.tokens.textureSize,
     '--p-heading-case': look.tokens.headingCase,
     '--p-heading-style': look.tokens.headingStyle,
     '--p-heading-weight': look.tokens.headingWeight,
+    '--p-letter-spacing': look.tokens.letterSpacing,
   };
 }
 

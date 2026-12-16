@@ -11,6 +11,8 @@ import {
 } from '@/lib/contrast';
 import {
   ALL_LOOKS,
+  DEFAULT_LOOK_SLUG,
+  DEMO_LOOKS,
   PREMIUM_LOOKS,
   STANDARD_LOOKS,
   getLookBySlug,
@@ -22,14 +24,30 @@ import {
 } from '@/lib/looks';
 import { LookProvider } from '@/components/looks/LookProvider';
 
-describe('Phase 05 — WCAG contrast across all 18 Looks (looks.json regression guard)', () => {
-  it('seeds all 18 Looks: 9 standard + 6 stoer/elegant + 3 rust', () => {
-    expect(ALL_LOOKS).toHaveLength(18);
+describe('Phase 05 + P07a — WCAG contrast across all 19 Looks (10 demo + 9 classic)', () => {
+  it('seeds all 19 Looks: 1 speels (Cartoon) + 9 demo (stoer/elegant/rust) + 9 classic standard', () => {
+    expect(ALL_LOOKS).toHaveLength(19);
+    expect(DEMO_LOOKS).toHaveLength(10);
+    expect(DEMO_LOOKS.map((l) => l.slug)).toEqual([
+      'cartoon',
+      'strak',
+      'rosso',
+      'werf',
+      'couture',
+      'rosenoir',
+      'champagne',
+      'zen',
+      'wabi',
+      'matcha',
+    ]);
     expect(STANDARD_LOOKS).toHaveLength(9);
     expect(PREMIUM_LOOKS).toHaveLength(9);
     expect(PREMIUM_LOOKS.filter((l) => l.group === 'stoer')).toHaveLength(3);
     expect(PREMIUM_LOOKS.filter((l) => l.group === 'elegant')).toHaveLength(3);
     expect(PREMIUM_LOOKS.filter((l) => l.group === 'rust')).toHaveLength(3);
+    expect(DEFAULT_LOOK_SLUG).toBe('cartoon');
+    expect(getLookBySlug(null).slug).toBe('cartoon');
+    expect(resolveEffectiveLookSlug(null)).toBe('cartoon');
   });
 
   it('guarantees every Look --p-text (--p-fg) and --p-muted pass >= 4.5:1 on both --p-bg and --p-surface', () => {
@@ -170,6 +188,61 @@ describe('Phase 05 — LookProvider, font loading & venue rules', () => {
     expect(root.querySelector('.primo-bglay .primo-bgph')).toBeTruthy();
     expect(root.querySelector('.primo-bglay .primo-veil')).toBeTruthy();
     expect(root.querySelectorAll('.edge-on')).toHaveLength(1);
+  });
+
+  it('P07a: renders Cartoon default shards backdrop, demo edge/texture tokens, calm glare timings, and isolates .primo-game-surface', () => {
+    const { rerender } = render(
+      <LookProvider lookSlug="cartoon" scheme="mango">
+        <button data-glare-target="true" type="button">
+          CTA
+        </button>
+      </LookProvider>,
+    );
+    const root = screen.getByTestId('hub-root');
+    expect(root).toHaveAttribute('data-look', 'cartoon');
+    expect(root).not.toHaveAttribute('data-th');
+    expect(root).not.toHaveAttribute('data-glare');
+    expect(root.querySelector('.primo-cartoon-bg')).toBeTruthy();
+    expect(root.style.getPropertyValue('--p-header')).toBe('#FFB627');
+
+    // Sync demo edge & texture tokens on Zen & Wabi
+    const zenVars = resolveLookCssVars(getLookBySlug('zen'));
+    expect(zenVars['--p-edge-color']).toBe('#a8402e');
+    expect(zenVars['--p-texture-size']).toBe('7px 7px, 11px 11px');
+    const wabiVars = resolveLookCssVars(getLookBySlug('wabi'));
+    expect(wabiVars['--p-edge-color']).toBe('#d08c5c');
+    expect(wabiVars['--p-texture-size']).toBe('auto, auto');
+
+    // Strict Look calm glare sets staggered --p-glare-delay and skips .primo-game-surface
+    rerender(
+      <LookProvider lookSlug="rosenoir" glare="calm" edges="pulse">
+        <button data-testid="btn-a" data-glare-target="true" data-edge-candidate="true" type="button">
+          A
+        </button>
+        <button data-testid="btn-b" data-glare-target="true" type="button">
+          B
+        </button>
+        <div className="primo-game-surface">
+          <button
+            data-testid="game-btn"
+            data-glare-target="true"
+            data-edge-candidate="true"
+            type="button"
+          >
+            Play
+          </button>
+        </div>
+      </LookProvider>,
+    );
+
+    expect(root).toHaveAttribute('data-th', 'rosenoir');
+    expect(root).toHaveAttribute('data-glare', 'calm');
+    expect(root).toHaveAttribute('data-edge', 'pulse');
+    expect(screen.getByTestId('btn-a').style.getPropertyValue('--p-glare-delay')).toBe('0.0s');
+    expect(screen.getByTestId('btn-b').style.getPropertyValue('--p-glare-delay')).toBe('1.3s');
+    expect(screen.getByTestId('btn-b').style.getPropertyValue('--p-glare-duration')).toBe('9s');
+    expect(screen.getByTestId('game-btn').style.getPropertyValue('--p-glare-delay')).toBe('');
+    expect(screen.getByTestId('game-btn')).not.toHaveClass('edge-on');
   });
 
   it('resolves business-type CTAs cleanly per §14.3', () => {

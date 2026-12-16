@@ -2,6 +2,54 @@
   "version": 1,
   "looks": [
     {
+      "slug": "cartoon",
+      "name": "Cartoon",
+      "group": "speels",
+      "best_for": "Standaard voor elke zaak (kleurrijk en speels)",
+      "fonts": {
+        "heading": "'Luckiest Guy', 'Lilita One', sans-serif",
+        "body": "'Nunito', 'Inter', sans-serif",
+        "google_families": [
+          "Nunito"
+        ]
+      },
+      "colors": {
+        "background": "#FFB627",
+        "text": "#10142A",
+        "muted": "#4A4A46",
+        "surface": "#FFFFFF",
+        "line": "#10142A",
+        "accent_default": "#FFCB21",
+        "accent_options": [
+          "#FFCB21",
+          "#FFB627",
+          "#00A6A6",
+          "#3A4DFF"
+        ],
+        "cover_background": "#FFCF66"
+      },
+      "shape": {
+        "radius_px": 14,
+        "button": "rounded"
+      },
+      "layout": {
+        "align": "left",
+        "cover_motif": "shards",
+        "cover_height_px": 148
+      },
+      "rules": {
+        "show_primeurs": true,
+        "starter_badge": false
+      },
+      "sample": {
+        "name": "Café De Kroon",
+        "category_label": "Café · Brasserie",
+        "tagline": "Kleurrijk en speels, met je eigen kleuren en lettertypes.",
+        "cta_primary": "Reserveer een tafel",
+        "cta_secondary": "Bestel & haal af"
+      }
+    },
+    {
       "slug": "bistro",
       "name": "Bistro",
       "best_for": "Café, bar, restaurant, pizzeria",
@@ -465,6 +513,8 @@
         "--p-heading-case": "none",
         "--p-heading-style": "normal",
         "--p-heading-weight": "700",
+        "--p-letter-spacing": "-.01em",
+        "--p-edge": "#6ea8ff",
         "--p-cover-placeholder": "radial-gradient(circle at 22% 30%,rgba(255,176,92,.7),transparent 10%),radial-gradient(circle at 72% 24%,rgba(255,206,140,.55),transparent 8%),radial-gradient(circle at 60% 80%,rgba(120,60,20,.6),transparent 30%),linear-gradient(180deg,#2a1a10,#0d0a08)"
       },
       "effects_nl": "Ken-Burns-zoom op de cover; lichtflits over de hoofdknop; witte lichtstreep over dunne scheidingslijnen.",
@@ -494,6 +544,8 @@
         "--p-heading-case": "uppercase",
         "--p-heading-style": "italic",
         "--p-heading-weight": "800",
+        "--p-letter-spacing": ".01em",
+        "--p-edge": "#ff3b3b",
         "--p-cover-placeholder": "repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 3px,transparent 3px 11px),radial-gradient(circle at 75% 30%,rgba(255,200,140,.55),transparent 18%),linear-gradient(160deg,#6b3a1c,#1a0c06 75%)"
       },
       "effects_nl": "Schuine smalle koppen in hoofdletters; snelheidsstrepen over de cover; rode balk die openschuift; knop met schuine kanten.",
@@ -523,6 +575,8 @@
         "--p-heading-case": "uppercase",
         "--p-heading-style": "normal",
         "--p-heading-weight": "900",
+        "--p-letter-spacing": ".02em",
+        "--p-edge": "#111111",
         "--p-cover-placeholder": "radial-gradient(circle at 50% 120%,rgba(255,205,0,.45),transparent 45%),repeating-linear-gradient(90deg,#1a1a1a 0 10px,#262626 10px 14px),linear-gradient(180deg,#333,#111)"
       },
       "effects_nl": "Bewegende geel-zwarte waarschuwingsstreep onder de kop; prijslijst als technische fiche; harde zwarte knop.",
@@ -552,6 +606,8 @@
         "--p-heading-case": "none",
         "--p-heading-style": "normal",
         "--p-heading-weight": "500",
+        "--p-letter-spacing": "0",
+        "--p-edge": "#b08d57",
         "--p-cover-placeholder": "radial-gradient(ellipse at 55% 40%,#f3dccb 0 22%,transparent 46%),radial-gradient(circle at 30% 80%,#e9cdb9,transparent 40%),linear-gradient(170deg,#efe6dc,#d9c6b4)"
       },
       "effects_nl": "Veel wit; klassieke dunne Didone-letter; lijn die zich tekent; nummer en seizoen als in een modeblad.",
@@ -581,6 +637,8 @@
         "--p-heading-case": "none",
         "--p-heading-style": "italic",
         "--p-heading-weight": "500",
+        "--p-letter-spacing": "0",
+        "--p-edge": "#f6d7b0",
         "--p-cover-placeholder": "radial-gradient(ellipse at 50% 58%,rgba(246,215,176,.5),transparent 22%),radial-gradient(ellipse at 50% 60%,rgba(120,40,60,.7),transparent 45%),linear-gradient(180deg,#1a0c12,#0b0508)"
       },
       "effects_nl": "Roze gloed die ademt; goudglans die over titels en knoppen schuift; foto in boogvorm; een paar zwevende goudstofjes.",
@@ -610,6 +668,8 @@
         "--p-heading-case": "none",
         "--p-heading-style": "normal",
         "--p-heading-weight": "400",
+        "--p-letter-spacing": ".01em",
+        "--p-edge": "#c9a46a",
         "--p-cover-placeholder": "radial-gradient(ellipse at 40% 55%,#f1d8c7 0 20%,transparent 40%),radial-gradient(circle at 70% 35%,#c98f86,transparent 12%),linear-gradient(160deg,#efe2d3,#d8bfa6)"
       },
       "effects_nl": "Satijnen achtergrond die traag golft; zachte lichtvlek; foto’s naast elkaar als in een tijdschrift.",
@@ -639,8 +699,11 @@
         "--p-heading-case": "none",
         "--p-heading-style": "normal",
         "--p-heading-weight": "500",
+        "--p-letter-spacing": ".01em",
+        "--p-edge": "#a8402e",
         "--p-shadow": "0 1px 0 rgba(255,255,255,.9) inset,0 18px 30px -18px rgba(60,48,34,.45),0 3px 8px rgba(60,48,34,.08)",
         "--p-texture": "radial-gradient(rgba(90,80,60,.06) 1px,transparent 1.2px),radial-gradient(rgba(90,80,60,.04) 1px,transparent 1.2px)",
+        "--p-texture-size": "7px 7px, 11px 11px",
         "--p-cover-placeholder": "radial-gradient(ellipse 34% 20% at 34% 70%,#8f877b 0 60%,transparent 62%),radial-gradient(ellipse 22% 14% at 60% 62%,#b3ab9e 0 60%,transparent 62%),radial-gradient(ellipse 14% 9% at 76% 56%,#cfc7ba 0 60%,transparent 62%),linear-gradient(180deg,#efe9df,#d7cebf)"
       },
       "effects_nl": "Papierkorrel op de achtergrond; kaarten met zachte gelaagde schaduw; cover zweeft traag; rood stempel met de initiaal.",
@@ -670,8 +733,11 @@
         "--p-heading-case": "none",
         "--p-heading-style": "normal",
         "--p-heading-weight": "700",
+        "--p-letter-spacing": "0",
+        "--p-edge": "#d08c5c",
         "--p-shadow": "0 18px 30px -18px rgba(90,55,30,.5),0 2px 6px rgba(90,55,30,.08)",
         "--p-texture": "repeating-linear-gradient(0deg,rgba(120,90,60,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,60,.04) 0 1px,transparent 1px 4px)",
+        "--p-texture-size": "auto, auto",
         "--p-cover-placeholder": "radial-gradient(circle at 35% 35%,#e9c7a8 0 14%,#c98e66 15% 28%,transparent 29%),radial-gradient(circle at 68% 58%,#d7b291 0 10%,#a86b48 11% 20%,transparent 21%),linear-gradient(170deg,#e8dccd,#cdb9a2)"
       },
       "effects_nl": "Linnen weefsel; boogvormige cover; zwevende kleikiezels; ronde knoppen.",
@@ -701,6 +767,8 @@
         "--p-heading-case": "none",
         "--p-heading-style": "normal",
         "--p-heading-weight": "700",
+        "--p-letter-spacing": "0",
+        "--p-edge": "#9fc26a",
         "--p-shadow": "0 22px 34px -22px rgba(40,55,30,.55),0 2px 8px rgba(40,55,30,.1)",
         "--p-texture": "none",
         "--p-cover-placeholder": "radial-gradient(ellipse 40% 60% at 70% 40%,rgba(255,255,255,.35),transparent 60%),repeating-linear-gradient(95deg,rgba(255,255,255,.06) 0 2px,transparent 2px 28px),linear-gradient(160deg,#a9b98f,#6f8257 60%,#4b5b3a)"
