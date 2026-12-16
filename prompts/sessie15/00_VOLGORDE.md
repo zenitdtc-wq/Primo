@@ -1,11 +1,12 @@
 # Volgorde prompts (bijgewerkt 16 dec 2026, avond)
 
 ## ✅ Gedaan
-P00 voorbereiding · P01 spec · P02 UI-regel (AGENTS.md 44a5c96) · P03 auth-vangnet · P03b /auth/confirm · P04 geboortedatum · P05 delen WhatsApp/QR · P06 admin-zakenlijst · P13 zaakgegevens (migratie 0026) · P13b nazorg · P07a Looks uit de demo (migratie 0027) · P07b klantpagina-structuur
+P00 voorbereiding · P01 spec · P02 UI-regel (AGENTS.md 44a5c96) · P03 auth-vangnet · P03b /auth/confirm · P04 geboortedatum · P05 delen WhatsApp/QR · P06 admin-zakenlijst · P13 zaakgegevens (migratie 0026) · P13b nazorg · P07a Looks uit de demo (migratie 0027) · P07b klantpagina-structuur · P07c mens achter de zaak + oppervlakken (migratie 0028, e75be68)
 
 ## ⏭️ Vóór de pilots (21 dec)
-1. P07c mens achter de zaak + verhaal + oppervlakken (mix, scherven, schaduw) + sectorknoppen + motieven (Speels) + matglas (ernstige Looks) — mag in 2 delen
-2. P07d foto's (cartoonfilter) + "Ik ben er"
+2. P07d foto's + filters (Geen / Cartoon A+ / Pop art) voor avatar, acties, nieuws, primeurs, producten
+2b. P07e spotlight & pop-up (DJ, band, optreden, artiestenlinks) + "Ons team" + "Ik ben er"
+2c. P07f boodschap per klantniveau + grappige druktemeter-teksten (klein)
 3. P14 gastflows zonder login (e-mail verplicht, 90 dagen bewaren)
 4. P10 PWA installeren
 5. P08 uitbaters-app zoals de demo (Fase A plan → akkoord → Fase B) — als tijd krap: na de pilots

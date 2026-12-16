@@ -161,7 +161,11 @@ Toon de diff. Commit "docs: sessie 14–15 dec — plekken, semesters, tegoed-fr
 | B28 | **Motieven per sector** (achtergrondpatroon + stickertje op kaarten): café bier/koffie, bar cocktail/citroen, bakker brood/croissant/graan, broodjeszaak broodje/koffie, kaas & wijn, kapper schaar/kam/mes, winkel tas/label, restaurant bestek/bord/wijn. |
 | B29 | Motieven alleen in **Speels/Cartoon**. Ernstige Looks: **wazige achtergrond + matglas-kaarten + fijne scherven in de kopband + zachte schaduw** (experiment, schakelbaar; Matei kiest na screenshots). Doel: zo weinig mogelijk vlakke kaarten/formulieren. |
 | B30 | Avatar "Over mij": uitbater kiest 1 van 4 — getekende figuur (standaard), **pop art** (4 kleurvarianten, uitbater kiest er één; optioneel 4-vak op Over ons), **filter A+** (geschilderd), foto zonder filter. Alles in de browser, model meegeleverd (MediaPipe, Apache-2.0); geen niet-commerciële modellen. → P07d |
+| B31 | Filterkeuze (Geen / Cartoon A+ / Pop art) bij **elke** foto-upload, ook acties. **Spotlight & pop-up-nieuws** (DJ, band, optreden…) met foto + filter, "Ik kom!"-teller, 1 actieve pop-up per zaak; **artiestenprofiel met links (YouTube, Spotify, Instagram, Facebook, TikTok, SoundCloud, Bandcamp, website)**, speler pas na een tik; **"Ons team"**: personeel (kok, barista…) met foto + filter, rol en tekst, met toestemmingsvinkje, ook als spotlight ("Chef van de week") → P07e (samen met "Ik ben er"). |
+| B32 | **Boodschap per klantniveau** (Nieuwkomer / Vaste klant / Stamgast / Huisvriend, bv. "Jij bent al bijna deel van het meubilair") en **grappige druktemeter-teksten** ("Drie man en een paardenkop"…), standaard uit de demo, aanpasbaar per zaak, sectorvarianten → P07f |
 | B26 | Foto's bij acties/nieuws/producten, met optioneel **cartoonfilter in de browser** (geen AI-dienst, geen kosten); alleen eigen foto's (vinkje). |
+
+**Status 16 dec avond:** P07c ✅ (e75be68, migratie 0028 live; Rose Noir matglas goedgekeurd).
 
 **Status na de middag:** P13b ✅ (8f3f500), P07a Looks ✅ (0d1a7b3, migratie 0027 live), P07b klantpagina-structuur ✅ (gepusht).
 
