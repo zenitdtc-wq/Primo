@@ -176,6 +176,9 @@ describe('Phase 04 Screens — Horeca + Afspraak full flows', () => {
       </LocaleProvider>,
     );
 
+    // Open booking flow in sheet via primary CTA (P07b #7)
+    fireEvent.click(await screen.findByTestId('hub-cta-primary'));
+
     const closedDayBtn = await screen.findByTestId('booking-day-2027-01-11');
     const strip = screen.getByTestId('booking-day-strip');
     expect(strip.querySelectorAll('button').length).toBe(14);
@@ -192,8 +195,12 @@ describe('Phase 04 Screens — Horeca + Afspraak full flows', () => {
     fireEvent.click(screen.getByRole('radio', { name: /19:00/ }));
     expect(await screen.findByTestId('booking-waitlist-submit')).toBeInTheDocument();
 
+    // Close booking sheet and open order sheet via secondary CTA (P07b #7)
+    fireEvent.click(screen.getByTestId('detail-close'));
+    fireEvent.click(screen.getByTestId('hub-cta-secondary'));
+
     // Live menu & 18+ alcohol order gate (checkbox starts unticked -> rejected until ticked)
-    expect(screen.getByText('Wintercocktail')).toBeInTheDocument();
+    expect(await screen.findByTestId('detail')).toHaveTextContent('Wintercocktail');
     expect(screen.getByText('sulfieten')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('menu-plus'));
 
@@ -340,6 +347,9 @@ describe('Phase 04 Screens — Horeca + Afspraak full flows', () => {
         </MemoryRouter>
       </LocaleProvider>,
     );
+
+    // Open appointment booking sheet via primary CTA (P07b #7)
+    fireEvent.click(await screen.findByTestId('hub-cta-primary'));
 
     expect(await screen.findByTestId('booking-staff-select')).toBeInTheDocument();
     expect(screen.getByTestId('booking-series-select')).toBeInTheDocument();

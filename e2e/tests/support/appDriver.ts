@@ -232,19 +232,19 @@ function customer(u: UI, venue: string): Customer {
       return (raw.match(/(\d{4})/) || [raw, raw])[1]!;
     },
     shopCatalogText: async () => {
-      await u.p.goto(`/v/${venue}`);
+      await u.open('order');
       return u.text('shop-catalog-root');
     },
     requestShopHold: async (productName) => {
-      await u.p.goto(`/v/${venue}`);
+      await u.open('hold');
       await u.p.locator(t('shop-product-card')).filter({ hasText: productName }).locator(t('shop-hold-btn')).first().click();
     },
     shopHoldsText: async () => {
-      await u.p.goto(`/v/${venue}`);
+      await u.open('hold');
       return (await u.p.locator(t('shop-hold-status')).allInnerTexts()).join('\n');
     },
     orderShopPickup: async ({ productName, qty, confirmAge = false }) => {
-      await u.p.goto(`/v/${venue}`);
+      await u.open('order');
       const card = u.p.locator(t('shop-product-card')).filter({ hasText: productName }).first();
       if (qty != null && (await card.locator(t('shop-qty-input')).isVisible().catch(() => false))) {
         await card.locator(t('shop-qty-input')).fill(String(qty));

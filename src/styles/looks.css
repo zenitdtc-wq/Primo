@@ -1131,11 +1131,11 @@
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hub-cover {
-  margin: 12px 16px 0;
+  margin: 8px 16px 0;
   border: 3px solid #10142a;
   border-radius: 16px;
   box-shadow: 5px 5px 0 #10142a;
-  height: 156px;
+  height: 104px;
 }
 
 .primo-look-root[data-look='cartoon'] .primo-hub-cover--photo {
@@ -1903,4 +1903,1035 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
+
+/* ===========================================================================
+ * P07b — Customer Hub (/v/:slug) demo-matched structure & components
+ * Uses ONLY --p-* tokens set by LookProvider (zero hard-coded Look colors).
+ * =========================================================================== */
+
+/* 1. Header: 2-line venue name + live status, logo/initials, notification bell, PRIMO button */
+.primo-hub-header-badge {
+  background: var(--p-badge-bg, var(--p-accent));
+  color: var(--p-badge-fg, var(--p-on-accent));
+  overflow: hidden;
+}
+
+.primo-hub-header-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primo-hub-header-vn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.primo-hub-header-name {
+  display: block;
+  font-family: var(--p-font-heading);
+  font-size: 15px;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  line-height: 1.1;
+  color: var(--p-on-header);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-header-name {
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.primo-hub-header-status {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--p-on-header);
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.primo-hub-bell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--p-on-header);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: var(--p-radius-button);
+  padding: 0;
+}
+
+.primo-hub-bell:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: -2px;
+}
+
+.primo-hub-bell-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--p-burst-bg, #e0302a);
+  color: var(--p-burst-fg, #ffffff);
+  font-family: var(--p-font-body);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  border: 1.5px solid var(--p-header);
+  font-style: normal;
+}
+
+/* 2. Tabs bar right below header (.pswitch from demo) */
+.primo-hub-pswitch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 2px;
+}
+
+.primo-hub-pswitch .primo-hub-tabs {
+  width: auto;
+}
+
+/* 3. Demo-style Bento Tiles Grid (Crowd Gauge + 2 quick tiles) */
+.primo-hub-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.primo-hub-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 11px 12px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+  text-align: left;
+  font-family: var(--p-font-body);
+  font-size: 12.5px;
+  overflow: hidden;
+  min-height: 70px;
+}
+
+button.primo-hub-tile {
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+button.primo-hub-tile:active {
+  transform: translateY(1px);
+}
+
+.primo-hub-tile::after {
+  content: '';
+  position: absolute;
+  right: -16px;
+  top: -16px;
+  width: 40px;
+  height: 40px;
+  transform: rotate(45deg);
+  background: var(--p-tile-tint, transparent);
+  pointer-events: none;
+}
+
+.primo-hub-tile--tint {
+  background: var(--p-card-tint, var(--p-surface-2));
+}
+
+.primo-hub-tile--gauge {
+  grid-row: span 2;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 12px 10px;
+}
+
+.primo-hub-tile-val {
+  display: block;
+  font-family: var(--p-font-heading);
+  font-size: 21px;
+  line-height: 1.1;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  color: var(--p-text);
+}
+
+.primo-hub-tile-lbl {
+  display: block;
+  font-size: 12px;
+  color: var(--p-muted);
+  font-weight: 600;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-tile {
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-tile-val {
+  font-family: var(--font-label);
+  font-size: 22px;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-hub-tile::after {
+  display: none;
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-tile {
+  background: color-mix(in srgb, var(--p-surface) 84%, transparent);
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-hub-tile--tint {
+  background: color-mix(in srgb, var(--p-card-tint, var(--p-surface-2)) 88%, transparent);
+}
+
+/* Crowd Gauge (semi-circular 4-zone meter + animated needle) */
+.primo-crowd-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.primo-crowd-bubble {
+  position: relative;
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1.5px solid var(--p-line);
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  max-width: 100%;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-crowd-bubble {
+  background: #ffffff;
+  border: 2px solid #10142a;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 400;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 #10142a;
+  margin-bottom: 2px;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-crowd-bubble {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--p-muted);
+  font-weight: 600;
+}
+
+.primo-crowd-svg {
+  display: block;
+  width: 112px;
+  height: 66px;
+}
+
+.primo-crowd-needle {
+  transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transform-origin: 60px 58px;
+}
+
+.primo-crowd-label {
+  font-family: var(--p-font-heading);
+  font-size: 15px;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  color: var(--p-text);
+  line-height: 1.15;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-crowd-label {
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.primo-crowd-sub {
+  font-size: 11px;
+  color: var(--p-muted);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-crowd-svg [data-gauge-shadow] {
+  display: none;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-crowd-svg [data-gauge-stroke] {
+  stroke: var(--p-text);
+  stroke-width: 1.4;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-crowd-svg [data-gauge-fill] {
+  fill: var(--p-text);
+}
+
+/* 4. "In de kijker" Swipeable Spotlight Reel */
+.primo-reel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.primo-reel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.primo-reel-heading {
+  margin: 0;
+  font-family: var(--p-font-heading);
+  font-size: 16px;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
+  color: var(--p-on-bg, var(--p-text));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-reel-heading {
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.primo-reel-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 24px 6px 10px;
+  margin: 0 -6px;
+  scrollbar-width: none;
+}
+
+.primo-reel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-reel-track {
+  padding-top: 8px;
+}
+
+.primo-reel-slide {
+  flex: 0 0 calc(100% - 22px);
+  scroll-snap-align: center;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 172px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+  background: var(--slide-bg, var(--p-slide-1));
+  color: var(--p-slide-fg, #ffffff);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--p-font-body);
+}
+
+.primo-reel-track--single .primo-reel-slide {
+  flex: 0 0 100%;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-reel-slide {
+  border: 3px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+}
+
+.primo-reel-in {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--slide-bg, var(--p-slide-1));
+}
+
+.primo-reel-in svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-reel-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 25%, rgba(0, 0, 0, 0.48) 100%);
+  pointer-events: none;
+}
+
+.primo-reel-gloss {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-reel-gloss {
+  display: none;
+}
+
+.primo-reel-icon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.primo-reel-icon svg {
+  width: 48px;
+  height: 48px;
+  stroke: rgba(255, 255, 255, 0.92);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-reel-icon {
+  justify-content: flex-end;
+  padding-right: 16px;
+  top: 18%;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-reel-icon svg {
+  width: 38px;
+  height: 38px;
+  stroke: rgba(255, 255, 255, 0.72);
+  filter: none;
+}
+
+.primo-reel-title {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  z-index: 3;
+  font-family: var(--p-font-heading);
+  font-size: 20px;
+  line-height: 1.08;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
+  color: #ffffff;
+  text-align: left;
+  padding-right: 98px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-reel-title {
+  left: 10px;
+  right: 68px;
+  top: -17px;
+  padding-right: 0;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4.6vw, 20px);
+  line-height: 1.05;
+  font-weight: 400;
+  text-transform: uppercase;
+  -webkit-text-stroke: 2.5px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #10142a;
+  transform: rotate(-2deg);
+}
+
+.primo-reel-burst {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: var(--p-radius-button);
+  background: var(--p-burst-bg, var(--p-accent));
+  color: var(--p-burst-fg, var(--p-on-accent));
+  font-family: var(--p-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-reel-burst {
+  top: -20px;
+  right: -10px;
+  width: 78px;
+  height: 78px;
+  padding: 12px;
+  border-radius: 0;
+  clip-path: polygon(
+    50% 0,
+    61% 18%,
+    82% 10%,
+    80% 32%,
+    100% 40%,
+    85% 56%,
+    96% 76%,
+    74% 78%,
+    66% 100%,
+    50% 86%,
+    34% 100%,
+    26% 78%,
+    4% 76%,
+    15% 56%,
+    0 40%,
+    20% 32%,
+    18% 10%,
+    39% 18%
+  );
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  -webkit-text-stroke: 1.2px #10142a;
+  paint-order: stroke fill;
+  animation: primo-burst-wobble 2.8s ease-in-out infinite;
+}
+
+@keyframes primo-burst-wobble {
+  0%,
+  100% {
+    transform: rotate(10deg) scale(1);
+  }
+  50% {
+    transform: rotate(13deg) scale(1.06);
+  }
+}
+
+.primo-reel-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border-top: 1px solid var(--p-line);
+  border-radius: 0 0 calc(var(--p-radius) - 1px) calc(var(--p-radius) - 1px);
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-reel-caption {
+  background: #ffffff;
+  color: #10142a;
+  border-top: 2.5px solid #10142a;
+  border-radius: 0 0 11px 11px;
+}
+
+.primo-reel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  margin: 0 auto;
+}
+
+.primo-reel-dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.primo-reel-dot > span {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--p-on-bg, var(--p-text)) 35%, transparent);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.primo-reel-dot[aria-selected='true'] > span {
+  width: 24px;
+  background: var(--p-on-bg, var(--p-text));
+}
+
+/* 5. Loyalty / Stamp Portal Card (.pt from demo — colored surface, medal/star, CTA) */
+.primo-loyalty-card {
+  position: relative;
+  margin-top: 18px;
+  padding: 16px 14px 14px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+  background: var(--p-card-loyalty-bg, var(--p-surface-2));
+  color: var(--p-card-loyalty-fg, var(--p-text));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-card {
+  margin-top: 24px;
+  border: 3px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+  padding: 18px 14px 14px;
+  color: #ffffff;
+}
+
+.primo-loyalty-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.primo-loyalty-bg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-loyalty-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--p-font-heading);
+  font-size: 21px;
+  line-height: 1.1;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
+  color: var(--p-card-loyalty-fg, var(--p-text));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-title {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -21px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: #ffffff;
+  -webkit-text-stroke: 2.5px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #10142a;
+  transform: rotate(-2deg);
+}
+
+.primo-loyalty-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-top {
+  padding-left: 60px;
+  min-height: 40px;
+}
+
+.primo-loyalty-medal {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-medal {
+  position: absolute;
+  left: -14px;
+  top: -28px;
+  z-index: 3;
+}
+
+.primo-loyalty-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.primo-loyalty-kicker {
+  font-family: var(--p-font-heading);
+  font-size: 14px;
+  font-weight: var(--p-heading-weight);
+  color: var(--p-card-loyalty-fg, var(--p-text));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-kicker {
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 400;
+  color: #ffcb21;
+  -webkit-text-stroke: 1.2px #10142a;
+  paint-order: stroke fill;
+}
+
+.primo-loyalty-progress-text {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.94;
+}
+
+.primo-loyalty-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p-card-loyalty-fg, var(--p-text)) 18%, transparent);
+  overflow: hidden;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-bar {
+  border: 2px solid #10142a;
+  background: rgba(255, 255, 255, 0.9);
+  height: 12px;
+}
+
+.primo-loyalty-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--p-accent);
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+
+.primo-loyalty-reward {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: var(--p-radius-button);
+  background: color-mix(in srgb, var(--p-surface) 70%, transparent);
+  color: var(--p-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-loyalty-reward {
+  background: rgba(16, 20, 42, 0.38);
+  color: #ffffff;
+  border-radius: 10px;
+}
+
+.primo-loyalty-cta {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 46px;
+}
+
+/* 6. Demo Colored-Ribbon Cards (Over ons & status cards) */
+.primo-demo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+  overflow: visible;
+}
+
+.primo-demo-card--tinted {
+  background: var(--p-card-tint, var(--p-surface-2));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-demo-card {
+  margin-top: 14px;
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+}
+
+.primo-demo-rib {
+  height: 28px;
+  border-radius: calc(var(--p-radius) - 1px) calc(var(--p-radius) - 1px) 0 0;
+  border-bottom: 1px solid var(--p-line);
+  overflow: hidden;
+  background: var(--ribbon-bg, var(--p-ribbon-1));
+}
+
+.primo-demo-rib svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-demo-rib {
+  height: 30px;
+  border-radius: 11px 11px 0 0;
+  border-bottom: 2.5px solid #10142a;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-demo-rib {
+  display: none;
+}
+
+.primo-demo-lbl {
+  margin: 0;
+  padding: 13px 14px 0;
+  font-family: var(--p-font-heading);
+  font-size: 19px;
+  line-height: 1.15;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing, 0);
+  color: var(--p-text);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-demo-lbl {
+  position: absolute;
+  left: 12px;
+  top: -17px;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: #ffffff;
+  -webkit-text-stroke: 2px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #10142a;
+  transform: rotate(-2deg);
+  z-index: 2;
+}
+
+.primo-demo-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-demo-card {
+  background: color-mix(in srgb, var(--p-surface) 84%, transparent);
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'] .primo-demo-card--tinted {
+  background: color-mix(in srgb, var(--p-card-tint, var(--p-surface-2)) 88%, transparent);
+}
+
+/* Compact status bar for active user bookings/orders */
+.primo-hub-activity-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--p-radius);
+  border: 1px solid var(--p-line);
+  background: var(--p-card-tint, var(--p-surface-2));
+  color: var(--p-text);
+  box-shadow: var(--p-shadow);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-hub-activity-strip {
+  border: 2.5px solid #10142a;
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+/* 7. Grouped PRIMO-menu dropdown (.msec + .mrow from demo) */
+.primo-action-menu {
+  position: relative;
+}
+
+.primo-action-dropdown--grouped {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(278px, calc(100vw - 24px));
+  max-height: 74vh;
+  overflow-y: auto;
+  padding: 0;
+  z-index: 40;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-action-dropdown--grouped {
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  box-shadow: -3px 4px 0 #10142a;
+}
+
+.primo-menu-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px 8px 12px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 0;
+  border-bottom: 1px solid var(--p-line);
+  border-left: 4px solid transparent;
+  font-family: var(--p-font-heading);
+  font-size: 15px;
+  font-weight: var(--p-heading-weight);
+  text-align: left;
+  cursor: pointer;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-menu-sec {
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 400;
+  border-bottom-color: #e6e1d6;
+}
+
+.primo-menu-sec[aria-expanded='true'] {
+  background: var(--p-surface-2);
+  border-left-color: var(--p-accent-solid, var(--p-accent));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-menu-sec[aria-expanded='true'] {
+  background: #fff4d6;
+  border-left-color: #10142a;
+}
+
+.primo-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px 8px 18px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--p-line) 45%, transparent);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--p-font-body);
+}
+
+.primo-menu-row:hover,
+.primo-menu-row:focus-visible {
+  background: var(--p-surface-2);
+}
+
+.primo-menu-row-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.primo-menu-row-hint {
+  display: block;
+  font-size: 11.5px;
+  color: var(--p-muted);
+  margin-top: 1px;
+}
+
+/* Drawer polish for Cartoon Look */
+.primo-look-root[data-look='cartoon'] .primo-drawer {
+  background: #ffffff;
+  border-left: 3px solid #10142a;
+  box-shadow: -4px 4px 0 #10142a;
+}
+
+/* Weekly hours table on Over ons & Practical sheet */
+.primo-hours-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 13.5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--p-line) 40%, transparent);
+}
+
+.primo-hours-row:last-child {
+  border-bottom: 0;
+}
+
+.primo-hours-row--today {
+  font-weight: 700;
+}
+
 
