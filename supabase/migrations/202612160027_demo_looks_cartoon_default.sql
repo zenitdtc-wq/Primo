@@ -196,15 +196,16 @@ DECLARE
   v_code char(6);
   v_attempt integer := 0;
   v_reminder_day integer;
-  v_is_starter boolean;
   v_initial_look text;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
   END IF;
 
+  -- Serialize onboarding writes per user so rapid double-submits cannot race.
   PERFORM pg_advisory_xact_lock(hashtextextended('create_venue_onboarding:' || v_uid::text, 0));
 
+  -- 1. Idempotency key match for this owner: return existing venue without creating a duplicate.
   IF v_idem_key IS NOT NULL THEN
     SELECT v.* INTO v_existing
     FROM public.venues v
@@ -265,6 +266,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid Belgian WhatsApp number' USING ERRCODE = '22023';
   END IF;
 
+  -- Default private Primo email to the authenticated user's login email (never written to public venues.email)
   SELECT nullif(lower(btrim(coalesce(u.email, ''))), '')
   INTO v_user_email
   FROM auth.users u
@@ -274,6 +276,8 @@ BEGIN
     v_primo_email := v_user_email;
   END IF;
 
+  -- 2. Refuse creating a second venue with the same name for the same owner within 24 h:
+  --    return the existing venue instead (never changes Primo-code).
   SELECT v.* INTO v_existing
   FROM public.venues v
   JOIN public.venue_staff vs ON vs.venue_id = v.id
@@ -309,22 +313,22 @@ BEGIN
     v_slug := v_base_slug || '-' || v_suffix::text;
   END LOOP;
 
-  v_is_starter := coalesce(p_is_starter, false) AND v_cat.starter_allowed;
   v_initial_look := CASE
     WHEN coalesce(v_cat.tone, 'normal') = 'sober' THEN
       CASE WHEN v_cat.look_slug = 'atelier' THEN 'atelier' ELSE 'sereen' END
-    WHEN v_is_starter THEN 'start'
+    WHEN coalesce(p_is_starter, false) AND v_cat.starter_allowed THEN 'start'
     ELSE 'cartoon'
   END;
 
   v_draft_cfg := jsonb_build_object(
-    'is_starter', v_is_starter,
+    'is_starter', coalesce(p_is_starter, false) AND v_cat.starter_allowed,
     'regulated', v_cat.regulated,
     'licence_note', v_licence,
     'preorder_default', v_cat.preorder_default,
     'extra_capabilities', to_jsonb(v_cat.extra_capabilities)
   );
 
+  -- Create venue + permanent Primo-code in one transaction with collision retry (§16.7.22)
   LOOP
     v_attempt := v_attempt + 1;
     IF v_attempt > 16 THEN
@@ -372,7 +376,7 @@ BEGIN
         v_kbo,
         'unverified',
         v_cat.tone,
-        CASE WHEN v_is_starter THEN 'start' ELSE 'basis' END,
+        CASE WHEN coalesce(p_is_starter, false) AND v_cat.starter_allowed THEN 'start' ELSE 'basis' END,
         'draft',
         false,
         v_code,
@@ -414,6 +418,7 @@ BEGIN
     coalesce((SELECT display_name FROM public.profiles WHERE id = v_uid), '')
   );
 
+  -- Store private Primo & billing details in venue_billing (owner/admin RLS only)
   INSERT INTO public.venue_billing (
     venue_id,
     contact_email,
@@ -434,6 +439,7 @@ BEGIN
         legal_name = EXCLUDED.legal_name,
         billing_address = EXCLUDED.billing_address;
 
+  -- Schedule trial KBO reminders on days 21, 27, 30 when KBO was left empty during trial
   IF v_kbo IS NULL THEN
     FOREACH v_reminder_day IN ARRAY ARRAY[21, 27, 30] LOOP
       PERFORM public.enqueue_notification(
@@ -462,7 +468,7 @@ BEGIN
       'business_type', v_cat.business_type,
       'look_slug', v_venue.look_slug,
       'primo_code', v_venue.primo_code,
-      'is_starter', v_is_starter,
+      'is_starter', coalesce(p_is_starter, false),
       'kbo_filled', (v_kbo IS NOT NULL)
     )
   );
@@ -557,10 +563,12 @@ BEGIN
 
   v_target_look := lower(btrim(coalesce(nullif(p_look_slug, ''), v_venue.look_slug, 'cartoon')));
 
+  -- §14.3: sober categories may only choose Sereen or Atelier
   IF v_effective_tone = 'sober' AND v_target_look NOT IN ('sereen', 'atelier') THEN
     RAISE EXCEPTION 'Sober venues may only choose Sereen or Atelier' USING ERRCODE = '22023';
   END IF;
 
+  -- §14.3: starter profiles in idea/practice phase keep Start Look
   v_starter_phase := lower(coalesce(v_venue.draft_config ->> 'starter_phase', v_venue.published_config ->> 'starter_phase', ''));
   IF v_starter_phase IN ('idea', 'practice') AND v_target_look <> 'start' THEN
     RAISE EXCEPTION 'Starters in idea or practice phase must use the Start Look' USING ERRCODE = '22023';
@@ -576,6 +584,7 @@ BEGIN
     RAISE EXCEPTION 'Accent color must be a 6-digit hex code' USING ERRCODE = '22023';
   END IF;
 
+  -- §14.3: reject custom accent that cannot reach 4.5:1 with black or white
   IF public.hex_best_on_accent_contrast(v_target_accent) < 4.5 THEN
     RAISE EXCEPTION 'Accent color contrast too low (< 4.5:1)' USING ERRCODE = '22023';
   END IF;
@@ -673,6 +682,7 @@ BEGIN
       SET look = EXCLUDED.look,
           updated_at = now();
 
+    -- W20: emit Realtime event inside the same transaction
     PERFORM public.emit_venue_event(p_venue_id, 'look', p_venue_id::text, 'updated');
   END IF;
 
@@ -989,18 +999,19 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
-  v_clean text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
-  v_venue public.venues;
+  v_clean text;
   v_via text;
+  v_venue public.venues;
   v_checkin jsonb;
-  v_uid uuid := auth.uid();
   v_is_following boolean := false;
+  v_uid uuid := auth.uid();
 BEGIN
-  IF char_length(v_clean) = 8 AND left(v_clean, 2) = 'PR' THEN
-    v_clean := substring(v_clean FROM 3 FOR 6);
+  v_clean := upper(regexp_replace(btrim(coalesce(p_code, '')), '[^0-9A-Za-z]+', '', 'g'));
+  IF v_clean LIKE 'PR%' AND length(v_clean) = 8 THEN
+    v_clean := substr(v_clean, 3);
   END IF;
 
-  IF v_clean !~ '^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$' THEN
+  IF v_clean !~ '^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6}$' THEN
     RETURN jsonb_build_object('state', 'not_found');
   END IF;
 
