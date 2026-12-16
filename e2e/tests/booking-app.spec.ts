@@ -8,6 +8,7 @@ const TARGET = process.env.TARGET || 'demo';
  * OWNER_STATE, and CUSTOMER_STATE set.
  */
 test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () => {
+  test.describe.configure({ mode: 'serial' });
   test.skip(TARGET !== 'app', 'Runs against the real app when TARGET=app');
 
   const base = process.env.PRIMO_URL || '';
@@ -154,7 +155,7 @@ test.describe('Phase 04 — R1–R5 shared booking experience (real app)', () =>
 
     await cp.goto(`/v/${horecaSlug}`);
     await cp.getByTestId('hub-cta-primary').click();
-    await expect(cp.getByText(/48 uur/)).toBeVisible({ timeout: 10_000 });
+    await expect(cp.getByText(/48 uur/).first()).toBeVisible({ timeout: 10_000 });
     await ownerCtx.close();
     await custCtx.close();
   });
