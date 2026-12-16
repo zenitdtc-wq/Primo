@@ -15,6 +15,8 @@ import {
 import {
   ALL_LOOKS,
   COLOR_SCHEMES,
+  DEFAULT_LOOK_SLUG,
+  STANDARD_LOOKS,
   getLookBySlug,
   isLookAllowedForVenue,
   isSoberVenue,
@@ -25,6 +27,7 @@ import {
   type LookEdgesMode,
   type LookGlareMode,
   type LookGroup,
+  type NormalizedLook,
   type VenueLookSettings,
 } from '@/lib/looks';
 import { LookProvider } from '@/components/looks/LookProvider';
@@ -55,8 +58,8 @@ export interface StudioLookPanelProps {
   onSaved: () => Promise<void> | void;
 }
 
-const LOOK_GROUPS: ReadonlyArray<{ key: LookGroup; labelId: string }> = [
-  { key: 'standard', labelId: 'looks.group.standard' },
+const DEMO_LOOK_GROUPS: ReadonlyArray<{ key: LookGroup; labelId: string }> = [
+  { key: 'speels', labelId: 'looks.group.speels' },
   { key: 'stoer', labelId: 'looks.group.stoer' },
   { key: 'elegant', labelId: 'looks.group.elegant' },
   { key: 'rust', labelId: 'looks.group.rust' },
@@ -90,7 +93,10 @@ export function StudioLookPanel({
 
   const initialDraft = lookSettings.draft;
   const [selectedSlug, setSelectedSlug] = useState<string>(() =>
-    resolveEffectiveLookSlug(initialDraft?.look_slug ?? venue.look_slug ?? 'bistro', policy),
+    resolveEffectiveLookSlug(
+      initialDraft?.look_slug ?? venue.look_slug ?? DEFAULT_LOOK_SLUG,
+      policy,
+    ),
   );
   const [accentInput, setAccentInput] = useState<string>(
     () =>
@@ -126,8 +132,9 @@ export function StudioLookPanel({
   const [error, setError] = useState<string | null>(null);
 
   const activeLook = useMemo(() => getLookBySlug(selectedSlug), [selectedSlug]);
+  const isStandardLegacyLook = activeLook.group === 'standard';
   const normalizedAccent = normalizeHex(accentInput);
-  const accentValid = activeLook.premium
+  const accentValid = !isStandardLegacyLook
     ? true
     : Boolean(normalizedAccent && isValidCustomAccent(normalizedAccent));
   const onAccentInfo = normalizedAccent
@@ -177,11 +184,12 @@ export function StudioLookPanel({
   ) => {
     const targetSlug = overrides?.slug ?? selectedSlug;
     const targetLook = getLookBySlug(targetSlug);
-    const targetAccent = targetLook.premium
-      ? normalizeHex(targetLook.tokens.accent) ?? '#1A1A1A'
-      : normalizedAccent;
+    const usesCustomAccent = targetLook.group === 'standard';
+    const targetAccent = usesCustomAccent
+      ? normalizedAccent
+      : (normalizeHex(targetLook.tokens.accent) ?? '#1A1A1A');
 
-    if (!targetLook.premium && (!targetAccent || !isValidCustomAccent(targetAccent))) {
+    if (usesCustomAccent && (!targetAccent || !isValidCustomAccent(targetAccent))) {
       setError(intl.formatMessage({ id: 'looks.contrastTooLow' }));
       return;
     }
@@ -321,11 +329,11 @@ export function StudioLookPanel({
         </div>
       )}
 
-      {/* Two-column layout on tablet+: Gallery + Controls on left, Live Preview on right */}
+      {/* Two-column layout on tablet+: Demo Look Cards + Controls on left, Live Preview on right */}
       <div className="primo-grid-2">
         <div className="primo-stack">
-          {/* Grouped Look Gallery with live venue previews */}
-          {LOOK_GROUPS.map((grp) => {
+          {/* Grouped Demo Look Gallery matching public/demo/index.html T_theme() */}
+          {DEMO_LOOK_GROUPS.map((grp) => {
             const items = ALL_LOOKS.filter((l) => l.group === grp.key);
             if (items.length === 0) return null;
             return (
@@ -333,53 +341,58 @@ export function StudioLookPanel({
                 <h2 className="primo-group-heading">
                   <FormattedMessage id={grp.labelId} />
                 </h2>
-                <div className="primo-look-gallery">
-                  {items.map((look) => {
+                <div className="primo-thg">
+                  {items.map((look: NormalizedLook) => {
                     const allowed = isLookAllowedForVenue(look.slug, policy);
                     const isSelected = selectedSlug === look.slug;
+                    const isCartoonCard = look.slug === 'cartoon';
                     return (
                       <button
                         key={look.slug}
                         type="button"
-                        className={`primo-look-mini${isSelected ? ' primo-look-mini--selected' : ''}`}
+                        className={`primo-thc${isSelected ? ' primo-thc--selected' : ''}`}
                         data-testid={`look-card-${look.slug}`}
+                        data-th={look.slug}
                         aria-pressed={isSelected}
                         disabled={!allowed}
                         onClick={() => handleSelectLook(look.slug)}
                         style={{
                           background: look.tokens.bg,
                           color: look.tokens.text,
-                          borderColor: isSelected ? look.tokens.accent : look.tokens.line,
                         }}
                       >
                         <span
-                          className="primo-look-mini-bar"
+                          className="primo-thc-name"
+                          style={{
+                            fontFamily: isCartoonCard
+                              ? "'Lilita One', sans-serif"
+                              : look.tokens.fontHeading,
+                            fontWeight: isCartoonCard ? 400 : look.tokens.headingWeight,
+                            fontStyle: look.tokens.headingStyle,
+                            textTransform: isCartoonCard
+                              ? 'none'
+                              : (look.tokens.headingCase as 'none' | 'uppercase'),
+                            letterSpacing: look.tokens.letterSpacing,
+                          }}
+                        >
+                          {look.name}
+                        </span>
+                        <i
+                          className="primo-thc-bar"
                           aria-hidden="true"
                           style={{
-                            background: look.premium
-                              ? look.tokens.coverPlaceholder
-                              : look.tokens.coverBg,
+                            background: isCartoonCard ? '#10142a' : look.tokens.accent,
                           }}
                         />
-                        <span
-                          className="primo-look-mini-name"
-                          style={{ fontFamily: look.tokens.fontHeading }}
-                        >
-                          {venue.name}
-                        </span>
-                        <span className="primo-look-mini-meta" style={{ color: look.tokens.muted }}>
-                          {look.name}
-                        </span>
-                        <span
-                          className="primo-look-mini-pill"
+                        <small
+                          className="primo-thc-desc"
                           style={{
-                            background: look.tokens.accent,
-                            color: look.tokens.onAccent,
-                            borderRadius: look.tokens.radiusButton,
+                            fontFamily: look.tokens.fontBody,
+                            color: isCartoonCard ? '#10142a' : look.tokens.muted,
                           }}
                         >
-                          {look.name}
-                        </span>
+                          <FormattedMessage id={look.descriptionKey} />
+                        </small>
                       </button>
                     );
                   })}
@@ -388,8 +401,56 @@ export function StudioLookPanel({
             );
           })}
 
-          {/* Accent Picker (4 options + custom hex with WCAG 4.5:1 check) */}
-          {!activeLook.premium && (
+          {/* Legacy standard Looks (auto-open for sober/starter venues or venues currently using one) */}
+          <details
+            className="primo-legacy-looks"
+            open={soberLocked || starterLocked || isStandardLegacyLook}
+            data-testid="look-legacy-group"
+          >
+            <summary>
+              <FormattedMessage id="looks.legacyGroupTitle" />
+            </summary>
+            <div className="primo-look-gallery">
+              {STANDARD_LOOKS.map((look) => {
+                const allowed = isLookAllowedForVenue(look.slug, policy);
+                const isSelected = selectedSlug === look.slug;
+                return (
+                  <button
+                    key={look.slug}
+                    type="button"
+                    className={`primo-look-mini${isSelected ? ' primo-look-mini--selected' : ''}`}
+                    data-testid={`look-card-${look.slug}`}
+                    aria-pressed={isSelected}
+                    disabled={!allowed}
+                    onClick={() => handleSelectLook(look.slug)}
+                    style={{
+                      background: look.tokens.bg,
+                      color: look.tokens.text,
+                      borderColor: isSelected ? look.tokens.accent : look.tokens.line,
+                    }}
+                  >
+                    <span
+                      className="primo-look-mini-bar"
+                      aria-hidden="true"
+                      style={{ background: look.tokens.coverBg }}
+                    />
+                    <span
+                      className="primo-look-mini-name"
+                      style={{ fontFamily: look.tokens.fontHeading }}
+                    >
+                      {look.name}
+                    </span>
+                    <span className="primo-look-mini-meta" style={{ color: look.tokens.muted }}>
+                      <FormattedMessage id={look.descriptionKey} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </details>
+
+          {/* Accent Picker (4 options + custom hex with WCAG 4.5:1 check) for legacy standard Looks */}
+          {isStandardLegacyLook && (
             <div className="primo-stack" style={{ gap: 8 }}>
               <strong>
                 <FormattedMessage id="looks.accent" />
@@ -572,6 +633,9 @@ export function StudioLookPanel({
                     <FormattedMessage id="looks.glareOff" />
                   </button>
                 </div>
+                <span style={{ fontSize: 12 }}>
+                  <FormattedMessage id="looks.glareHelp" />
+                </span>
               </div>
             </div>
           )}
@@ -651,7 +715,7 @@ export function StudioLookPanel({
           <div className="primo-phone-frame" data-testid="studio-look-live-preview">
             <LookProvider
               lookSlug={selectedSlug}
-              accentColor={activeLook.premium ? null : normalizedAccent}
+              accentColor={isStandardLegacyLook ? normalizedAccent : null}
               scheme={scheme}
               coverUrl={clearCover ? null : coverUrl}
               coverFocalX={focalX}

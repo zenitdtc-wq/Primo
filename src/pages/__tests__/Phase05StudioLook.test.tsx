@@ -126,8 +126,11 @@ describe('Phase 05 Step D — Studio Kies je Look & W20 wiring', () => {
     const primoBtn = await screen.findByTestId('primo-button');
     fireEvent.click(primoBtn);
 
-    // Owner PRIMO menu has quick Look chips (§14.1b) and menu-item-skin (W20)
+    // Owner PRIMO menu has quick Look chips (§14.1b, all 10 demo Looks) and menu-item-skin (W20)
     expect(screen.getByTestId('owner-look-chips')).toBeInTheDocument();
+    expect(screen.getByTestId('look-chip-cartoon')).toBeInTheDocument();
+    expect(screen.getByTestId('look-chip-couture')).toBeInTheDocument();
+    expect(screen.getByTestId('look-chip-matcha')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('menu-item-skin'));
 
     const drawer = await screen.findByTestId('detail');
@@ -170,9 +173,11 @@ describe('Phase 05 Step D — Studio Kies je Look & W20 wiring', () => {
     expect(screen.getByTestId('look-contrast-status')).toHaveTextContent(/niet goed leesbaar/i);
 
     // Switch to premium Look Couture -> shows premium settings & saves draft then publishes
+    expect(screen.getByTestId('look-card-cartoon')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('look-card-couture'));
     expect(screen.getByTestId('look-bg-foto')).toBeInTheDocument();
     expect(screen.getByTestId('look-edge-spin')).toBeInTheDocument();
+    expect(screen.getByTestId('look-glare-calm')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('look-save-draft'));
     await waitFor(() => {

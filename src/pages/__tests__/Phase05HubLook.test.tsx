@@ -264,4 +264,42 @@ describe('Phase 05 Step B — Hub renderer on Looks', () => {
     );
     expect(screen.getByTestId('hub-cta-primary')).toHaveTextContent('Laat me weten als je start');
   });
+
+  it('P07a: defaults new/unconfigured non-sober venue to Cartoon with shards backdrop and Mango header', async () => {
+    fromMock.mockImplementation((table: string) => {
+      if (table === 'venues') {
+        return makeQueryChain({
+          data: {
+            id: 'v-new',
+            slug: 'de-kroon',
+            name: 'Café De Kroon',
+            business_type: 'horeca',
+            look_slug: null,
+            accent_color: '#FFCB21',
+            tone: 'normal',
+            tagline: 'Gezellig op de Grote Markt.',
+            address: 'Grote Markt 1',
+            postcode: '2300',
+            city: 'Turnhout',
+            show_address: true,
+            is_demo: false,
+          },
+          error: null,
+        });
+      }
+      return makeQueryChain({ data: [], error: null });
+    });
+
+    renderHub('/v/de-kroon');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('hub-name')).toHaveTextContent('Café De Kroon');
+    });
+
+    const root = screen.getByTestId('hub-root');
+    expect(root).toHaveAttribute('data-look', 'cartoon');
+    expect(root).not.toHaveAttribute('data-th');
+    expect(root.style.getPropertyValue('--p-header')).toBe('#FFB627');
+    expect(root.querySelector('.primo-cartoon-bg')).toBeTruthy();
+  });
 });

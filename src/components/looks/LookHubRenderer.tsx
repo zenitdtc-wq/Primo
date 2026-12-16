@@ -99,8 +99,18 @@ export function LookHubRenderer({
     <div className="primo-hub-column">
       {!hideHeader && (
         <header className="primo-hub-header" data-testid="header">
-          <div className="primo-hub-header-status" data-testid="header-status">
-            {headerLeft ?? venueName}
+          <div className="primo-hub-header-left">
+            <span className="primo-hub-header-badge" aria-hidden="true">
+              {venueName
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]?.toUpperCase() ?? '')
+                .join('') || 'P'}
+            </span>
+            <div className="primo-hub-header-status" data-testid="header-status">
+              {headerLeft ?? venueName}
+            </div>
           </div>
           {headerRight && <div className="primo-hub-header-actions">{headerRight}</div>}
         </header>
@@ -147,6 +157,7 @@ export function LookHubRenderer({
             className="primo-hub-btn primo-hub-btn--primary"
             data-testid="hub-cta-primary"
             data-edge-candidate="true"
+            data-glare-target="true"
             onClick={onPrimaryCta}
           >
             {primaryCtaLabel}
@@ -227,6 +238,7 @@ export function LookHubRenderer({
             className="primo-hub-card primo-hub-card--aligned"
             data-testid="hub-primeur-card"
             data-edge-candidate="true"
+            data-glare-target="true"
           >
             <div className="primo-hub-kicker">{primeur.kicker}</div>
             <div className="primo-hub-section-title" style={{ margin: 0 }}>

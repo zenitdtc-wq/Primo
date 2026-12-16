@@ -61,6 +61,8 @@ import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 import {
   ALL_LOOKS,
+  DEFAULT_LOOK_SLUG,
+  DEMO_LOOKS,
   isLookAllowedForVenue,
   type VenueLookSettings,
 } from '@/lib/looks';
@@ -723,7 +725,7 @@ export function StudioPage() {
 
   return (
     <LookProvider
-      lookSlug={venue?.look_slug ?? 'bistro'}
+      lookSlug={venue?.look_slug ?? DEFAULT_LOOK_SLUG}
       accentColor={venue?.accent_color ?? undefined}
       scheme={lookSettings.scheme ?? null}
       coverUrl={venue?.cover_url ?? null}
@@ -1035,15 +1037,18 @@ export function StudioPage() {
                           </span>
                         </button>
                       )}
-                      {/* Owner-only PRIMO-menu quick Look chips (§14.1b) */}
+                      {/* Owner-only PRIMO-menu quick Look chips (§14.1b, synced with demo .mlk) */}
                       <div className="primo-owner-look-chips" data-testid="owner-look-chips">
-                        {ALL_LOOKS.filter((l) =>
-                          isLookAllowedForVenue(l.slug, {
-                            tone: venue.tone ?? 'normal',
-                            isStarter: venue.plan === 'start',
-                          }),
+                        {(venue.tone === 'sober' || venue.plan === 'start'
+                          ? ALL_LOOKS
+                          : DEMO_LOOKS
                         )
-                          .slice(0, 12)
+                          .filter((l) =>
+                            isLookAllowedForVenue(l.slug, {
+                              tone: venue.tone ?? 'normal',
+                              isStarter: venue.plan === 'start',
+                            }),
+                          )
                           .map((l) => (
                             <button
                               key={l.slug}

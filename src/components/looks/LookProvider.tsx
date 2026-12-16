@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  DEFAULT_LOOK_SLUG,
   getLookBySlug,
   getLookGoogleFontsUrl,
   resolveEffectiveLookSlug,
@@ -37,7 +38,7 @@ const LookContext = createContext<LookContextValue | null>(null);
 export function useLook(): LookContextValue {
   const ctx = useContext(LookContext);
   if (!ctx) {
-    const fallback = getLookBySlug('bistro');
+    const fallback = getLookBySlug(DEFAULT_LOOK_SLUG);
     return {
       look: fallback,
       effectiveSlug: fallback.slug,
@@ -75,10 +76,19 @@ export interface LookProviderProps {
 
 const FONT_LINK_ATTR = 'data-primo-look-fonts';
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 /**
  * Sets all --p-* custom properties on the hub root, computes --p-on-accent & --p-accent-text,
- * loads only the active Look's Google font families (display=swap), renders premium/Rust
- * translucent photo+veil layers, and cycles the single active dynamic edge (.edge-on).
+ * loads only the active Look's Google font families (display=swap), renders Cartoon 3-tone
+ * shard+motif layers or sleek translucent photo+veil layers, cycles the single active dynamic
+ * edge (.edge-on), and applies demo-matched random/calm glare timings.
  */
 export function LookProvider({
   lookSlug,
@@ -142,7 +152,7 @@ export function LookProvider({
     head.appendChild(link);
   }, [look, loadFonts]);
 
-  // Dynamic edges (§14.1b, TH6): never more than ONE .edge-on element at a time, cycling every ~5s
+  // Dynamic edges (§14.1b, demo edgeCycle): never more than ONE .edge-on at a time, cycling every 5.2s
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -151,23 +161,16 @@ export function LookProvider({
       root.querySelectorAll('.edge-on').forEach((el) => el.classList.remove('edge-on'));
     };
 
-    if (!look.noCartoon || edges === 'off') {
-      clearAll();
-      return;
-    }
-
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
+    if (!look.noCartoon || edges === 'off' || prefersReducedMotion()) {
       clearAll();
       return;
     }
 
     let idx = 0;
     const applyNext = () => {
-      const candidates = Array.from(root.querySelectorAll<HTMLElement>('[data-edge-candidate]'));
+      const candidates = Array.from(
+        root.querySelectorAll<HTMLElement>('[data-edge-candidate]'),
+      ).filter((el) => !el.closest('.primo-game-surface'));
       clearAll();
       if (candidates.length === 0) return;
       const target = candidates[idx % candidates.length];
@@ -176,12 +179,42 @@ export function LookProvider({
     };
 
     applyNext();
-    const timer = window.setInterval(applyNext, 5000);
+    const timer = window.setInterval(applyNext, 5200);
     return () => {
       window.clearInterval(timer);
       clearAll();
     };
   }, [look.noCartoon, look.slug, edges]);
+
+  // Glare timings (demo glareTimes): only on strict Looks, disabled for prefers-reduced-motion
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const targets = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-glare-target], .primo-hub-btn--primary'),
+    ).filter((el) => !el.closest('.primo-game-surface'));
+
+    if (!look.noCartoon || glare === 'off' || prefersReducedMotion()) {
+      targets.forEach((el) => {
+        el.style.removeProperty('--p-glare-delay');
+        el.style.removeProperty('--p-glare-duration');
+      });
+      return;
+    }
+
+    targets.forEach((el, i) => {
+      if (glare === 'random') {
+        const delay = (-Math.random() * 9).toFixed(2);
+        const duration = (5 + Math.random() * 7).toFixed(2);
+        el.style.setProperty('--p-glare-delay', `${delay}s`);
+        el.style.setProperty('--p-glare-duration', `${duration}s`);
+      } else {
+        el.style.setProperty('--p-glare-delay', `${(i * 1.3).toFixed(1)}s`);
+        el.style.setProperty('--p-glare-duration', '9s');
+      }
+    });
+  }, [look.noCartoon, look.slug, glare]);
 
   const contextValue = useMemo<LookContextValue>(
     () => ({
@@ -198,12 +231,15 @@ export function LookProvider({
     [look, effectiveSlug, cssVars, showPrimeurs, showStarterBadge, glare, background, edges],
   );
 
+  const isCartoon = look.slug === 'cartoon';
   const showPhotoBgLayer = look.noCartoon && background === 'foto';
   const fxPct = Math.round(Math.min(1, Math.max(0, coverFocalX ?? 0.5)) * 100);
   const fyPct = Math.round(Math.min(1, Math.max(0, coverFocalY ?? 0.5)) * 100);
   const bgLayerStyle: CSSProperties = coverUrl
     ? { backgroundImage: `url("${coverUrl}")`, backgroundPosition: `${fxPct}% ${fyPct}%` }
     : { backgroundImage: look.tokens.coverPlaceholder };
+
+  const motifPatternId = embedded ? `primo-mot-emb-${testId}` : `primo-mot-${testId}`;
 
   return (
     <LookContext.Provider value={contextValue}>
@@ -222,6 +258,45 @@ export function LookProvider({
         data-embedded={embedded ? 'true' : undefined}
         style={cssVars as CSSProperties}
       >
+        {isCartoon && (
+          <div className="primo-cartoon-bg" aria-hidden="true">
+            <svg viewBox="0 0 390 800" preserveAspectRatio="none">
+              <polygon
+                points="0,0 200,0 70,800 0,800"
+                fill="var(--p-cartoon-light, #FFCF66)"
+                opacity="0.6"
+              />
+              <polygon
+                points="200,0 260,0 150,350 210,350 60,800 90,800 280,320 230,320 390,0"
+                fill="var(--p-cartoon-light, #FFCF66)"
+                opacity="0.4"
+              />
+              <polygon
+                points="390,150 390,800 270,800 345,400 300,400"
+                fill="var(--p-cartoon-deep, #E08E0B)"
+                opacity="0.55"
+              />
+            </svg>
+            <svg className="primo-cartoon-motifs">
+              <defs>
+                <pattern id={motifPatternId} width="64" height="64" patternUnits="userSpaceOnUse">
+                  <g
+                    fill="none"
+                    stroke="rgba(16,20,42,.13)"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M8 18h20v14a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z M28 22h4a4 4 0 0 1 0 8h-4" />
+                    <path d="M42 44h14l-2 18H44z M42 48q7-6 14 0" />
+                    <circle cx="54" cy="12" r="2.2" />
+                  </g>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill={`url(#${motifPatternId})`} />
+            </svg>
+          </div>
+        )}
         {showPhotoBgLayer && (
           <div className="primo-bglay" aria-hidden="true">
             <div className="primo-bgph" style={bgLayerStyle} />

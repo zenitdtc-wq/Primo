@@ -36,6 +36,7 @@ import {
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
 import {
+  DEFAULT_LOOK_SLUG,
   getLookBySlug,
   isValidLookSlug,
   resolveBusinessTypeCtas,
@@ -182,8 +183,8 @@ function buildOfflineDemoFixture(slug: string): {
       slug: 'cafe-de-linde',
       name: 'Café De Linde',
       business_type: 'horeca',
-      look_slug: 'bistro',
-      accent_color: '#E07A5F',
+      look_slug: DEFAULT_LOOK_SLUG,
+      accent_color: '#FFCB21',
       cover_url: null,
       cover_focal_x: 0.5,
       cover_focal_y: 0.5,
@@ -691,7 +692,7 @@ export function VenueHubPage() {
   const requestedLook =
     venue?.is_demo && queryLookParam && isValidLookSlug(queryLookParam)
       ? queryLookParam
-      : (venue?.look_slug ?? 'bistro');
+      : (venue?.look_slug ?? DEFAULT_LOOK_SLUG);
   const demoCoverEnabled = !isSupabaseConfigured && Boolean(venue?.is_demo) && searchParams.get('demoCover') === '1';
   const effectiveCoverUrl = demoCoverEnabled ? '/media/painting.webp' : (venue?.cover_url ?? null);
   const queryFx = Number(searchParams.get('fx'));
