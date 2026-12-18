@@ -5,6 +5,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { formatPrimoShortCode } from '@/qr/generate';
+import { sanitizeCustomerTagline } from '@/lib/venueDetails';
 
 interface ResolvedPrimoCodeActive {
   state: 'active';
@@ -182,7 +183,9 @@ export function PrimoCodeResolvePage() {
 
             <div className="primo-stack" style={{ gap: 6, marginTop: 8 }}>
               <h1 className="primo-heading">{resolved.name}</h1>
-              {resolved.tagline && <p style={{ margin: 0 }}>{resolved.tagline}</p>}
+              {sanitizeCustomerTagline(resolved.tagline) && (
+                <p style={{ margin: 0 }}>{sanitizeCustomerTagline(resolved.tagline)}</p>
+              )}
               {resolved.show_address && (resolved.address || resolved.city) && (
                 <p style={{ margin: 0, fontSize: 14, color: 'var(--primo-ink-soft)' }}>
                   {[resolved.address, [resolved.postcode, resolved.city].filter(Boolean).join(' ')]

@@ -6,6 +6,7 @@ import { formatKbo, formatKboWithBe, isValidKbo } from '@/lib/kbo';
 import {
   isValidBelgianPhone,
   isValidEmail,
+  TAGLINE_MAX_CHARS,
   type VenueBusinessDetails,
 } from '@/lib/venueDetails';
 import { MfaGate } from '@/components/MfaGate';
@@ -28,6 +29,7 @@ export function StudioBusinessDetailsPanel({
   const [details, setDetails] = useState<VenueBusinessDetails | null>(null);
 
   // Public customer-visible fields (public.venues)
+  const [tagline, setTagline] = useState('');
   const [publicEmail, setPublicEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [whatsappSame, setWhatsappSame] = useState(false);
@@ -52,6 +54,7 @@ export function StudioBusinessDetailsPanel({
 
   const hydrate = useCallback((row: VenueBusinessDetails) => {
     setDetails(row);
+    setTagline(row.tagline ?? '');
     setPublicEmail(row.public_email ?? '');
     const p = row.phone ?? '';
     const w = row.whatsapp ?? '';
@@ -132,6 +135,8 @@ export function StudioBusinessDetailsPanel({
       p_postcode: postcode.trim() || null,
       p_city: city.trim() || null,
       p_update_billing: false,
+      p_tagline: tagline.trim().slice(0, TAGLINE_MAX_CHARS),
+      p_update_tagline: true,
     });
     setSavingContact(false);
 
@@ -247,6 +252,34 @@ export function StudioBusinessDetailsPanel({
               </h2>
               <span className="primo-visibility-pill">
                 <FormattedMessage id="onboarding.visibilityPublic" />
+              </span>
+            </div>
+
+            <div className="primo-field">
+              <label
+                className="primo-label"
+                htmlFor="studio-tagline"
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}
+              >
+                <span>
+                  <FormattedMessage id="studio.taglineLabel" />
+                </span>
+                <small style={{ fontSize: 12, color: 'var(--p-muted)', fontWeight: 700 }}>
+                  {tagline.length}/{TAGLINE_MAX_CHARS}
+                </small>
+              </label>
+              <input
+                id="studio-tagline"
+                data-testid="studio-business-tagline"
+                type="text"
+                maxLength={TAGLINE_MAX_CHARS}
+                className="primo-input"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value.slice(0, TAGLINE_MAX_CHARS))}
+                placeholder={intl.formatMessage({ id: 'studio.taglinePlaceholder' })}
+              />
+              <span className="primo-field-hint">
+                <FormattedMessage id="studio.taglineHint" />
               </span>
             </div>
 

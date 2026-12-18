@@ -8,11 +8,13 @@ import {
   computeOrderAgeRequirement,
   formatPriceCents,
   mapBookingErrorToI18nKey,
+  type ClosureRow,
   type OrderRow,
   type ProductRow,
   type ProductVariantRow,
   type VenueBookingSettings,
 } from '@/lib/bookingCore';
+import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
 import {
   clearCachedCustomerOrderCode,
   defaultOrderingSettings,
@@ -43,11 +45,23 @@ interface HorecaMenuAndOrderProps {
   orderingSettings?: VenueOrderingSettings;
   products: ProductRow[];
   variants: ProductVariantRow[];
+  closures?: ClosureRow[];
   myOrders: OrderRow[];
   userId: string | null;
   defaultCustomerName: string;
   onRequireLogin: () => void;
   onOrderCreated: () => void;
+}
+
+function formatYmdShort(ymd: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) return ymd;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'nl-BE', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(d);
 }
 
 function todayBrusselsYmd(): string {
@@ -67,6 +81,7 @@ export function HorecaMenuAndOrder({
   orderingSettings = defaultOrderingSettings(),
   products,
   variants,
+  closures = [],
   myOrders,
   userId,
   defaultCustomerName,
@@ -96,6 +111,11 @@ export function HorecaMenuAndOrder({
   const [error, setError] = useState<string | null>(null);
 
   const preorderPaused = isPreorderPaused(orderingSettings);
+  const effectiveOrderDate = orderMode === 'counter' ? todayBrusselsYmd() : pickupDate;
+  const activeOrderClosure = useMemo(
+    () => findActiveClosureForDate(closures, effectiveOrderDate),
+    [closures, effectiveOrderDate],
+  );
 
   const isDemoVenue = !isSupabaseConfigured || venueId.startsWith('demo-');
 
@@ -201,6 +221,18 @@ export function HorecaMenuAndOrder({
   const handlePlaceOrder = async (ev: FormEvent) => {
     ev.preventDefault();
     if (cartEntries.length === 0) return;
+    if (activeOrderClosure) {
+      setError(
+        intl.formatMessage(
+          { id: 'order.closureBlocked' },
+          {
+            from: formatYmdShort(activeOrderClosure.dateFrom, locale),
+            to: formatYmdShort(activeOrderClosure.dateTo, locale),
+          },
+        ),
+      );
+      return;
+    }
 
     // Client-side guard matching server-side §9 enforcement
     if (requiredAge !== 'none' && !ageConfirmed) {
@@ -627,12 +659,28 @@ export function HorecaMenuAndOrder({
             </div>
           )}
 
+          {activeOrderClosure && (
+            <div className="primo-vacation-banner" data-testid="order-closure-banner" role="status">
+              <strong>
+                <FormattedMessage
+                  id="order.closureBlocked"
+                  values={{
+                    from: formatYmdShort(activeOrderClosure.dateFrom, locale),
+                    to: formatYmdShort(activeOrderClosure.dateTo, locale),
+                  }}
+                />
+              </strong>
+              {activeOrderClosure.reason && <span>{activeOrderClosure.reason}</span>}
+            </div>
+          )}
+
           <button
             type="submit"
             className="primo-btn primo-btn-primary"
             data-testid="order-submit"
             disabled={
               submitting ||
+              Boolean(activeOrderClosure) ||
               (orderMode === 'pickup' && pickupSlots.length > 0 && !selectedPickupSlot)
             }
           >

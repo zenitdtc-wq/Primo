@@ -11,6 +11,7 @@ import {
   type BookableStaffRow,
   type BookingWaitlistRow,
   type BundleRow,
+  type ClosureRow,
   type CustomerAddressRow,
   type CustomerSeriesRow,
   type OpeningHourRow,
@@ -52,7 +53,12 @@ import type { CategoryTone } from '@/lib/categories';
 import {
   buildWeeklyHoursDisplay,
   computeOpeningStatus,
+  findActiveClosureForDate,
+  findCustomHoursForDate,
+  findUpcomingClosures,
+  getBrusselsNowParts,
 } from '@/lib/openingHoursStatus';
+import { sanitizeCustomerTagline } from '@/lib/venueDetails';
 import { resolveHubSections, type HubDrawerAction } from '@/lib/hubSections';
 import { LookProvider } from '@/components/looks/LookProvider';
 import {
@@ -125,10 +131,23 @@ interface CategoryMetaRow {
   slug?: string;
   name_nl?: string;
   name_en?: string;
+  pitch_nl?: string | null;
+  pitch_en?: string | null;
   tone?: CategoryTone;
   extra_capabilities?: string[];
   extra_fields_schema?: Record<string, unknown>;
   preorder_default?: string | null;
+}
+
+function formatYmdShort(ymd: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) return ymd;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'nl-BE', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(d);
 }
 
 type HubDrawerMode = null | 'book' | 'order' | 'hold' | 'mybook' | 'stamps' | 'inbox' | 'hours';
@@ -429,6 +448,9 @@ export function VenueHubPage() {
   const [portfolio, setPortfolio] = useState<PortfolioItemRow[]>([]);
   const [openingHours, setOpeningHours] = useState<OpeningHourRow[]>([]);
   const [hasOpeningHours, setHasOpeningHours] = useState(false);
+  const [closures, setClosures] = useState<ClosureRow[]>([]);
+  const [activeTableCapacities, setActiveTableCapacities] = useState<number[]>([]);
+  const [categoryPitches, setCategoryPitches] = useState<string[]>([]);
 
   const [isVenueStaff, setIsVenueStaff] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -463,6 +485,8 @@ export function VenueHubPage() {
         setProducts(demo.products);
         setOpeningHours(demo.openingHours);
         setHasOpeningHours(demo.openingHours.length > 0);
+        setClosures([]);
+        setActiveTableCapacities(demo.venue.business_type === 'horeca' ? [2, 4, 4, 6] : []);
         setProgram(demo.program);
         setHost(demo.host ?? null);
         if (demo.shopSettings) setShopSettings(demo.shopSettings);
@@ -492,6 +516,8 @@ export function VenueHubPage() {
         setProducts(demo.products);
         setOpeningHours(demo.openingHours);
         setHasOpeningHours(demo.openingHours.length > 0);
+        setClosures([]);
+        setActiveTableCapacities(demo.venue.business_type === 'horeca' ? [2, 4, 4, 6] : []);
         setProgram(demo.program);
         setHost(demo.host ?? null);
         if (demo.shopSettings) setShopSettings(demo.shopSettings);
@@ -524,6 +550,8 @@ export function VenueHubPage() {
       bundlesRes,
       claimsRes,
       hostRes,
+      closuresRes,
+      resourcesRes,
     ] = await Promise.all([
       supabase
         .from('posts')
@@ -580,7 +608,9 @@ export function VenueHubPage() {
       v.category_id
         ? supabase
             .from('categories')
-            .select('slug, name_nl, name_en, tone, extra_capabilities, extra_fields_schema, preorder_default')
+            .select(
+              'slug, name_nl, name_en, pitch_nl, pitch_en, tone, extra_capabilities, extra_fields_schema, preorder_default',
+            )
             .eq('id', v.category_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -608,6 +638,16 @@ export function VenueHubPage() {
         )
         .eq('venue_id', v.id)
         .maybeSingle(),
+      supabase
+        .from('closures')
+        .select('id, venue_id, date_from, date_to, reason, repeat_yearly, kind, opens, closes')
+        .eq('venue_id', v.id)
+        .order('date_from', { ascending: true }),
+      supabase
+        .from('resources')
+        .select('id, kind, capacity, active')
+        .eq('venue_id', v.id)
+        .eq('active', true),
     ]);
 
     setPosts((postsRes.data as PostRow[] | null) ?? []);
@@ -617,6 +657,21 @@ export function VenueHubPage() {
     setHasOpeningHours(rawHours.length > 0);
     setOpeningHours(
       rawHours.filter((h) => typeof h.weekday === 'number' && typeof h.opens === 'string'),
+    );
+    setClosures(
+      Array.isArray(closuresRes?.data)
+        ? (closuresRes.data as ClosureRow[]).filter(
+            (c) => typeof c.date_from === 'string' && typeof c.date_to === 'string',
+          )
+        : [],
+    );
+    const rawResources = Array.isArray(resourcesRes?.data)
+      ? (resourcesRes.data as Array<{ kind?: string; capacity?: number; active?: boolean }>)
+      : [];
+    setActiveTableCapacities(
+      rawResources
+        .filter((r) => r.kind === 'table' && r.active !== false && typeof r.capacity === 'number' && r.capacity > 0)
+        .map((r) => Number(r.capacity)),
     );
     const settingsRow = settingsRes.data as {
       booking?: Partial<VenueBookingSettings>;
@@ -639,10 +694,13 @@ export function VenueHubPage() {
     setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
     setHost(normalizeHostProfile(hostRes?.data ?? null));
     setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
-    setBookableStaff(Array.isArray(staffRes.data) ? (staffRes.data as BookableStaffRow[]) : []);
+    setBookableStaff(Array.isArray(staffRes?.data) ? (staffRes.data as BookableStaffRow[]) : []);
 
     setCategorySchema(catRow?.extra_fields_schema ?? null);
     setCategoryTone(catRow?.tone === 'sober' ? 'sober' : 'normal');
+    setCategoryPitches(
+      [catRow?.pitch_nl, catRow?.pitch_en].filter((x): x is string => Boolean(x && x.trim())),
+    );
     if (catRow?.name_nl || catRow?.name_en) {
       setCategoryLabel(
         locale === 'en' && catRow.name_en?.trim() ? catRow.name_en : (catRow.name_nl ?? ''),
@@ -893,23 +951,52 @@ export function VenueHubPage() {
     ? [venue.address, venue.postcode, venue.city].filter(Boolean).join(', ')
     : '';
 
-  // Opening status & weekly hours computed in Europe/Brussels
+  // Opening status, closures & weekly hours computed in Europe/Brussels
+  const todayYmd = useMemo(() => getBrusselsNowParts(new Date()).ymd, []);
   const openingStatus = useMemo(
-    () => computeOpeningStatus(openingHours, locale),
-    [openingHours, locale],
+    () => computeOpeningStatus(openingHours, locale, new Date(), closures),
+    [openingHours, locale, closures],
+  );
+  const activeClosure = useMemo(
+    () => findActiveClosureForDate(closures, todayYmd),
+    [closures, todayYmd],
+  );
+  const todayCustomHours = useMemo(
+    () => findCustomHoursForDate(closures, todayYmd),
+    [closures, todayYmd],
+  );
+  const upcomingClosures = useMemo(
+    () => findUpcomingClosures(closures, todayYmd, 30).slice(0, 3),
+    [closures, todayYmd],
   );
   const weeklyHours = useMemo(
     () => buildWeeklyHoursDisplay(openingHours, locale),
     [openingHours, locale],
   );
+  const cleanTagline = useMemo(
+    () => sanitizeCustomerTagline(venue?.tagline, categoryPitches),
+    [venue?.tagline, categoryPitches],
+  );
 
-  const openStatusLabel = openingStatus.hasHours
-    ? openingStatus.isOpen && openingStatus.closesAt
-      ? intl.formatMessage({ id: 'hub.openUntil' }, { time: openingStatus.closesAt })
-      : openingStatus.opensAt
-        ? intl.formatMessage({ id: 'hub.opensAt' }, { time: openingStatus.opensAt })
-        : intl.formatMessage({ id: 'hub.closedNow' })
-    : intl.formatMessage({ id: 'hub.onlyAppointment' });
+  const openStatusLabel = activeClosure
+    ? intl.formatMessage(
+        { id: 'hub.vacationHeaderUntil' },
+        { to: formatYmdShort(activeClosure.dateTo, locale) },
+      )
+    : openingStatus.hasHours
+      ? openingStatus.isOpen && openingStatus.closesAt
+        ? intl.formatMessage({ id: 'hub.openUntil' }, { time: openingStatus.closesAt })
+        : openingStatus.opensAt
+          ? intl.formatMessage({ id: 'hub.opensAt' }, { time: openingStatus.opensAt })
+          : intl.formatMessage({ id: 'hub.closedNow' })
+      : intl.formatMessage({ id: 'hub.hoursUnknown' });
+
+  const exceptionalHoursText =
+    todayCustomHours.length > 0
+      ? todayCustomHours
+          .map((h) => `${h.opens.slice(0, 5)}–${h.closes.slice(0, 5)}`)
+          .join(', ')
+      : null;
 
   const crowdLabelText = intl.formatMessage({ id: crowdI18nKeyFor(crowdLevel) });
 
@@ -1200,6 +1287,8 @@ export function VenueHubPage() {
       customerSeries={mySeries}
       categoryExtraFieldsSchema={categorySchema}
       hasOpeningHours={hasOpeningHours}
+      closures={closures}
+      activeTableCapacities={activeTableCapacities}
       userId={user?.id ?? null}
       defaultGuestName={profile?.display_name ?? ''}
       reschedulingBooking={reschedulingBooking}
@@ -1219,6 +1308,7 @@ export function VenueHubPage() {
       orderingSettings={orderingSettings}
       products={products}
       variants={variants}
+      closures={closures}
       myOrders={myOrders}
       userId={user?.id ?? null}
       defaultCustomerName={profile?.display_name ?? ''}
@@ -1237,6 +1327,7 @@ export function VenueHubPage() {
       bundles={bundles}
       euClaims={euClaims}
       services={services}
+      closures={closures}
       hasSecondaryAppointment={hasSecondaryAppointment}
       myOrders={myOrders}
       myHolds={myHolds}
@@ -1368,7 +1459,7 @@ export function VenueHubPage() {
                     : 'mvp.bookingKindAppointment',
               })
             }
-            tagline={venue.tagline}
+            tagline={cleanTagline}
             coverUrl={effectiveCoverUrl}
             focalX={effectiveFocalX}
             focalY={effectiveFocalY}
@@ -1454,7 +1545,7 @@ export function VenueHubPage() {
               <VenueAboutTab
                 venueName={venue.name}
                 categoryLabel={categoryLabel}
-                tagline={venue.tagline}
+                tagline={cleanTagline}
                 host={host}
                 address={venueAddress}
                 city={venue.city ?? ''}
@@ -1463,6 +1554,9 @@ export function VenueHubPage() {
                 whatsapp={venue.whatsapp ?? null}
                 todayStatusLabel={openStatusLabel}
                 weeklyHours={weeklyHours}
+                activeClosure={activeClosure}
+                exceptionalHoursText={exceptionalHoursText}
+                upcomingClosures={upcomingClosures}
                 offeringTitle={offeringTitle}
                 offeringRows={allOfferingRows}
                 onSelectOffering={
@@ -1489,6 +1583,74 @@ export function VenueHubPage() {
             {error && (
               <div className="primo-banner primo-banner--err" role="alert">
                 {error}
+              </div>
+            )}
+
+            {/* Owner/staff-only "Bekijk als klant" guidance banner (never shown to customers) */}
+            {isVenueStaff && (!hasOpeningHours || (isHoreca && activeTableCapacities.length === 0)) && (
+              <section
+                className="primo-owner-preview-banner"
+                data-testid="hub-owner-preview-banner"
+                role="status"
+              >
+                <span className="primo-owner-preview-badge">
+                  <FormattedMessage id="hub.ownerPreviewBadge" />
+                </span>
+                {!hasOpeningHours && (
+                  <div className="primo-owner-preview-row">
+                    <span>
+                      <FormattedMessage id="hub.ownerPreviewMissingHours" />
+                    </span>
+                    <Link
+                      to={`/studio/${venue.slug}?tab=details&section=hours`}
+                      className="primo-btn primo-btn-primary"
+                      data-testid="hub-owner-fill-hours"
+                    >
+                      <FormattedMessage id="hub.ownerPreviewFillCta" />
+                    </Link>
+                  </div>
+                )}
+                {isHoreca && activeTableCapacities.length === 0 && (
+                  <div className="primo-owner-preview-row">
+                    <span>
+                      <FormattedMessage id="hub.ownerPreviewMissingTables" />
+                    </span>
+                    <Link
+                      to={`/studio/${venue.slug}?tab=resources`}
+                      className="primo-btn primo-btn-secondary"
+                      data-testid="hub-owner-fill-tables"
+                    >
+                      <FormattedMessage id="hub.ownerPreviewTablesCta" />
+                    </Link>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Customer vacation / closure notice */}
+            {activeClosure && (
+              <div
+                className="primo-vacation-banner"
+                data-testid="hub-vacation-banner"
+                role="status"
+              >
+                <strong>
+                  {activeClosure.dateFrom === activeClosure.dateTo ? (
+                    <FormattedMessage
+                      id="hub.vacationBannerSingle"
+                      values={{ date: formatYmdShort(activeClosure.dateFrom, locale) }}
+                    />
+                  ) : (
+                    <FormattedMessage
+                      id="hub.vacationBanner"
+                      values={{
+                        from: formatYmdShort(activeClosure.dateFrom, locale),
+                        to: formatYmdShort(activeClosure.dateTo, locale),
+                      }}
+                    />
+                  )}
+                </strong>
+                {activeClosure.reason && <span>{activeClosure.reason}</span>}
               </div>
             )}
 
@@ -1555,7 +1717,7 @@ export function VenueHubPage() {
               <SpotlightReel
                 slides={reelSlides}
                 venueName={venue.name}
-                emptySubtitle={venue.tagline}
+                emptySubtitle={cleanTagline}
                 onEmptyClick={() =>
                   setDrawer(sections.canBook ? 'book' : sections.canOrder ? 'order' : 'hours')
                 }
@@ -1648,6 +1810,35 @@ export function VenueHubPage() {
             )}
             {drawer === 'hours' && (
               <div className="primo-stack">
+                {activeClosure && (
+                  <div className="primo-vacation-banner" role="status">
+                    <strong>
+                      {activeClosure.dateFrom === activeClosure.dateTo ? (
+                        <FormattedMessage
+                          id="hub.vacationBannerSingle"
+                          values={{ date: formatYmdShort(activeClosure.dateFrom, locale) }}
+                        />
+                      ) : (
+                        <FormattedMessage
+                          id="hub.vacationBanner"
+                          values={{
+                            from: formatYmdShort(activeClosure.dateFrom, locale),
+                            to: formatYmdShort(activeClosure.dateTo, locale),
+                          }}
+                        />
+                      )}
+                    </strong>
+                    {activeClosure.reason && <span>{activeClosure.reason}</span>}
+                  </div>
+                )}
+                {exceptionalHoursText && !activeClosure && (
+                  <div className="primo-banner primo-banner--ok" role="status">
+                    <FormattedMessage
+                      id="hub.exceptionalHoursToday"
+                      values={{ hours: exceptionalHoursText }}
+                    />
+                  </div>
+                )}
                 {weeklyHours.some((d) => d.slots.length > 0) ? (
                   <div>
                     {weeklyHours.map((day) => (
@@ -1670,7 +1861,7 @@ export function VenueHubPage() {
                   </div>
                 ) : (
                   <p style={{ margin: 0, color: 'var(--p-muted)' }}>
-                    <FormattedMessage id="hub.onlyAppointment" />
+                    <FormattedMessage id="hub.hoursUnknown" />
                   </p>
                 )}
                 {venue.show_address && venueAddress && (

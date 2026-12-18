@@ -5,7 +5,9 @@ import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { HostAboutCard } from '@/components/hub/HostAboutCard';
 import type { VenueHostProfile } from '@/lib/hostProfile';
 import type { HubListRow } from '@/components/looks/LookHubRenderer';
-import type { WeeklyHourDisplay } from '@/lib/openingHoursStatus';
+import { useLocale } from '@/i18n/LocaleProvider';
+import { formatBrusselsDate } from '@/lib/datetime';
+import type { ResolvedClosureOccurrence, WeeklyHourDisplay } from '@/lib/openingHoursStatus';
 import type { PortfolioItemRow } from '@/lib/bookingCore';
 import { PortfolioGallery } from '@/components/afspraak/PortfolioGallery';
 
@@ -21,6 +23,9 @@ export interface VenueAboutTabProps {
   whatsapp: string | null;
   todayStatusLabel: string;
   weeklyHours: WeeklyHourDisplay[];
+  activeClosure?: ResolvedClosureOccurrence | null;
+  upcomingClosures?: ResolvedClosureOccurrence[];
+  exceptionalHoursText?: string | null;
   offeringTitle?: string;
   offeringRows: HubListRow[];
   onSelectOffering?: () => void;
@@ -46,6 +51,9 @@ export function VenueAboutTab({
   whatsapp,
   todayStatusLabel,
   weeklyHours,
+  activeClosure = null,
+  upcomingClosures = [],
+  exceptionalHoursText = null,
   offeringTitle,
   offeringRows,
   onSelectOffering,
@@ -54,9 +62,15 @@ export function VenueAboutTab({
   safeHomeUrl,
 }: VenueAboutTabProps) {
   const intl = useIntl();
+  const { locale } = useLocale();
   const { look } = useLook();
   const isCartoon = look.slug === 'cartoon';
   const [query, setQuery] = useState('');
+
+  const fmtDate = (ymd: string) => {
+    const dt = new Date(`${ymd}T12:00:00Z`);
+    return Number.isNaN(dt.getTime()) ? ymd : formatBrusselsDate(dt, locale);
+  };
 
   const ownerInitial = (venueName.trim()[0] ?? 'P').toUpperCase();
   const displayAddress = showAddress && address ? address : city || '—';
@@ -232,6 +246,50 @@ export function VenueAboutTab({
           />
         </div>
         <div className="primo-demo-body">
+          {activeClosure && (
+            <div className="primo-vacation-banner" role="status">
+              {activeClosure.dateFrom === activeClosure.dateTo ? (
+                <FormattedMessage
+                  id="hub.vacationBannerSingle"
+                  values={{ date: fmtDate(activeClosure.dateFrom) }}
+                />
+              ) : (
+                <FormattedMessage
+                  id="hub.vacationBanner"
+                  values={{
+                    from: fmtDate(activeClosure.dateFrom),
+                    to: fmtDate(activeClosure.dateTo),
+                  }}
+                />
+              )}
+              {activeClosure.reason && (
+                <span style={{ fontSize: 13, fontWeight: 600 }}>{activeClosure.reason}</span>
+              )}
+            </div>
+          )}
+
+          {exceptionalHoursText && !activeClosure && (
+            <div className="primo-banner" role="status">
+              <FormattedMessage
+                id="hub.exceptionalHoursToday"
+                values={{ hours: exceptionalHoursText }}
+              />
+            </div>
+          )}
+
+          {upcomingClosures.length > 0 && !activeClosure && (
+            <div className="primo-banner" role="note">
+              <FormattedMessage
+                id="hub.upcomingVacation"
+                values={{
+                  from: fmtDate(upcomingClosures[0]!.dateFrom),
+                  to: fmtDate(upcomingClosures[0]!.dateTo),
+                }}
+              />
+              {upcomingClosures[0]!.reason ? ` · ${upcomingClosures[0]!.reason}` : ''}
+            </div>
+          )}
+
           {weeklyHours.some((d) => d.slots.length > 0) ? (
             <div>
               {weeklyHours.map((day) => (
@@ -254,7 +312,7 @@ export function VenueAboutTab({
             </div>
           ) : (
             <p style={{ margin: 0, color: 'var(--p-muted)', fontSize: 13.5 }}>
-              <FormattedMessage id="hub.onlyAppointment" />
+              <FormattedMessage id="hub.hoursUnknown" />
             </p>
           )}
 

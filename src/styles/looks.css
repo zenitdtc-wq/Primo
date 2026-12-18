@@ -3472,14 +3472,26 @@ button.primo-hub-tile:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 10px;
+  gap: 6px;
+  padding: 8px 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
   border-radius: var(--p-radius);
   border: 2px solid var(--p-line);
   background: var(--p-surface);
   color: var(--p-text);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+.primo-photo-choice strong {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .primo-photo-choice--active {
@@ -3702,6 +3714,10 @@ button.primo-hub-tile:active {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
   min-height: 44px;
   padding: 5px 6px;
   border-radius: var(--p-radius-button);
@@ -3709,7 +3725,7 @@ button.primo-hub-tile:active {
   background: var(--p-surface-2, var(--p-surface));
   color: var(--p-text);
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   text-align: left;
   transition: transform 0.1s ease;
@@ -3753,8 +3769,29 @@ button.primo-hub-tile:active {
 }
 
 .primo-popart-style-lbl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.15;
   white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .primo-popart-styles {
+    gap: 6px;
+  }
+
+  .primo-popart-style-btn {
+    gap: 4px;
+    padding: 4px 5px;
+    font-size: 11px;
+  }
+
+  .primo-popart-style-img {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
 }
 
 .primo-popart-bubble-field {
@@ -3801,13 +3838,17 @@ button.primo-hub-tile:active {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 6px 4px;
   border-radius: var(--p-radius);
   border: 2px solid var(--p-line);
   background: var(--p-surface);
   color: var(--p-text);
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -3835,8 +3876,10 @@ button.primo-hub-tile:active {
 }
 
 .primo-popart-tile-lbl {
+  max-width: 100%;
   text-align: center;
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .primo-photo-selected-preview {

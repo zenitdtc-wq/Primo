@@ -2,12 +2,16 @@
  * Validation & trial reminder helpers for P13 (Zaakgegevens bij aanmaken).
  */
 
+import { getLocalSeedCategories } from '@/lib/categories';
+
 export const TRIAL_TOTAL_DAYS = 30;
+export const TAGLINE_MAX_CHARS = 80;
 export const KBO_REMINDER_MILESTONES = [21, 27, 30] as const;
 export type KboReminderMilestone = (typeof KBO_REMINDER_MILESTONES)[number];
 
 export interface VenueBusinessDetails {
   venue_id: string;
+  tagline?: string | null;
   public_email: string | null;
   phone: string | null;
   whatsapp: string | null;
@@ -66,6 +70,40 @@ export function normalizeBelgianPhoneToLocal(raw: string): string | null {
 export function isValidBelgianPhone(raw: string): boolean {
   if (!raw.trim()) return true;
   return normalizeBelgianPhoneToLocal(raw) !== null;
+}
+
+let cachedSeedPitchSet: ReadonlySet<string> | null = null;
+function getSeedPitchSet(): ReadonlySet<string> {
+  if (!cachedSeedPitchSet) {
+    const set = new Set<string>();
+    for (const cat of getLocalSeedCategories()) {
+      const nl = cat.pitch_nl?.trim();
+      const en = cat.pitch_en?.trim();
+      if (nl) set.add(nl);
+      if (en) set.add(en);
+    }
+    cachedSeedPitchSet = set;
+  }
+  return cachedSeedPitchSet;
+}
+
+/**
+ * Strips ONLY literal category-registry B2B onboarding pitch texts from customer-facing taglines.
+ * Owner-written taglines are ALWAYS preserved untouched.
+ */
+export function sanitizeCustomerTagline(
+  raw: string | null | undefined,
+  extraKnownPitches?: ReadonlyArray<string | null | undefined>,
+): string {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) return '';
+  if (getSeedPitchSet().has(trimmed)) return '';
+  if (extraKnownPitches) {
+    for (const p of extraKnownPitches) {
+      if (p && p.trim() === trimmed) return '';
+    }
+  }
+  return trimmed;
 }
 
 export interface TrialKboReminderState {
