@@ -2218,10 +2218,14 @@ textarea {
    P14 — gastflows zonder login (demo-stijl: dikke rand, verschoven schaduw)
    --------------------------------------------------------------------------- */
 .primo-guest-box {
-  border: 2px dashed var(--primo-ink);
-  border-radius: 16px;
-  padding: 14px;
-  background: var(--primo-cream);
+  /* Same solid card as the demo: thick ink border + offset shadow (no dashed border). */
+  position: relative;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  border: var(--border-w) solid var(--primo-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--primo-ink);
+  padding: 16px;
 }
 
 .primo-guest-done {
