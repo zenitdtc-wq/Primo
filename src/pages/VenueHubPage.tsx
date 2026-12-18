@@ -407,6 +407,8 @@ export function VenueHubPage() {
   const inviteToken = searchParams.get('invite');
   const queryLookParam = searchParams.get('look');
   const queryBgParam = searchParams.get('bg');
+  const isOwnerPreviewParam = searchParams.get('preview') === 'owner';
+  const previewFromParam = searchParams.get('from');
   const navigate = useNavigate();
   const intl = useIntl();
   const { locale } = useLocale();
@@ -1760,6 +1762,24 @@ export function VenueHubPage() {
               </section>
             )}
           </LookHubRenderer>
+
+          {isVenueStaff && isOwnerPreviewParam && (
+            <div className="primo-hub-column" style={{ padding: '0 14px 14px' }}>
+              <div className="primo-preview-back-bar">
+                <Link
+                  to={
+                    previewFromParam === 'zaak'
+                      ? `/zaak/${venue.slug}?zaak=v2`
+                      : `/studio/${venue.slug}`
+                  }
+                  className="primo-btn primo-btn-primary primo-preview-back-btn"
+                  data-testid="hub-back-to-edit"
+                >
+                  <FormattedMessage id="ownerApp.backToEdit" />
+                </Link>
+              </div>
+            </div>
+          )}
 
           <VenueActionDrawer
             open={drawer !== null}

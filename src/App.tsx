@@ -25,6 +25,9 @@ const VenueHubPage = lazy(() =>
 const StudioPage = lazy(() =>
   import('@/pages/StudioPage').then((m) => ({ default: m.StudioPage })),
 );
+const OwnerAppPage = lazy(() =>
+  import('@/pages/OwnerAppPage').then((m) => ({ default: m.OwnerAppPage })),
+);
 const ProfilePage = lazy(() =>
   import('@/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
@@ -86,6 +89,7 @@ export function App() {
                   <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
                   <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
                   <Route path="/studio/:slug" element={<StudioPage />} />
+                  <Route path="/zaak/:slug" element={<OwnerAppPage />} />
                   <Route path="/me" element={<ProfilePage />} />
                   {LazyDevWiresPage && (
                     <Route path="/dev/wires" element={<LazyDevWiresPage />} />
