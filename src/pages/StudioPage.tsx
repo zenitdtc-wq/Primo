@@ -55,6 +55,9 @@ import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDe
 import { StudioOpeningHoursAndClosuresPanel } from '@/components/studio/StudioOpeningHoursAndClosuresPanel';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
 import { StudioInstallOffer } from '@/components/pwa/StudioInstallOffer';
+import { PostReachLine } from '@/components/studio/PostReachLine';
+import { StudioNotifySettings } from '@/components/studio/StudioNotifySettings';
+import { loadPostReach, type PostReach } from '@/lib/postReach';
 import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
@@ -225,6 +228,8 @@ export function StudioPage() {
   const [staffAvailability, setStaffAvailability] = useState<StaffAvailabilityRow[]>([]);
   const [staffAbsences, setStaffAbsences] = useState<StaffAbsenceRow[]>([]);
   const [posts, setPosts] = useState<VenuePost[]>([]);
+  // P10: aggregated reach per post (post_stats, members of this venue only).
+  const [postStats, setPostStats] = useState<Record<string, PostReach>>({});
   const [staffList, setStaffList] = useState<StaffRow[]>([]);
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -480,6 +485,7 @@ export function StudioPage() {
     }
 
     setPosts((postsRes.data as VenuePost[] | null) ?? []);
+    void loadPostReach(v.id).then(setPostStats);
     setStaffList(Array.isArray(staffRes.data) ? (staffRes.data as StaffRow[]) : []);
     setSettings(
       mergeBookingSettings(
@@ -1577,6 +1583,7 @@ export function StudioPage() {
                             </span>
                           </div>
                           <p style={{ margin: '4px 0 0', fontSize: 14 }}>{p.body}</p>
+                          <PostReachLine postId={p.id} reach={postStats[p.id]} />
                         </div>
                       </div>
                       <button
@@ -1590,6 +1597,10 @@ export function StudioPage() {
                   ))}
                 </ul>
               </section>
+            )}
+
+            {tab === 'posts' && (
+              <StudioNotifySettings venueId={venue.id} isOwner={membership.role === 'owner'} />
             )}
 
             {tab === 'customers' && membership.role === 'owner' && (

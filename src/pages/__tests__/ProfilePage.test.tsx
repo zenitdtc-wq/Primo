@@ -58,6 +58,12 @@ function setupBaseQueries(updateSpy?: ReturnType<typeof vi.fn>) {
         update: (payload: Record<string, unknown>) => ({
           eq: (col: string, val: string) => onUpdate(payload, col, val),
         }),
+        // P10: general push switch (profiles.push_enabled)
+        select: () => ({
+          eq: () => ({
+            maybeSingle: () => Promise.resolve({ data: { push_enabled: true }, error: null }),
+          }),
+        }),
       };
     }
     if (table === 'follows') {

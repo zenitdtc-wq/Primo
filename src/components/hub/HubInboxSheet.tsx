@@ -7,6 +7,8 @@ export interface HubNotificationRow {
   template: string;
   payload: Record<string, unknown> | null;
   created_at: string;
+  /** P10: one source of truth for the bell and the app-icon badge (null = unread). */
+  read_at?: string | null;
 }
 
 export interface HubInboxSheetProps {
@@ -14,9 +16,14 @@ export interface HubInboxSheetProps {
   following: boolean;
   locale: SupportedLocale;
   notifications: HubNotificationRow[];
-  lastSeenAt: number;
   onMarkAllRead: () => void;
   onToggleFollow: () => void;
+  /** P10: tap on a "new post" item opens that post on the venue page. */
+  onOpenPost?: (postId: string) => void;
+  /** P10: one tap "Stil voor deze zaak" (customer side only). */
+  onMuteVenue?: () => void;
+  venueMuted?: boolean;
+  venueName?: string;
 }
 
 function resolveNotificationText(row: HubNotificationRow): string {
@@ -30,6 +37,12 @@ function resolveNotificationText(row: HubNotificationRow): string {
   return row.template;
 }
 
+function postIdOf(row: HubNotificationRow): string | null {
+  if (row.template !== 'post.published') return null;
+  const id = row.payload?.post_id;
+  return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}
+
 /**
  * Calm notification inbox opened from the header bell ([data-testid="inbox-bell"]).
  */
@@ -38,9 +51,12 @@ export function HubInboxSheet({
   following,
   locale,
   notifications,
-  lastSeenAt,
   onMarkAllRead,
   onToggleFollow,
+  onOpenPost,
+  onMuteVenue,
+  venueMuted = false,
+  venueName = '',
 }: HubInboxSheetProps) {
   if (!isLoggedIn) {
     return (
@@ -59,6 +75,8 @@ export function HubInboxSheet({
     );
   }
 
+  const hasPostItems = notifications.some((n) => n.template === 'post.published');
+
   return (
     <div className="primo-stack" data-testid="hub-inbox-list">
       {notifications.length === 0 ? (
@@ -69,12 +87,15 @@ export function HubInboxSheet({
         <>
           <ul className="primo-list">
             {notifications.map((item) => {
-              const unread = Date.parse(item.created_at) > lastSeenAt;
+              const unread = !item.read_at;
+              const postId = postIdOf(item);
               return (
                 <li
                   key={item.id}
                   className="primo-list-item primo-row"
                   style={{ alignItems: 'flex-start', gap: 10 }}
+                  data-testid={postId ? 'inbox-item-post' : 'inbox-item'}
+                  data-unread={unread ? 'true' : 'false'}
                 >
                   <span
                     aria-hidden="true"
@@ -95,6 +116,17 @@ export function HubInboxSheet({
                       {formatBrusselsDateTime(item.created_at, locale)}
                     </span>
                   </div>
+                  {postId && onOpenPost && (
+                    <button
+                      type="button"
+                      className="primo-btn primo-btn-secondary"
+                      style={{ minHeight: 36, padding: '4px 12px', fontSize: 13 }}
+                      data-testid="inbox-open-post"
+                      onClick={() => onOpenPost(postId)}
+                    >
+                      <FormattedMessage id="hub.inboxOpenPost" />
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -103,10 +135,28 @@ export function HubInboxSheet({
             type="button"
             className="primo-btn primo-btn-secondary"
             onClick={onMarkAllRead}
+            data-testid="inbox-mark-all-read"
           >
             <FormattedMessage id="hub.markAllRead" />
           </button>
         </>
+      )}
+
+      {following && onMuteVenue && (hasPostItems || venueMuted) && (
+        venueMuted ? (
+          <p className="primo-banner primo-banner--ok" style={{ margin: 0, fontSize: 13.5 }} data-testid="inbox-venue-muted">
+            <FormattedMessage id="hub.inboxMuted" values={{ venue: venueName }} />
+          </p>
+        ) : (
+          <button
+            type="button"
+            className="primo-btn primo-btn-secondary"
+            data-testid="inbox-mute-venue"
+            onClick={onMuteVenue}
+          >
+            <FormattedMessage id="hub.inboxMuteVenue" />
+          </button>
+        )
       )}
 
       {!following && (

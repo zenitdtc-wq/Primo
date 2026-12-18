@@ -433,7 +433,11 @@
     "ownerPreviewMissingHours": "Customers see no hours because you haven't filled them in yet.",
     "ownerPreviewFillCta": "Fill in",
     "ownerPreviewMissingTables": "Add your tables (name + seats) to receive bookings.",
-    "ownerPreviewTablesCta": "Table plan"
+    "ownerPreviewTablesCta": "Table plan",
+    "inboxOpenPost": "View",
+    "inboxMuteVenue": "Mute this place",
+    "inboxMuted": "Muted. You will no longer get notifications from {venue}. Switch them back on in My profile.",
+    "postFromPush": "New at {venue}"
   },
   "cta": {
     "horecaReserve": "Book a table",
@@ -1131,7 +1135,19 @@
     "conflictsCopied": "Message copied",
     "conflictsMessageTemplate": "Hi, we're closed from {from} to {to} ({reason}). Please let us know what new time works for you!",
     "conflictsConfirmSave": "Save anyway",
-    "closureSaved": "Closure saved."
+    "closureSaved": "Closure saved.",
+    "reachLine": "Sent to {sent, plural, one {# follower} other {# followers}} · opened {opened, plural, one {# time} other {# times}} · viewed {viewed, plural, one {# time} other {# times}}",
+    "notifySettingsTitle": "Notifications and weekly summary",
+    "weeklyDigestLabel": "Weekly summary by e-mail",
+    "weeklyDigestHint": "Every Monday morning your real numbers from last week. A quiet week? Then we send nothing.",
+    "adultLabel": "My place is 18+ (alcohol)",
+    "adultHint": "Notifications about your posts then only go to customers who confirmed they are 18+. Others see them in their inbox.",
+    "adultDefault": "Default for your sector: {value}",
+    "adultYes": "18+",
+    "adultNo": "for everyone",
+    "adultReset": "Back to default",
+    "toggleOn": "On",
+    "toggleOff": "Off"
   },
   "onboarding": {
     "chooseCategory": "What kind of business do you have?",
@@ -3016,7 +3032,14 @@
     "adminCannotDelete": "Administrator accounts cannot be deleted from the profile screen.",
     "myVenuesSection": "My businesses",
     "viewAsCustomer": "View as customer",
-    "primoCodeLabel": "Primo code"
+    "primoCodeLabel": "Primo code",
+    "notificationsTitle": "Notifications",
+    "pushThisDevice": "Notifications on this device",
+    "pushOn": "On",
+    "pushOff": "Off",
+    "pushRules": "At most one notification per place per day, never between 10 pm and 8 am. Your inbox gets everything.",
+    "pushUnavailable": "Notifications are not available on this device. You will see news in your inbox.",
+    "venueNotificationsTitle": "Per place"
   },
   "mvp": {
     "demoBadge": "Example",
@@ -3605,5 +3628,23 @@
       "preorderHint": "They first confirm their email address with a code. Max. 1 open order per email address.",
       "maxAmount": "Maximum amount per guest order (€)"
     }
+  },
+  "push": {
+    "offerRibbon": "Notifications",
+    "offerTitle": "Want a heads-up when {venue} has something new?",
+    "offerBody": "At most one notification a day from this place, never between 10 pm and 8 am. Switch it off again with one tap.",
+    "offerAllow": "Yes, send notifications",
+    "offerLater": "Not now",
+    "iosInstallFirst": "On iPhone, notifications only work once Primo is on your home screen.",
+    "adultTitle": "Quickly confirm your age",
+    "adultBody": "{venue} serves alcohol. You only get notifications from this place if you are 18 or older. Otherwise you still see the news in your inbox.",
+    "adultHint": "You fill in your date of birth once. The venue does not see it.",
+    "adultSave": "Confirm",
+    "adultSkip": "Skip",
+    "adultInboxOnly": "You will see the news from {venue} in your inbox, without a notification.",
+    "enabled": "Notifications are on. You will hear when {venue} has something new.",
+    "denied": "Notifications are blocked in your browser. You will still see news in your inbox.",
+    "error": "That did not work. Please try again later.",
+    "close": "Close"
   }
 }

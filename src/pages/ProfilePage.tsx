@@ -10,6 +10,7 @@ import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { BirthDateSelect } from '@/components/BirthDateSelect';
 import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
+import { readPushSupport, subscribePush, unsubscribePush, type PushSupport } from '@/lib/push/pushClient';
 import {
   EMPTY_BIRTH_DATE_PARTS,
   parseBirthDateIso,
@@ -21,12 +22,6 @@ interface FollowedVenue {
   venue_id: string;
   push_enabled: boolean;
   venues: { name: string; slug: string } | null;
-}
-
-interface PushDevice {
-  id: string;
-  user_agent: string;
-  created_at: string;
 }
 
 export function ProfilePage() {
@@ -41,7 +36,10 @@ export function ProfilePage() {
   const [birthParts, setBirthParts] = useState<BirthDateParts>({ ...EMPTY_BIRTH_DATE_PARTS });
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [follows, setFollows] = useState<FollowedVenue[]>([]);
-  const [devices, setDevices] = useState<PushDevice[]>([]);
+  // P10: general push switch (profiles.push_enabled) + this device's real Web Push subscription.
+  const [pushSupport, setPushSupport] = useState<PushSupport | null>(null);
+  const [profilePushEnabled, setProfilePushEnabled] = useState(true);
+  const [pushBusy, setPushBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -64,20 +62,17 @@ export function ProfilePage() {
   const loadAccountData = useCallback(async () => {
     if (!isSupabaseConfigured || !user) return;
 
-    const [followsRes, devicesRes] = await Promise.all([
+    const [followsRes, pushPrefRes] = await Promise.all([
       supabase
         .from('follows')
         .select('venue_id, push_enabled, venues(name, slug)')
         .eq('customer_id', user.id),
-      supabase
-        .from('push_subscriptions')
-        .select('id, user_agent, created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false }),
+      supabase.from('profiles').select('push_enabled').eq('id', user.id).maybeSingle(),
     ]);
 
     setFollows((followsRes.data as unknown as FollowedVenue[] | null) ?? []);
-    setDevices((devicesRes.data as PushDevice[] | null) ?? []);
+    setProfilePushEnabled((pushPrefRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false);
+    setPushSupport(await readPushSupport());
   }, [user]);
 
   useEffect(() => {
@@ -132,47 +127,28 @@ export function ProfilePage() {
 
   const handleToggleVenuePush = async (venueId: string, current: boolean) => {
     if (!user) return;
-    const { error } = await supabase
-      .from('follows')
-      .update({ push_enabled: !current })
-      .eq('venue_id', venueId)
-      .eq('customer_id', user.id);
-
+    const { error } = await supabase.rpc('set_venue_notifications', { p_venue_id: venueId, p_enabled: !current });
     if (!error) {
       await loadAccountData();
     }
   };
 
-  const handleRegisterDevice = async () => {
+  const pushOn = pushSupport === 'subscribed' && profilePushEnabled;
+
+  const handleTogglePush = async () => {
     if (!user) return;
     setErrorMsg(null);
-
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      setErrorMsg(intl.formatMessage({ id: 'me.pushUnsupported' }));
-      return;
+    setStatusMsg(null);
+    setPushBusy(true);
+    if (pushOn) {
+      await unsubscribePush(supabase);
+      await supabase.rpc('set_push_enabled', { p_enabled: false });
+    } else {
+      const result = await subscribePush(supabase);
+      if (result === 'denied') setErrorMsg(intl.formatMessage({ id: 'push.denied' }));
+      else if (result !== 'subscribed') setErrorMsg(intl.formatMessage({ id: 'push.error' }));
     }
-
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') {
-      setErrorMsg(intl.formatMessage({ id: 'pwa.pushDenied' }));
-      return;
-    }
-
-    // Store device record in push_subscriptions (full VAPID ServiceWorker push arrives in Phase 08).
-    const endpoint = `device://${window.location.host}/${user.id}/${Date.now()}`;
-    const { error } = await supabase.from('push_subscriptions').insert({
-      user_id: user.id,
-      endpoint,
-      keys: { p256dh: '', auth: '' },
-      user_agent: navigator.userAgent.slice(0, 180),
-    });
-
-    if (error) {
-      setErrorMsg(intl.formatMessage({ id: 'errors.generic' }));
-      return;
-    }
-
-    setStatusMsg(intl.formatMessage({ id: 'me.pushEnabled' }));
+    setPushBusy(false);
     await loadAccountData();
   };
 
@@ -381,10 +357,46 @@ export function ProfilePage() {
 
         <InstallPrimoCard />
 
-        <section className="primo-card primo-card--calm primo-stack">
+        <section className="primo-card primo-card--calm primo-stack primo-notify-settings" data-testid="me-notifications">
           <h2 className="primo-heading">
-            <FormattedMessage id="me.venuesSection" />
+            <FormattedMessage id="me.notificationsTitle" />
           </h2>
+          <div className="primo-notify-row">
+            <div className="primo-stack" style={{ gap: 2 }}>
+              <strong>
+                <FormattedMessage id="me.pushThisDevice" />
+              </strong>
+              <span className="primo-notify-hint">
+                <FormattedMessage
+                  id={
+                    pushSupport === 'needs-install'
+                      ? 'push.iosInstallFirst'
+                      : pushSupport === 'denied'
+                        ? 'push.denied'
+                        : pushSupport === 'unsupported' || pushSupport === 'disabled'
+                          ? 'me.pushUnavailable'
+                          : 'me.pushRules'
+                  }
+                />
+              </span>
+            </div>
+            {(pushSupport === 'ready' || pushSupport === 'subscribed') && (
+              <button
+                type="button"
+                className={`primo-notify-switch${pushOn ? ' is-on' : ''}`}
+                aria-pressed={pushOn}
+                data-testid="me-push-global-toggle"
+                disabled={pushBusy}
+                onClick={() => void handleTogglePush()}
+              >
+                <FormattedMessage id={pushOn ? 'me.pushOn' : 'me.pushOff'} />
+              </button>
+            )}
+          </div>
+
+          <h3 className="primo-heading" style={{ fontSize: 16, margin: '6px 0 0' }}>
+            <FormattedMessage id="me.venueNotificationsTitle" />
+          </h3>
           {follows.length === 0 ? (
             <p style={{ margin: 0 }}>
               <FormattedMessage id="me.noVenues" />
@@ -392,7 +404,7 @@ export function ProfilePage() {
           ) : (
             <ul className="primo-list">
               {follows.map((f) => (
-                <li key={f.venue_id} className="primo-list-item primo-row" style={{ justifyContent: 'space-between' }}>
+                <li key={f.venue_id} className="primo-list-item primo-notify-row">
                   <span>
                     <FormattedMessage
                       id="me.pushForVenue"
@@ -401,10 +413,12 @@ export function ProfilePage() {
                   </span>
                   <button
                     type="button"
-                    className={f.push_enabled ? 'primo-btn primo-btn-primary' : 'primo-btn primo-btn-secondary'}
+                    className={`primo-notify-switch${f.push_enabled ? ' is-on' : ''}`}
+                    aria-pressed={f.push_enabled}
+                    data-testid="me-venue-notify-toggle"
                     onClick={() => void handleToggleVenuePush(f.venue_id, f.push_enabled)}
                   >
-                    <FormattedMessage id={f.push_enabled ? 'common.yes' : 'common.no'} />
+                    <FormattedMessage id={f.push_enabled ? 'me.pushOn' : 'me.pushOff'} />
                   </button>
                 </li>
               ))}
@@ -413,16 +427,7 @@ export function ProfilePage() {
         </section>
 
         <section className="primo-card primo-card--calm primo-stack">
-          <h2 className="primo-heading">
-            <FormattedMessage id="me.devicesSection" />
-          </h2>
-          <p style={{ margin: 0 }}>
-            <FormattedMessage id="me.activeDevices" values={{ count: devices.length }} />
-          </p>
           <div className="primo-row">
-            <button type="button" className="primo-btn primo-btn-secondary" onClick={() => void handleRegisterDevice()}>
-              <FormattedMessage id="me.pushEnable" />
-            </button>
             <button type="button" className="primo-btn primo-btn-danger" onClick={() => void handleSignOutEverywhere()}>
               <FormattedMessage id="me.signOutEverywhere" />
             </button>
