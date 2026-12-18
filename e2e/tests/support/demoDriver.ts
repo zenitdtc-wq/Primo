@@ -175,6 +175,10 @@ class Demo {
       const t = await this.p.locator('[data-iwa],[data-ires]').nth(i).locator('xpath=ancestor::div[contains(@class,"row")]').innerText();
       return Number((t.match(/(\d+) klant geworden/) || [])[1] ?? -1);
     },
+    // W64: the demo has no server fan-out to a follower inbox; the wire test is fixme on the demo.
+    publishPost: async () => {
+      throw new Error('publishPost: server fan-out is not in the demo');
+    },
     addGig: async ({ name, date, time }) => {
       await this.open('owner', 'agenda');
       await this.p.fill('#ga1', name); await this.p.fill('#ga2', date); await this.p.fill('#ga3', time);

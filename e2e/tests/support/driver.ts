@@ -28,6 +28,8 @@ export interface Owner {
   createInvite(o: { name: string; gift?: string }): Promise<void>;
   stopInvite(name: string): Promise<void>;
   inviteJoinedCount(name: string): Promise<number>;
+  /** P10 (W64): publish an actie / primeur / nieuws post (Studio → Nieuws & acties). */
+  publishPost(o: { type: 'offer' | 'primeur' | 'update'; title: string; body: string }): Promise<void>;
   // Organisatie
   addGig(o: { name: string; date: string; time: string }): Promise<void>;
   moveGig(name: string, o: { time: string }): Promise<void>;

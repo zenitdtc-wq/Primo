@@ -49,6 +49,14 @@ class UI {
 
 function owner(u: UI): Owner {
   return {
+    publishPost: async ({ type, title, body }) => {
+      await u.p.goto(`/studio/${need('PRIMO_VENUE')}`);
+      await u.click('studio-tab-posts');
+      await u.p.selectOption(t('post-type-select'), type);
+      await u.fill('post-title-input', title);
+      await u.fill('post-body-input', body);
+      await u.click('post-submit');
+    },
     saveSpotlight: async ({ name, time, links }) => {
       await u.open('spot'); await u.fill('spot-name', name);
       if (time) await u.fill('spot-time', time);

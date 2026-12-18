@@ -145,8 +145,16 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `hub-owner-fill-hours`
 - `hub-owner-fill-tables`
 - `hub-owner-preview-banner`
+- `hub-post-cta`
+- `hub-post-detail`
 - `hub-vacation-banner`
 - `inbox-bell`
+- `inbox-item-post`
+- `inbox-item`
+- `inbox-mark-all-read`
+- `inbox-mute-venue`
+- `inbox-open-post`
+- `inbox-venue-muted`
 - `invite-gift`
 - `invite-join-email`
 - `invite-join-name`
@@ -164,8 +172,11 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `live-text`
 - `look-motifs-off`
 - `look-motifs-on`
+- `me-notifications`
 - `me-open-studio`
+- `me-push-global-toggle`
 - `me-venue-card`
+- `me-venue-notify-toggle`
 - `me-view-as-customer`
 - `member-give-stamp`
 - `menu-item-${act}`
@@ -212,6 +223,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `portal-text`
 - `portal-title`
 - `post-photo-input`
+- `post-reach`
 - `post-submit`
 - `post-title-input`
 - `post-type-select`
@@ -236,6 +248,14 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `promo-row`
 - `promo-save`
 - `promo-stop`
+- `push-adult-ask`
+- `push-adult-save`
+- `push-adult-skip`
+- `push-permission-allow`
+- `push-permission-close`
+- `push-permission-later`
+- `push-permission-prompt`
+- `push-permission-status`
 - `pwa-install-button`
 - `pwa-install-card`
 - `pwa-install-later`
@@ -299,6 +319,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `still-here-prompt`
 - `story-save`
 - `story-text`
+- `studio-adult-reset`
+- `studio-adult-toggle`
 - `studio-business-billing-address`
 - `studio-business-billing-email`
 - `studio-business-billing-email-toggle`
@@ -324,6 +346,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-hours-weekday`
 - `studio-no-access`
 - `studio-no-tables-banner`
+- `studio-notify-settings`
 - `studio-opening-hours-panel`
 - `studio-resources-empty-tables`
 - `studio-root`
@@ -337,6 +360,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-trial-kbo-cta`
 - `studio-vacation-panel`
 - `studio-view-as-customer`
+- `studio-weekly-digest-toggle`
 - `ticket-accept`
 - `ticket-refuse`
 - `tile-chats`
