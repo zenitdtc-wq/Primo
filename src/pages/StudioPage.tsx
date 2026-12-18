@@ -54,6 +54,7 @@ import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSet
 import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDetailsPanel';
 import { StudioOpeningHoursAndClosuresPanel } from '@/components/studio/StudioOpeningHoursAndClosuresPanel';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
+import { StudioInstallOffer } from '@/components/pwa/StudioInstallOffer';
 import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
@@ -1298,6 +1299,8 @@ export function StudioPage() {
               onOpenHours={openHoursInDetails}
               onOpenTables={openTablesTab}
             />
+
+            <StudioInstallOffer userId={user?.id} />
 
             {showHorecaTablesSetup && activeTablesCount === 0 && tab !== 'resources' && (
               <div

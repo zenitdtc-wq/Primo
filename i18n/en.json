@@ -1416,7 +1416,18 @@
     "catBookings": "Bookings and orders",
     "catOffers": "Offers and launches",
     "catLive": "Live moments",
-    "catChat": "Messages"
+    "catChat": "Messages",
+    "installTitle": "Primo as an app on your phone",
+    "installBody": "One tap and Primo is on your home screen, no app store needed. Your places, stamps and bookings always at hand.",
+    "installCta": "Install Primo",
+    "installLater": "Not now",
+    "installMore": "How does it work?",
+    "iosHintStep": "Tap Share ⎙ at the bottom of Safari and choose \"Add to Home Screen\".",
+    "iosHintPushNote": "On iPhone, notifications only work once Primo is on your home screen.",
+    "iosHintDismiss": "Got it",
+    "iosHintImageAlt": "Safari: tap the share icon and choose Add to Home Screen",
+    "iosHintShareLabel": "Share",
+    "iosHintAddLabel": "Add to Home Screen"
   },
   "lastMinute": {
     "optIn": "Tell me about last-minute spots",

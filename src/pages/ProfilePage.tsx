@@ -9,6 +9,7 @@ import type { SupportedLocale } from '@/i18n/messages';
 import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { BirthDateSelect } from '@/components/BirthDateSelect';
+import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
 import {
   EMPTY_BIRTH_DATE_PARTS,
   parseBirthDateIso,
@@ -377,6 +378,8 @@ export function ProfilePage() {
             </form>
           </div>
         </section>
+
+        <InstallPrimoCard />
 
         <section className="primo-card primo-card--calm primo-stack">
           <h2 className="primo-heading">

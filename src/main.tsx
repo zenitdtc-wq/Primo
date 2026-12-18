@@ -11,6 +11,12 @@ import '@/styles/landing.css';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from '@/App';
+import { startInstallPromptCapture } from '@/lib/pwa/installPrompt';
+import { registerServiceWorker } from '@/lib/pwa/registerServiceWorker';
+
+// P10: catch Chrome's one-time install prompt before React mounts; register the app-shell worker.
+startInstallPromptCapture();
+registerServiceWorker();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

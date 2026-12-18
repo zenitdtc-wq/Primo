@@ -1416,7 +1416,18 @@
     "catBookings": "Reservaties en bestellingen",
     "catOffers": "Acties en primeurs",
     "catLive": "Live momenten",
-    "catChat": "Berichten"
+    "catChat": "Berichten",
+    "installTitle": "Primo als app op je gsm",
+    "installBody": "Eén tik en Primo staat op je beginscherm, zonder appstore. Je zaken, je stempels en je reservaties altijd bij de hand.",
+    "installCta": "Installeer Primo",
+    "installLater": "Niet nu",
+    "installMore": "Hoe werkt het?",
+    "iosHintStep": "Tik op Deel ⎙ onderaan in Safari en kies \"Zet op beginscherm\".",
+    "iosHintPushNote": "Meldingen werken op iPhone pas als Primo op je beginscherm staat.",
+    "iosHintDismiss": "Begrepen",
+    "iosHintImageAlt": "Safari: tik op het deelsymbool en kies Zet op beginscherm",
+    "iosHintShareLabel": "Deel",
+    "iosHintAddLabel": "Zet op beginscherm"
   },
   "lastMinute": {
     "optIn": "Laat me weten bij last-minute plekjes",

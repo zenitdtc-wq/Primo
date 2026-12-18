@@ -31,6 +31,7 @@ import { OntdekDeck } from '@/components/landing/OntdekDeck';
 import { DemoRequestForm } from '@/components/landing/DemoRequestForm';
 import { LegalModal, type LegalModalKind } from '@/components/landing/LegalModal';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
+import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
 import { TipVenueForm } from '@/components/TipVenueForm';
 import { sanitizeCustomerTagline } from '@/lib/venueDetails';
 
@@ -320,6 +321,9 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
       </div>
 
       <main>
+        {/* P10: "Installeer Primo" (only when the browser can install, or iPhone Safari hint) */}
+        <InstallPrimoCard containerClassName="primo-lp-container primo-lp-install" />
+
         {/* Ontdek Primo — 2x9 Flip Card Decks (§11.2, design/landing/ontdek.html) */}
         <OntdekDeck />
 

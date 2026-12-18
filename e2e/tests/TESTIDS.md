@@ -236,6 +236,12 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `promo-row`
 - `promo-save`
 - `promo-stop`
+- `pwa-install-button`
+- `pwa-install-card`
+- `pwa-install-later`
+- `pwa-install-more`
+- `pwa-ios-hint-dismiss`
+- `pwa-ios-hint`
 - `reel-kind-${kind}`
 - `reel-slide-photo`
 - `reel-slide-title`
