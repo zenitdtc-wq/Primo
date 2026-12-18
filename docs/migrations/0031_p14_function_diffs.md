@@ -580,3 +580,37 @@ Nieuwe functies (geen vorige versie): zie sectie 4 en 6–11 van de migratie (`g
  END;
 ```
 
+
+## Mechanische audit (zelfde methode als FIX1)
+
+Aantal voorkomens per functie, vorige versie → 0031 (afwijkingen vet).
+
+| Functie | `is_venue_member` | `is_venue_owner` | `is_venue_owner_aal2` | `is_venue_editor` | `auth.uid()` | `booking_window_for` | `AGE_CONFIRMATION_REQUIRED` | `RAISE EXCEPTION` | `FOR UPDATE` | `SECURITY DEFINER` | `search_path` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `create_booking` | 1 â†’ 1 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 | 0 â†’ 0 | **26 â†’ 28** | 1 â†’ 1 | 1 â†’ 1 | 1 â†’ 1 |
+| `reschedule_booking` | 1 â†’ 1 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 | 0 â†’ 0 | **13 â†’ 14** | 1 â†’ 1 | 1 â†’ 1 | 1 â†’ 1 |
+| `create_order` | 1 â†’ 1 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 0 â†’ 0 | 1 â†’ 1 | **28 â†’ 31** | 5 â†’ 5 | 1 â†’ 1 | 1 â†’ 1 |
+| `create_order_code` | 1 â†’ 1 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 0 â†’ 0 | 1 â†’ 1 | **19 â†’ 20** | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 |
+| `notify_booking_status_change` | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 |
+| `render_order_notification` | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 |
+| `notify_order_status_change` | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 |
+| `get_effective_ordering_settings` | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 |
+| `save_venue_ordering_settings` | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 1 â†’ 1 | 0 â†’ 0 | 0 â†’ 0 | 0 â†’ 0 | 2 â†’ 2 | 0 â†’ 0 | 1 â†’ 1 | 1 â†’ 1 |
+
+**DROP-statements in 0031:**
+
+- l. 48: `DROP CONSTRAINT IF EXISTS chk_bookings_guest_fields,`
+- l. 57: `DROP CONSTRAINT IF EXISTS chk_orders_guest_fields,`
+- l. 79: `ALTER TABLE public.order_codes ALTER COLUMN customer_id DROP NOT NULL;`
+- l. 82: `ALTER TABLE public.orders DROP CONSTRAINT IF EXISTS chk_orders_status;`
+- l. 111: `EXECUTE format('ALTER TABLE public.notifications DROP CONSTRAINT %I', v_con.conname);`
+- l. 184: `DROP POLICY IF EXISTS consents_select_own ON public.consents;`
+- l. 189: `DROP POLICY IF EXISTS consents_select_venue_owner ON public.consents;`
+- l. 513: `DROP FUNCTION IF EXISTS public.create_booking(`
+- l. 1092: `DROP FUNCTION IF EXISTS public.reschedule_booking(uuid, timestamptz, timestamptz, uuid, uuid);`
+- l. 1353: `DROP FUNCTION IF EXISTS public.create_order(uuid, jsonb, timestamptz, boolean, text, text, text, date, uuid, text, jsonb);`
+- l. 1830: `DROP FUNCTION IF EXISTS public.create_order_code(uuid, jsonb, timestamptz, boolean, text, text);`
+- l. 3707: `DROP TRIGGER IF EXISTS trg_orders_guest_no_show_block ON public.orders;`
+
+Toelichting: alle autorisatie-hulpfuncties, `auth.uid()`, `booking_window_for`, `AGE_CONFIRMATION_REQUIRED`, `FOR UPDATE`, `SECURITY DEFINER` en `search_path` zijn ongewijzigd. Alleen `RAISE EXCEPTION` stijgt, telkens door nieuwe gastcontroles: `create_booking` +2 (GUEST_DETAILS_REQUIRED, Forbidden voor reeks/herhaling als gast), `reschedule_booking` +1 (TOKEN_INVALID), `create_order` +3 (GUEST_DETAILS_REQUIRED, GUEST_PICKUP_ONLY, PICKUP_TIME_REQUIRED), `create_order_code` +1 (GUEST_DETAILS_REQUIRED). De 4 `DROP FUNCTION`s verwijderen alleen de oude signatuur; dezelfde migratie maakt de functie opnieuw aan met 1 extra parameter (met standaardwaarde) en zet GRANT authenticated + REVOKE PUBLIC/anon. Geen data-DROPs.
+
