@@ -886,6 +886,19 @@ export function OwnerAppPage() {
             open={drawer !== null}
             title={<FormattedMessage id={drawerTitleId} />}
             onClose={() => setDrawer(null)}
+            footer={
+              drawer === 'promos' ? (
+                <button
+                  type="submit"
+                  form="owner-post-form"
+                  className="primo-btn primo-btn-primary"
+                  data-testid="post-submit"
+                  disabled={publishingPost}
+                >
+                  <FormattedMessage id="mvp.postPublish" />
+                </button>
+              ) : undefined
+            }
           >
             {drawer === 'scan' && (
               <StudioQrPanel
@@ -995,9 +1008,14 @@ export function OwnerAppPage() {
                     variant={effectiveLookSlug === 'cartoon' ? 'cartoon' : 'refined'}
                   />
                 </div>
-                <form onSubmit={handleCreatePost} className="primo-stack">
+                {errorMsg && (
+                  <div className="primo-banner primo-banner--err" role="alert">
+                    {errorMsg}
+                  </div>
+                )}
+                <form id="owner-post-form" onSubmit={handleCreatePost} className="primo-stack">
                   <label className="primo-field">
-                    <FormattedMessage id="common.status" />
+                    <FormattedMessage id="mvp.postType" />
                     <select
                       className="primo-select"
                       data-testid="post-type-select"
@@ -1031,6 +1049,7 @@ export function OwnerAppPage() {
                     <FormattedMessage id="mvp.postBody" />
                     <textarea
                       className="primo-textarea"
+                      data-testid="post-body-input"
                       value={postBody}
                       onChange={(ev) => setPostBody(ev.target.value)}
                       required
@@ -1056,14 +1075,6 @@ export function OwnerAppPage() {
                     inputTestId="post-photo-input"
                     showOwnPhotoError={postShowOwnPhotoError}
                   />
-                  <button
-                    type="submit"
-                    className="primo-btn primo-btn-primary"
-                    data-testid="post-submit"
-                    disabled={publishingPost}
-                  >
-                    <FormattedMessage id="mvp.postPublish" />
-                  </button>
                 </form>
 
                 <ul className="primo-list">
