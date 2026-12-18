@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { mapBookingErrorToI18nKey } from '@/lib/bookingCore';
+import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
 import { normalizePostcode, type ShopSettings } from '@/lib/shopCore';
 
 interface StudioShopDeliveryPanelProps {
@@ -29,6 +30,19 @@ export function StudioShopDeliveryPanel({
 }: StudioShopDeliveryPanelProps) {
   const intl = useIntl();
   const [draft, setDraft] = useState<ShopSettings>(settings);
+  const [pickupLeadInput, setPickupLeadInput] = useState(String(settings.pickup_lead_time_min));
+  const [pickupLeadTouched, setPickupLeadTouched] = useState(false);
+  const [pickupStepInput, setPickupStepInput] = useState(String(settings.pickup_slot_step_min));
+  const [pickupStepTouched, setPickupStepTouched] = useState(false);
+  const [orderOffsetInput, setOrderOffsetInput] = useState(
+    String(settings.order_before_next_day_offset),
+  );
+  const [orderOffsetTouched, setOrderOffsetTouched] = useState(false);
+  const [deliveryLeadDaysInput, setDeliveryLeadDaysInput] = useState(
+    String(settings.delivery_lead_days),
+  );
+  const [deliveryLeadDaysTouched, setDeliveryLeadDaysTouched] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [postcodesText, setPostcodesText] = useState(settings.delivery_postcodes.join(', '));
   const [minOrderEur, setMinOrderEur] = useState((settings.delivery_min_order_cents / 100).toFixed(2));
   const [feeEur, setFeeEur] = useState((settings.delivery_fee_cents / 100).toFixed(2));
@@ -45,6 +59,15 @@ export function StudioShopDeliveryPanel({
 
   useEffect(() => {
     setDraft(settings);
+    setPickupLeadInput(String(settings.pickup_lead_time_min));
+    setPickupLeadTouched(false);
+    setPickupStepInput(String(settings.pickup_slot_step_min));
+    setPickupStepTouched(false);
+    setOrderOffsetInput(String(settings.order_before_next_day_offset));
+    setOrderOffsetTouched(false);
+    setDeliveryLeadDaysInput(String(settings.delivery_lead_days));
+    setDeliveryLeadDaysTouched(false);
+    setSubmitAttempted(false);
     setPostcodesText(settings.delivery_postcodes.join(', '));
     setMinOrderEur((settings.delivery_min_order_cents / 100).toFixed(2));
     setFeeEur((settings.delivery_fee_cents / 100).toFixed(2));
@@ -54,6 +77,36 @@ export function StudioShopDeliveryPanel({
     }
     setWeekdayPostcodesText(out);
   }, [settings]);
+
+  const pickupLeadCheck = parseStrictInt(pickupLeadInput, { min: 5, max: 1440 });
+  const pickupStepCheck = parseStrictInt(pickupStepInput, { min: 5, max: 120 });
+  const orderOffsetCheck = parseStrictInt(orderOffsetInput, { min: 0, max: 7 });
+  const deliveryLeadDaysCheck = parseStrictInt(deliveryLeadDaysInput, { min: 0, max: 30 });
+
+  const showPickupLeadError = (pickupLeadTouched || submitAttempted) && !pickupLeadCheck.ok;
+  const showPickupStepError = (pickupStepTouched || submitAttempted) && !pickupStepCheck.ok;
+  const showOrderOffsetError = (orderOffsetTouched || submitAttempted) && !orderOffsetCheck.ok;
+  const showDeliveryLeadDaysError =
+    (deliveryLeadDaysTouched || submitAttempted) && !deliveryLeadDaysCheck.ok;
+
+  const pickupLeadError = showPickupLeadError
+    ? formatNumericInputError(intl, pickupLeadCheck)
+    : null;
+  const pickupStepError = showPickupStepError
+    ? formatNumericInputError(intl, pickupStepCheck)
+    : null;
+  const orderOffsetError = showOrderOffsetError
+    ? formatNumericInputError(intl, orderOffsetCheck)
+    : null;
+  const deliveryLeadDaysError = showDeliveryLeadDaysError
+    ? formatNumericInputError(intl, deliveryLeadDaysCheck)
+    : null;
+
+  const allNumericValid =
+    pickupLeadCheck.ok &&
+    pickupStepCheck.ok &&
+    orderOffsetCheck.ok &&
+    deliveryLeadDaysCheck.ok;
 
   const toggleWeekday = (dow: number) => {
     setDraft((prev) => {
@@ -67,6 +120,19 @@ export function StudioShopDeliveryPanel({
 
   const handleSave = async (ev: FormEvent) => {
     ev.preventDefault();
+    setSubmitAttempted(true);
+    if (
+      !pickupLeadCheck.ok ||
+      pickupLeadCheck.value === null ||
+      !pickupStepCheck.ok ||
+      pickupStepCheck.value === null ||
+      !orderOffsetCheck.ok ||
+      orderOffsetCheck.value === null ||
+      !deliveryLeadDaysCheck.ok ||
+      deliveryLeadDaysCheck.value === null
+    ) {
+      return;
+    }
     setError(null);
     setFeedback(null);
     setSaving(true);
@@ -88,6 +154,10 @@ export function StudioShopDeliveryPanel({
 
     const payload: ShopSettings = {
       ...draft,
+      pickup_lead_time_min: pickupLeadCheck.value,
+      pickup_slot_step_min: pickupStepCheck.value,
+      order_before_next_day_offset: orderOffsetCheck.value,
+      delivery_lead_days: deliveryLeadDaysCheck.value,
       delivery_postcodes: parsedPostcodes,
       delivery_min_order_cents: Math.max(
         0,
@@ -151,34 +221,46 @@ export function StudioShopDeliveryPanel({
             <label className="primo-field">
               <FormattedMessage id="shop.pickupLeadMin" />
               <input
-                type="number"
-                min="5"
-                max="1440"
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={draft.pickup_lead_time_min}
-                onChange={(ev) =>
-                  setDraft((p) => ({
-                    ...p,
-                    pickup_lead_time_min: Math.max(5, Number(ev.target.value) || 30),
-                  }))
-                }
+                data-testid="shop-pickup-lead-min"
+                aria-invalid={showPickupLeadError || undefined}
+                value={pickupLeadInput}
+                onChange={(ev) => setPickupLeadInput(ev.target.value)}
+                onBlur={() => setPickupLeadTouched(true)}
               />
+              {pickupLeadError && (
+                <span
+                  className="primo-field-error"
+                  role="alert"
+                  data-testid="shop-pickup-lead-min-error"
+                >
+                  {pickupLeadError}
+                </span>
+              )}
             </label>
             <label className="primo-field">
               <FormattedMessage id="shop.pickupStepMin" />
               <input
-                type="number"
-                min="5"
-                max="120"
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={draft.pickup_slot_step_min}
-                onChange={(ev) =>
-                  setDraft((p) => ({
-                    ...p,
-                    pickup_slot_step_min: Math.max(5, Number(ev.target.value) || 15),
-                  }))
-                }
+                data-testid="shop-pickup-step-min"
+                aria-invalid={showPickupStepError || undefined}
+                value={pickupStepInput}
+                onChange={(ev) => setPickupStepInput(ev.target.value)}
+                onBlur={() => setPickupStepTouched(true)}
               />
+              {pickupStepError && (
+                <span
+                  className="primo-field-error"
+                  role="alert"
+                  data-testid="shop-pickup-step-min-error"
+                >
+                  {pickupStepError}
+                </span>
+              )}
             </label>
           </div>
 
@@ -197,18 +279,24 @@ export function StudioShopDeliveryPanel({
             <label className="primo-field">
               <FormattedMessage id="shop.orderBeforeOffset" />
               <input
-                type="number"
-                min="0"
-                max="7"
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={draft.order_before_next_day_offset}
-                onChange={(ev) =>
-                  setDraft((p) => ({
-                    ...p,
-                    order_before_next_day_offset: Math.max(0, Number(ev.target.value) || 0),
-                  }))
-                }
+                data-testid="shop-order-before-offset"
+                aria-invalid={showOrderOffsetError || undefined}
+                value={orderOffsetInput}
+                onChange={(ev) => setOrderOffsetInput(ev.target.value)}
+                onBlur={() => setOrderOffsetTouched(true)}
               />
+              {orderOffsetError && (
+                <span
+                  className="primo-field-error"
+                  role="alert"
+                  data-testid="shop-order-before-offset-error"
+                >
+                  {orderOffsetError}
+                </span>
+              )}
             </label>
           </div>
         </div>
@@ -271,18 +359,24 @@ export function StudioShopDeliveryPanel({
             <label className="primo-field">
               <FormattedMessage id="shop.leadDaysLabel" />
               <input
-                type="number"
-                min="0"
-                max="30"
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={draft.delivery_lead_days}
-                onChange={(ev) =>
-                  setDraft((p) => ({
-                    ...p,
-                    delivery_lead_days: Math.max(0, Number(ev.target.value) || 0),
-                  }))
-                }
+                data-testid="shop-delivery-lead-days"
+                aria-invalid={showDeliveryLeadDaysError || undefined}
+                value={deliveryLeadDaysInput}
+                onChange={(ev) => setDeliveryLeadDaysInput(ev.target.value)}
+                onBlur={() => setDeliveryLeadDaysTouched(true)}
               />
+              {deliveryLeadDaysError && (
+                <span
+                  className="primo-field-error"
+                  role="alert"
+                  data-testid="shop-delivery-lead-days-error"
+                >
+                  {deliveryLeadDaysError}
+                </span>
+              )}
             </label>
             <label className="primo-field">
               <FormattedMessage id="shop.deliveryCutoffLabel" />
@@ -387,7 +481,7 @@ export function StudioShopDeliveryPanel({
           type="submit"
           className="primo-btn primo-btn-primary"
           data-testid="shop-delivery-save"
-          disabled={saving}
+          disabled={saving || !allNumericValid}
         >
           <FormattedMessage id="common.save" />
         </button>

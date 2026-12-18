@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { uploadResponsiveWebp } from '@/lib/imageResize';
+import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import {
   formatPriceCents,
@@ -34,8 +35,11 @@ export function StudioAfspraakCatalogPanel({
   // Service form
   const [svcName, setSvcName] = useState('');
   const [svcDesc, setSvcDesc] = useState('');
-  const [svcDuration, setSvcDuration] = useState(45);
-  const [svcBuffer, setSvcBuffer] = useState(10);
+  const [svcDurationInput, setSvcDurationInput] = useState('45');
+  const [svcDurationTouched, setSvcDurationTouched] = useState(false);
+  const [svcBufferInput, setSvcBufferInput] = useState('10');
+  const [svcBufferTouched, setSvcBufferTouched] = useState(false);
+  const [svcSubmitted, setSvcSubmitted] = useState(false);
   const [svcPriceEur, setSvcPriceEur] = useState('40.00');
   const [svcPriceFrom, setSvcPriceFrom] = useState(false);
   const [svcResType, setSvcResType] = useState<string>('chair');
@@ -44,9 +48,12 @@ export function StudioAfspraakCatalogPanel({
   // Series / bundle form
   const [bunName, setBunName] = useState('');
   const [bunServiceId, setBunServiceId] = useState(services[0]?.id ?? '');
-  const [bunSessions, setBunSessions] = useState(6);
+  const [bunSessionsInput, setBunSessionsInput] = useState('6');
+  const [bunSessionsTouched, setBunSessionsTouched] = useState(false);
   const [bunPriceEur, setBunPriceEur] = useState('180.00');
-  const [bunValidDays, setBunValidDays] = useState('365');
+  const [bunValidDaysInput, setBunValidDaysInput] = useState('365');
+  const [bunValidDaysTouched, setBunValidDaysTouched] = useState(false);
+  const [bunSubmitted, setBunSubmitted] = useState(false);
 
   // Assign series to customer
   const [assignBundleId, setAssignBundleId] = useState(bundles[0]?.id ?? '');
@@ -88,16 +95,54 @@ export function StudioAfspraakCatalogPanel({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const svcDurationCheck = parseStrictInt(svcDurationInput, { min: 5, max: 480 });
+  const svcBufferCheck = parseStrictInt(svcBufferInput, { min: 0, max: 240 });
+  const showSvcDurationError = (svcDurationTouched || svcSubmitted) && !svcDurationCheck.ok;
+  const showSvcBufferError = (svcBufferTouched || svcSubmitted) && !svcBufferCheck.ok;
+  const svcDurationError = showSvcDurationError
+    ? formatNumericInputError(intl, svcDurationCheck)
+    : null;
+  const svcBufferError = showSvcBufferError
+    ? formatNumericInputError(intl, svcBufferCheck)
+    : null;
+  const svcFormValid = svcDurationCheck.ok && svcBufferCheck.ok;
+
+  const bunSessionsCheck = parseStrictInt(bunSessionsInput, { min: 1, max: 100 });
+  const bunValidDaysCheck = parseStrictInt(bunValidDaysInput, {
+    min: 1,
+    max: 1825,
+    allowEmpty: true,
+  });
+  const showBunSessionsError = (bunSessionsTouched || bunSubmitted) && !bunSessionsCheck.ok;
+  const showBunValidDaysError = (bunValidDaysTouched || bunSubmitted) && !bunValidDaysCheck.ok;
+  const bunSessionsError = showBunSessionsError
+    ? formatNumericInputError(intl, bunSessionsCheck)
+    : null;
+  const bunValidDaysError = showBunValidDaysError
+    ? formatNumericInputError(intl, bunValidDaysCheck)
+    : null;
+  const bunFormValid = bunSessionsCheck.ok && bunValidDaysCheck.ok;
+
   const handleAddService = async (ev: FormEvent) => {
     ev.preventDefault();
+    setSvcSubmitted(true);
+    if (
+      !svcName.trim() ||
+      !svcDurationCheck.ok ||
+      svcDurationCheck.value === null ||
+      !svcBufferCheck.ok ||
+      svcBufferCheck.value === null
+    ) {
+      return;
+    }
     setError(null);
     const cents = Math.max(0, Math.round(Number(svcPriceEur.replace(',', '.')) * 100));
     const { error: err } = await supabase.rpc('save_service', {
       p_venue_id: venueId,
       p_name: svcName,
       p_description: svcDesc,
-      p_duration_min: svcDuration,
-      p_buffer_min: svcBuffer,
+      p_duration_min: svcDurationCheck.value,
+      p_buffer_min: svcBufferCheck.value,
       p_price_cents: Number.isFinite(cents) ? cents : 0,
       p_price_from: svcPriceFrom,
       p_resource_type: svcResType ? (svcResType as ResourceKind) : null,
@@ -110,21 +155,32 @@ export function StudioAfspraakCatalogPanel({
     }
     setSvcName('');
     setSvcDesc('');
+    setSvcDurationTouched(false);
+    setSvcBufferTouched(false);
+    setSvcSubmitted(false);
     await onReload();
   };
 
   const handleAddBundle = async (ev: FormEvent) => {
     ev.preventDefault();
+    setBunSubmitted(true);
+    if (
+      !bunName.trim() ||
+      !bunSessionsCheck.ok ||
+      bunSessionsCheck.value === null ||
+      !bunValidDaysCheck.ok
+    ) {
+      return;
+    }
     setError(null);
     const cents = Math.max(0, Math.round(Number(bunPriceEur.replace(',', '.')) * 100));
-    const validDays = bunValidDays.trim() ? Number(bunValidDays) : null;
     const { error: err } = await supabase.rpc('save_bundle', {
       p_venue_id: venueId,
       p_name: bunName,
       p_price_cents: Number.isFinite(cents) ? cents : 0,
-      p_valid_days: validDays,
+      p_valid_days: bunValidDaysCheck.value,
       p_service_id: bunServiceId || services[0]?.id || null,
-      p_sessions_count: bunSessions,
+      p_sessions_count: bunSessionsCheck.value,
       p_active: true,
     });
     if (err) {
@@ -132,6 +188,9 @@ export function StudioAfspraakCatalogPanel({
       return;
     }
     setBunName('');
+    setBunSessionsTouched(false);
+    setBunValidDaysTouched(false);
+    setBunSubmitted(false);
     await onReload();
   };
 
@@ -243,24 +302,38 @@ export function StudioAfspraakCatalogPanel({
             <label className="primo-field">
               <FormattedMessage id="afspraak.durationMin" />
               <input
-                type="number"
-                min={5}
-                max={480}
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={svcDuration}
-                onChange={(ev) => setSvcDuration(Math.max(5, Number(ev.target.value) || 30))}
+                data-testid="service-duration-input"
+                aria-invalid={showSvcDurationError || undefined}
+                value={svcDurationInput}
+                onChange={(ev) => setSvcDurationInput(ev.target.value)}
+                onBlur={() => setSvcDurationTouched(true)}
               />
+              {svcDurationError && (
+                <span className="primo-field-error" role="alert" data-testid="service-duration-error">
+                  {svcDurationError}
+                </span>
+              )}
             </label>
             <label className="primo-field">
               <FormattedMessage id="afspraak.bufferMin" />
               <input
-                type="number"
-                min={0}
-                max={240}
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={svcBuffer}
-                onChange={(ev) => setSvcBuffer(Math.max(0, Number(ev.target.value) || 0))}
+                data-testid="service-buffer-input"
+                aria-invalid={showSvcBufferError || undefined}
+                value={svcBufferInput}
+                onChange={(ev) => setSvcBufferInput(ev.target.value)}
+                onBlur={() => setSvcBufferTouched(true)}
               />
+              {svcBufferError && (
+                <span className="primo-field-error" role="alert" data-testid="service-buffer-error">
+                  {svcBufferError}
+                </span>
+              )}
             </label>
           </div>
           <div className="primo-grid-2">
@@ -272,9 +345,9 @@ export function StudioAfspraakCatalogPanel({
                 onChange={(ev) => setSvcResType(ev.target.value)}
               >
                 <option value="">{intl.formatMessage({ id: 'afspraak.resourceNone' })}</option>
-                <option value="chair">chair</option>
-                <option value="cabin">cabin</option>
-                <option value="room">room</option>
+                <option value="chair">{intl.formatMessage({ id: 'resources.kind.chair' })}</option>
+                <option value="cabin">{intl.formatMessage({ id: 'resources.kind.cabin' })}</option>
+                <option value="room">{intl.formatMessage({ id: 'resources.kind.room' })}</option>
               </select>
             </label>
             <label className="primo-field">
@@ -304,7 +377,12 @@ export function StudioAfspraakCatalogPanel({
             />
             <FormattedMessage id="afspraak.priceFrom" />
           </label>
-          <button type="submit" className="primo-btn primo-btn-primary">
+          <button
+            type="submit"
+            className="primo-btn primo-btn-primary"
+            data-testid="service-add-submit"
+            disabled={!svcFormValid}
+          >
             <FormattedMessage id="afspraak.addService" />
           </button>
         </form>
@@ -373,13 +451,20 @@ export function StudioAfspraakCatalogPanel({
             <label className="primo-field">
               <FormattedMessage id="afspraak.sessionsCount" />
               <input
-                type="number"
-                min={1}
-                max={100}
+                type="text"
+                inputMode="numeric"
                 className="primo-input"
-                value={bunSessions}
-                onChange={(ev) => setBunSessions(Math.max(1, Number(ev.target.value) || 1))}
+                data-testid="series-sessions-input"
+                aria-invalid={showBunSessionsError || undefined}
+                value={bunSessionsInput}
+                onChange={(ev) => setBunSessionsInput(ev.target.value)}
+                onBlur={() => setBunSessionsTouched(true)}
               />
+              {bunSessionsError && (
+                <span className="primo-field-error" role="alert" data-testid="series-sessions-error">
+                  {bunSessionsError}
+                </span>
+              )}
             </label>
             <label className="primo-field">
               <FormattedMessage id="afspraak.servicePriceEur" />
@@ -394,15 +479,27 @@ export function StudioAfspraakCatalogPanel({
           <label className="primo-field">
             <FormattedMessage id="afspraak.validDays" />
             <input
-              type="number"
-              min={1}
-              max={1825}
+              type="text"
+              inputMode="numeric"
               className="primo-input"
-              value={bunValidDays}
-              onChange={(ev) => setBunValidDays(ev.target.value)}
+              data-testid="series-valid-days-input"
+              aria-invalid={showBunValidDaysError || undefined}
+              value={bunValidDaysInput}
+              onChange={(ev) => setBunValidDaysInput(ev.target.value)}
+              onBlur={() => setBunValidDaysTouched(true)}
             />
+            {bunValidDaysError && (
+              <span className="primo-field-error" role="alert" data-testid="series-valid-days-error">
+                {bunValidDaysError}
+              </span>
+            )}
           </label>
-          <button type="submit" className="primo-btn primo-btn-primary">
+          <button
+            type="submit"
+            className="primo-btn primo-btn-primary"
+            data-testid="series-add-submit"
+            disabled={!bunFormValid}
+          >
             <FormattedMessage id="afspraak.addSeries" />
           </button>
         </form>

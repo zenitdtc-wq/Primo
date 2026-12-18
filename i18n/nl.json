@@ -3470,5 +3470,22 @@
       "settings": "Instellingen",
       "settingsHint": "Bestelcode, reserveren en Studio"
     }
+  },
+  "validation": {
+    "requiredNumber": "Vul een getal in.",
+    "intRange": "Kies een geheel getal tussen {min} en {max}."
+  },
+  "resources": {
+    "kindLabel": "Type",
+    "nameLabel": "Naam",
+    "kind": {
+      "table": "tafel",
+      "chair": "stoel",
+      "cabin": "cabine",
+      "room": "ruimte",
+      "lane": "baan",
+      "vehicle": "voertuig",
+      "equipment": "toestel"
+    }
   }
 }

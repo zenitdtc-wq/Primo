@@ -3470,5 +3470,22 @@
       "settings": "Settings",
       "settingsHint": "Order codes, bookings, and Studio"
     }
+  },
+  "validation": {
+    "requiredNumber": "Enter a number.",
+    "intRange": "Enter a whole number between {min} and {max}."
+  },
+  "resources": {
+    "kindLabel": "Type",
+    "nameLabel": "Name",
+    "kind": {
+      "table": "table",
+      "chair": "chair",
+      "cabin": "cabin",
+      "room": "room",
+      "lane": "lane",
+      "vehicle": "vehicle",
+      "equipment": "equipment"
+    }
   }
 }
