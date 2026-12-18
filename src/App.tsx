@@ -5,6 +5,7 @@ import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LandingPage } from '@/pages/LandingPage';
+import { GuestClaimPrompt } from '@/components/account/GuestClaimPrompt';
 
 // Code-split secondary routes so prerendered `/` stays lean for mobile LCP/Performance (§11.2)
 const InstallHelpPage = lazy(() =>
@@ -49,6 +50,13 @@ const MyCodePage = lazy(() =>
 const PrimoCodeResolvePage = lazy(() =>
   import('@/pages/PrimoCodeResolvePage').then((m) => ({ default: m.PrimoCodeResolvePage })),
 );
+// P14: guest links from the confirmation mail (no login)
+const GuestBookingPage = lazy(() =>
+  import('@/pages/GuestBookingPage').then((m) => ({ default: m.GuestBookingPage })),
+);
+const GuestOrderPage = lazy(() =>
+  import('@/pages/GuestOrderPage').then((m) => ({ default: m.GuestOrderPage })),
+);
 
 // Dev & staging only: never bundled or mounted in production builds (docs/WIRING.md §4, prompts/03d_bedrading.md)
 const ENABLE_DEV_WIRES =
@@ -88,6 +96,8 @@ export function App() {
                   <Route path="/v/:slug" element={<VenueHubPage />} />
                   <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
                   <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
+                  <Route path="/reservatie/:token" element={<GuestBookingPage />} />
+                  <Route path="/bestelling/:token" element={<GuestOrderPage />} />
                   <Route path="/studio/:slug" element={<StudioPage />} />
                   <Route path="/zaak/:slug" element={<OwnerAppPage />} />
                   <Route path="/me" element={<ProfilePage />} />
@@ -97,6 +107,8 @@ export function App() {
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>
+              {/* P14: renders nothing until a signed-in user has guest records to link (no hydration impact on /) */}
+              <GuestClaimPrompt />
             </BrowserRouter>
           </AuthProvider>
         </ErrorBoundary>

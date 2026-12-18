@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
@@ -79,6 +79,9 @@ import { VenueAboutTab } from '@/components/hub/VenueAboutTab';
 import { HostCard } from '@/components/hub/HostCard';
 import { HostPickCard } from '@/components/hub/HostPickCard';
 import { HubInboxSheet, type HubNotificationRow } from '@/components/hub/HubInboxSheet';
+import { AccountInvite } from '@/components/account/AccountInvite';
+import { GUEST_CLAIMED_EVENT } from '@/components/account/GuestClaimPrompt';
+import { guestBookingPath, guestRpc, isGuestToken, type GuestBookingView } from '@/lib/guest';
 import {
   DEFAULT_HOST_AVATAR_CONFIG,
   normalizeHostProfile,
@@ -410,10 +413,16 @@ export function VenueHubPage() {
   const isOwnerPreviewParam = searchParams.get('preview') === 'owner';
   const previewFromParam = searchParams.get('from');
   const navigate = useNavigate();
+  const location = useLocation();
   const intl = useIntl();
   const { locale } = useLocale();
   const { user, profile } = useAuth();
   const userId = user?.id ?? null;
+  // P14: "Wijzig" on /reservatie/:token opens the booking flow here in guest-reschedule mode (token via router state, not URL).
+  const routerGuestToken = (location.state as { guestRescheduleToken?: unknown } | null)?.guestRescheduleToken;
+  const [guestRescheduleToken, setGuestRescheduleToken] = useState<string | null>(() =>
+    typeof routerGuestToken === 'string' && isGuestToken(routerGuestToken) ? routerGuestToken : null,
+  );
 
   // Reference sample preview (/v/sample-<lookSlug>) for Step C visual parity QA (always labelled "Voorbeeld")
   const sampleLookMatch = slug.startsWith('sample-')
@@ -843,6 +852,47 @@ export function VenueHubPage() {
 
   // Live wiring for W17 (crowd), W20 (look), W25 (settings), W34 (booking status), W51 (order status)
   useVenueLiveSync(venue?.id, loadHub);
+
+  // P14: after linking guest bookings/orders to the new account, reload "Mijn reservaties" & orders.
+  useEffect(() => {
+    const onClaimed = () => void loadHub();
+    window.addEventListener(GUEST_CLAIMED_EVENT, onClaimed);
+    return () => window.removeEventListener(GUEST_CLAIMED_EVENT, onClaimed);
+  }, [loadHub]);
+
+  // P14: guest reschedule via the personal link → load that booking and open the booking flow.
+  useEffect(() => {
+    if (!guestRescheduleToken || !venue || userId) return undefined;
+    let cancelled = false;
+    void (async () => {
+      const { data } = await guestRpc<GuestBookingView | null>('guest_booking_by_token', {
+        p_token: guestRescheduleToken,
+      });
+      if (cancelled) return;
+      if (!data || !('id' in data) || data.venue.id !== venue.id || !data.can_change) {
+        setGuestRescheduleToken(null);
+        return;
+      }
+      setReschedulingBooking({
+        id: data.id,
+        kind: data.kind as HubBookingSummary['kind'],
+        service_id: data.service_id,
+        staff_id: data.staff_id,
+        start_at: data.start_at,
+        end_at: data.end_at,
+        party_size: data.party_size,
+        service_name: data.service_name,
+        status: data.status as HubBookingSummary['status'],
+        place_preference: data.place_preference,
+        notes: data.notes,
+        is_group_request: data.is_group_request,
+      });
+      setDrawer('book');
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [guestRescheduleToken, venue, userId]);
 
   const requireLogin = () => {
     if (!venue) return;
@@ -1294,10 +1344,24 @@ export function VenueHubPage() {
       userId={user?.id ?? null}
       defaultGuestName={profile?.display_name ?? ''}
       reschedulingBooking={reschedulingBooking}
-      onCancelReschedule={() => setReschedulingBooking(null)}
+      guestRescheduleToken={userId ? null : guestRescheduleToken}
+      onCancelReschedule={() => {
+        setReschedulingBooking(null);
+        if (guestRescheduleToken) {
+          const token = guestRescheduleToken;
+          setGuestRescheduleToken(null);
+          navigate(guestBookingPath(token));
+        }
+      }}
       onRequireLogin={requireLogin}
       onSuccess={() => {
         setReschedulingBooking(null);
+        if (guestRescheduleToken && !userId) {
+          const token = guestRescheduleToken;
+          setGuestRescheduleToken(null);
+          navigate(guestBookingPath(token));
+          return;
+        }
         void loadHub();
       }}
     />
@@ -1314,6 +1378,7 @@ export function VenueHubPage() {
       myOrders={myOrders}
       userId={user?.id ?? null}
       defaultCustomerName={profile?.display_name ?? ''}
+      venueName={venue.name}
       onRequireLogin={requireLogin}
       onOrderCreated={() => void loadHub()}
     />
@@ -1337,6 +1402,7 @@ export function VenueHubPage() {
       userId={user?.id ?? null}
       defaultCustomerName={profile?.display_name ?? ''}
       filterHoldOnly={drawer === 'hold'}
+      venueName={venue.name}
       onRequireLogin={requireLogin}
       onOrderCreated={() => void loadHub()}
     />
@@ -1962,19 +2028,11 @@ export function VenueHubPage() {
                     <FormattedMessage id="qr.myCode.title" />
                   </Link>
                 ) : (
-                  <div className="primo-stack" style={{ gap: 8 }}>
-                    <p style={{ margin: 0, fontSize: 13.5, color: 'var(--p-muted)' }}>
-                      <FormattedMessage id="hub.guestStampPrompt" />
-                    </p>
-                    <button
-                      type="button"
-                      className="primo-btn primo-btn-primary"
-                      data-testid="stamps-guest-signin"
-                      onClick={requireLogin}
-                    >
-                      <FormattedMessage id="hub.startSaving" />
-                    </button>
-                  </div>
+                  <AccountInvite
+                    introId="hub.guestStampPrompt"
+                    returnPath={`/v/${venue.slug}`}
+                    testIdPrefix="stamps-guest-signin"
+                  />
                 )}
               </div>
             )}

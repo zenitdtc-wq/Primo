@@ -51,7 +51,7 @@ Last review: 2026-12-02.
 - Social Deal leads (chat, 2026-12-01) were a snapshot of that day; deals change daily. Re-check before each visit.
 15. Pricing validation: test €25/€49 and founders €29 with the first 10 venues before printing prices on public material.
 16. Scaling numbers in docs/SCALING.md are estimates: replace with measured usage after 10 venues and load-test Bestelcode + broadcasts before 300 venues.
-17. Choose the SMTP provider (EU-hosted preferred) and confirm its free/paid limits; set up SPF/DKIM/DMARC on primoapp.org before the first real login.
+17. ~~Choose the SMTP provider~~ **Done (18 Dec 2026, Matei):** Resend is configured (auth mails, domain primoapp.org verified). Transactional mail from the app goes through the Edge Function `notify-dispatch` via the Resend HTTP API (from "Primo <noreply@primoapp.org>", reply-to hallo@primoapp.org). Still to confirm: Resend plan limits vs. expected volume, and DMARC policy on primoapp.org.
 18. Speelhoek (§13.1): check whether an alcohol-themed mini-game (drinks shops) counts as alcohol advertising under the 2026 rules, and have the weekly-prize contest template checked, before building phase 20.
 19. Brand media (§11.2.0): confirm the AI video tool's licence allows commercial use for your plan, and get written permission from the painter or owner of the painting before primoapp.org goes live.
 20. In de spotlight (§16.7.2): have the portrait-consent wording ("De artiest is akkoord dat we naam en foto tonen") checked; the venue, not OnePigeon, is responsible for the artist's permission — say so in the venue terms.

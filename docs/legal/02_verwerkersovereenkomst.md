@@ -10,6 +10,7 @@ De Verwerker verwerkt persoonsgegevens van klanten van de Verantwoordelijke uits
 ## 2. Gegevens en personen
 - **Betrokkenen:** klanten en bezoekers van de zaak; personeel van de zaak dat Primo gebruikt.
 - **Gegevens:** naam, e-mailadres, geboortedatum (leeftijdscontrole), bestellingen, reservaties, stempels, check-ins, tegoed-bewegingen, berichten tussen zaak en klant, notities van de zaak.
+- **Gastgegevens (klanten zonder account):** naam, e-mailadres, optioneel telefoonnummer en de aparte nieuwstoestemming bij een reservatie of bestelling zonder Primo-account. Ze dienen alleen voor die reservatie of bestelling (bevestiging, herinnering, wijzigen/annuleren, no-showregel van de zaak) en worden **90 dagen na de reservatie- of afhaaldatum** automatisch verwijderd of geanonimiseerd. De Verantwoordelijke ziet ze alleen voor haar eigen reservaties en bestellingen; ze worden niet automatisch toegevoegd aan volgers of een mailinglijst.
 - **Geen** bijzondere categorieën (gezondheid, religie, …). De Verantwoordelijke zet zulke gegevens niet in vrije tekstvelden.
 
 ## 3. Verplichtingen van de Verwerker
@@ -32,6 +33,6 @@ Volgens de Algemene voorwaarden voor uitbaters. Deze overeenkomst loopt zolang d
 Versleutelde verbindingen (HTTPS/HSTS); databasebeveiliging per rij (RLS) zodat een zaak alleen haar eigen gegevens ziet; rollen (eigenaar, manager, personeel, kijker); tweestapsverificatie voor eigenaars bij klantenkaart, exports, berichten, personeel en facturatie; logboek van gevoelige handelingen; dagelijkse back-ups [nakijken]; geen wachtwoorden (inloggen met eenmalige code); geheime sleutels nooit in de app of code; minimale gegevens.
 
 ## Bijlage B — Subverwerkers
-Supabase (database/login/opslag, [regio]) · Cloudflare (hosting, beveiliging) · Resend (e-mail, EU) · Mollie (betalingen, EU) · [Accountable] (facturatie, EU).
+Supabase (database/login/opslag, [regio]) · Cloudflare (hosting, beveiliging) · Resend (e-mail: inlogcodes, bevestigingen en herinneringen van reservaties en bestellingen, EU) · Mollie (betalingen, EU) · [Accountable] (facturatie, EU).
 
 *Aanvaard digitaal bij het activeren van de plek; Primo bewaart naam, ondernemingsnummer, datum, uur en versie.*

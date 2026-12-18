@@ -33,6 +33,11 @@ export function StudioOrderCodeSettingsPanel({
   const [maxPerSlot, setMaxPerSlot] = useState(String(orderingSettings.max_per_slot));
   const [codeExpiryMin, setCodeExpiryMin] = useState(String(orderingSettings.code_expiry_min));
   const [pauseUntil, setPauseUntil] = useState<string | null>(orderingSettings.pause_until);
+  // P14: guests (no account) pre-ordering after an e-mail code; owner can switch it off and set a max amount.
+  const [guestPreorderEnabled, setGuestPreorderEnabled] = useState(orderingSettings.guest_preorder_enabled !== false);
+  const [guestMaxEuro, setGuestMaxEuro] = useState(
+    String(Math.round((orderingSettings.guest_preorder_max_cents ?? 5000) / 100)),
+  );
   const [busy, setBusy] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +48,8 @@ export function StudioOrderCodeSettingsPanel({
     setMaxPerSlot(String(orderingSettings.max_per_slot));
     setCodeExpiryMin(String(orderingSettings.code_expiry_min));
     setPauseUntil(orderingSettings.pause_until);
+    setGuestPreorderEnabled(orderingSettings.guest_preorder_enabled !== false);
+    setGuestMaxEuro(String(Math.round((orderingSettings.guest_preorder_max_cents ?? 5000) / 100)));
   }, [orderingSettings]);
 
   const paused = isPreorderPaused({
@@ -53,7 +60,7 @@ export function StudioOrderCodeSettingsPanel({
     code_expiry_min: Number(codeExpiryMin) || 15,
   });
 
-  const persistSettings = async (nextPreorder: boolean) => {
+  const persistSettings = async (nextPreorder: boolean, nextGuestEnabled: boolean = guestPreorderEnabled) => {
     setBusy(true);
     setError(null);
     setSavedMsg(null);
@@ -63,6 +70,8 @@ export function StudioOrderCodeSettingsPanel({
       max_per_slot: Math.max(1, Math.min(100, Number(maxPerSlot) || 8)),
       pause_until: pauseUntil,
       code_expiry_min: Math.max(5, Math.min(60, Number(codeExpiryMin) || 15)),
+      guest_preorder_enabled: nextGuestEnabled,
+      guest_preorder_max_cents: Math.max(500, Math.min(50000, Math.round((Number(guestMaxEuro) || 50) * 100))),
     };
     const { error: err } = await supabase.rpc('save_venue_ordering_settings', {
       p_venue_id: venueId,
@@ -74,6 +83,7 @@ export function StudioOrderCodeSettingsPanel({
       return;
     }
     setPreorderEnabled(nextPreorder);
+    setGuestPreorderEnabled(nextGuestEnabled);
     setSavedMsg(intl.formatMessage({ id: 'settings.saved' }));
     await onSaved();
   };
@@ -206,9 +216,54 @@ export function StudioOrderCodeSettingsPanel({
         </div>
       </div>
 
+      {/* P14: guests without account (pre-order after an e-mail code) */}
+      <div className="primo-list-item primo-stack" style={{ gap: 8 }} data-testid="guest-preorder-settings">
+        <strong style={{ fontSize: 14 }}>
+          <FormattedMessage id="guest.studio.preorderToggle" />
+        </strong>
+        <span style={{ fontSize: 13 }}>
+          <FormattedMessage id="guest.studio.preorderHint" />
+        </span>
+        <div className="primo-row" style={{ gap: 8 }}>
+          <button
+            type="button"
+            className={guestPreorderEnabled ? 'primo-btn primo-btn-primary' : 'primo-btn primo-btn-secondary'}
+            data-testid="guest-preorder-on"
+            aria-pressed={guestPreorderEnabled}
+            disabled={busy}
+            onClick={() => void persistSettings(preorderEnabled, true)}
+          >
+            <FormattedMessage id="common.yes" />
+          </button>
+          <button
+            type="button"
+            className={!guestPreorderEnabled ? 'primo-btn primo-btn-primary' : 'primo-btn primo-btn-secondary'}
+            data-testid="guest-preorder-off"
+            aria-pressed={!guestPreorderEnabled}
+            disabled={busy}
+            onClick={() => void persistSettings(preorderEnabled, false)}
+          >
+            <FormattedMessage id="common.no" />
+          </button>
+        </div>
+      </div>
+
       {/* Numeric thresholds */}
       <form onSubmit={handleSaveForm} className="primo-stack" style={{ gap: 10 }}>
         <div className="primo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <label className="primo-field" style={{ flex: '1 1 160px' }}>
+            <FormattedMessage id="guest.studio.maxAmount" />
+            <input
+              type="number"
+              min={5}
+              max={500}
+              step={1}
+              className="primo-input"
+              data-testid="guest-preorder-max"
+              value={guestMaxEuro}
+              onChange={(ev) => setGuestMaxEuro(ev.target.value)}
+            />
+          </label>
           <label className="primo-field" style={{ flex: '1 1 160px' }}>
             <FormattedMessage id="orderCode.minLeadMin" />
             <input

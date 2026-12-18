@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDateTime, formatBrusselsTime } from '@/lib/datetime';
 import { formatPriceCents, type OrderRow, type OrderStatus } from '@/lib/bookingCore';
+import { isGuestNoShowCandidate } from '@/lib/guest';
 
 interface StudioHorecaOrdersPanelProps {
   orders: OrderRow[];
@@ -71,6 +72,11 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
                   <div className="primo-row" style={{ gap: 6 }}>
                     <strong>#{ord.order_code}</strong>
                     {ord.customer_name && <span>· {ord.customer_name}</span>}
+                    {!ord.customer_id && ord.guest_email && (
+                      <span className="primo-badge" data-testid="order-guest-badge">
+                        <FormattedMessage id="guest.studio.badge" />
+                      </span>
+                    )}
                     <strong>· {formatPriceCents(ord.total_cents, locale)}</strong>
                     {needsAgeCheck && (
                       <span className="primo-badge primo-badge--warn">
@@ -177,6 +183,21 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
                       <FormattedMessage id="horeca.orderActionPickedUp" />
                     </button>
                   )}
+                  {isGuestNoShowCandidate(ord) && (
+                    <button
+                      type="button"
+                      className="primo-btn primo-btn-secondary"
+                      data-testid="order-no-show"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (window.confirm(intl.formatMessage({ id: 'guest.studio.noShowConfirm' }))) {
+                          void handleStatus(ord, 'no_show');
+                        }
+                      }}
+                    >
+                      <FormattedMessage id="guest.studio.noShow" />
+                    </button>
+                  )}
                 </div>
               </li>
             );
@@ -204,6 +225,11 @@ export function StudioHorecaOrdersPanel({ orders, onReload }: StudioHorecaOrders
                   <div>
                     <strong>{selectedOrder.customer_name}</strong>
                   </div>
+                )}
+                {!selectedOrder.customer_id && selectedOrder.guest_phone && (
+                  <a href={`tel:${selectedOrder.guest_phone}`} className="primo-btn primo-btn-secondary" data-testid="order-guest-phone">
+                    <FormattedMessage id="guest.studio.call" values={{ phone: selectedOrder.guest_phone }} />
+                  </a>
                 )}
                 {selectedOrder.slot_start && (
                   <div style={{ fontSize: 13 }}>
