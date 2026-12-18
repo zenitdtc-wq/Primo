@@ -1008,16 +1008,107 @@ export function StudioPage() {
                 <div className="primo-card-ribbon primo-studio-ribbon">
                   <FormattedMessage id="nav.studio" /> · {venue.name}
                 </div>
-                <Link
-                  to={`/v/${venue.slug}`}
-                  className="primo-btn primo-btn-secondary primo-studio-customer-link"
-                  data-testid="studio-view-as-customer"
-                >
-                  <FormattedMessage id="studio.viewAsCustomer" />
-                </Link>
+                <div className="primo-row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Link
+                    to={`/zaak/${venue.slug}?zaak=v2`}
+                    className="primo-btn primo-btn-secondary primo-studio-customer-link"
+                    data-testid="studio-open-owner-app"
+                  >
+                    <FormattedMessage id="ownerApp.switchToApp" />
+                  </Link>
+                  <Link
+                    to={`/v/${venue.slug}`}
+                    className="primo-btn primo-btn-secondary primo-studio-customer-link"
+                    data-testid="studio-view-as-customer"
+                  >
+                    <FormattedMessage id="studio.viewAsCustomer" />
+                  </Link>
+                  <VenueActionMenu
+                    items={ownerMenuItems}
+                    onSelect={(id) => setDrawer(id as StudioDrawerMode)}
+                    pinnedHeader={(closeMenu) => (
+                      <div className="primo-owner-menu-pinned">
+                        {venue.primo_code && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="primo-owner-pcode"
+                            data-testid="primo-code-pinned"
+                            onClick={() => {
+                              closeMenu();
+                              setDrawer(null);
+                              setTab('primoCode');
+                            }}
+                          >
+                            <span
+                              className="primo-owner-pcode-qr"
+                              aria-hidden="true"
+                              dangerouslySetInnerHTML={{
+                                __html: qrSvg(buildVenueQrUrl(venue.primo_code!, 'toog'), 170),
+                              }}
+                            />
+                            <span className="primo-owner-pcode-body">
+                              <span className="primo-owner-pcode-t">
+                                <FormattedMessage id="primoCode.pinned" /> ·{' '}
+                                {formatPrimoShortCode(venue.primo_code!)}
+                              </span>
+                              <span className="primo-owner-pcode-h">
+                                <FormattedMessage
+                                  id="primoCode.pinnedHint"
+                                  values={{
+                                    date: venue.created_at
+                                      ? formatBrusselsDate(venue.created_at, locale)
+                                      : '',
+                                  }}
+                                />
+                              </span>
+                            </span>
+                          </button>
+                        )}
+                        {/* Owner-only PRIMO-menu quick Look chips (§14.1b, synced with demo .mlk) */}
+                        <div className="primo-owner-mlook">
+                          <span className="primo-owner-mlook-lbl">
+                            <FormattedMessage id="ownerApp.lookQuickTitle" />
+                          </span>
+                          <div className="primo-owner-mlk" data-testid="owner-look-chips">
+                            {(venue.tone === 'sober' || venue.plan === 'start'
+                              ? ALL_LOOKS
+                              : DEMO_LOOKS
+                            )
+                              .filter((l) =>
+                                isLookAllowedForVenue(l.slug, {
+                                  tone: venue.tone ?? 'normal',
+                                  isStarter: venue.plan === 'start',
+                                }),
+                              )
+                              .map((l) => (
+                                <button
+                                  key={l.slug}
+                                  type="button"
+                                  className="primo-owner-mlc"
+                                  data-testid={`look-chip-${l.slug}`}
+                                  aria-pressed={venue.look_slug === l.slug}
+                                  onClick={() => {
+                                    void handleQuickLookChip(l.slug);
+                                  }}
+                                >
+                                  <i
+                                    aria-hidden="true"
+                                    style={{
+                                      background: l.slug === 'cartoon' ? '#FFB627' : l.tokens.bg,
+                                    }}
+                                  />
+                                  {l.name}
+                                </button>
+                              ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  />
+                </div>
               </div>
-              <div className="primo-row" style={{ justifyContent: 'space-between' }}>
-                <div className="primo-tabs" role="tablist">
+              <div className="primo-tabs primo-studio-nav-tabs" role="tablist">
                   <button
                     type="button"
                     role="tab"
@@ -1187,99 +1278,6 @@ export function StudioPage() {
                     </>
                   )}
                 </div>
-
-                <VenueActionMenu
-                  items={ownerMenuItems}
-                  onSelect={(id) => setDrawer(id as StudioDrawerMode)}
-                  pinnedHeader={(closeMenu) => (
-                    <div className="primo-stack" style={{ gap: 6, marginBottom: 6 }}>
-                      {venue.primo_code && (
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="primo-btn primo-btn-accent"
-                          data-testid="primo-code-pinned"
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 10,
-                            textAlign: 'left',
-                            padding: '8px 10px',
-                          }}
-                          onClick={() => {
-                            closeMenu();
-                            setDrawer(null);
-                            setTab('primoCode');
-                          }}
-                        >
-                          <span
-                            style={{
-                              width: 42,
-                              height: 42,
-                              flexShrink: 0,
-                              borderRadius: 6,
-                              overflow: 'hidden',
-                              background: '#FFFFFF',
-                              border: '1.5px solid var(--primo-ink)',
-                            }}
-                            aria-hidden="true"
-                            dangerouslySetInnerHTML={{
-                              __html: qrSvg(buildVenueQrUrl(venue.primo_code!, 'toog'), 170),
-                            }}
-                          />
-                          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <strong style={{ fontSize: 13 }}>
-                              <FormattedMessage id="primoCode.pinned" /> ·{' '}
-                              {formatPrimoShortCode(venue.primo_code!)}
-                            </strong>
-                            <span style={{ fontSize: 11, fontWeight: 500 }}>
-                              <FormattedMessage
-                                id="primoCode.pinnedHint"
-                                values={{
-                                  date: venue.created_at
-                                    ? formatBrusselsDate(venue.created_at, locale)
-                                    : '',
-                                }}
-                              />
-                            </span>
-                          </span>
-                        </button>
-                      )}
-                      {/* Owner-only PRIMO-menu quick Look chips (§14.1b, synced with demo .mlk) */}
-                      <div className="primo-owner-look-chips" data-testid="owner-look-chips">
-                        {(venue.tone === 'sober' || venue.plan === 'start'
-                          ? ALL_LOOKS
-                          : DEMO_LOOKS
-                        )
-                          .filter((l) =>
-                            isLookAllowedForVenue(l.slug, {
-                              tone: venue.tone ?? 'normal',
-                              isStarter: venue.plan === 'start',
-                            }),
-                          )
-                          .map((l) => (
-                            <button
-                              key={l.slug}
-                              type="button"
-                              className="primo-owner-look-chip"
-                              data-testid={`look-chip-${l.slug}`}
-                              aria-pressed={venue.look_slug === l.slug}
-                              style={{
-                                background: l.tokens.bg,
-                                color: l.tokens.text,
-                              }}
-                              onClick={() => {
-                                void handleQuickLookChip(l.slug);
-                              }}
-                            >
-                              {l.name}
-                            </button>
-                          ))}
-                      </div>
-                    </div>
-                  )}
-                />
-              </div>
             </section>
 
             <StudioTrialKboBanner

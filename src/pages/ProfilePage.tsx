@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { isOwnerAppFlagEnabled } from '@/lib/ownerAppFlag';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
@@ -30,6 +31,8 @@ interface PushDevice {
 export function ProfilePage() {
   const intl = useIntl();
   const navigate = useNavigate();
+  const location = useLocation();
+  const showOwnerAppLink = isOwnerAppFlagEnabled(location.search);
   const { locale, setLocale } = useLocale();
   const { user, profile, myVenues = [], loading: authLoading, refreshAuth, signOut } = useAuth();
 
@@ -279,6 +282,15 @@ export function ProfilePage() {
                       >
                         <FormattedMessage id="mvp.openStudio" />
                       </Link>
+                      {showOwnerAppLink && (
+                        <Link
+                          to={`/zaak/${v.slug}?zaak=v2`}
+                          className="primo-btn primo-btn-accent"
+                          data-testid="me-open-owner-app"
+                        >
+                          <FormattedMessage id="ownerApp.openOwnerApp" />
+                        </Link>
+                      )}
                       <Link
                         to={`/v/${v.slug}`}
                         className="primo-btn primo-btn-secondary"

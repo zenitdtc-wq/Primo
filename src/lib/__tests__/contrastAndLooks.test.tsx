@@ -74,6 +74,13 @@ describe('Phase 05 + P07a — WCAG contrast across all 19 Looks (10 demo + 9 cla
         mutedOnSurface,
         `${look.slug}: --p-muted (${muted}) on --p-surface (${surface})`,
       ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+
+      // P08: Studio Look group headings & "Standaard" / "Klassieke Looks" summary on --p-surface-2
+      const textOnSurface2 = contrastRatio(text, look.tokens.surface2);
+      expect(
+        textOnSurface2,
+        `${look.slug}: --p-text (${text}) on --p-surface-2 (${look.tokens.surface2})`,
+      ).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
     }
   });
 
