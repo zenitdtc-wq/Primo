@@ -79,6 +79,15 @@ import { VenueAboutTab } from '@/components/hub/VenueAboutTab';
 import { HostCard } from '@/components/hub/HostCard';
 import { HostPickCard } from '@/components/hub/HostPickCard';
 import { HubInboxSheet, type HubNotificationRow } from '@/components/hub/HubInboxSheet';
+import { PushPermissionPrompt } from '@/components/push/PushPermissionPrompt';
+import {
+  isConfirmedAdult,
+  isPushOfferSnoozed,
+  readPushSupport,
+  wasAdultAskShown,
+  type PushSupport,
+} from '@/lib/push/pushClient';
+import { filterPostViewsToCount, shouldCountPostOpen, syncAppBadge } from '@/lib/push/appBadge';
 import { AccountInvite } from '@/components/account/AccountInvite';
 import { GUEST_CLAIMED_EVENT } from '@/components/account/GuestClaimPrompt';
 import { guestBookingPath, guestRpc, isGuestToken, type GuestBookingView } from '@/lib/guest';
@@ -140,6 +149,7 @@ interface CategoryMetaRow {
   extra_capabilities?: string[];
   extra_fields_schema?: Record<string, unknown>;
   preorder_default?: string | null;
+  adult_only?: boolean | null;
 }
 
 function formatYmdShort(ymd: string, locale: string): string {
@@ -153,27 +163,7 @@ function formatYmdShort(ymd: string, locale: string): string {
   }).format(d);
 }
 
-type HubDrawerMode = null | 'book' | 'order' | 'hold' | 'mybook' | 'stamps' | 'inbox' | 'hours';
-
-function readInboxSeen(venueId: string | null): number {
-  if (!venueId || typeof window === 'undefined') return 0;
-  try {
-    const raw = window.localStorage.getItem(`primo:inbox_seen:${venueId}`);
-    const parsed = raw ? Number(raw) : 0;
-    return Number.isFinite(parsed) ? parsed : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeInboxSeen(venueId: string, ts: number) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(`primo:inbox_seen:${venueId}`, String(ts));
-  } catch {
-    // ignore storage quota errors
-  }
-}
+type HubDrawerMode = null | 'book' | 'order' | 'hold' | 'mybook' | 'stamps' | 'inbox' | 'hours' | 'post';
 
 /**
  * Offline demo preview fixture (strictly labelled is_demo: true / "Voorbeeld")
@@ -406,7 +396,7 @@ function buildOfflineDemoFixture(slug: string): {
 
 export function VenueHubPage() {
   const { slug = '' } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const inviteToken = searchParams.get('invite');
   const queryLookParam = searchParams.get('look');
   const queryBgParam = searchParams.get('bg');
@@ -473,7 +463,11 @@ export function VenueHubPage() {
   const [myHolds, setMyHolds] = useState<ProductHoldRow[]>([]);
   const [myAddresses, setMyAddresses] = useState<CustomerAddressRow[]>([]);
   const [notifications, setNotifications] = useState<HubNotificationRow[]>([]);
-  const [inboxSeenAt, setInboxSeenAt] = useState<number>(0);
+  // P10: per-venue "Meldingen" (follows.push_enabled), 18+ venue, push soft-ask and the post opened from a push.
+  const [venueNotifyOn, setVenueNotifyOn] = useState(true);
+  const [adultOnly, setAdultOnly] = useState(false);
+  const [pushOffer, setPushOffer] = useState<{ support: PushSupport; needsAdultAsk: boolean } | null>(null);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -543,7 +537,6 @@ export function VenueHubPage() {
 
     const v = venueData as VenueRow;
     setVenue(v);
-    setInboxSeenAt(readInboxSeen(v.id));
 
     const [
       postsRes,
@@ -591,7 +584,7 @@ export function VenueHubPage() {
         .eq('venue_id', v.id)
         .order('weekday', { ascending: true })
         .order('opens', { ascending: true }),
-      supabase.from('venue_settings').select('booking, look, shop, ordering').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, look, shop, ordering, adult_only_override').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('products')
         .select('*')
@@ -620,7 +613,7 @@ export function VenueHubPage() {
         ? supabase
             .from('categories')
             .select(
-              'slug, name_nl, name_en, pitch_nl, pitch_en, tone, extra_capabilities, extra_fields_schema, preorder_default',
+              'slug, name_nl, name_en, pitch_nl, pitch_en, tone, extra_capabilities, extra_fields_schema, preorder_default, adult_only',
             )
             .eq('id', v.category_id)
             .maybeSingle()
@@ -689,8 +682,14 @@ export function VenueHubPage() {
       look?: VenueLookSettings;
       shop?: Partial<ShopSettings>;
       ordering?: Partial<VenueOrderingSettings>;
+      adult_only_override?: boolean | null;
     } | null;
     const catRow = categoryRes.data as CategoryMetaRow | null;
+    setAdultOnly(
+      typeof settingsRow?.adult_only_override === 'boolean'
+        ? settingsRow.adult_only_override
+        : Boolean(catRow?.adult_only),
+    );
     const resolvedCatSlug = catRow?.slug ?? null;
     setCategorySlug(resolvedCatSlug);
     const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
@@ -744,7 +743,7 @@ export function VenueHubPage() {
       ] = await Promise.all([
         supabase
           .from('follows')
-          .select('venue_id')
+          .select('venue_id, push_enabled')
           .eq('venue_id', v.id)
           .eq('customer_id', userId)
           .maybeSingle(),
@@ -810,7 +809,7 @@ export function VenueHubPage() {
           .maybeSingle(),
         supabase
           .from('notifications')
-          .select('id, template, payload, created_at')
+          .select('id, template, payload, created_at, read_at')
           .eq('recipient_user_id', userId)
           .eq('venue_id', v.id)
           .eq('channel', 'in_app')
@@ -819,6 +818,7 @@ export function VenueHubPage() {
       ]);
 
       setFollowing(Boolean(followRes.data));
+      setVenueNotifyOn((followRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false);
       setStamps((cardRes.data as { stamps: number } | null)?.stamps ?? 0);
       setMyBookings((bookingsRes.data as HubBookingSummary[] | null) ?? []);
       setMyWaitlist((waitlistRes.data as BookingWaitlistRow[] | null) ?? []);
@@ -928,6 +928,8 @@ export function VenueHubPage() {
         return;
       }
       setFollowing(true);
+      // P10: ask for push only after a meaningful action (following), never on the first visit.
+      void maybeOfferPush();
     }
     await loadHub();
   };
@@ -1119,17 +1121,83 @@ export function VenueHubPage() {
       })
     : undefined;
 
-  const unreadCount = useMemo(
-    () => notifications.filter((n) => Date.parse(n.created_at) > inboxSeenAt).length,
-    [notifications, inboxSeenAt],
-  );
+  const unreadCount = useMemo(() => notifications.filter((n) => !n.read_at).length, [notifications]);
+
+  // P10: the installed app's icon badge equals the account-wide unread count (notifications.read_at).
+  const refreshAppBadge = useCallback(async () => {
+    if (!userId || !isSupabaseConfigured) return;
+    const { data } = await supabase.rpc('unread_count');
+    if (typeof data === 'number') syncAppBadge(data);
+  }, [userId]);
+
+  useEffect(() => {
+    void refreshAppBadge();
+  }, [refreshAppBadge, notifications]);
 
   const handleMarkAllRead = () => {
     if (!venue) return;
-    const now = Date.now();
-    writeInboxSeen(venue.id, now);
-    setInboxSeenAt(now);
+    const now = new Date().toISOString();
+    setNotifications((rows) => rows.map((r) => (r.read_at ? r : { ...r, read_at: now })));
+    if (userId && isSupabaseConfigured) {
+      void supabase
+        .rpc('mark_notifications_read', { p_venue_id: venue.id })
+        .then(() => refreshAppBadge());
+    }
   };
+
+  const handleMuteVenue = async () => {
+    if (!venue || !userId) return;
+    const { error: err } = await supabase.rpc('set_venue_notifications', { p_venue_id: venue.id, p_enabled: false });
+    if (err) {
+      setError(intl.formatMessage({ id: 'errors.generic' }));
+      return;
+    }
+    setVenueNotifyOn(false);
+  };
+
+  const openPost = (postId: string) => {
+    setSelectedPostId(postId);
+    setDrawer('post');
+  };
+
+  // P10: "?via=push&post={id}" (tap on a push) opens that post; the open counts once per session (aggregate only).
+  const deepLinkPostId = searchParams.get('post');
+  const deepLinkViaPush = searchParams.get('via') === 'push';
+  useEffect(() => {
+    if (!deepLinkPostId || loading || !venue) return;
+    if (!posts.some((p) => p.id === deepLinkPostId)) return;
+    openPost(deepLinkPostId);
+    if (deepLinkViaPush && isSupabaseConfigured && shouldCountPostOpen(deepLinkPostId)) {
+      void supabase.rpc('record_post_open', { p_post_id: deepLinkPostId }).then(() => undefined);
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete('post');
+    next.delete('via');
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deepLinkPostId, deepLinkViaPush, loading, venue, posts]);
+
+  // P10: "Z keer bekeken": posts shown on the venue page count once per browser per day (staff never count).
+  useEffect(() => {
+    if (loading || !venue || venue.is_demo || isVenueStaff || !isSupabaseConfigured) return;
+    const ids = filterPostViewsToCount(visiblePosts.filter((p) => !p.is_sample).slice(0, 6).map((p) => p.id));
+    // supabase-js builders are lazy: the request is only sent once .then() is called.
+    if (ids.length > 0) void supabase.rpc('record_post_views', { p_post_ids: ids }).then(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, venue?.id, isVenueStaff, posts]);
+
+  async function maybeOfferPush() {
+    if (!userId || !venue || venue.is_demo || !isSupabaseConfigured) return;
+    const support = await readPushSupport();
+    const needsAdultAsk = adultOnly && !isConfirmedAdult(profile) && !wasAdultAskShown(userId);
+    if ((support === 'ready' || support === 'needs-install') && !isPushOfferSnoozed()) {
+      setPushOffer({ support, needsAdultAsk });
+    } else if (support === 'subscribed' && needsAdultAsk) {
+      setPushOffer({ support, needsAdultAsk });
+    }
+  }
+
+  const selectedPost = selectedPostId ? posts.find((p) => p.id === selectedPostId) ?? null : null;
 
   // Build swipeable "In de kijker" slides from primeurs, offers, featured products, and updates
   const reelSlides: HubReelSlide[] = useMemo(() => {
@@ -1363,6 +1431,7 @@ export function VenueHubPage() {
           return;
         }
         void loadHub();
+        if (userId) void maybeOfferPush();
       }}
     />
   );
@@ -1380,7 +1449,10 @@ export function VenueHubPage() {
       defaultCustomerName={profile?.display_name ?? ''}
       venueName={venue.name}
       onRequireLogin={requireLogin}
-      onOrderCreated={() => void loadHub()}
+      onOrderCreated={() => {
+        void loadHub();
+        if (userId) void maybeOfferPush();
+      }}
     />
   );
 
@@ -1404,7 +1476,10 @@ export function VenueHubPage() {
       filterHoldOnly={drawer === 'hold'}
       venueName={venue.name}
       onRequireLogin={requireLogin}
-      onOrderCreated={() => void loadHub()}
+      onOrderCreated={() => {
+        void loadHub();
+        if (userId) void maybeOfferPush();
+      }}
     />
   );
 
@@ -1850,6 +1925,9 @@ export function VenueHubPage() {
           <VenueActionDrawer
             open={drawer !== null}
             title={
+              drawer === 'post' ? (
+                <FormattedMessage id="hub.postFromPush" values={{ venue: venue.name }} />
+              ) : (
               <FormattedMessage
                 id={
                   drawer === 'order'
@@ -1871,6 +1949,7 @@ export function VenueHubPage() {
                                 : 'mvp.bookingKindTable'
                 }
               />
+              )
             }
             onClose={() => setDrawer(null)}
           >
@@ -1889,10 +1968,45 @@ export function VenueHubPage() {
                 following={following}
                 locale={locale}
                 notifications={notifications}
-                lastSeenAt={inboxSeenAt}
                 onMarkAllRead={handleMarkAllRead}
                 onToggleFollow={() => void handleToggleFollow()}
+                onOpenPost={openPost}
+                onMuteVenue={() => void handleMuteVenue()}
+                venueMuted={!venueNotifyOn}
+                venueName={venue.name}
               />
+            )}
+            {drawer === 'post' && selectedPost && (
+              <article className="primo-stack" style={{ gap: 10 }} data-testid="hub-post-detail" data-post-id={selectedPost.id}>
+                {selectedPost.image_url && (
+                  <img src={selectedPost.image_url} alt={selectedPost.title} className="primo-post-card-img" />
+                )}
+                <span className="primo-badge" style={{ alignSelf: 'flex-start' }}>
+                  <FormattedMessage
+                    id={
+                      selectedPost.is_sample
+                        ? 'mvp.demoBadge'
+                        : selectedPost.type === 'primeur'
+                          ? 'hub.reelBadgePrimeur'
+                          : selectedPost.type === 'offer'
+                            ? 'hub.reelBadgeOffer'
+                            : 'hub.reelBadgeNew'
+                    }
+                  />
+                </span>
+                <h3 className="primo-heading" style={{ margin: 0 }}>{selectedPost.title}</h3>
+                <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{selectedPost.body}</p>
+                {(sections.canOrder || sections.canBook) && (
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-primary"
+                    data-testid="hub-post-cta"
+                    onClick={() => setDrawer(sections.canOrder ? 'order' : 'book')}
+                  >
+                    {primaryCtaLabel}
+                  </button>
+                )}
+              </article>
             )}
             {drawer === 'hours' && (
               <div className="primo-stack">
@@ -2037,6 +2151,15 @@ export function VenueHubPage() {
               </div>
             )}
           </VenueActionDrawer>
+
+          {pushOffer && (
+            <PushPermissionPrompt
+              venueName={venue.name}
+              support={pushOffer.support}
+              needsAdultAsk={pushOffer.needsAdultAsk}
+              onClose={() => setPushOffer(null)}
+            />
+          )}
         </>
       )}
     </LookProvider>

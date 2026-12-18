@@ -6,6 +6,12 @@ import { AuthProvider } from '@/auth/AuthProvider';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LandingPage } from '@/pages/LandingPage';
 import { GuestClaimPrompt } from '@/components/account/GuestClaimPrompt';
+import { useServiceWorkerNavigation } from '@/lib/push/appBadge';
+
+function ServiceWorkerNavigation() {
+  useServiceWorkerNavigation();
+  return null;
+}
 
 // Code-split secondary routes so prerendered `/` stays lean for mobile LCP/Performance (§11.2)
 const InstallHelpPage = lazy(() =>
@@ -109,6 +115,8 @@ export function App() {
               </Suspense>
               {/* P14: renders nothing until a signed-in user has guest records to link (no hydration impact on /) */}
               <GuestClaimPrompt />
+              {/* P10: a notification tap routes the already open app window in place */}
+              <ServiceWorkerNavigation />
             </BrowserRouter>
           </AuthProvider>
         </ErrorBoundary>

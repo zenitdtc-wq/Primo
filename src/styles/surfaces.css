@@ -2321,3 +2321,106 @@ textarea {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* P10 Deel B: push soft-ask (demo card: thick border, offset shadow, ribbon) */
+.primo-push-offer-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+  pointer-events: none;
+}
+
+.primo-push-offer {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 520px;
+  margin-top: 22px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  background:
+    linear-gradient(135deg, transparent 0 80%, var(--skin-light) 80% 87%, transparent 87%),
+    var(--skin-soft);
+  animation: primo-push-offer-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes primo-push-offer-in {
+  from {
+    transform: translateY(24px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primo-push-offer {
+    animation: none;
+  }
+}
+
+/* P10 Deel B: Meldingen rows with an Aan/Uit switch (demo T.notifs: .row + .opt[aria-pressed]) */
+.primo-notify-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1.5px solid var(--primo-ink);
+  border-radius: 11px;
+  padding: 8px 10px;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+}
+
+.primo-notify-hint {
+  font-size: 12.5px;
+  color: var(--primo-ink-soft);
+  line-height: 1.4;
+}
+
+.primo-notify-switch {
+  flex-shrink: 0;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--primo-ink);
+  border-radius: 10px;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font: 700 13px var(--font-body, Inter, system-ui, sans-serif);
+  cursor: pointer;
+}
+
+.primo-notify-switch.is-on,
+.primo-notify-switch[aria-pressed='true'] {
+  background: var(--primo-ink);
+  color: var(--primo-white);
+}
+
+.primo-notify-switch:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.primo-notify-reset {
+  font-size: 12.5px;
+}
+
+/* P10 Deel B: reach line under a post (owner side only) */
+.primo-post-reach {
+  margin: 6px 0 0;
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1.5px solid var(--primo-ink);
+  border-radius: 999px;
+  background: var(--skin-soft);
+  color: var(--primo-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}

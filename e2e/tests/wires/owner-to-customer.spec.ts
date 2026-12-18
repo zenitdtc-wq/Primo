@@ -205,4 +205,12 @@ test.describe('Uitbater → klant', () => {
     await owner.saveShopDelivery({ postcodes: '2300, 2340', minOrderEur: 25, feeEur: 3.5, orderBefore: '16:00' });
     await within(ms, async () => /16:00/i.test(await customer.shopCatalogText()), 'customer sees updated order-before time and delivery settings');
   });
+
+  test(wire('W64').title, async ({ owner, customer }) => {
+    test.fixme(TARGET === 'demo', 'Server fan-out to the follower inbox: not in the demo (local stack: e2e/tests/p10-push-reach.spec.ts)');
+    const { ms } = wire('W64');
+    const title = `Actie ${Date.now().toString(36)}`;
+    await owner.publishPost({ type: 'offer', title, body: '2 koffie voor 1' });
+    await within(ms, async () => (await customer.inboxText()).includes(`Nieuwe actie: ${title}`), 'follower inbox shows the new offer');
+  });
 });

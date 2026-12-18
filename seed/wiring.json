@@ -773,6 +773,22 @@
       "max_delay_s": 10,
       "spec": "§16.4.1",
       "phase": "08k"
+    },
+    {
+      "id": "W64",
+      "by": "uitbater",
+      "action": "Actie / primeur / nieuws plaatsen (Nieuws & acties)",
+      "write": "create_post → posts, post_stats, notifications (in_app + push)",
+      "entity": "notification",
+      "effects": [
+        "Post op de zaakpagina",
+        "Inbox-item '{Zaak}: Nieuwe actie / Primeur / Nieuws: {titel}' bij elke volger met Meldingen aan; tik opent de post",
+        "Uitbater ziet 'Verstuurd naar X volgers · Y keer geopend · Z keer bekeken'"
+      ],
+      "notify": "Push als toegestaan: max 1 per zaak per klant per dag, max 3 per zaak per 7 dagen, stille uren 22–08 (uitgesteld tot 08:00), per-zaak stil, 18+-filter",
+      "max_delay_s": 60,
+      "spec": "§16.3 · §16.4 · §16.4.1",
+      "phase": "10"
     }
   ]
 }

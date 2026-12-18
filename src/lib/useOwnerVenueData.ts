@@ -619,7 +619,7 @@ export function useOwnerVenueData(
         .maybeSingle(),
       supabase
         .from('notifications')
-        .select('id, template, payload, created_at')
+        .select('id, template, payload, created_at, read_at')
         .eq('recipient_user_id', userId)
         .eq('venue_id', v.id)
         .eq('channel', 'in_app')

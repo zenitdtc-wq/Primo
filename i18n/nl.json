@@ -433,7 +433,11 @@
     "ownerPreviewMissingHours": "Je klanten zien geen uren omdat je ze nog niet invulde.",
     "ownerPreviewFillCta": "Vul in",
     "ownerPreviewMissingTables": "Voeg je tafels toe (naam + aantal plaatsen) om reservaties te ontvangen.",
-    "ownerPreviewTablesCta": "Tafeloverzicht"
+    "ownerPreviewTablesCta": "Tafeloverzicht",
+    "inboxOpenPost": "Bekijk",
+    "inboxMuteVenue": "Stil voor deze zaak",
+    "inboxMuted": "Stil gezet. Je krijgt geen meldingen meer van {venue}. Zet ze terug aan in Mijn profiel.",
+    "postFromPush": "Nieuw bij {venue}"
   },
   "cta": {
     "horecaReserve": "Reserveer een tafel",
@@ -1131,7 +1135,19 @@
     "conflictsCopied": "Berichtje gekopieerd",
     "conflictsMessageTemplate": "Hallo, we zijn gesloten van {from} t.e.m. {to} ({reason}). Laat gerust weten welk nieuw moment voor jou past!",
     "conflictsConfirmSave": "Toch opslaan",
-    "closureSaved": "Sluiting opgeslagen."
+    "closureSaved": "Sluiting opgeslagen.",
+    "reachLine": "Verstuurd naar {sent, plural, one {# volger} other {# volgers}} · {opened} keer geopend · {viewed} keer bekeken",
+    "notifySettingsTitle": "Meldingen en weekoverzicht",
+    "weeklyDigestLabel": "Weekoverzicht per e-mail",
+    "weeklyDigestHint": "Elke maandagochtend je echte cijfers van vorige week. Was het stil? Dan sturen we niets.",
+    "adultLabel": "Mijn zaak is 18+ (alcohol)",
+    "adultHint": "Meldingen van je acties gaan dan alleen naar klanten die bevestigden dat ze 18+ zijn. Anderen zien ze in hun inbox.",
+    "adultDefault": "Standaard voor je sector: {value}",
+    "adultYes": "18+",
+    "adultNo": "voor iedereen",
+    "adultReset": "Terug naar standaard",
+    "toggleOn": "Aan",
+    "toggleOff": "Uit"
   },
   "onboarding": {
     "chooseCategory": "Wat voor zaak heb je?",
@@ -3016,7 +3032,14 @@
     "adminCannotDelete": "Beheerdersaccounts kunnen niet vanuit het profiel verwijderd worden.",
     "myVenuesSection": "Mijn zaken",
     "viewAsCustomer": "Bekijk als klant",
-    "primoCodeLabel": "Primo-code"
+    "primoCodeLabel": "Primo-code",
+    "notificationsTitle": "Meldingen",
+    "pushThisDevice": "Meldingen op dit toestel",
+    "pushOn": "Aan",
+    "pushOff": "Uit",
+    "pushRules": "Hooguit één melding per zaak per dag, nooit tussen 22u en 8u. Je inbox krijgt alles.",
+    "pushUnavailable": "Meldingen zijn op dit toestel niet beschikbaar. Nieuwtjes zie je in je inbox.",
+    "venueNotificationsTitle": "Per zaak"
   },
   "mvp": {
     "demoBadge": "Voorbeeld",
@@ -3605,5 +3628,23 @@
       "preorderHint": "Ze bevestigen eerst hun e-mailadres met een code. Max. 1 open bestelling per e-mailadres.",
       "maxAmount": "Maximumbedrag per gastbestelling (€)"
     }
+  },
+  "push": {
+    "offerRibbon": "Meldingen",
+    "offerTitle": "Wil je een seintje als {venue} iets nieuws heeft?",
+    "offerBody": "Hooguit één melding per dag van deze zaak, nooit tussen 22u en 8u. Met één tik zet je het weer uit.",
+    "offerAllow": "Ja, stuur meldingen",
+    "offerLater": "Niet nu",
+    "iosInstallFirst": "Op iPhone werken meldingen pas als Primo op je beginscherm staat.",
+    "adultTitle": "Even je leeftijd bevestigen",
+    "adultBody": "{venue} schenkt alcohol. Meldingen van deze zaak krijg je alleen als je 18 of ouder bent. Anders zie je de nieuwtjes gewoon in je inbox.",
+    "adultHint": "Je vult je geboortedatum één keer in. De zaak ziet hem niet.",
+    "adultSave": "Bevestigen",
+    "adultSkip": "Overslaan",
+    "adultInboxOnly": "Je ziet de nieuwtjes van {venue} in je inbox, zonder melding.",
+    "enabled": "Meldingen staan aan. Je hoort het als {venue} iets nieuws heeft.",
+    "denied": "Meldingen staan uit in je browser. Nieuwtjes zie je wel in je inbox.",
+    "error": "Dat lukte niet. Probeer het straks opnieuw.",
+    "close": "Sluiten"
   }
 }

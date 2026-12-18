@@ -82,6 +82,7 @@ Lees samen met docs/PRIMO_SPEC.md. De machineleesbare versie staat in `seed/wiri
 | W61 | Vooraf-bestelling 'op tijd' | `job → orders.status='making' op afhaaluur − bereidingstijd` | Uitbater: ticket verschijnt bij 'Maken' | geluid op het toonbankscherm | 60 s | §16.7.18 · 08o |
 | W62 | No-show en strikes | `job → order_trust` | Klant: na 2 strikes in 90 dagen vooraf bestellen uit, met uitleg | Inbox bij de klant | 300 s | §16.7.18 · 08o |
 | W63 | Ongelezen-teller | `unread_count()` | Belletje-teller en icoon-badge = aantal ongelezen | — | 10 s | §16.4.1 · 08k |
+| W64 | Actie / primeur / nieuws plaatsen (Nieuws & acties) | `create_post → posts, post_stats, notifications (in_app + push)` | Post op de zaakpagina<br>Inbox-item '{Zaak}: Nieuwe actie / Primeur / Nieuws: {titel}' bij elke volger met Meldingen aan; tik opent de post<br>Uitbater ziet 'Verstuurd naar X volgers · Y keer geopend · Z keer bekeken' | Push als toegestaan: max 1 per zaak per klant per dag, max 3 per zaak per 7 dagen, stille uren 22–08 (uitgesteld tot 08:00), per-zaak stil, 18+-filter | 60 s | §16.3 · §16.4 · §16.4.1 · 10 |
 
 "Max" = de langste tijd tussen de schrijfactie en het zichtbare effect aan de andere kant, met beide apps open en online. Met de app dicht: zichtbaar bij het openen (regel 3).
 

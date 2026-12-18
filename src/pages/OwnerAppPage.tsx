@@ -9,6 +9,8 @@ import { CrowdGauge, crowdI18nKeyFor } from '@/components/hub/CrowdGauge';
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
 import { CounterShelf } from '@/components/hub/CounterShelf';
 import { HubInboxSheet } from '@/components/hub/HubInboxSheet';
+import { PostReachLine } from '@/components/studio/PostReachLine';
+import { loadPostReach, type PostReach } from '@/lib/postReach';
 import { VenueActionDrawer } from '@/components/VenueActionDrawer';
 import { OwnerAppHeader } from '@/components/owner/OwnerAppHeader';
 import { OwnerTodayCard } from '@/components/owner/OwnerTodayCard';
@@ -59,26 +61,6 @@ type OwnerDrawerMode =
   | 'catalog'
   | 'skin'
   | 'inbox';
-
-function readOwnerInboxSeen(venueId: string | null): number {
-  if (!venueId || typeof window === 'undefined') return 0;
-  try {
-    const raw = window.localStorage.getItem(`primo:owner_inbox_seen:${venueId}`);
-    const parsed = raw ? Number(raw) : 0;
-    return Number.isFinite(parsed) ? parsed : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeOwnerInboxSeen(venueId: string, ts: number) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(`primo:owner_inbox_seen:${venueId}`, String(ts));
-  } catch {
-    // ignore storage quota errors
-  }
-}
 
 function QuickTileIconSvg({ icon }: { icon: OwnerQuickTileIcon }) {
   switch (icon) {
@@ -151,7 +133,9 @@ export function OwnerAppPage() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [localLookOverride, setLocalLookOverride] = useState<string | null>(null);
-  const [inboxSeenAt, setInboxSeenAt] = useState<number>(0);
+  // P10: read_at is the single source of truth for the bell (and the app-icon badge).
+  const [locallyReadAt, setLocallyReadAt] = useState<string | null>(null);
+  const [postStats, setPostStats] = useState<Record<string, PostReach>>({});
 
   // Acties / Posts drawer form state
   const [postType, setPostType] = useState<'update' | 'offer' | 'primeur'>('offer');
@@ -169,10 +153,22 @@ export function OwnerAppPage() {
   const [publishingPost, setPublishingPost] = useState(false);
 
   useEffect(() => {
-    if (data.venue?.id) {
-      setInboxSeenAt(readOwnerInboxSeen(data.venue.id));
-    }
+    setLocallyReadAt(null);
   }, [data.venue?.id]);
+
+  // P10: aggregated reach per post (post_stats; RLS: members of this venue only).
+  const postIdsKey = data.posts.map((p) => p.id).join(',');
+  useEffect(() => {
+    const venueId = data.venue?.id;
+    if (!venueId || !isSupabaseConfigured || !postIdsKey) return;
+    let cancelled = false;
+    void loadPostReach(venueId).then((map) => {
+      if (!cancelled) setPostStats(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data.venue?.id, postIdsKey]);
 
   useEffect(() => {
     if (!toastMsg) return;
@@ -246,8 +242,8 @@ export function OwnerAppPage() {
   );
 
   const unreadCount = useMemo(
-    () => data.notifications.filter((n) => Date.parse(n.created_at) > inboxSeenAt).length,
-    [data.notifications, inboxSeenAt],
+    () => (locallyReadAt ? 0 : data.notifications.filter((n) => !n.read_at).length),
+    [data.notifications, locallyReadAt],
   );
 
   const menuInput = useMemo(
@@ -497,9 +493,10 @@ export function OwnerAppPage() {
 
   const handleMarkAllInboxRead = () => {
     if (!venue) return;
-    const now = Date.now();
-    writeOwnerInboxSeen(venue.id, now);
-    setInboxSeenAt(now);
+    setLocallyReadAt(new Date().toISOString());
+    if (isSupabaseConfigured) {
+      void supabase.rpc('mark_notifications_read', { p_venue_id: venue.id }).then(() => data.reload());
+    }
   };
 
   const handleSwitchAccount = async () => {
@@ -988,8 +985,11 @@ export function OwnerAppPage() {
                 isLoggedIn
                 following
                 locale={locale}
-                notifications={data.notifications}
-                lastSeenAt={inboxSeenAt}
+                notifications={
+                  locallyReadAt
+                    ? data.notifications.map((n) => (n.read_at ? n : { ...n, read_at: locallyReadAt }))
+                    : data.notifications
+                }
                 onMarkAllRead={handleMarkAllInboxRead}
                 onToggleFollow={() => undefined}
               />
@@ -1087,6 +1087,7 @@ export function OwnerAppPage() {
                       <div>
                         <strong>{p.title}</strong>
                         <p style={{ margin: '3px 0 0', fontSize: 13.5 }}>{p.body}</p>
+                        <PostReachLine postId={p.id} reach={postStats[p.id]} />
                       </div>
                       <button
                         type="button"

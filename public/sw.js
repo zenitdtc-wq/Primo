@@ -91,3 +91,52 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(request));
   }
 });
+
+/* ---------------------------------------------------------------------------
+ * P10 Deel B — Web push. The payload comes from notify-dispatch (encrypted, VAPID): title, body, icon, badge, tag,
+ * url (same-origin path), unread (inbox count for the app-icon badge). Never trusts external URLs.
+ * ------------------------------------------------------------------------- */
+function safePath(raw) {
+  return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\') ? raw : '/';
+}
+
+function setBadge(unread) {
+  const nav = self.navigator;
+  if (!nav || typeof nav.setAppBadge !== 'function' || !Number.isInteger(unread)) return Promise.resolve();
+  const p = unread > 0 ? nav.setAppBadge(unread) : nav.clearAppBadge();
+  return Promise.resolve(p).catch(() => {});
+}
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === 'string' && data.title.trim() ? data.title.slice(0, 80) : 'Primo';
+  const options = {
+    body: typeof data.body === 'string' ? data.body.slice(0, 160) : '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
+    tag: typeof data.tag === 'string' ? data.tag.slice(0, 64) : undefined,
+    data: { url: safePath(data.url) },
+  };
+  event.waitUntil(Promise.all([self.registration.showNotification(title, options), setBadge(data.unread)]));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(safePath(event.notification.data && event.notification.data.url), self.location.origin);
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const client = list.find((w) => new URL(w.url).origin === self.location.origin);
+      if (client) {
+        // The app routes in-place (React Router) and counts the open once per session.
+        client.postMessage({ type: 'primo:navigate', url: target.pathname + target.search });
+        return 'focus' in client ? client.focus() : undefined;
+      }
+      return self.clients.openWindow(target.href);
+    }),
+  );
+});
