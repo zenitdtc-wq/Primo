@@ -3986,6 +3986,661 @@ button.primo-hub-tile:active {
   display: block;
 }
 
+/* ===========================================================================
+ * P08 — Owner Mobile App (/zaak/:slug) matching public/demo/index.html ownerHome() & OMENU
+ * Cartoon Look = thick outlines, hard offset shadows, protruding titles & CounterShelf.
+ * Serious & Rust Looks ([data-no-cartoon='true']) = clean Look tokens, zero cartoon props.
+ * =========================================================================== */
+
+.primo-owner-app-look {
+  padding-bottom: 0;
+}
+
+.primo-owner-shell {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.primo-owner-sidebar {
+  display: none;
+}
+
+.primo-owner-column {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100dvh;
+}
+
+@media (min-width: 1024px) {
+  .primo-owner-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .primo-owner-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: sticky;
+    top: 18px;
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--p-surface);
+    color: var(--p-text);
+    border: 1.5px solid var(--p-line);
+    border-radius: var(--p-radius);
+    box-shadow: var(--p-shadow);
+  }
+
+  .primo-look-root[data-look='cartoon'] .primo-owner-sidebar {
+    background: #ffffff;
+    border: 2.5px solid #10142a;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 #10142a;
+  }
+
+  .primo-owner-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--p-line);
+  }
+
+  .primo-owner-sidebar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .primo-owner-sidebar-group-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+    padding: 6px 8px 2px;
+  }
+
+  .primo-owner-column {
+    max-width: 560px;
+    min-height: auto;
+    border: 1.5px solid var(--p-line);
+    border-radius: var(--p-radius);
+    overflow: hidden;
+  }
+
+  .primo-look-root[data-look='cartoon'] .primo-owner-column {
+    border: 3px solid #10142a;
+    border-radius: 22px;
+    box-shadow: 6px 6px 0 #10142a;
+  }
+}
+
+/* Header badge (owner navy in Cartoon, Look accent in serious Looks) */
+.primo-look-root[data-look='cartoon'] .primo-owner-header-badge {
+  background: #10203f;
+  color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1.5px #ffffff;
+  font-family: var(--font-label);
+  font-weight: 400;
+}
+
+.primo-owner-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 0;
+}
+
+@media (max-width: 350px) {
+  .primo-owner-main {
+    padding: 10px 10px 0;
+    gap: 10px;
+  }
+}
+
+/* 1. Greeting (.big from demo) */
+.primo-owner-greeting {
+  margin: 4px 0 0;
+  font-family: var(--p-font-heading);
+  font-size: clamp(22px, 6.8vw, 28px);
+  line-height: 1.06;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  letter-spacing: var(--p-letter-spacing);
+  color: var(--p-on-bg, var(--p-text));
+  overflow-wrap: anywhere;
+}
+
+.primo-owner-greeting span {
+  color: var(--p-accent-text, var(--p-accent));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-greeting {
+  font-family: 'Luckiest Guy', var(--font-label), sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: #ffffff;
+  -webkit-text-stroke: 2.5px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-greeting span {
+  color: #ffcb21;
+}
+
+/* 2. Scan CTA (.here from demo) */
+.primo-owner-scan-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--p-line);
+  border-radius: var(--p-radius-button);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  font-family: var(--p-font-heading);
+  font-size: 17px;
+  font-weight: var(--p-heading-weight);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.primo-owner-scan-btn:active {
+  transform: translateY(2px);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-scan-btn {
+  border: 3px solid #10142a;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #10142a;
+  font-family: var(--font-label);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  box-shadow: 0 5px 0 #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-scan-btn:active {
+  transform: translateY(5px);
+  box-shadow: none;
+}
+
+.primo-owner-scan-ic {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Interactive Crowd Gauge slider */
+.primo-crowd-svg--interactive {
+  touch-action: none;
+  cursor: pointer;
+  width: 116px;
+  height: 68px;
+}
+
+.primo-crowd-svg--interactive:focus-visible {
+  outline: 2px solid var(--p-accent-solid, #2b6cf0);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* 3. "Vandaag" Card (.card + .lbl + .rib from demo) */
+.primo-owner-card {
+  position: relative;
+  margin-top: 18px;
+  background: var(--p-surface);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  box-shadow: var(--p-shadow);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-card {
+  margin-top: 22px;
+  background: #ffffff;
+  color: #10142a;
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+}
+
+.primo-owner-card-lbl {
+  padding: 12px 14px 0;
+  font-family: var(--p-font-heading);
+  font-size: 20px;
+  font-weight: var(--p-heading-weight);
+  font-style: var(--p-heading-style);
+  text-transform: var(--p-heading-case);
+  color: var(--p-text);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-card-lbl {
+  position: absolute;
+  left: 12px;
+  top: -17px;
+  padding: 0;
+  font-family: 'Luckiest Guy', var(--font-label), sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: #ffffff;
+  -webkit-text-stroke: 2px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #10142a;
+  transform: rotate(-2deg);
+  z-index: 2;
+}
+
+.primo-owner-card-rib {
+  height: 28px;
+  border-radius: 11px 11px 0 0;
+  border-bottom: 2.5px solid #10142a;
+  overflow: hidden;
+}
+
+.primo-owner-card-rib svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-owner-card-body {
+  padding: 10px 12px 12px;
+}
+
+.primo-owner-today-empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--p-muted);
+}
+
+.primo-owner-today-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.primo-owner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1px solid var(--p-line);
+  border-radius: calc(var(--p-radius) - 3px);
+  font-family: var(--p-font-body);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-row {
+  background: #ffffff;
+  color: #10142a;
+  border: 1.5px solid #10142a;
+  border-radius: 11px;
+}
+
+.primo-owner-row-main {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.primo-owner-pill {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 7px;
+  border: 1.5px solid #10142a;
+  white-space: nowrap;
+}
+
+.primo-owner-pill--ok {
+  background: #c0dd97;
+  color: #27500a;
+}
+
+.primo-owner-pill--warn {
+  background: #fac775;
+  color: #633806;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-owner-pill {
+  border-color: var(--p-line);
+}
+
+/* 4. Quick Action Tiles (icon + label row matching demo ownerHome) */
+.primo-owner-quick-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 11px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-quick-tile {
+  font-family: var(--font-label);
+  font-size: 14.5px;
+  font-weight: 400;
+}
+
+.primo-owner-qic {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* 5. PRIMO• Menu Pinned Header (Look chips + Primo-code row matching demo .mlook & .pcode) */
+.primo-action-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(16, 20, 42, 0.25);
+}
+
+.primo-owner-menu-pinned {
+  display: flex;
+  flex-direction: column;
+}
+
+.primo-owner-mlook {
+  padding: 10px 12px 9px;
+  background: var(--p-surface-2);
+  border-bottom: 1px solid var(--p-line);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-mlook {
+  background: #faf7f0;
+  border-bottom-color: #e6e1d6;
+}
+
+.primo-owner-mlook-lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p-muted);
+  margin-bottom: 6px;
+}
+
+.primo-owner-mlk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.primo-owner-mlc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 18px;
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface);
+  color: var(--p-text);
+  font-family: var(--p-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primo-owner-mlc i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  display: inline-block;
+  flex: none;
+}
+
+.primo-owner-mlc[aria-pressed='true'] {
+  background: var(--p-text);
+  color: var(--p-bg);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-mlc {
+  border-color: #10142a;
+  background: #ffffff;
+  color: #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-mlc[aria-pressed='true'] {
+  background: #10142a;
+  color: #ffffff;
+}
+
+.primo-owner-pcode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 0;
+  border-bottom: 1.5px solid var(--p-line);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--p-font-body);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-owner-pcode {
+  background: #fff4d6;
+  color: #10142a;
+  border-bottom: 2px solid #10142a;
+}
+
+.primo-owner-pcode-qr {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  padding: 3px;
+  background: #ffffff;
+  border: 1.5px solid #10142a;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.primo-owner-pcode-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-owner-pcode-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.primo-owner-pcode-t {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.primo-owner-pcode-c {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.primo-owner-pcode-h {
+  font-size: 11px;
+  color: var(--p-muted);
+}
+
+.primo-owner-pcode-chev {
+  margin-left: auto;
+  color: var(--p-muted);
+}
+
+/* 6. Counter Shelf (.tb .shelf from demo — Cartoon Look ONLY) */
+.primo-counter-shelf {
+  position: relative;
+  height: 118px;
+  margin: auto -14px 0;
+  padding-top: 12px;
+  flex: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 350px) {
+  .primo-counter-shelf {
+    margin: auto -10px 0;
+  }
+}
+
+.primo-counter-shelf-plank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background: #c46d0d;
+  border-top: 3px solid #10142a;
+}
+
+.primo-shelf-prop {
+  position: absolute;
+  bottom: 12px;
+  animation: primo-shelf-float 6s ease-in-out infinite;
+}
+
+.primo-shelf-prop--left {
+  left: 8px;
+}
+
+.primo-shelf-prop--right {
+  right: 14px;
+  animation-delay: -3s;
+}
+
+@keyframes primo-shelf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primo-shelf-prop {
+    animation: none;
+  }
+}
+
+/* Floating Toast */
+.primo-owner-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: min(360px, calc(100vw - 28px));
+  padding: 9px 14px;
+  border-radius: var(--p-radius-button);
+  background: #10142a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+/* Floating "Terug naar bewerken" bar on /v/:slug?preview=owner */
+.primo-preview-back-bar {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 30;
+  margin-top: 12px;
+}
+
+.primo-preview-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+/* ===========================================================================
+ * P08 Studio Fixes:
+ * 1) Hide duplicate horizontal tab row at >=1024px (sidebar is the single nav)
+ * 2) Guarantee >= 4.5:1 contrast on Look group headings ("Standaard" / "Klassieke Looks")
+ * =========================================================================== */
+@media (min-width: 1024px) {
+  .primo-studio-nav-tabs {
+    display: none;
+  }
+}
+
+.primo-look-root .primo-group-heading,
+.primo-look-root .primo-legacy-looks > summary {
+  color: var(--p-text);
+}
+
+.primo-look-root .primo-legacy-looks {
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  border: 1.5px solid var(--p-line);
+}
+
+.primo-look-root .primo-look-mini-meta {
+  opacity: 1;
+}
+
+
 
 
 
