@@ -1005,7 +1005,7 @@ export function StudioPage() {
           </section>
         ) : (
           <>
-            <section className="primo-card">
+            <section className="primo-card primo-studio-header-card">
               <div className="primo-studio-header-bar">
                 <div className="primo-card-ribbon primo-studio-ribbon">
                   <FormattedMessage id="nav.studio" /> · {venue.name}
@@ -1459,7 +1459,7 @@ export function StudioPage() {
                 </h1>
                 <form onSubmit={handleCreatePost} className="primo-stack">
                   <label className="primo-field">
-                    <FormattedMessage id="common.status" />
+                    <FormattedMessage id="mvp.postType" />
                     <select
                       className="primo-select"
                       data-testid="post-type-select"
@@ -1493,6 +1493,7 @@ export function StudioPage() {
                     <FormattedMessage id="mvp.postBody" />
                     <textarea
                       className="primo-textarea"
+                      data-testid="post-body-input"
                       value={postBody}
                       onChange={(ev) => setPostBody(ev.target.value)}
                       required
