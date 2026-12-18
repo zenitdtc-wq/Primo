@@ -173,6 +173,7 @@ interface VenueActionDrawerProps {
   open: boolean;
   title: ReactNode;
   onClose: () => void;
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -183,6 +184,7 @@ export function VenueActionDrawer({
   open,
   title,
   onClose,
+  footer,
   children,
 }: VenueActionDrawerProps) {
   if (!open) return null;
@@ -196,7 +198,10 @@ export function VenueActionDrawer({
         if (ev.target === ev.currentTarget) onClose();
       }}
     >
-      <div className="primo-drawer" data-testid="detail">
+      <div
+        className={`primo-drawer${footer ? ' primo-drawer--has-footer' : ''}`}
+        data-testid="detail"
+      >
         <div className="primo-drawer-head">
           <h2 className="primo-heading" style={{ fontSize: 20 }}>
             {title}
@@ -211,6 +216,11 @@ export function VenueActionDrawer({
           </button>
         </div>
         <div className="primo-drawer-body">{children}</div>
+        {footer && (
+          <div className="primo-drawer-footer" data-testid="detail-footer">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
