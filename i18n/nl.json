@@ -3556,7 +3556,7 @@
     "manage": {
       "bookingTitle": "Jouw reservatie",
       "orderTitle": "Jouw bestelling",
-      "linkInvalid": "Deze link werkt niet (meer). Hij vervalt een week na de datum. Vragen? Contacteer de zaak.",
+      "linkInvalid": "Deze link werkt niet (meer). Hij werkt tot een dag na je reservatie of afhaling. Vragen? Contacteer de zaak.",
       "nameLine": "Op naam van {name}",
       "reschedule": "Wijzig dag of uur",
       "cancel": "Annuleer",
@@ -3588,6 +3588,7 @@
       "noShow": "Niet afgehaald",
       "noShowConfirm": "Aanduiden als niet afgehaald? Deze gast kan dan 90 dagen niet meer vooraf bestellen met dit e-mailadres.",
       "call": "Bel {phone}",
+      "mail": "Mail {email}",
       "preorderToggle": "Gasten zonder account mogen vooraf bestellen",
       "preorderHint": "Ze bevestigen eerst hun e-mailadres met een code. Max. 1 open bestelling per e-mailadres.",
       "maxAmount": "Maximumbedrag per gastbestelling (€)"

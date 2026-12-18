@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { attachGuestContacts } from '@/lib/guest';
 import {
   mergeBookingSettings,
   type BookingStatus,
@@ -627,7 +628,8 @@ export function useOwnerVenueData(
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
-      setBookings(metaBookingsRes.data as StudioBookingMetaRow[]);
+      // P14: guest e-mail/phone for guest bookings (bookings RLS: venue members only)
+      setBookings(await attachGuestContacts(metaBookingsRes.data as StudioBookingMetaRow[]));
     } else {
       const fallbackRaw = (rawBookingsRes.data as Array<Record<string, unknown>> | null) ?? [];
       setBookings(

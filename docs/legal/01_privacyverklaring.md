@@ -54,6 +54,6 @@ Reserveer of bestel je zonder Primo-account, dan vragen we je naam en e-mailadre
 - **Telefoon** (optioneel) dient alleen zodat de zaak je kan bellen over deze reservatie of bestelling, en om de no-showregel van de zaak toe te passen.
 - **Vooraf bestellen als gast:** je bevestigt je e-mailadres met een code van 6 cijfers (geen account). Wordt een bestelling niet afgehaald, dan kan je met dat e-mailadres 90 dagen niet meer vooraf bestellen bij die zaak; daarvoor bewaren we alleen een onomkeerbare code (hash) van je e-mailadres.
 - **Nieuws van de zaak** is een aparte toestemming, standaard uit. We bewaren welke tekst je zag, wanneer en voor welke zaak (bewijs); je e-mailadres blijft daarvoor alleen bewaard zolang je de toestemming niet intrekt. Intrekken kan met één tik via de link in je bevestiging.
-- **Je persoonlijke link** (in de bevestigingsmail) is een lange willekeurige code; wij bewaren alleen een onomkeerbare versie ervan. Ze vervalt een week na de datum.
+- **Je persoonlijke link** (in de bevestigingsmail) is een lange willekeurige code; wij bewaren alleen een onomkeerbare versie ervan. Ze werkt tot een dag na je reservatie of afhaling.
 - **Later toch een account?** Log je in met hetzelfde e-mailadres (met de code uit je mail), dan kan je je gastreservaties en -bestellingen aan je account koppelen. Dat gebeurt alleen als jij het vraagt.
 - Om misbruik te voorkomen tellen we aanvragen per e-mailadres, per zaak en per IP-adres; het IP-adres bewaren we daarbij alleen als onomkeerbare code, hoogstens 2 dagen.

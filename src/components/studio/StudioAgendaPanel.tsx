@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { brusselsLocalToIso, formatBrusselsDateTime, formatBrusselsTime } from '@/lib/datetime';
 import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
+import { GuestContactActions } from '@/components/guest/GuestContactActions';
 import {
   mapBookingErrorToI18nKey,
   type BookingStatus,
@@ -462,6 +463,8 @@ export function StudioAgendaPanel({
                   </div>
                 )}
 
+                {!b.customer_id && <GuestContactActions email={b.guest_email} phone={b.guest_phone} />}
+
                 <div className="primo-row">
                   {b.status === 'requested' && (
                     <button
@@ -553,6 +556,13 @@ export function StudioAgendaPanel({
                       </span>
                     )}
                   </div>
+                )}
+                {!selectedBooking.customer_id && (
+                  <GuestContactActions
+                    email={selectedBooking.guest_email}
+                    phone={selectedBooking.guest_phone}
+                    testIdPrefix="booking-detail-guest"
+                  />
                 )}
                 <div style={{ fontSize: 13 }}>
                   {selectedBooking.service_name || selectedBooking.kind} ·{' '}

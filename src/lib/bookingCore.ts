@@ -930,6 +930,9 @@ export interface StudioBookingMetaRow {
   duo_booking: boolean;
   recurrence_rule: string | null;
   extra_fields: Record<string, unknown>;
+  /** P14: contact of a guest booking (no account); loaded via bookings RLS = venue members only. */
+  guest_email?: string | null;
+  guest_phone?: string | null;
 }
 
 export interface ExtraFieldDef {
