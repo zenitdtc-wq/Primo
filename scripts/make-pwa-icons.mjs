@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const requireFromE2e = createRequire(path.join(root, 'e2e', 'package.json'));
@@ -17,9 +17,9 @@ const YELLOW = '#FFB627';
 const INK = '#10142a';
 const DOT = '#ff6b35';
 const WHITE = '#ffffff';
-const fontUrl = pathToFileURL(
-  path.join(root, 'node_modules', '@fontsource', 'space-grotesk', 'files', 'space-grotesk-latin-700-normal.woff2'),
-).href;
+const fontUrl = `data:font/woff2;base64,${fs
+  .readFileSync(path.join(root, 'node_modules', '@fontsource', 'space-grotesk', 'files', 'space-grotesk-latin-700-normal.woff2'))
+  .toString('base64')}`;
 
 // widthShare = width of the wordmark pill as a share of the icon (maskable: corners stay inside r = 0.4).
 const ICONS = [
@@ -42,7 +42,8 @@ html, body { margin: 0; width: ${size}px; height: ${size}px; overflow: hidden; b
 .dot { color: ${DOT}; font-size: 26px; line-height: 0.7; }
 </style></head><body><div class="stage"><span class="pill" id="pill">primo<span class="dot">.</span></span></div>
 <script>
-  document.fonts.ready.then(() => {
+  document.fonts.load("700 22px PrimoIcon").then((faces) => {
+    if (!faces.length) throw new Error('font not loaded');
     const pill = document.getElementById('pill');
     const w = pill.getBoundingClientRect().width;
     pill.style.transform = 'scale(' + ((${size} * ${widthShare}) / w) + ')';
@@ -64,6 +65,28 @@ try {
     await page.screenshot({ path: path.join(outDir, icon.file), clip: { x: 0, y: 0, width: icon.size, height: icon.size } });
     console.log(`wrote public/icons/${icon.file} (${icon.size}x${icon.size})`);
   }
+  // Android notification badge (P10 Deel B): only the alpha channel is used, so a white wordmark pill with the
+  // letters knocked out on a transparent background.
+  const BADGE = 96;
+  await page.setViewportSize({ width: BADGE, height: BADGE });
+  await page.setContent(`<!doctype html><html><head><style>
+@font-face { font-family: 'PrimoIcon'; font-weight: 700; src: url('${fontUrl}') format('woff2'); }
+html, body { margin: 0; background: transparent; }</style></head><body>
+<canvas id="c" width="${BADGE}" height="${BADGE}"></canvas><script>
+document.fonts.load("700 40px PrimoIcon").then((faces) => {
+  if (!faces.length) throw new Error('font not loaded');
+  const c = document.getElementById('c'); const g = c.getContext('2d');
+  const w = ${BADGE} * 0.94, h = ${BADGE} * 0.42, x = (${BADGE} - w) / 2, y = (${BADGE} - h) / 2, r = h * 0.32;
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+  g.globalCompositeOperation = 'destination-out';
+  g.font = '700 ' + Math.round(h * 0.62) + 'px PrimoIcon'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('primo.', ${BADGE} / 2, ${BADGE} / 2 + h * 0.02);
+  document.body.dataset.ready = '1';
+});
+</script></body></html>`);
+  await page.waitForSelector('body[data-ready="1"]');
+  await page.locator('#c').screenshot({ path: path.join(outDir, 'badge-96.png'), omitBackground: true });
+  console.log(`wrote public/icons/badge-96.png (${BADGE}x${BADGE}, alpha only)`);
 } finally {
   await browser.close();
 }
