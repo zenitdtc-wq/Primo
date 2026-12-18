@@ -1,4 +1,5 @@
 import { brusselsLocalToIso } from '@/lib/datetime';
+import { findActiveClosureForDate, findCustomHoursForDate } from '@/lib/openingHoursStatus';
 
 export type ResourceKind =
   | 'table'
@@ -81,12 +82,18 @@ export interface OpeningHourRow {
   closes: string;
 }
 
+export type ClosureKind = 'closed' | 'custom_hours';
+
 export interface ClosureRow {
   id?: string;
   venue_id: string;
   date_from: string; // YYYY-MM-DD
   date_to: string; // YYYY-MM-DD
   reason: string;
+  repeat_yearly?: boolean;
+  kind?: ClosureKind;
+  opens?: string | null; // HH:MM or HH:MM:SS when kind === 'custom_hours'
+  closes?: string | null; // HH:MM or HH:MM:SS when kind === 'custom_hours'
 }
 
 export interface StaffMemberRow {
@@ -403,18 +410,26 @@ export function computeAvailableSlots(input: ComputeAvailableSlotsInput): Availa
     const dayStr = addCalendarDays(dateFrom, dayOffset);
     if (dayStr > dateTo) break;
 
-    if (venueClosures.some((c) => dayStr >= c.date_from && dayStr <= c.date_to)) {
+    if (findActiveClosureForDate(venueClosures, dayStr)) {
       continue;
     }
 
     const dow = weekdayOfDate(dayStr);
-    const dayWindows = venueHours
-      .filter((oh) => oh.weekday === dow)
-      .sort((a, b) => a.opens.localeCompare(b.opens));
+    const customWindows = findCustomHoursForDate(venueClosures, dayStr);
+    const dayWindows =
+      customWindows.length > 0
+        ? customWindows
+        : venueHours
+            .filter((oh) => oh.weekday === dow && oh.opens.slice(0, 5) !== oh.closes.slice(0, 5))
+            .sort((a, b) => a.opens.localeCompare(b.opens));
 
     for (const win of dayWindows) {
       const winStartMs = localDateTimeToMs(dayStr, win.opens);
-      const winEndMs = localDateTimeToMs(dayStr, win.closes);
+      const rawEndMs = localDateTimeToMs(dayStr, win.closes);
+      const winEndMs =
+        rawEndMs < winStartMs
+          ? localDateTimeToMs(addCalendarDays(dayStr, 1), win.closes)
+          : rawEndMs;
       const durationMs = durationMin * 60_000;
       const bufferMs = bufferMin * 60_000;
       const stepMs = stepMin * 60_000;
@@ -714,7 +729,7 @@ export interface DayAvailabilityRow {
   availability_tier: AvailabilityTier;
 }
 
-export type SlotStatus = 'free' | 'last' | 'full' | 'past';
+export type SlotStatus = 'free' | 'last' | 'full' | 'unavailable' | 'past';
 export type DayPart = 'morning' | 'lunch' | 'afternoon' | 'evening';
 
 export interface SlotWithStatusRow {

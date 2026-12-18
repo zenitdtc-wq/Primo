@@ -24,6 +24,7 @@ import {
   type BookingKindOption,
   type BookingStatus,
   type BookingWindowKind,
+  type ClosureRow,
   type CustomerSeriesRow,
   type DayAvailabilityRow,
   type ServiceRow,
@@ -32,6 +33,7 @@ import {
   type VenueBookingWindowRow,
 } from '@/lib/bookingCore';
 import { BookingMonthCalendar } from '@/components/booking/BookingMonthCalendar';
+import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
 
 export interface HubBookingSummary {
   id: string;
@@ -65,6 +67,9 @@ interface BookingFlowProps {
   customerSeries: CustomerSeriesRow[];
   categoryExtraFieldsSchema: Record<string, unknown> | null;
   hasOpeningHours: boolean;
+  closures?: ClosureRow[];
+  /** Active table capacities for horeca venues (when known). Empty array = no tables configured yet. */
+  activeTableCapacities?: number[];
   userId: string | null;
   defaultGuestName: string;
   reschedulingBooking?: HubBookingSummary | null;
@@ -119,6 +124,8 @@ export function BookingFlow({
   customerSeries,
   categoryExtraFieldsSchema,
   hasOpeningHours,
+  closures = [],
+  activeTableCapacities,
   userId,
   defaultGuestName,
   reschedulingBooking = null,
@@ -259,6 +266,36 @@ export function BookingFlow({
 
   const isAppointment = selectedKind === 'appointment';
   const isGroup = selectedKind === 'group';
+  const isHorecaTableMode = venue.business_type === 'horeca' && selectedKind === 'table';
+  const hasKnownTablesInfo = Array.isArray(activeTableCapacities);
+  const noTablesConfigured =
+    isHorecaTableMode && hasKnownTablesInfo && activeTableCapacities.length === 0;
+  const maxTableCapacity =
+    hasKnownTablesInfo && activeTableCapacities.length > 0
+      ? Math.max(...activeTableCapacities)
+      : null;
+  const partyExceedsMaxTable =
+    isHorecaTableMode &&
+    !noTablesConfigured &&
+    maxTableCapacity !== null &&
+    partySize > maxTableCapacity;
+
+  const selectedDateClosure = useMemo(
+    () => (selectedDate ? findActiveClosureForDate(closures, selectedDate) : null),
+    [closures, selectedDate],
+  );
+  const todayClosure = useMemo(
+    () => findActiveClosureForDate(closures, todayYmd),
+    [closures, todayYmd],
+  );
+
+  const formatYmdNice = useCallback(
+    (ymd: string) => {
+      const dt = new Date(`${ymd}T12:00:00Z`);
+      return Number.isNaN(dt.getTime()) ? ymd : formatBrusselsDate(dt, locale);
+    },
+    [locale],
+  );
 
   const effectiveWindowKind: BookingWindowKind = useMemo(() => {
     if (isAppointment && effectiveLocation === 'at_customer') return 'home';
@@ -432,6 +469,19 @@ export function BookingFlow({
 
   const hasFreeSlotOnDate = useMemo(
     () => slots.some((s) => s.slot_status === 'free' || s.slot_status === 'last'),
+    [slots],
+  );
+
+  const hasAnyFullSlotOnDate = useMemo(
+    () => slots.some((s) => s.slot_status === 'full'),
+    [slots],
+  );
+
+  const allSlotsUnavailableOnDate = useMemo(
+    () =>
+      slots.length > 0 &&
+      slots.every((s) => s.slot_status === 'unavailable' || s.slot_status === 'past') &&
+      slots.some((s) => s.slot_status === 'unavailable'),
     [slots],
   );
 
@@ -642,6 +692,17 @@ export function BookingFlow({
   const maxParty = isGroup ? 50 : Math.max(1, settings.max_party_size);
   const minParty = isGroup ? Math.min(settings.max_party_size + 1, 6) : 1;
 
+  // FIX1 #2: When a venue has no opening hours configured yet, show a friendly message instead of a broken form/error.
+  if (!hasOpeningHours) {
+    return (
+      <div className="primo-stack" data-testid="booking-not-accepting-yet">
+        <div className="primo-banner" role="status">
+          <FormattedMessage id="booking.notAcceptingYet" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="primo-stack">
       {reschedulingBooking && (
@@ -741,6 +802,47 @@ export function BookingFlow({
         </div>
       )}
 
+      {/* FIX1 #7: Friendly vacation / closure explanation when selected date or today is closed */}
+      {(selectedDateClosure || todayClosure) && (
+        <div className="primo-vacation-banner" role="status" data-testid="booking-closure-banner">
+          <FormattedMessage
+            id="booking.closureBlocked"
+            values={{
+              from: formatYmdNice((selectedDateClosure ?? todayClosure)!.dateFrom),
+              to: formatYmdNice((selectedDateClosure ?? todayClosure)!.dateTo),
+            }}
+          />
+          {(selectedDateClosure ?? todayClosure)!.reason && (
+            <span style={{ fontSize: 13, fontWeight: 600 }}>
+              {(selectedDateClosure ?? todayClosure)!.reason}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* FIX1 #9a: Horeca venue with 0 active tables configured -> friendly notice instead of a grid full of "vol" */}
+      {noTablesConfigured ? (
+        <div className="primo-stack" data-testid="booking-no-tables-notice">
+          <div className="primo-banner" role="status">
+            <FormattedMessage id="booking.notConfiguredYet" />
+          </div>
+          {availableKinds.includes('group') && (
+            <div>
+              <button
+                type="button"
+                className="primo-btn primo-btn-secondary"
+                data-testid="booking-switch-to-group"
+                onClick={() => {
+                  setSelectedKind('group');
+                  setError(null);
+                }}
+              >
+                <FormattedMessage id="booking.groupSuggestionCta" />
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
       <form onSubmit={handleSubmit} className="primo-stack">
         {/* Afspraak: service, staff, series, duo, recurrence, at-home postcode */}
         {isAppointment ? (
@@ -1117,8 +1219,34 @@ export function BookingFlow({
           )}
         </div>
 
-        {/* Grouped time slots (§5.0) */}
-        {hasOpeningHours ? (
+        {/* Grouped time slots (§5.0 + FIX1 #9c/#9d) */}
+        {partyExceedsMaxTable ? (
+          <div
+            className="primo-banner primo-banner--warn primo-stack"
+            role="status"
+            data-testid="booking-group-suggestion"
+            style={{ gap: 8 }}
+          >
+            <span>
+              <FormattedMessage id="booking.groupSuggestion" values={{ count: partySize }} />
+            </span>
+            {availableKinds.includes('group') && (
+              <div>
+                <button
+                  type="button"
+                  className="primo-btn primo-btn-primary"
+                  data-testid="booking-switch-to-group"
+                  onClick={() => {
+                    setSelectedKind('group');
+                    setError(null);
+                  }}
+                >
+                  <FormattedMessage id="booking.groupSuggestionCta" />
+                </button>
+              </div>
+            )}
+          </div>
+        ) : hasOpeningHours ? (
           <div className="primo-field" data-testid="booking-slot-grid">
             <span>
               <FormattedMessage id="booking.whatTime" />
@@ -1146,6 +1274,7 @@ export function BookingFlow({
                       {grp.slots.map((slot) => {
                         const isSelected = selectedSlot?.slot_start === slot.slot_start;
                         const isPast = slot.slot_status === 'past';
+                        const isUnavailable = slot.slot_status === 'unavailable';
                         const isFull = slot.slot_status === 'full';
                         const isLast = slot.slot_status === 'last';
                         const label = formatBrusselsTime(slot.slot_start, locale);
@@ -1155,6 +1284,7 @@ export function BookingFlow({
                           isSelected ? 'primo-slot-chip--selected' : '',
                           isLast && !isSelected ? 'primo-slot-chip--last' : '',
                           isFull ? 'primo-slot-chip--full' : '',
+                          isUnavailable ? 'primo-slot-chip--unavailable' : '',
                           isPast ? 'primo-slot-chip--past' : '',
                         ]
                           .filter(Boolean)
@@ -1166,7 +1296,13 @@ export function BookingFlow({
                             type="button"
                             role="radio"
                             aria-checked={isSelected}
-                            disabled={isPast}
+                            aria-label={
+                              isUnavailable
+                                ? `${label} — ${intl.formatMessage({ id: 'booking.unavailable' })}`
+                                : undefined
+                            }
+                            data-slot-status={slot.slot_status}
+                            disabled={isPast || isUnavailable}
                             className={chipClass}
                             onClick={() => {
                               if (isFull) {
@@ -1189,6 +1325,11 @@ export function BookingFlow({
                                 <FormattedMessage id="booking.full" />
                               </span>
                             )}
+                            {isUnavailable && (
+                              <span className="primo-slot-chip-tag">
+                                <FormattedMessage id="booking.unavailableShort" />
+                              </span>
+                            )}
                             {isPast && (
                               <span className="primo-slot-chip-tag">
                                 <FormattedMessage id="booking.past" />
@@ -1203,9 +1344,12 @@ export function BookingFlow({
               </div>
             )}
 
-            {/* Offer waitlist when slot is full, day has no free slots, or postcode is outside service area */}
+            {/* Offer waitlist only when slots are genuinely full (not when unavailable due to missing table/staff) */}
             {settings.waitlist_enabled &&
-              (waitlistSlot || (!slotsLoading && !hasFreeSlotOnDate) || postcodeOutsideArea) && (
+              !allSlotsUnavailableOnDate &&
+              (waitlistSlot ||
+                (!slotsLoading && !hasFreeSlotOnDate && (hasAnyFullSlotOnDate || slots.length === 0)) ||
+                postcodeOutsideArea) && (
                 <div className="primo-banner primo-banner--warn primo-stack" style={{ marginTop: 8 }}>
                   <span>
                     {waitlistSlot
@@ -1333,6 +1477,8 @@ export function BookingFlow({
             submitting ||
             slotsLoading ||
             postcodeOutsideArea ||
+            Boolean(selectedDateClosure) ||
+            partyExceedsMaxTable ||
             (hasOpeningHours && !selectedSlot && !isGroup)
           }
         >
@@ -1347,6 +1493,7 @@ export function BookingFlow({
           />
         </button>
       </form>
+      )}
     </div>
   );
 }

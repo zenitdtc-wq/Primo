@@ -32,6 +32,7 @@ import { DemoRequestForm } from '@/components/landing/DemoRequestForm';
 import { LegalModal, type LegalModalKind } from '@/components/landing/LegalModal';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
 import { TipVenueForm } from '@/components/TipVenueForm';
+import { sanitizeCustomerTagline } from '@/lib/venueDetails';
 
 const FALLBACK_DEMO_VENUES: PublishedVenueSummary[] = [
   {
@@ -731,7 +732,11 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
                           </span>
                         )}
                       </h3>
-                      {venue.tagline && <p style={{ margin: 0, fontSize: 14 }}>{venue.tagline}</p>}
+                      {sanitizeCustomerTagline(venue.tagline) && (
+                        <p style={{ margin: 0, fontSize: 14 }}>
+                          {sanitizeCustomerTagline(venue.tagline)}
+                        </p>
+                      )}
                       <div>
                         <Link to={`/v/${venue.slug}`} className="primo-lp-btn primo-lp-btn--outline">
                           <FormattedMessage id="mvp.openHub" />

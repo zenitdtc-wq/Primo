@@ -3,8 +3,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { brusselsLocalToIso } from '@/lib/datetime';
 import type {
-  ClosureRow,
-  OpeningHourRow,
   ResourceKind,
   ResourceRow,
   StaffAbsenceRow,
@@ -16,30 +14,16 @@ interface StudioResourcesAndHoursPanelProps {
   venueId: string;
   businessType: string;
   resources: ResourceRow[];
-  openingHours: OpeningHourRow[];
-  closures: ClosureRow[];
   staffList: StaffMemberRow[];
   staffAvailability: StaffAvailabilityRow[];
   staffAbsences: StaffAbsenceRow[];
   onReload: () => Promise<void>;
 }
 
-const WEEKDAY_KEYS = [
-  'days.sun',
-  'days.mon',
-  'days.tue',
-  'days.wed',
-  'days.thu',
-  'days.fri',
-  'days.sat',
-] as const;
-
 export function StudioResourcesAndHoursPanel({
   venueId,
   businessType,
   resources,
-  openingHours,
-  closures,
   staffList,
   staffAvailability,
   staffAbsences,
@@ -47,18 +31,11 @@ export function StudioResourcesAndHoursPanel({
 }: StudioResourcesAndHoursPanelProps) {
   const intl = useIntl();
   const isAppointment = businessType === 'appointment';
+  const isHoreca = businessType === 'horeca';
 
   const [resKind, setResKind] = useState<ResourceKind>(isAppointment ? 'chair' : 'table');
   const [resName, setResName] = useState('');
   const [resCap, setResCap] = useState(isAppointment ? 1 : 4);
-
-  const [closureFrom, setClosureFrom] = useState('');
-  const [closureTo, setClosureTo] = useState('');
-  const [closureReason, setClosureReason] = useState('');
-
-  const [hourWeekday, setHourWeekday] = useState(1);
-  const [hourOpens, setHourOpens] = useState('10:00');
-  const [hourCloses, setHourCloses] = useState('22:00');
 
   const [selectedStaffId, setSelectedStaffId] = useState(staffList[0]?.user_id ?? '');
   const [absDate, setAbsDate] = useState('');
@@ -67,6 +44,8 @@ export function StudioResourcesAndHoursPanel({
   const [absReason, setAbsReason] = useState('');
 
   const [error, setError] = useState<string | null>(null);
+
+  const activeTablesCount = resources.filter((r) => r.kind === 'table' && r.active).length;
 
   const handleAddResource = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -88,55 +67,6 @@ export function StudioResourcesAndHoursPanel({
 
   const handleDeleteResource = async (id: string) => {
     await supabase.rpc('delete_resource', { p_resource_id: id });
-    await onReload();
-  };
-
-  const handleAddOpeningHour = async (ev: FormEvent) => {
-    ev.preventDefault();
-    setError(null);
-    const next = [
-      ...openingHours.map((h) => ({ weekday: h.weekday, opens: h.opens, closes: h.closes })),
-      { weekday: hourWeekday, opens: hourOpens, closes: hourCloses },
-    ];
-    const { error: err } = await supabase.rpc('save_opening_hours', {
-      p_venue_id: venueId,
-      p_hours: next,
-    });
-    if (err) {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
-      return;
-    }
-    await onReload();
-  };
-
-  const handleRemoveOpeningHour = async (idxToRemove: number) => {
-    const next = openingHours
-      .filter((_, idx) => idx !== idxToRemove)
-      .map((h) => ({ weekday: h.weekday, opens: h.opens, closes: h.closes }));
-    await supabase.rpc('save_opening_hours', {
-      p_venue_id: venueId,
-      p_hours: next,
-    });
-    await onReload();
-  };
-
-  const handleAddClosure = async (ev: FormEvent) => {
-    ev.preventDefault();
-    if (!closureFrom) return;
-    setError(null);
-    const { error: err } = await supabase.rpc('save_closure', {
-      p_venue_id: venueId,
-      p_date_from: closureFrom,
-      p_date_to: closureTo || closureFrom,
-      p_reason: closureReason,
-    });
-    if (err) {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
-      return;
-    }
-    setClosureFrom('');
-    setClosureTo('');
-    setClosureReason('');
     await onReload();
   };
 
@@ -171,10 +101,17 @@ export function StudioResourcesAndHoursPanel({
       )}
 
       {/* Tables (Horeca) or Chairs / Cabins (Afspraak) */}
-      <section className="primo-card primo-card--calm primo-stack">
+      <section className="primo-card primo-card--calm primo-stack" data-testid="studio-resources-panel">
         <h2 className="primo-heading">
           <FormattedMessage id={isAppointment ? 'studio.resources' : 'horeca.tablePlanTitle'} />
         </h2>
+
+        {isHoreca && activeTablesCount === 0 && (
+          <div className="primo-banner primo-banner--warn" role="note" data-testid="studio-resources-empty-tables">
+            <FormattedMessage id="studio.noTablesWarning" />
+          </div>
+        )}
+
         <form onSubmit={handleAddResource} className="primo-row">
           {isAppointment && (
             <select
@@ -232,127 +169,6 @@ export function StudioResourcesAndHoursPanel({
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* Opening hours & Closures */}
-      <section className="primo-card primo-card--calm primo-stack">
-        <h2 className="primo-heading">
-          <FormattedMessage id="studio.hours" /> &amp; <FormattedMessage id="studio.closures" />
-        </h2>
-        <form onSubmit={handleAddOpeningHour} className="primo-row">
-          <select
-            className="primo-select"
-            style={{ width: 'auto' }}
-            value={hourWeekday}
-            onChange={(ev) => setHourWeekday(Number(ev.target.value))}
-          >
-            {WEEKDAY_KEYS.map((key, idx) => (
-              <option key={key} value={idx}>
-                {intl.formatMessage({ id: key })}
-              </option>
-            ))}
-          </select>
-          <input
-            type="time"
-            className="primo-input"
-            style={{ width: 'auto' }}
-            value={hourOpens}
-            onChange={(ev) => setHourOpens(ev.target.value)}
-          />
-          <input
-            type="time"
-            className="primo-input"
-            style={{ width: 'auto' }}
-            value={hourCloses}
-            onChange={(ev) => setHourCloses(ev.target.value)}
-          />
-          <button type="submit" className="primo-btn primo-btn-primary">
-            <FormattedMessage id="common.save" />
-          </button>
-        </form>
-
-        <ul className="primo-list">
-          {openingHours.map((oh, idx) => (
-            <li
-              key={oh.id ?? `${oh.weekday}-${oh.opens}-${idx}`}
-              className="primo-list-item primo-row"
-              style={{ justifyContent: 'space-between' }}
-            >
-              <span>
-                <strong>
-                  <FormattedMessage id={WEEKDAY_KEYS[oh.weekday] ?? 'days.mon'} />
-                </strong>{' '}
-                {oh.opens.slice(0, 5)} – {oh.closes.slice(0, 5)}
-              </span>
-              <button
-                type="button"
-                className="primo-btn primo-btn-secondary"
-                onClick={() => void handleRemoveOpeningHour(idx)}
-              >
-                <FormattedMessage id="common.delete" />
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <hr className="primo-divider" />
-        <form onSubmit={handleAddClosure} className="primo-row">
-          <input
-            type="date"
-            className="primo-input"
-            style={{ width: 'auto' }}
-            value={closureFrom}
-            onChange={(ev) => setClosureFrom(ev.target.value)}
-            required
-          />
-          <input
-            type="date"
-            className="primo-input"
-            style={{ width: 'auto' }}
-            value={closureTo}
-            onChange={(ev) => setClosureTo(ev.target.value)}
-          />
-          <input
-            className="primo-input"
-            style={{ flex: 1, minWidth: 140 }}
-            value={closureReason}
-            onChange={(ev) => setClosureReason(ev.target.value)}
-            placeholder={intl.formatMessage({ id: 'studio.closures' })}
-          />
-          <button type="submit" className="primo-btn primo-btn-primary">
-            <FormattedMessage id="afspraak.addClosure" />
-          </button>
-        </form>
-
-        {closures.length > 0 && (
-          <ul className="primo-list">
-            {closures.map((c) => (
-              <li
-                key={c.id ?? c.date_from}
-                className="primo-list-item primo-row"
-                style={{ justifyContent: 'space-between' }}
-              >
-                <span>
-                  {c.date_from}
-                  {c.date_to !== c.date_from ? ` → ${c.date_to}` : ''}
-                  {c.reason ? ` · ${c.reason}` : ''}
-                </span>
-                {c.id && (
-                  <button
-                    type="button"
-                    className="primo-btn primo-btn-secondary"
-                    onClick={async () => {
-                      await supabase.rpc('delete_closure', { p_closure_id: c.id });
-                      await onReload();
-                    }}
-                  >
-                    <FormattedMessage id="common.delete" />
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
 
       {/* Staff absences & availability summary for Afspraak */}

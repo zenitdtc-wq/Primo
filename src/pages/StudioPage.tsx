@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
@@ -51,6 +51,7 @@ import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCa
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
 import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDetailsPanel';
+import { StudioOpeningHoursAndClosuresPanel } from '@/components/studio/StudioOpeningHoursAndClosuresPanel';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
 import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
@@ -141,15 +142,42 @@ interface StudioVenue {
   created_at?: string | null;
 }
 
+const VALID_STUDIO_TABS: ReadonlySet<StudioTab> = new Set([
+  'bookings',
+  'orders',
+  'menu',
+  'delivery',
+  'catalog',
+  'resources',
+  'settings',
+  'details',
+  'host',
+  'looks',
+  'qr',
+  'primoCode',
+  'posts',
+  'customers',
+  'staff',
+]);
+
 export function StudioPage() {
   const { slug = '' } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const intl = useIntl();
   const { locale } = useLocale();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const userId = user?.id ?? null;
 
-  const [tab, setTab] = useState<StudioTab>('bookings');
+  const initialTabParam = searchParams.get('tab') as StudioTab | null;
+  const initialSectionParam = searchParams.get('section');
+  const [tab, setTab] = useState<StudioTab>(
+    initialTabParam && VALID_STUDIO_TABS.has(initialTabParam) ? initialTabParam : 'bookings',
+  );
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<string | null>(
+    initialSectionParam === 'hours' ? 'studio-opening-hours' : null,
+  );
+  const [switchingAccount, setSwitchingAccount] = useState(false);
   const [drawer, setDrawer] = useState<StudioDrawerMode>(null);
   const [venue, setVenue] = useState<StudioVenue | null>(null);
   const [settings, setSettings] = useState<VenueBookingSettings>(() =>
@@ -530,6 +558,26 @@ export function StudioPage() {
     void loadStudio();
   }, [loadStudio]);
 
+  useEffect(() => {
+    const paramTab = searchParams.get('tab') as StudioTab | null;
+    if (paramTab && VALID_STUDIO_TABS.has(paramTab)) {
+      setDrawer(null);
+      setTab(paramTab);
+    }
+    if (searchParams.get('section') === 'hours') {
+      setPendingScrollTarget('studio-opening-hours');
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!pendingScrollTarget || loading) return;
+    const el = document.getElementById(pendingScrollTarget);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setPendingScrollTarget(null);
+    }
+  }, [pendingScrollTarget, loading, tab]);
+
   // Live wiring: customer bookings (W40) and pickup orders (W51) appear in Studio immediately
   useVenueLiveSync(venue?.id, loadStudio);
 
@@ -677,6 +725,29 @@ export function StudioPage() {
   const isShop = businessType === 'shop';
   const hasSecondaryAppointment =
     isShop && (categoryCapabilities.includes('appointment') || shopSettings.secondary_appointment_enabled);
+  const activeTablesCount = resources.filter((r) => r.kind === 'table' && r.active).length;
+  const showHorecaTablesSetup = isHoreca && settings.table_reservations_enabled;
+
+  const openHoursInDetails = () => {
+    setDrawer(null);
+    setTab('details');
+    setPendingScrollTarget('studio-opening-hours');
+  };
+
+  const openTablesTab = () => {
+    setDrawer(null);
+    setTab('resources');
+  };
+
+  const handleSwitchAccount = async () => {
+    setSwitchingAccount(true);
+    try {
+      await signOut('local');
+    } finally {
+      setSwitchingAccount(false);
+      navigate(`/login?next=${encodeURIComponent(`/studio/${slug}`)}`, { replace: true });
+    }
+  };
 
   const ownerMenuItems: DrawerMenuItem[] = [
     ...(!isShop || hasSecondaryAppointment ? [{ id: 'agenda', labelId: 'studio.agenda' }] : []),
@@ -770,11 +841,20 @@ export function StudioPage() {
   );
 
   const detailsElement = venue && (
-    <StudioBusinessDetailsPanel
-      venueId={venue.id}
-      isOwner={membership?.role === 'owner'}
-      onSaved={loadStudio}
-    />
+    <div className="primo-stack" style={{ gap: 16 }}>
+      <StudioBusinessDetailsPanel
+        venueId={venue.id}
+        isOwner={membership?.role === 'owner'}
+        onSaved={loadStudio}
+      />
+      <StudioOpeningHoursAndClosuresPanel
+        venueId={venue.id}
+        isOwner={membership?.role === 'owner'}
+        openingHours={openingHours}
+        closures={closures}
+        onReload={loadStudio}
+      />
+    </div>
   );
 
   const hostElement = venue && (
@@ -886,13 +966,40 @@ export function StudioPage() {
             <FormattedMessage id="common.loading" />
           </section>
         ) : !venue || !membership ? (
-          <section className="primo-card primo-card--calm primo-stack">
-            <div className="primo-banner primo-banner--err" role="alert">
-              <FormattedMessage id="mvp.staffAccessDenied" />
+          <section
+            className="primo-card primo-card--calm primo-stack"
+            data-testid="studio-no-access"
+            style={{ gap: 12 }}
+          >
+            <h1 className="primo-heading" style={{ margin: 0 }}>
+              <FormattedMessage id={venue ? 'studio.noAccessTitle' : 'errors.notFound'} />
+            </h1>
+            <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5 }}>
+              {venue && user?.email ? (
+                <FormattedMessage
+                  id="studio.noAccessBody"
+                  values={{ email: user.email, venue: venue.name }}
+                />
+              ) : (
+                <FormattedMessage id="studio.noAccessBodyGeneric" />
+              )}
+            </p>
+            <div className="primo-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="primo-btn primo-btn-primary"
+                data-testid="studio-switch-account"
+                disabled={switchingAccount}
+                onClick={() => void handleSwitchAccount()}
+              >
+                <FormattedMessage
+                  id={switchingAccount ? 'common.loading' : 'studio.switchAccount'}
+                />
+              </button>
+              <Link to={venue ? `/v/${venue.slug}` : '/'} className="primo-btn primo-btn-secondary">
+                <FormattedMessage id={venue ? 'studio.viewVenuePage' : 'mvp.backHome'} />
+              </Link>
             </div>
-            <Link to={venue ? `/v/${venue.slug}` : '/'} className="primo-btn primo-btn-primary">
-              <FormattedMessage id="mvp.backHome" />
-            </Link>
           </section>
         ) : (
           <>
@@ -1181,11 +1288,36 @@ export function StudioPage() {
               pilotStatus={venue.pilot_status}
               isDemo={Boolean(venue.is_demo)}
               isOwner={membership.role === 'owner'}
+              openingHoursCount={openingHours.length}
+              activeTablesCount={activeTablesCount}
+              showTablesCheck={showHorecaTablesSetup}
               onOpenBusinessDetails={() => {
                 setDrawer(null);
                 setTab('details');
               }}
+              onOpenHours={openHoursInDetails}
+              onOpenTables={openTablesTab}
             />
+
+            {showHorecaTablesSetup && activeTablesCount === 0 && tab !== 'resources' && (
+              <div
+                className="primo-banner primo-banner--warn primo-row"
+                role="status"
+                data-testid="studio-no-tables-banner"
+                style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}
+              >
+                <span>
+                  <FormattedMessage id="studio.noTablesWarning" />
+                </span>
+                <button
+                  type="button"
+                  className="primo-btn primo-btn-primary"
+                  onClick={openTablesTab}
+                >
+                  <FormattedMessage id="horeca.tablePlanTitle" />
+                </button>
+              </div>
+            )}
 
             {message && (
               <div className="primo-banner primo-banner--ok" role="status">
@@ -1266,8 +1398,6 @@ export function StudioPage() {
                 venueId={venue.id}
                 businessType={businessType}
                 resources={resources}
-                openingHours={openingHours}
-                closures={closures}
                 staffList={staffList}
                 staffAvailability={staffAvailability}
                 staffAbsences={staffAbsences}

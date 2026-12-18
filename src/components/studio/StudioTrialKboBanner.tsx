@@ -7,7 +7,12 @@ interface StudioTrialKboBannerProps {
   pilotStatus?: string | null;
   isDemo?: boolean;
   isOwner: boolean;
+  openingHoursCount?: number;
+  activeTablesCount?: number;
+  showTablesCheck?: boolean;
   onOpenBusinessDetails: () => void;
+  onOpenHours?: () => void;
+  onOpenTables?: () => void;
   now?: Date;
 }
 
@@ -17,7 +22,12 @@ export function StudioTrialKboBanner({
   pilotStatus,
   isDemo = false,
   isOwner,
+  openingHoursCount,
+  activeTablesCount,
+  showTablesCheck = false,
   onOpenBusinessDetails,
+  onOpenHours,
+  onOpenTables,
   now,
 }: StudioTrialKboBannerProps) {
   const state = computeTrialKboReminder({
@@ -41,6 +51,11 @@ export function StudioTrialKboBanner({
           ? 'studio.trialKboReminderDay21'
           : null;
 
+  const hasHoursCheck = typeof openingHoursCount === 'number' && Boolean(onOpenHours);
+  const hoursMissing = hasHoursCheck && openingHoursCount === 0;
+  const tablesMissing = showTablesCheck && typeof activeTablesCount === 'number' && activeTablesCount === 0 && Boolean(onOpenTables);
+  const showChecklist = hasHoursCheck || (showTablesCheck && Boolean(onOpenTables));
+
   return (
     <section
       className="primo-trial-card"
@@ -59,6 +74,56 @@ export function StudioTrialKboBanner({
       <p className="primo-trial-card-sub">
         <FormattedMessage id="studio.trialBannerSub" values={{ left: state.daysLeft }} />
       </p>
+
+      {showChecklist && (hoursMissing || tablesMissing) && (
+        <div className="primo-trial-checklist" data-testid="studio-trial-checklist">
+          <p className="primo-trial-checklist-title">
+            <FormattedMessage id="studio.checklistTitle" />
+          </p>
+          <div className="primo-stack" style={{ gap: 6 }}>
+            {hasHoursCheck && (
+              <div className="primo-trial-check-row">
+                <span>
+                  {hoursMissing ? '○' : '✓'}{' '}
+                  <FormattedMessage
+                    id={hoursMissing ? 'studio.checklistHoursTodo' : 'studio.checklistHoursDone'}
+                  />
+                </span>
+                {hoursMissing && onOpenHours && (
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-secondary primo-trial-check-btn"
+                    data-testid="studio-checklist-hours"
+                    onClick={onOpenHours}
+                  >
+                    <FormattedMessage id="studio.checklistHoursTodo" />
+                  </button>
+                )}
+              </div>
+            )}
+            {showTablesCheck && typeof activeTablesCount === 'number' && onOpenTables && (
+              <div className="primo-trial-check-row">
+                <span>
+                  {tablesMissing ? '○' : '✓'}{' '}
+                  <FormattedMessage
+                    id={tablesMissing ? 'studio.checklistTablesTodo' : 'studio.checklistTablesDone'}
+                  />
+                </span>
+                {tablesMissing && (
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-secondary primo-trial-check-btn"
+                    data-testid="studio-checklist-tables"
+                    onClick={onOpenTables}
+                  >
+                    <FormattedMessage id="horeca.tablePlanTitle" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {kboReminderKey && (
         <div

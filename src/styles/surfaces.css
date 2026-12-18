@@ -1038,6 +1038,25 @@ textarea {
   box-shadow: none;
 }
 
+.primo-slot-chip--unavailable {
+  opacity: 0.58;
+  cursor: not-allowed;
+  background: #f5f5f4;
+  color: var(--primo-ink-soft);
+  border-style: dotted;
+  box-shadow: none;
+}
+
+/* Global overflow safety rule for all buttons & chips (FIX1 #5) */
+.primo-btn,
+.primo-chip,
+.primo-kchip {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
 /* Calm opaque slide-in detail drawer (docs/DESIGN_STANDARD.md §1) */
 .primo-drawer-backdrop {
   position: fixed;
@@ -2105,4 +2124,91 @@ textarea {
 .primo-trial-kbo-btn {
   align-self: flex-start;
   min-height: 44px;
+}
+
+.primo-trial-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--primo-ink);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--primo-ink);
+}
+
+.primo-trial-checklist-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primo-ink);
+}
+
+.primo-trial-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primo-ink);
+}
+
+.primo-trial-check-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+
+.primo-owner-preview-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 3px solid #10142a;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #10142a;
+  background: #fff4d6;
+  color: #10142a;
+}
+
+.primo-owner-preview-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #10142a;
+  background: #ffcb21;
+  color: #10142a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.primo-owner-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.primo-vacation-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 3px solid var(--p-line, #10142a);
+  border-radius: var(--p-radius, 14px);
+  box-shadow: 4px 4px 0 var(--p-line, #10142a);
+  background: var(--p-accent-solid, #ffcb21);
+  color: var(--p-on-accent, #10142a);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.38;
 }

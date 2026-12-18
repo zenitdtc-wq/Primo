@@ -76,6 +76,11 @@ describe('Phase 04 Screens — Horeca + Afspraak full flows', () => {
           });
         case 'opening_hours':
           return makeQueryChain({ data: [{ id: 'oh-1' }], error: null });
+        case 'resources':
+          return makeQueryChain({
+            data: [{ id: 'tbl-1', kind: 'table', capacity: 4, active: true }],
+            error: null,
+          });
         case 'products':
           return makeQueryChain({
             data: [

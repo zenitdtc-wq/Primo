@@ -9,6 +9,7 @@ import {
   type AgeRestriction,
   type AvailableSlotRow,
   type BundleRow,
+  type ClosureRow,
   type CustomerAddressRow,
   type OrderRow,
   type ProductRow,
@@ -40,6 +41,7 @@ import {
 } from '@/lib/orderCode';
 import { OrderCodeDisplay } from '@/components/order/OrderCodeDisplay';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
+import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
 
 interface PickupSlot {
   slot_start: string;
@@ -65,6 +67,7 @@ interface ShopCatalogAndOrderProps {
   bundles: BundleRow[];
   euClaims: EuHealthClaimRow[];
   services: ServiceRow[];
+  closures?: ClosureRow[];
   hasSecondaryAppointment: boolean;
   myOrders: OrderRow[];
   myHolds: ProductHoldRow[];
@@ -87,6 +90,17 @@ function todayBrusselsYmd(): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+function formatYmdShort(ymd: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) return ymd;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'nl-BE', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
 export function ShopCatalogAndOrder({
   venueId,
   shopSettings,
@@ -96,6 +110,7 @@ export function ShopCatalogAndOrder({
   bundles,
   euClaims,
   services,
+  closures = [],
   hasSecondaryAppointment,
   myOrders,
   myHolds,
@@ -143,6 +158,17 @@ export function ShopCatalogAndOrder({
 
   const [deliveryDays, setDeliveryDays] = useState<DeliveryDayRow[]>([]);
   const [selectedDeliveryDay, setSelectedDeliveryDay] = useState('');
+
+  const effectiveOrderDate =
+    fulfilment === 'counter'
+      ? todayBrusselsYmd()
+      : fulfilment === 'pickup'
+        ? pickupDate
+        : selectedDeliveryDay || todayBrusselsYmd();
+  const activeOrderClosure = useMemo(
+    () => findActiveClosureForDate(closures, effectiveOrderDate),
+    [closures, effectiveOrderDate],
+  );
 
   // Secondary appointment state (e.g. bandenzaak tyres + fitting)
   const [addAppointment, setAddAppointment] = useState(false);
@@ -576,6 +602,19 @@ export function ShopCatalogAndOrder({
     setFeedback(null);
 
     if (cartEntries.length === 0) return;
+
+    if (activeOrderClosure) {
+      setError(
+        intl.formatMessage(
+          { id: 'order.closureBlocked' },
+          {
+            from: formatYmdShort(activeOrderClosure.dateFrom, locale),
+            to: formatYmdShort(activeOrderClosure.dateTo, locale),
+          },
+        ),
+      );
+      return;
+    }
 
     if (cartSummary.min_qty_violations.length > 0) {
       setError(intl.formatMessage({ id: 'errors.minQtyNotMet' }));
@@ -1657,11 +1696,26 @@ export function ShopCatalogAndOrder({
               </div>
             </div>
 
+            {activeOrderClosure && (
+              <div className="primo-vacation-banner" data-testid="order-closure-banner" role="status">
+                <strong>
+                  <FormattedMessage
+                    id="order.closureBlocked"
+                    values={{
+                      from: formatYmdShort(activeOrderClosure.dateFrom, locale),
+                      to: formatYmdShort(activeOrderClosure.dateTo, locale),
+                    }}
+                  />
+                </strong>
+                {activeOrderClosure.reason && <span>{activeOrderClosure.reason}</span>}
+              </div>
+            )}
+
             <button
               type="submit"
               className="primo-btn primo-btn-primary"
               data-testid="order-submit"
-              disabled={submitting}
+              disabled={submitting || Boolean(activeOrderClosure)}
             >
               <FormattedMessage
                 id={fulfilment === 'counter' ? 'orderCode.show' : 'shop.placeOrder'}

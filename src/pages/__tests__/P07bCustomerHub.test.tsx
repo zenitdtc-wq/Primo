@@ -100,6 +100,11 @@ describe('P07b — Demo-matched Customer Hub (/v/:slug)', () => {
             data: { stamps_required: 10, reward_text: 'Gratis huiscocktail' },
             error: null,
           });
+        case 'resources':
+          return makeQueryChain({
+            data: [{ id: 'tbl-1', kind: 'table', capacity: 4, active: true }],
+            error: null,
+          });
         case 'opening_hours':
           return makeQueryChain({
             data: [0, 1, 2, 3, 4, 5, 6].map((wd) => ({
