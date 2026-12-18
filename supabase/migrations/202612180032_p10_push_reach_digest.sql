@@ -131,7 +131,8 @@ AS $$
   END;
 $$;
 
--- Zelfde regel als venue_public_state: acties/primeurs alleen zichtbaar als de Look ze toont en de zaak niet sober is.
+-- Zelfde regel als de klantpagina (VenueHubPage: Look-regel show_primeurs en effectieve toon = zaak óf categorie
+-- sober): acties/primeurs alleen zichtbaar als de Look ze toont en de zaak niet sober is.
 CREATE OR REPLACE FUNCTION public.venue_shows_primeurs(p_venue_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -140,8 +141,11 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
   SELECT coalesce((
-    SELECT coalesce((l.rules ->> 'show_primeurs')::boolean, true) AND coalesce(v.tone, 'normal') <> 'sober'
+    SELECT coalesce((l.rules ->> 'show_primeurs')::boolean, true)
+       AND coalesce(v.tone, 'normal') <> 'sober'
+       AND coalesce(c.tone, 'normal') <> 'sober'
     FROM public.venues v
+    LEFT JOIN public.categories c ON c.id = v.category_id
     LEFT JOIN public.looks l ON l.slug = coalesce(nullif(v.look_slug, ''), 'cartoon')
     WHERE v.id = p_venue_id
   ), false);
