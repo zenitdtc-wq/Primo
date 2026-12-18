@@ -868,6 +868,10 @@
   background-size: 96px 96px;
 }
 
+.primo-studio-header-card {
+  z-index: 45;
+}
+
 .primo-studio-header-bar {
   display: flex;
   align-items: center;

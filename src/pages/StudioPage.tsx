@@ -1005,7 +1005,7 @@ export function StudioPage() {
           </section>
         ) : (
           <>
-            <section className="primo-card">
+            <section className="primo-card primo-studio-header-card">
               <div className="primo-studio-header-bar">
                 <div className="primo-card-ribbon primo-studio-ribbon">
                   <FormattedMessage id="nav.studio" /> · {venue.name}
