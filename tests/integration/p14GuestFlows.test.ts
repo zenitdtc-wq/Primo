@@ -189,6 +189,39 @@ liveSuite('P14 live (local Supabase)', () => {
     expect(expired.data).toBeNull();
   });
 
+  it('keeps the personal link valid for a booking 30 days ahead, until the booking + 1 day', async () => {
+    const start = tomorrowAt('19:00', 30);
+    const { data, error } = await anon.rpc('create_guest_booking', {
+      p_venue_id: CAFE,
+      p_kind: 'table',
+      p_start_at: start,
+      p_party_size: 2,
+      p_guest_name: `${tag} Ver`,
+      p_guest_email: `ver@${tag}.test`,
+    });
+    expect(error).toBeNull();
+    expect((data as { error?: string }).error).toBeUndefined();
+    const token = (data as { token: string }).token;
+
+    // valid now (created today, 30 days before the date) …
+    const now = await anon.rpc('guest_booking_by_token', { p_token: token });
+    expect((now.data as { status: string }).status).toBe('confirmed');
+    // … and stored expiry = booking time + 1 day (far beyond "8 days after creation", far before 90 days retention)
+    expect(
+      psql(`SELECT (guest_token_expires_at = start_at + interval '1 day')::text || '|' || (guest_token_expires_at > now() + interval '29 days')::text
+              FROM public.bookings WHERE guest_email = 'ver@${tag}.test';`),
+    ).toBe('true|true');
+
+    // once the booking + 1 day has passed, the link stops working
+    psql(
+      `UPDATE public.bookings SET start_at = now() - interval '26 hours', end_at = now() - interval '25 hours',
+              guest_token_expires_at = public.guest_token_expiry(now() - interval '26 hours')
+         WHERE guest_email = 'ver@${tag}.test';`,
+    );
+    const later = await anon.rpc('guest_booking_by_token', { p_token: token });
+    expect(later.data).toBeNull();
+  });
+
   it('venue staff see their own guest bookings; another venue and other customers do not; nobody else can reschedule them', async () => {
     const { data } = await anon.rpc('create_guest_booking', {
       p_venue_id: CAFE,

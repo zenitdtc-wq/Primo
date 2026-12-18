@@ -5,7 +5,8 @@
 --     e-mail per zaak; maximumbedrag instelbaar door de zaak (standaard €50); de zaak kan gastbestellingen vooraf
 --     uitzetten; een no-show blokkeert dat e-mailadres voor die zaak (90 dagen).
 --   * Bestelcode aan de toog (zonder aankomstuur) zonder gegevens.
---   * Geheime link per reservatie/bestelling: 128-bit willekeurig, alleen de sha256-hash bewaard, met vervaldatum.
+--   * Geheime link per reservatie/bestelling: 128-bit willekeurig, alleen de sha256-hash bewaard, geldig tot de
+--     reservatie-/afhaaltijd + 1 dag (nooit langer dan de bewaartermijn van 90 dagen).
 --   * Gast → account: alleen op e-mail, nadat de gebruiker dat e-mailadres met de code bevestigde.
 --   * Limieten per e-mail, per zaak en per IP-hash (Turnstile na de pilots).
 --   * Bewaartermijn: 90 dagen na de reservatie-/afhaaldatum → anonimiseren (dagelijkse pg_cron-job).
@@ -317,6 +318,17 @@ AS $$
   END;
 $$;
 
+-- Persoonlijke link: geldig tot 1 dag na het moment van de reservatie/afhaling (ook als die weken vooruit ligt),
+-- nooit langer dan de bewaartermijn van 90 dagen na de datum.
+CREATE OR REPLACE FUNCTION public.guest_token_expiry(p_at timestamptz)
+RETURNS timestamptz
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT least(p_at + interval '1 day', p_at + interval '90 days');
+$$;
+
 CREATE OR REPLACE FUNCTION public.guest_venue_address(p_venue public.venues)
 RETURNS text
 LANGUAGE sql
@@ -485,6 +497,7 @@ REVOKE EXECUTE ON FUNCTION public.guest_rate(text, integer, integer) FROM PUBLIC
 REVOKE EXECUTE ON FUNCTION public.guest_base_url() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.guest_new_token() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.guest_token_hash(text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.guest_token_expiry(timestamptz) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.guest_venue_address(public.venues) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.guest_booking_summary(public.bookings) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.guest_booking_mail_payload(public.bookings, public.venues) FROM PUBLIC, anon, authenticated;
@@ -2768,7 +2781,7 @@ BEGIN
       'phone', v_phone,
       'locale', v_locale,
       'token_hash', public.guest_sha256(v_token),
-      'token_expires_at', p_start_at + interval '8 days',
+      'token_expires_at', public.guest_token_expiry(coalesce(p_end_at, p_start_at)),
       'news_opt_in', coalesce(p_news_opt_in, false)
     )
   );
@@ -2911,7 +2924,7 @@ BEGIN
   );
 
   UPDATE public.bookings
-  SET guest_token_expires_at = v_row.start_at + interval '8 days'
+  SET guest_token_expires_at = public.guest_token_expiry(v_row.end_at)
   WHERE id = v_row.id
   RETURNING * INTO v_row;
 
@@ -3215,7 +3228,7 @@ BEGIN
       'phone', v_phone,
       'locale', v_locale,
       'token_hash', public.guest_sha256(v_token),
-      'token_expires_at', p_slot_start + interval '8 days',
+      'token_expires_at', public.guest_token_expiry(p_slot_start),
       'news_opt_in', coalesce(p_news_opt_in, false)
     )
   );
@@ -3342,7 +3355,7 @@ BEGIN
       'phone', v_phone,
       'locale', v_locale,
       'token_hash', public.guest_sha256(v_token),
-      'token_expires_at', p_arrive_at + interval '8 days',
+      'token_expires_at', public.guest_token_expiry(p_arrive_at),
       'news_opt_in', coalesce(p_news_opt_in, false)
     )
   );

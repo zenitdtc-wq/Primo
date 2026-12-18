@@ -3556,7 +3556,7 @@
     "manage": {
       "bookingTitle": "Jouw reservatie",
       "orderTitle": "Jouw bestelling",
-      "linkInvalid": "Deze link werkt niet (meer). Hij vervalt een week na de datum. Vragen? Contacteer de zaak.",
+      "linkInvalid": "Deze link werkt niet (meer). Hij werkt tot een dag na je reservatie of afhaling. Vragen? Contacteer de zaak.",
       "nameLine": "Op naam van {name}",
       "reschedule": "Wijzig dag of uur",
       "cancel": "Annuleer",

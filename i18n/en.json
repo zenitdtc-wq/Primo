@@ -3556,7 +3556,7 @@
     "manage": {
       "bookingTitle": "Your booking",
       "orderTitle": "Your order",
-      "linkInvalid": "This link doesn’t work (anymore). It expires a week after the date. Questions? Contact the business.",
+      "linkInvalid": "This link doesn’t work (anymore). It works until one day after your booking or pickup. Questions? Contact the business.",
       "nameLine": "In the name of {name}",
       "reschedule": "Change day or time",
       "cancel": "Cancel",
