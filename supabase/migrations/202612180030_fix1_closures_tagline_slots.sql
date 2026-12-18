@@ -10,7 +10,10 @@ ALTER TABLE public.opening_hours
   DROP CONSTRAINT IF EXISTS chk_opening_hours_order;
 
 ALTER TABLE public.opening_hours
-  ADD CONSTRAINT chk_opening_hours_order CHECK (closes <> opens);
+  ADD CONSTRAINT chk_opening_hours_order CHECK (closes <> opens) NOT VALID;
+
+ALTER TABLE public.opening_hours
+  VALIDATE CONSTRAINT chk_opening_hours_order;
 
 ALTER TABLE public.closures
   ADD COLUMN IF NOT EXISTS repeat_yearly boolean NOT NULL DEFAULT false,
@@ -22,7 +25,10 @@ ALTER TABLE public.closures
   DROP CONSTRAINT IF EXISTS chk_closures_kind_value;
 
 ALTER TABLE public.closures
-  ADD CONSTRAINT chk_closures_kind_value CHECK (kind IN ('closed', 'custom_hours'));
+  ADD CONSTRAINT chk_closures_kind_value CHECK (kind IN ('closed', 'custom_hours')) NOT VALID;
+
+ALTER TABLE public.closures
+  VALIDATE CONSTRAINT chk_closures_kind_value;
 
 ALTER TABLE public.closures
   DROP CONSTRAINT IF EXISTS chk_closures_kind_hours;
@@ -36,6 +42,25 @@ ALTER TABLE public.closures
       AND opens IS NOT NULL
       AND closes IS NOT NULL
       AND closes <> opens
+    )
+  ) NOT VALID;
+
+ALTER TABLE public.closures
+  VALIDATE CONSTRAINT chk_closures_kind_hours;
+
+-- Publieke RLS op closures: klanten zien enkel huidige, toekomstige of jaarlijks herhalende sluitingen
+-- (nooit verlopen sluitingen uit het verleden). Medewerkers blijven alles zien via closures_select_staff.
+DROP POLICY IF EXISTS closures_select_published ON public.closures;
+CREATE POLICY closures_select_published ON public.closures
+  FOR SELECT TO anon, authenticated
+  USING (
+    (
+      closures.repeat_yearly = true
+      OR closures.date_to >= (now() AT TIME ZONE 'Europe/Brussels')::date
+    )
+    AND EXISTS (
+      SELECT 1 FROM public.venues v
+      WHERE v.id = closures.venue_id AND v.status = 'published'
     )
   );
 
@@ -3272,7 +3297,11 @@ BEGIN
   ), '[]'::jsonb)
   INTO v_closures
   FROM public.closures c
-  WHERE c.venue_id = p_venue_id;
+  WHERE c.venue_id = p_venue_id
+    AND (
+      c.repeat_yearly = true
+      OR c.date_to >= (now() AT TIME ZONE 'Europe/Brussels')::date
+    );
 
   SELECT coalesce(jsonb_agg(
     jsonb_build_object(

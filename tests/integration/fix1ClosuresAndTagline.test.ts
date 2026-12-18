@@ -397,6 +397,27 @@ describe('FIX1 migration 0030 — centralized effective_hours_for, closures, con
           IF v_tag_b <> 'Jouw gezellige huiskamer sinds 1987.' THEN
             RAISE EXCEPTION 'Expected custom owner tagline to remain untouched, got: %', v_tag_b;
           END IF;
+
+          -- Verify venue_public_state hides past non-repeating closures and keeps current/future/repeat_yearly
+          UPDATE public.venues SET status = 'published' WHERE id = v_vid_a;
+          INSERT INTO public.closures (venue_id, date_from, date_to, reason, repeat_yearly, kind)
+          VALUES
+            (v_vid_a, '2024-05-01', '2024-05-05', 'Verlopen sluiting', false, 'closed'),
+            (v_vid_a, '2024-12-24', '2025-01-02', 'Jaarlijkse kerst', true, 'closed'),
+            (v_vid_a, (now() AT TIME ZONE 'Europe/Brussels')::date + 5, (now() AT TIME ZONE 'Europe/Brussels')::date + 8, 'Toekomstig verlof', false, 'closed');
+
+          IF EXISTS (
+            SELECT 1
+            FROM jsonb_array_elements((public.venue_public_state(v_vid_a))->'closures') elem
+            WHERE elem->>'reason' = 'Verlopen sluiting'
+          ) THEN
+            RAISE EXCEPTION 'Past non-repeating closure must NOT be exposed in venue_public_state()';
+          END IF;
+
+          IF (SELECT jsonb_array_length((public.venue_public_state(v_vid_a))->'closures')) <> 2 THEN
+            RAISE EXCEPTION 'Expected exactly 2 public closures (yearly + future), got %',
+              (public.venue_public_state(v_vid_a))->'closures';
+          END IF;
         END $$;
         SELECT 'OK';
         ROLLBACK;
