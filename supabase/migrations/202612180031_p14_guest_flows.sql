@@ -2847,6 +2847,65 @@ BEGIN
 END;
 $$;
 
+-- Annulering via de persoonlijke link → bevestigingsmail naar de gast (veiligheidssignaal), zonder link.
+CREATE OR REPLACE FUNCTION public.guest_enqueue_cancel_confirmation(
+  p_kind text,
+  p_venue_id uuid,
+  p_email text,
+  p_locale text,
+  p_payload jsonb
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_en boolean := (coalesce(p_locale, 'nl-BE') = 'en');
+  v_venue text := coalesce(p_payload ->> 'venue_name', '');
+  v_subject text;
+  v_body text;
+BEGIN
+  IF p_email IS NULL THEN
+    RETURN;
+  END IF;
+
+  IF p_kind = 'order' THEN
+    v_subject := CASE
+      WHEN v_en THEN format('Order #%s cancelled', p_payload ->> 'order_code')
+      ELSE format('Bestelling #%s geannuleerd', p_payload ->> 'order_code')
+    END;
+    v_body := CASE
+      WHEN v_en THEN format('Your order #%s at %s was cancelled with your personal link. Wasn''t this you? Please contact %s right away.', p_payload ->> 'order_code', v_venue, v_venue)
+      ELSE format('Je bestelling #%s bij %s is geannuleerd via je persoonlijke link. Was jij dit niet? Neem dan meteen contact op met %s.', p_payload ->> 'order_code', v_venue, v_venue)
+    END;
+  ELSE
+    v_subject := CASE
+      WHEN v_en THEN format('Cancelled: %s, %s at %s', v_venue, p_payload ->> 'date', p_payload ->> 'time')
+      ELSE format('Geannuleerd: %s, %s om %s', v_venue, p_payload ->> 'date', p_payload ->> 'time')
+    END;
+    v_body := CASE
+      WHEN v_en THEN format('Your booking at %s on %s at %s was cancelled with your personal link. Wasn''t this you? Please contact %s right away.', v_venue, p_payload ->> 'date', p_payload ->> 'time', v_venue)
+      ELSE format('Je reservatie bij %s op %s om %s is geannuleerd via je persoonlijke link. Was jij dit niet? Neem dan meteen contact op met %s.', v_venue, p_payload ->> 'date', p_payload ->> 'time', v_venue)
+    END;
+  END IF;
+
+  PERFORM public.enqueue_notification(
+    NULL, p_email, p_venue_id, p_kind || '.cancelled_by_guest',
+    p_payload || jsonb_build_object(
+      'guest', true,
+      'locale', CASE WHEN v_en THEN 'en' ELSE 'nl-BE' END,
+      'subject', v_subject,
+      'body', v_body,
+      'footer', CASE WHEN v_en THEN format('You receive this email via Primo on behalf of %s.', v_venue) ELSE format('Je krijgt deze e-mail via Primo namens %s.', v_venue) END
+    ),
+    'email', now()
+  );
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.guest_enqueue_cancel_confirmation(text, uuid, text, text, jsonb) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.guest_cancel_booking(p_token text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -2878,6 +2937,10 @@ BEGIN
   WHERE status = 'queued'
     AND template = 'booking.reminder_24h'
     AND payload ->> 'booking_id' = v_row.id::text;
+
+  -- Bevestiging naar de gast (ook een veiligheidssignaal als iemand anders de link gebruikte).
+  PERFORM public.guest_enqueue_cancel_confirmation('booking', v_row.venue_id, v_row.guest_email, v_row.guest_locale,
+    public.guest_booking_mail_payload(v_row, (SELECT v FROM public.venues v WHERE v.id = v_row.venue_id)));
 
   PERFORM public.write_audit_log(
     v_row.venue_id, 'guest_cancel_booking', 'bookings', v_row.id::text,
@@ -3475,6 +3538,9 @@ BEGIN
   PERFORM set_config('primo.guest_actor', '', true);
 
   UPDATE public.order_codes SET status = 'expired' WHERE basket_id = v_row.id AND status = 'active';
+
+  PERFORM public.guest_enqueue_cancel_confirmation('order', v_row.venue_id, v_row.guest_email, v_row.guest_locale,
+    public.guest_order_mail_payload(v_row, (SELECT v FROM public.venues v WHERE v.id = v_row.venue_id)));
 
   PERFORM public.write_audit_log(
     v_row.venue_id, 'guest_cancel_order', 'orders', v_row.id::text,

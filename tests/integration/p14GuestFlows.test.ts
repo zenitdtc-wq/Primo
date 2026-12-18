@@ -222,6 +222,30 @@ liveSuite('P14 live (local Supabase)', () => {
     expect(later.data).toBeNull();
   });
 
+  it('mails the guest a cancellation confirmation (without link) when the booking is cancelled via the link', async () => {
+    const email = `annul@${tag}.test`;
+    const { data } = await anon.rpc('create_guest_booking', {
+      p_venue_id: CAFE,
+      p_kind: 'table',
+      p_start_at: tomorrowAt('19:30', 4),
+      p_party_size: 2,
+      p_guest_name: `${tag} Annul`,
+      p_guest_email: email,
+      p_locale: 'en',
+    });
+    const token = (data as { token: string }).token;
+    const cancelled = await anon.rpc('guest_cancel_booking', { p_token: token });
+    expect((cancelled.data as { status: string }).status).toBe('cancelled');
+    expect(
+      psql(
+        `SELECT template || '|' || (payload ? 'secret_url')::text || '|' || (payload ->> 'subject') || '|' || (payload ->> 'locale')
+           FROM public.notifications WHERE recipient_email = '${email}' AND template = 'booking.cancelled_by_guest';`,
+      ),
+    ).toMatch(/^booking\.cancelled_by_guest\|false\|Cancelled: Café De Linde, .+ at 19:30\|en$/);
+    // the reminder for that booking is gone
+    expect(psql(`SELECT count(*) FROM public.notifications WHERE recipient_email = '${email}' AND template = 'booking.reminder_24h';`)).toBe('0');
+  });
+
   it('venue staff see their own guest bookings; another venue and other customers do not; nobody else can reschedule them', async () => {
     const { data } = await anon.rpc('create_guest_booking', {
       p_venue_id: CAFE,
@@ -306,6 +330,12 @@ liveSuite('P14 live (local Supabase)', () => {
     expect(ok.error).toBeNull();
     const order = ok.data as { order: { id: string; total_cents: number }; token: string };
     expect(order.order.total_cents).toBe(720);
+
+    // cancel + re-order is allowed; the guest gets a cancellation confirmation mail
+    const cancelOrder = await anon.rpc('guest_cancel_order', { p_token: order.token });
+    expect((cancelOrder.data as { status: string }).status).toBe('cancelled');
+    expect(psql(`SELECT count(*) FROM public.notifications WHERE recipient_email = '${email}' AND template = 'order.cancelled_by_guest' AND NOT (payload ? 'secret_url');`)).toBe('1');
+    psql(`UPDATE public.orders SET status = 'placed' WHERE id = '${order.order.id}';`);
 
     // second open order with a fresh ticket → refused
     const second = await anon.rpc('create_guest_order', {
