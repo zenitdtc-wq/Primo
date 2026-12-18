@@ -2292,3 +2292,32 @@ textarea {
   margin-top: 0;
   padding: 16px;
 }
+
+/* P10 Part A: "Installeer Primo" card + iPhone hint (demo card style: thick border, offset shadow, ribbon) */
+.primo-install-card {
+  margin-top: 22px;
+  background:
+    linear-gradient(135deg, transparent 0 78%, var(--skin-light) 78% 86%, transparent 86%),
+    var(--skin-soft);
+}
+
+.primo-install-icon {
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: var(--border-w) solid var(--primo-ink);
+  box-shadow: 3px 3px 0 var(--primo-ink);
+}
+
+.primo-install-illu {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.primo-install-more {
+  color: var(--primo-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
