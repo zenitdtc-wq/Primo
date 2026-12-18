@@ -594,7 +594,8 @@
       "picked_up": "Afgehaald",
       "completed": "Afgerond",
       "rejected": "Geweigerd",
-      "cancelled": "Geannuleerd"
+      "cancelled": "Geannuleerd",
+      "no_show": "Niet afgehaald"
     },
     "visit": {
       "proposed": "Voorgesteld",
@@ -3486,6 +3487,110 @@
       "lane": "baan",
       "vehicle": "voertuig",
       "equipment": "toestel"
+    }
+  },
+  "guest": {
+    "contactTitle": "Jouw gegevens",
+    "noAccountNeeded": "Geen account nodig. We sturen je een bevestiging per mail.",
+    "name": "Je naam",
+    "email": "E-mailadres",
+    "phoneOptional": "Telefoon (mag leeg)",
+    "phonePlaceholder": "0470 12 34 56",
+    "newsOptIn": "Hou me op de hoogte van nieuws van {venue}",
+    "privacyLine": "Je gegevens dienen alleen voor deze reservatie of bestelling bij {venue}. We bewaren ze tot 90 dagen na de datum.",
+    "errors": {
+      "emailInvalid": "Dat e-mailadres klopt niet helemaal.",
+      "phoneInvalid": "Dat telefoonnummer klopt niet helemaal. Laat het gerust leeg.",
+      "detailsRequired": "Vul je naam en e-mailadres in.",
+      "rateLimit": "Even rustig aan: probeer het over een tijdje opnieuw.",
+      "preorderDisabled": "Vooraf bestellen zonder account kan hier niet. Bestel aan de toog of log in.",
+      "blocked": "Vooraf bestellen kan bij deze zaak even niet met dit e-mailadres, omdat een bestelling niet werd afgehaald. Aan de toog bestellen kan wel.",
+      "orderOpen": "Je hebt hier al een bestelling openstaan. Wacht tot die is afgehaald of annuleer ze via de link in je mail.",
+      "verificationRequired": "Bevestig eerst je e-mailadres met de code uit de mail.",
+      "maxAmount": "Als gast kan je vooraf bestellen tot het maximumbedrag van deze zaak. Haal iets uit je mandje of log in.",
+      "pickupOnly": "Als gast kan je alleen afhalen. Voor levering log je in.",
+      "pickupTimeRequired": "Kies een afhaaluur.",
+      "tokenInvalid": "Deze link werkt niet meer.",
+      "notCancellable": "Dit kan niet meer gewijzigd of geannuleerd worden.",
+      "noShowLimit": "Reserveren met deze gegevens kan bij deze zaak even niet. Bel de zaak gerust.",
+      "returningOnly": "Deze zaak neemt online alleen afspraken van vaste klanten aan."
+    },
+    "code": {
+      "why": "Voor vooraf bestellen bevestig je eerst je e-mailadres met een code van 6 cijfers. Je maakt geen account aan.",
+      "send": "Stuur mij een code",
+      "sent": "We stuurden een code naar {email}. Kijk ook even bij je spam.",
+      "label": "Code van 6 cijfers",
+      "verify": "Bevestig",
+      "resend": "Code opnieuw sturen",
+      "resendIn": "Opnieuw sturen kan over {seconds} s",
+      "verified": "E-mailadres bevestigd: {email}",
+      "sixDigits": "De code heeft 6 cijfers.",
+      "expired": "Die code is verlopen. Vraag een nieuwe aan.",
+      "tooMany": "Te veel pogingen. Vraag een nieuwe code aan.",
+      "invalid": "Die code klopt niet. Probeer het nog eens."
+    },
+    "account": {
+      "signedIn": "Gelukt! Je bent ingelogd en we onthouden het voortaan voor je.",
+      "sendCode": "Stuur mijn code",
+      "codeSent": "We stuurden een code naar {email}. Vul ze hieronder in.",
+      "keepBookings": "Wil je je reservaties bewaren in Mijn zaken? Vul je e-mail in — je krijgt een code, geen wachtwoord.",
+      "keepOrders": "Wil je je bestellingen bewaren in Mijn zaken? Vul je e-mail in — je krijgt een code, geen wachtwoord.",
+      "keepCta": "Bewaar in Mijn zaken"
+    },
+    "done": {
+      "bookingTitle": "Gereserveerd!",
+      "requestTitle": "Aanvraag verstuurd",
+      "orderTitle": "Bestelling ontvangen",
+      "mailSent": "We stuurden een bevestiging naar {email}.",
+      "manageBooking": "Bekijk of wijzig je reservatie",
+      "manageOrder": "Bekijk je bestelling",
+      "linkPersonal": "Die link is persoonlijk: hij staat ook in je mail."
+    },
+    "claim": {
+      "title": "Eerder als gast besteld of gereserveerd?",
+      "body": "We vonden {count, plural, one {# reservatie of bestelling} other {# reservaties of bestellingen}} die je als gast maakte met {email}. Wil je ze aan je account koppelen? Dan zie je ze bij Mijn reservaties.",
+      "accept": "Ja, koppelen",
+      "dismiss": "Niet nu",
+      "done": "Gekoppeld: {count, plural, one {# item staat} other {# items staan}} nu bij je account."
+    },
+    "manage": {
+      "bookingTitle": "Jouw reservatie",
+      "orderTitle": "Jouw bestelling",
+      "linkInvalid": "Deze link werkt niet (meer). Hij vervalt een week na de datum. Vragen? Contacteer de zaak.",
+      "nameLine": "Op naam van {name}",
+      "reschedule": "Wijzig dag of uur",
+      "cancel": "Annuleer",
+      "cancelConfirm": "Zeker annuleren? Gratis annuleren kan tot {hours} uur vooraf.",
+      "cancelYes": "Ja, annuleer",
+      "cancelNo": "Nee, laat staan",
+      "cancelled": "Je reservatie is geannuleerd. De zaak weet het.",
+      "newsWithdraw": "Geen nieuws meer van {venue}",
+      "newsWithdrawn": "Oké, je krijgt geen nieuws meer.",
+      "retention": "Je gegevens dienen alleen hiervoor. {venue} ziet ze voor deze reservatie of bestelling; we wissen ze 90 dagen na de datum.",
+      "toVenue": "Naar {venue}",
+      "pickupAt": "Afhalen: {when}",
+      "total": "Totaal",
+      "payAtCounter": "Je betaalt bij het afhalen.",
+      "orderCancel": "Annuleer bestelling",
+      "orderCancelConfirm": "Zeker annuleren?",
+      "orderCancelled": "Je bestelling is geannuleerd."
+    },
+    "preorder": {
+      "counterNoDetails": "Aan de toog heb je geen gegevens nodig: toon je Bestelcode en betaal daar.",
+      "maxHint": "Als gast bestel je hier vooraf tot {amount}.",
+      "overMax": "Je mandje is meer dan {amount}. Haal iets weg of log in om meer vooraf te bestellen.",
+      "accountOnly": "Bij deze zaak bestel je vooraf alleen met een account. Aan de toog bestellen kan altijd.",
+      "signIn": "Inloggen met een code",
+      "deliveryAccountOnly": "Levering kan alleen met een account (we bewaren dan je adres)."
+    },
+    "studio": {
+      "badge": "Gast",
+      "noShow": "Niet afgehaald",
+      "noShowConfirm": "Aanduiden als niet afgehaald? Deze gast kan dan 90 dagen niet meer vooraf bestellen met dit e-mailadres.",
+      "call": "Bel {phone}",
+      "preorderToggle": "Gasten zonder account mogen vooraf bestellen",
+      "preorderHint": "Ze bevestigen eerst hun e-mailadres met een code. Max. 1 open bestelling per e-mailadres.",
+      "maxAmount": "Maximumbedrag per gastbestelling (€)"
     }
   }
 }

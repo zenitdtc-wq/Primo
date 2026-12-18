@@ -11,6 +11,10 @@ export interface VenueOrderingSettings {
   max_per_slot: number;
   pause_until: string | null;
   code_expiry_min: number;
+  /** P14: guests (no account) may pre-order after an e-mail code; owner can switch it off. Default true. */
+  guest_preorder_enabled?: boolean;
+  /** P14: max amount of one guest pre-order in cents (500–50000). Default 5000 (€50). */
+  guest_preorder_max_cents?: number;
 }
 
 export interface OrderCodeFrozenItem {
@@ -103,6 +107,8 @@ export function defaultOrderingSettings(preorderDefault?: string | null): VenueO
     max_per_slot: 8,
     pause_until: null,
     code_expiry_min: 15,
+    guest_preorder_enabled: true,
+    guest_preorder_max_cents: 5000,
   };
 }
 
@@ -128,6 +134,12 @@ export function mergeOrderingSettings(
       typeof saved.code_expiry_min === 'number' && Number.isFinite(saved.code_expiry_min)
         ? Math.max(5, Math.min(60, Math.round(saved.code_expiry_min)))
         : base.code_expiry_min,
+    guest_preorder_enabled:
+      typeof saved.guest_preorder_enabled === 'boolean' ? saved.guest_preorder_enabled : base.guest_preorder_enabled,
+    guest_preorder_max_cents:
+      typeof saved.guest_preorder_max_cents === 'number' && Number.isFinite(saved.guest_preorder_max_cents)
+        ? Math.max(500, Math.min(50000, Math.round(saved.guest_preorder_max_cents)))
+        : base.guest_preorder_max_cents,
   };
 }
 

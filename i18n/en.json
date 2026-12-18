@@ -594,7 +594,8 @@
       "picked_up": "Picked up",
       "completed": "Completed",
       "rejected": "Rejected",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "no_show": "Not picked up"
     },
     "visit": {
       "proposed": "Proposed",
@@ -3486,6 +3487,110 @@
       "lane": "lane",
       "vehicle": "vehicle",
       "equipment": "equipment"
+    }
+  },
+  "guest": {
+    "contactTitle": "Your details",
+    "noAccountNeeded": "No account needed. We will email you a confirmation.",
+    "name": "Your name",
+    "email": "Email address",
+    "phoneOptional": "Phone (optional)",
+    "phonePlaceholder": "0470 12 34 56",
+    "newsOptIn": "Keep me posted about news from {venue}",
+    "privacyLine": "Your details are only used for this booking or order at {venue}. We keep them until 90 days after the date.",
+    "errors": {
+      "emailInvalid": "That email address doesn’t look right.",
+      "phoneInvalid": "That phone number doesn’t look right. Feel free to leave it empty.",
+      "detailsRequired": "Please fill in your name and email address.",
+      "rateLimit": "Easy does it: please try again in a little while.",
+      "preorderDisabled": "Ordering ahead without an account isn’t possible here. Order at the counter or sign in.",
+      "blocked": "Ordering ahead at this business is paused for this email address because an order wasn’t picked up. Ordering at the counter still works.",
+      "orderOpen": "You already have an open order here. Wait until it’s picked up or cancel it with the link in your email.",
+      "verificationRequired": "First confirm your email address with the code from the email.",
+      "maxAmount": "As a guest you can order ahead up to this business’s maximum amount. Remove something or sign in.",
+      "pickupOnly": "As a guest you can only pick up. Sign in for delivery.",
+      "pickupTimeRequired": "Choose a pickup time.",
+      "tokenInvalid": "This link no longer works.",
+      "notCancellable": "This can no longer be changed or cancelled.",
+      "noShowLimit": "Booking with these details isn’t possible at this business right now. Feel free to call them.",
+      "returningOnly": "This business only accepts online appointments from regular customers."
+    },
+    "code": {
+      "why": "To order ahead, first confirm your email address with a 6-digit code. No account is created.",
+      "send": "Send me a code",
+      "sent": "We sent a code to {email}. Please check your spam folder too.",
+      "label": "6-digit code",
+      "verify": "Confirm",
+      "resend": "Send the code again",
+      "resendIn": "You can resend in {seconds} s",
+      "verified": "Email address confirmed: {email}",
+      "sixDigits": "The code has 6 digits.",
+      "expired": "That code has expired. Ask for a new one.",
+      "tooMany": "Too many attempts. Ask for a new code.",
+      "invalid": "That code isn’t right. Please try again."
+    },
+    "account": {
+      "signedIn": "Done! You’re signed in and we’ll remember it for you from now on.",
+      "sendCode": "Send my code",
+      "codeSent": "We sent a code to {email}. Enter it below.",
+      "keepBookings": "Want to keep your bookings in My venues? Enter your email — you’ll get a code, no password.",
+      "keepOrders": "Want to keep your orders in My venues? Enter your email — you’ll get a code, no password.",
+      "keepCta": "Keep in My venues"
+    },
+    "done": {
+      "bookingTitle": "Booked!",
+      "requestTitle": "Request sent",
+      "orderTitle": "Order received",
+      "mailSent": "We sent a confirmation to {email}.",
+      "manageBooking": "View or change your booking",
+      "manageOrder": "View your order",
+      "linkPersonal": "That link is personal: you’ll also find it in your email."
+    },
+    "claim": {
+      "title": "Booked or ordered as a guest before?",
+      "body": "We found {count, plural, one {# booking or order} other {# bookings or orders}} you made as a guest with {email}. Link them to your account? Then you’ll see them under My bookings.",
+      "accept": "Yes, link them",
+      "dismiss": "Not now",
+      "done": "Linked: {count, plural, one {# item is} other {# items are}} now in your account."
+    },
+    "manage": {
+      "bookingTitle": "Your booking",
+      "orderTitle": "Your order",
+      "linkInvalid": "This link doesn’t work (anymore). It expires a week after the date. Questions? Contact the business.",
+      "nameLine": "In the name of {name}",
+      "reschedule": "Change day or time",
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel for sure? Free cancellation up to {hours} hours before.",
+      "cancelYes": "Yes, cancel",
+      "cancelNo": "No, keep it",
+      "cancelled": "Your booking has been cancelled. The business knows.",
+      "newsWithdraw": "No more news from {venue}",
+      "newsWithdrawn": "Okay, you won’t receive news anymore.",
+      "retention": "Your details are only used for this. {venue} sees them for this booking or order; we delete them 90 days after the date.",
+      "toVenue": "Go to {venue}",
+      "pickupAt": "Pickup: {when}",
+      "total": "Total",
+      "payAtCounter": "You pay when you pick up.",
+      "orderCancel": "Cancel order",
+      "orderCancelConfirm": "Cancel for sure?",
+      "orderCancelled": "Your order has been cancelled."
+    },
+    "preorder": {
+      "counterNoDetails": "At the counter you don’t need any details: show your order code and pay there.",
+      "maxHint": "As a guest you can order ahead here up to {amount}.",
+      "overMax": "Your basket is over {amount}. Remove something or sign in to order more ahead.",
+      "accountOnly": "At this business you order ahead only with an account. Ordering at the counter always works.",
+      "signIn": "Sign in with a code",
+      "deliveryAccountOnly": "Delivery is only possible with an account (so we can keep your address)."
+    },
+    "studio": {
+      "badge": "Guest",
+      "noShow": "Not picked up",
+      "noShowConfirm": "Mark as not picked up? This guest then can’t order ahead with this email address for 90 days.",
+      "call": "Call {phone}",
+      "preorderToggle": "Guests without an account may order ahead",
+      "preorderHint": "They first confirm their email address with a code. Max. 1 open order per email address.",
+      "maxAmount": "Maximum amount per guest order (€)"
     }
   }
 }

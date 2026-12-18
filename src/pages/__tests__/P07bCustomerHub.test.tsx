@@ -16,6 +16,7 @@ let mockAuthState: {
 
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
+  turnstileSiteKey: '',
   supabase: {
     rpc: (...args: unknown[]) => rpcMock(...args),
     from: (...args: unknown[]) => fromMock(...args),

@@ -71,6 +71,9 @@ describe('Phase 06b — orderCode domain helpers & offline counter queue', () =>
       max_per_slot: 100,
       code_expiry_min: 60,
       pause_until: '2026-12-12T15:00:00.000Z',
+      // P14 defaults: guests may pre-order after an e-mail code, max €50
+      guest_preorder_enabled: true,
+      guest_preorder_max_cents: 5000,
     });
   });
 

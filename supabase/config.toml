@@ -39,3 +39,7 @@ content_path = "./supabase/templates/magic_link.html"
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+# P14: called by pg_cron/pg_net with the x-dispatch-secret header (checked in the function), not with a user JWT.
+[functions.notify-dispatch]
+verify_jwt = false

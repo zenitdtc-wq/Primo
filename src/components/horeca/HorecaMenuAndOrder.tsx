@@ -28,6 +28,17 @@ import {
 } from '@/lib/orderCode';
 import { OrderCodeDisplay } from '@/components/order/OrderCodeDisplay';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
+import { GuestContactFields } from '@/components/guest/GuestContactFields';
+import { GuestEmailVerify } from '@/components/guest/GuestEmailVerify';
+import { GuestDoneCard } from '@/components/guest/GuestDoneCard';
+import {
+  EMPTY_GUEST_CONTACT,
+  guestPreorderSettings,
+  guestRpc,
+  isGuestContactComplete,
+  mapGuestErrorToI18nKey,
+  type GuestContact,
+} from '@/lib/guest';
 
 interface PickupSlot {
   slot_start: string;
@@ -49,6 +60,8 @@ interface HorecaMenuAndOrderProps {
   myOrders: OrderRow[];
   userId: string | null;
   defaultCustomerName: string;
+  /** P14: shown in the guest news consent ("Hou me op de hoogte van nieuws van {zaak}"). */
+  venueName?: string;
   onRequireLogin: () => void;
   onOrderCreated: () => void;
 }
@@ -85,6 +98,7 @@ export function HorecaMenuAndOrder({
   myOrders,
   userId,
   defaultCustomerName,
+  venueName = '',
   onRequireLogin,
   onOrderCreated,
 }: HorecaMenuAndOrderProps) {
@@ -118,6 +132,16 @@ export function HorecaMenuAndOrder({
   );
 
   const isDemoVenue = !isSupabaseConfigured || venueId.startsWith('demo-');
+
+  // P14: guests order without an account. Counter Bestelcode needs nothing; a pre-order (pickup time or
+  // arrival time) needs name + e-mail confirmed with a 6-digit code, within the venue's guest limits.
+  const guestMode = !userId && !isDemoVenue;
+  const guestRules = guestPreorderSettings(orderingSettings);
+  const [guestContact, setGuestContact] = useState<GuestContact>(EMPTY_GUEST_CONTACT);
+  const [guestTicket, setGuestTicket] = useState<string | null>(null);
+  const [guestDone, setGuestDone] = useState<{ token: string; email: string } | null>(null);
+  const isPreorder = orderMode === 'pickup' || Boolean(selectedArriveAt);
+  const guestNeedsVerification = guestMode && isPreorder;
 
   const loadPreorderSlots = useCallback(async () => {
     if (isDemoVenue || !orderingSettings.preorder_enabled || preorderPaused) {
@@ -200,6 +224,81 @@ export function HorecaMenuAndOrder({
     if (requiredAge === 'none') setAgeConfirmed(false);
   }, [requiredAge]);
 
+  const guestOverMax = guestNeedsVerification && totalCents > guestRules.maxCents;
+  const guestBlocksSubmit =
+    guestNeedsVerification &&
+    (!guestRules.enabled || !guestTicket || guestOverMax || !isGuestContactComplete(guestContact));
+
+  const placeGuestOrder = async (payload: Array<{ product_id: string; variant_id: string | null; quantity: number }>) => {
+    setError(null);
+    setFeedback(null);
+    setSubmitting(true);
+    const common = {
+      p_venue_id: venueId,
+      p_items: payload,
+      p_age_confirmed: requiredAge === 'none' ? false : ageConfirmed,
+      p_notes: notes.trim() || null,
+    };
+    const guestArgs = {
+      p_guest_email: guestContact.email.trim(),
+      p_guest_phone: guestContact.phone.trim() || null,
+      p_ticket: guestTicket,
+      p_news_opt_in: guestContact.newsOptIn,
+      p_locale: locale === 'en' ? 'en' : 'nl-BE',
+    };
+
+    if (orderMode === 'counter') {
+      const { data, error: err } = await guestRpc<CreatedOrderCode & { guest_token?: string }>(
+        'create_guest_order_code',
+        selectedArriveAt
+          ? { ...common, ...guestArgs, p_arrive_at: selectedArriveAt, p_customer_name: guestContact.name.trim() }
+          : { ...common, p_arrive_at: null, p_customer_name: guestContact.name.trim() || null },
+      );
+      setSubmitting(false);
+      if (err || !data) {
+        if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
+        setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(err, 'order') }));
+        return;
+      }
+      saveCachedCustomerOrderCode(data);
+      setActiveOrderCode(data);
+      if (data.guest_token) {
+        setGuestDone({ token: data.guest_token, email: guestContact.email.trim() });
+        setGuestTicket(null);
+      }
+      setCart({});
+      setAgeConfirmed(false);
+      setNotes('');
+      setSelectedArriveAt('');
+      onOrderCreated();
+      return;
+    }
+
+    const { data, error: err } = await guestRpc<{ order: { order_code: string }; token: string }>(
+      'create_guest_order',
+      {
+        ...common,
+        ...guestArgs,
+        p_slot_start: selectedPickupSlot || null,
+        p_guest_name: guestContact.name.trim(),
+      },
+    );
+    setSubmitting(false);
+    if (err || !data) {
+      if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
+      setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(err, 'booking') }));
+      return;
+    }
+    setLastOrderCode(data.order.order_code);
+    setGuestDone({ token: data.token, email: guestContact.email.trim() });
+    setGuestTicket(null);
+    setCart({});
+    setAgeConfirmed(false);
+    setNotes('');
+    setFeedback(intl.formatMessage({ id: 'shop.orderPlaced' }));
+    onOrderCreated();
+  };
+
   const updateCartQty = (product: ProductRow, delta: number) => {
     const prodVariants = variants.filter((v) => v.product_id === product.id && v.active);
     const chosenVarId = selectedVariantByProduct[product.id] ?? prodVariants[0]?.id ?? '';
@@ -262,6 +361,18 @@ export function HorecaMenuAndOrder({
       setActiveOrderCode(demoCode);
       setCart({});
       setAgeConfirmed(false);
+      return;
+    }
+
+    if (guestMode) {
+      if (guestBlocksSubmit) return;
+      await placeGuestOrder(
+        cartEntries.map((c) => ({
+          product_id: c.product.id,
+          variant_id: c.variant?.id ?? null,
+          quantity: c.quantity,
+        })),
+      );
       return;
     }
 
@@ -347,6 +458,8 @@ export function HorecaMenuAndOrder({
           }}
         />
       )}
+
+      {guestDone && <GuestDoneCard kind="order" token={guestDone.token} email={guestDone.email} />}
 
       {feedback && (
         <div className="primo-banner primo-banner--ok primo-stack" role="status">
@@ -674,6 +787,54 @@ export function HorecaMenuAndOrder({
             </div>
           )}
 
+          {guestMode && orderMode === 'counter' && !selectedArriveAt && (
+            <span style={{ fontSize: 13 }} data-testid="guest-counter-hint">
+              <FormattedMessage id="guest.preorder.counterNoDetails" />
+            </span>
+          )}
+
+          {guestNeedsVerification &&
+            (guestRules.enabled ? (
+              <div className="primo-stack" style={{ gap: 10 }} data-testid="guest-preorder">
+                <GuestContactFields
+                  value={guestContact}
+                  onChange={setGuestContact}
+                  venueName={venueName}
+                  showName
+                  emailLocked={Boolean(guestTicket)}
+                />
+                <GuestEmailVerify
+                  venueId={venueId}
+                  email={guestContact.email}
+                  ticket={guestTicket}
+                  onTicket={setGuestTicket}
+                />
+                <span style={{ fontSize: 13 }}>
+                  <FormattedMessage
+                    id="guest.preorder.maxHint"
+                    values={{ amount: formatPriceCents(guestRules.maxCents, locale) }}
+                  />
+                </span>
+                {guestOverMax && (
+                  <div className="primo-banner primo-banner--warn" role="status" data-testid="guest-preorder-over-max">
+                    <FormattedMessage
+                      id="guest.preorder.overMax"
+                      values={{ amount: formatPriceCents(guestRules.maxCents, locale) }}
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="primo-banner primo-banner--warn primo-stack" style={{ gap: 8 }} data-testid="guest-preorder-off">
+                <span>
+                  <FormattedMessage id="guest.preorder.accountOnly" />
+                </span>
+                <button type="button" className="primo-btn primo-btn-secondary" onClick={onRequireLogin}>
+                  <FormattedMessage id="guest.preorder.signIn" />
+                </button>
+              </div>
+            ))}
+
           <button
             type="submit"
             className="primo-btn primo-btn-primary"
@@ -681,6 +842,7 @@ export function HorecaMenuAndOrder({
             disabled={
               submitting ||
               Boolean(activeOrderClosure) ||
+              guestBlocksSubmit ||
               (orderMode === 'pickup' && pickupSlots.length > 0 && !selectedPickupSlot)
             }
           >

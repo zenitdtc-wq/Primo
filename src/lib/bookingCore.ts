@@ -561,7 +561,9 @@ export type OrderStatus =
   | 'picked_up'
   | 'completed'
   | 'rejected'
-  | 'cancelled';
+  | 'cancelled'
+  /** P14: not picked up (owner action); for guest pre-orders it blocks that e-mail for 90 days. */
+  | 'no_show';
 
 export type BookingKindOption = 'table' | 'group' | 'appointment';
 
@@ -835,6 +837,9 @@ export interface OrderRow {
   venue_id: string;
   customer_id: string | null;
   customer_name: string;
+  /** P14: guest contact (only for orders without account; the venue sees it for its own orders). */
+  guest_email?: string | null;
+  guest_phone?: string | null;
   order_code: string;
   fulfilment: 'pickup' | 'delivery';
   order_mode?: 'counter' | 'pickup' | 'delivery' | 'venue';

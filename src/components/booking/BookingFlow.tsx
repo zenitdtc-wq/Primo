@@ -34,6 +34,16 @@ import {
 } from '@/lib/bookingCore';
 import { BookingMonthCalendar } from '@/components/booking/BookingMonthCalendar';
 import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
+import { GuestContactFields } from '@/components/guest/GuestContactFields';
+import { GuestDoneCard } from '@/components/guest/GuestDoneCard';
+import {
+  EMPTY_GUEST_CONTACT,
+  guestRpc,
+  isValidGuestEmail,
+  isValidGuestPhone,
+  mapGuestErrorToI18nKey,
+  type GuestContact,
+} from '@/lib/guest';
 
 export interface HubBookingSummary {
   id: string;
@@ -73,6 +83,8 @@ interface BookingFlowProps {
   userId: string | null;
   defaultGuestName: string;
   reschedulingBooking?: HubBookingSummary | null;
+  /** P14: guest (no account) changes a booking with the personal link token from the confirmation mail. */
+  guestRescheduleToken?: string | null;
   onCancelReschedule?: () => void;
   onRequireLogin: () => void;
   onSuccess: (createdOrUpdated: HubBookingSummary) => void;
@@ -129,12 +141,19 @@ export function BookingFlow({
   userId,
   defaultGuestName,
   reschedulingBooking = null,
+  guestRescheduleToken = null,
   onCancelReschedule,
   onRequireLogin,
   onSuccess,
 }: BookingFlowProps) {
   const intl = useIntl();
   const { locale } = useLocale();
+  // P14: without login a customer books as a guest (name + e-mail, phone optional); no gate up front.
+  const guestMode = !userId;
+  const [guestContact, setGuestContact] = useState<GuestContact>(EMPTY_GUEST_CONTACT);
+  const [guestDone, setGuestDone] = useState<{ token: string; email: string; booking: HubBookingSummary } | null>(
+    null,
+  );
 
   const availableKinds: BookingKindOption[] = useMemo(() => {
     const allowed: BookingKindOption[] =
@@ -562,9 +581,24 @@ export function BookingFlow({
 
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (!userId) {
+    if (!userId && reschedulingBooking && !guestRescheduleToken) {
       onRequireLogin();
       return;
+    }
+
+    if (guestMode && !reschedulingBooking) {
+      if (!guestName.trim()) {
+        setError(intl.formatMessage({ id: 'guest.errors.detailsRequired' }));
+        return;
+      }
+      if (!isValidGuestEmail(guestContact.email)) {
+        setError(intl.formatMessage({ id: 'guest.errors.emailInvalid' }));
+        return;
+      }
+      if (!isValidGuestPhone(guestContact.phone)) {
+        setError(intl.formatMessage({ id: 'guest.errors.phoneInvalid' }));
+        return;
+      }
     }
 
     if (postcodeOutsideArea) {
@@ -597,17 +631,26 @@ export function BookingFlow({
       }
 
       if (reschedulingBooking) {
-        const { data, error: resErr } = await supabase.rpc('reschedule_booking', {
-          p_booking_id: reschedulingBooking.id,
+        const rescheduleArgs = {
           p_new_start_at: startIso,
           p_new_end_at: endIso,
           p_staff_id: selectedStaffId || selectedSlot?.recommended_staff_id || null,
           p_resource_id: reschedulingBooking.is_group_request
             ? null
             : (selectedSlot?.recommended_resource_id ?? null),
-        });
+        };
+        const { data, error: resErr } =
+          guestMode && guestRescheduleToken
+            ? await guestRpc<HubBookingSummary>('guest_reschedule_booking', {
+                p_token: guestRescheduleToken,
+                ...rescheduleArgs,
+              })
+            : await supabase.rpc('reschedule_booking', {
+                p_booking_id: reschedulingBooking.id,
+                ...rescheduleArgs,
+              });
         if (resErr) {
-          setError(intl.formatMessage({ id: mapBookingErrorToI18nKey(resErr) }));
+          setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(resErr) }));
           return;
         }
         const updated = (data as HubBookingSummary) ?? {
@@ -629,7 +672,7 @@ export function BookingFlow({
         if (v) cleanedExtra[f.key] = v;
       }
 
-      const { data, error: rpcErr } = await supabase.rpc('create_booking', {
+      const sharedArgs = {
         p_venue_id: venue.id,
         p_kind: kind,
         p_start_at: startIso,
@@ -643,14 +686,42 @@ export function BookingFlow({
         p_staff_id: selectedStaffId || selectedSlot?.recommended_staff_id || null,
         p_resource_id: isAppointment ? (selectedSlot?.recommended_resource_id ?? null) : null,
         p_extra_fields: cleanedExtra,
-        p_customer_name: guestName.trim() || null,
         p_place_preference: !isAppointment && placePreference ? placePreference : null,
         p_wishes: wishes,
         p_is_group_request: isGroup,
-        p_series_id: selectedSeriesId || null,
         p_duo_booking: isAppointment && duoBooking,
-        p_recurrence_rule: isAppointment && recurrenceRule !== 'none' ? recurrenceRule : null,
         p_postcode: effectiveLocation === 'at_customer' ? postcode.trim() || null : null,
+      };
+
+      if (guestMode) {
+        const { data: guestData, error: guestErr } = await guestRpc<{ booking: HubBookingSummary; token: string }>(
+          'create_guest_booking',
+          {
+            ...sharedArgs,
+            p_guest_name: guestName.trim(),
+            p_guest_email: guestContact.email.trim(),
+            p_guest_phone: guestContact.phone.trim() || null,
+            p_news_opt_in: guestContact.newsOptIn,
+            p_locale: locale === 'en' ? 'en' : 'nl-BE',
+          },
+        );
+        if (guestErr || !guestData) {
+          setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(guestErr) }));
+          return;
+        }
+        setGuestDone({ token: guestData.token, email: guestContact.email.trim(), booking: guestData.booking });
+        setLastConfirmed(guestData.booking);
+        setNotes('');
+        onSuccess(guestData.booking);
+        await Promise.all([loadDaysSummary(), loadSlotsForDate()]);
+        return;
+      }
+
+      const { data, error: rpcErr } = await supabase.rpc('create_booking', {
+        ...sharedArgs,
+        p_customer_name: guestName.trim() || null,
+        p_series_id: selectedSeriesId || null,
+        p_recurrence_rule: isAppointment && recurrenceRule !== 'none' ? recurrenceRule : null,
       });
 
       if (rpcErr) {
@@ -759,6 +830,31 @@ export function BookingFlow({
         <div className="primo-banner primo-banner--warn">
           <FormattedMessage id="booking.groupRequestHint" />
         </div>
+      )}
+
+      {guestDone && (
+        <GuestDoneCard
+          kind="booking"
+          token={guestDone.token}
+          email={guestDone.email}
+          confirmed={['confirmed', 'booked', 'reserved'].includes(guestDone.booking.status)}
+          onIcs={() =>
+            downloadIcs(
+              `primo-${venue.slug}.ics`,
+              buildBookingIcs({
+                id: guestDone.booking.id,
+                venueName: venue.name,
+                address: [venue.address, venue.postcode, venue.city].filter(Boolean).join(', '),
+                summary:
+                  guestDone.booking.service_name ||
+                  intl.formatMessage({ id: 'common.people' }, { count: guestDone.booking.party_size }),
+                startAt: guestDone.booking.start_at,
+                endAt: guestDone.booking.end_at,
+                notes: guestDone.booking.notes,
+              }),
+            )
+          }
+        />
       )}
 
       {feedback && (
@@ -997,7 +1093,7 @@ export function BookingFlow({
               </label>
             )}
 
-            {settings.allow_recurrence && (
+            {settings.allow_recurrence && !guestMode && (
               <label className="primo-field">
                 <FormattedMessage id="booking.recur" />
                 <select
@@ -1437,16 +1533,22 @@ export function BookingFlow({
 
         {/* Guest name (`book-name` contract) & notes */}
         <label className="primo-field">
-          <FormattedMessage id="booking.guestName" />
+          <FormattedMessage id={guestMode && !reschedulingBooking ? 'guest.name' : 'booking.guestName'} />
           <input
             type="text"
             className="primo-input"
             data-testid="book-name"
+            autoComplete="name"
             value={guestName}
             onChange={(ev) => setGuestName(ev.target.value)}
             maxLength={80}
+            required={guestMode && !reschedulingBooking}
           />
         </label>
+
+        {guestMode && !reschedulingBooking && (
+          <GuestContactFields value={guestContact} onChange={setGuestContact} venueName={venue.name} />
+        )}
 
         <label className="primo-field">
           <FormattedMessage id="common.notes" />

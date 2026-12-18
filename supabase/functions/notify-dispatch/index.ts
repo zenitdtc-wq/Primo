@@ -1,97 +1,94 @@
-// Phase 01 notify() queue Edge Function stub (PRIMO_SPEC.md §3.6, DEPLOY.md §9).
-// Claims queued notifications ready to send, logs them safely, marks them 'sent',
-// and records a job heartbeat in job_heartbeats.
+// notify-dispatch (PRIMO_SPEC.md §3.6, §3.8 Email; P14): sends queued e-mail notifications via Resend.
+// Triggered every minute by pg_cron → pg_net (public.dispatch_notifications_tick) with the x-dispatch-secret header.
+// - Claims at most 25 e-mails per run with FOR UPDATE SKIP LOCKED (claim_email_notifications), so parallel runs never
+//   send the same row twice; Resend Idempotency-Key = notification id guards against a crash between send and complete.
+// - Max 5 attempts with backoff (complete_email_notification); secrets (link/code) are wiped from the payload after
+//   sending or giving up.
+// - Logs contain only ids, template names and status codes: never addresses, subjects, bodies, codes or links.
+// Secrets (Edge Function secrets, set by Matei): RESEND_API_KEY, NOTIFY_DISPATCH_SECRET.
+// Local development only: MAILPIT_SEND_URL (used when RESEND_API_KEY is absent).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
+import {
+  dispatchEmailBatch,
+  safeEqual,
+  sendViaMailpit,
+  sendViaResend,
+  type OutgoingMail,
+  type QueuedNotification,
+} from '../_shared/mail.ts';
+
+function json(status: number, body: Record<string, unknown>): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+}
 
 Deno.serve(async (req: Request) => {
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const cronSecret = Deno.env.get('NOTIFY_DISPATCH_SECRET');
+  const dispatchSecret = Deno.env.get('NOTIFY_DISPATCH_SECRET') ?? '';
+  const resendKey = Deno.env.get('RESEND_API_KEY') ?? '';
+  const mailpitUrl = Deno.env.get('MAILPIT_SEND_URL') ?? '';
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    return new Response(JSON.stringify({ error: 'Missing Supabase server config' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  if (!supabaseUrl || !serviceRoleKey) return json(500, { error: 'Missing Supabase server config' });
+  // The secret is mandatory: without it nobody may trigger sending.
+  if (!dispatchSecret || !safeEqual(req.headers.get('x-dispatch-secret') ?? '', dispatchSecret)) {
+    return json(401, { error: 'Unauthorized' });
   }
-
-  if (cronSecret && req.headers.get('x-dispatch-secret') !== cronSecret) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  if (!resendKey && !mailpitUrl) return json(500, { error: 'No mail provider configured' });
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const nowIso = new Date().toISOString();
-  const { data: queued, error: fetchError } = await admin
-    .from('notifications')
-    .select('id, venue_id, template, channel, recipient_user_id, payload')
-    .eq('status', 'queued')
-    .lte('send_after', nowIso)
-    .order('send_after', { ascending: true })
-    .limit(50);
+  const send = (mail: OutgoingMail, idempotencyKey: string) =>
+    resendKey ? sendViaResend(fetch, resendKey, mail, idempotencyKey) : sendViaMailpit(fetch, mailpitUrl, mail);
 
-  if (fetchError) {
-    console.error('[notify-dispatch] fetch failed:', fetchError.message);
+  const startedAt = new Date().toISOString();
+  try {
+    const result = await dispatchEmailBatch({
+      claim: async (limit) => {
+        const { data, error } = await admin.rpc('claim_email_notifications', { p_limit: limit });
+        if (error) throw new Error(`claim_failed:${error.code ?? ''}`);
+        return (data ?? []) as QueuedNotification[];
+      },
+      complete: async (id, ok, error, providerId) => {
+        const { error: rpcErr } = await admin.rpc('complete_email_notification', {
+          p_id: id,
+          p_ok: ok,
+          p_error: error,
+          p_provider_id: providerId,
+        });
+        if (rpcErr) console.error('[notify-dispatch] complete failed', { id, code: rpcErr.code ?? null });
+      },
+      send,
+      log: (event, data) => console.info(`[notify-dispatch] ${event}`, data),
+    });
+
+    const { data: otherCount } = await admin.rpc('mark_non_email_notifications_sent');
+
     await admin.from('job_heartbeats').upsert({
       job_name: 'notify-dispatch',
-      last_run_at: nowIso,
+      last_run_at: startedAt,
+      status: result.failed > 0 ? 'warn' : 'ok',
+      details: {
+        ...result,
+        other_channels: typeof otherCount === 'number' ? otherCount : 0,
+        provider: resendKey ? 'resend' : 'mailpit',
+      },
+    });
+
+    return json(200, { ...result });
+  } catch (err) {
+    const reason = err instanceof Error ? err.message.slice(0, 60) : 'unknown';
+    console.error('[notify-dispatch] run failed', { reason });
+    await admin.from('job_heartbeats').upsert({
+      job_name: 'notify-dispatch',
+      last_run_at: startedAt,
       status: 'error',
-      details: { error: fetchError.message },
+      details: { reason },
     });
-    return new Response(JSON.stringify({ error: fetchError.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return json(500, { error: 'dispatch_failed' });
   }
-
-  let sentCount = 0;
-  for (const item of queued ?? []) {
-    const payload = (item.payload ?? {}) as Record<string, unknown>;
-    const locale = typeof payload.locale === 'string' ? payload.locale : 'nl-BE';
-    const hasSubject = typeof payload.subject === 'string' && payload.subject.length > 0;
-
-    console.info('[notify-dispatch] stub send', {
-      id: item.id,
-      venue_id: item.venue_id,
-      template: item.template,
-      channel: item.channel,
-      locale,
-      has_subject: hasSubject,
-    });
-
-    const { error: updateError } = await admin
-      .from('notifications')
-      .update({ status: 'sent', sent_at: new Date().toISOString() })
-      .eq('id', item.id)
-      .eq('status', 'queued');
-
-    if (!updateError) {
-      sentCount += 1;
-    }
-  }
-
-  await admin.from('job_heartbeats').upsert({
-    job_name: 'notify-dispatch',
-    last_run_at: new Date().toISOString(),
-    status: 'ok',
-    details: { processed: sentCount },
-  });
-
-  return new Response(JSON.stringify({ ok: true, processed: sentCount }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
-  });
 });

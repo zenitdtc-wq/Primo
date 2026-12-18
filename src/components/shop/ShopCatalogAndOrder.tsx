@@ -42,6 +42,17 @@ import {
 import { OrderCodeDisplay } from '@/components/order/OrderCodeDisplay';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
+import { GuestContactFields } from '@/components/guest/GuestContactFields';
+import { GuestEmailVerify } from '@/components/guest/GuestEmailVerify';
+import { GuestDoneCard } from '@/components/guest/GuestDoneCard';
+import {
+  EMPTY_GUEST_CONTACT,
+  guestPreorderSettings,
+  guestRpc,
+  isGuestContactComplete,
+  mapGuestErrorToI18nKey,
+  type GuestContact,
+} from '@/lib/guest';
 
 interface PickupSlot {
   slot_start: string;
@@ -75,6 +86,8 @@ interface ShopCatalogAndOrderProps {
   userId: string | null;
   defaultCustomerName: string;
   filterHoldOnly?: boolean;
+  /** P14: shown in the guest news consent. */
+  venueName?: string;
   onRequireLogin: () => void;
   onOrderCreated: () => void;
 }
@@ -118,6 +131,7 @@ export function ShopCatalogAndOrder({
   userId,
   defaultCustomerName,
   filterHoldOnly = false,
+  venueName = '',
   onRequireLogin,
   onOrderCreated,
 }: ShopCatalogAndOrderProps) {
@@ -240,6 +254,21 @@ export function ShopCatalogAndOrder({
   );
 
   const isDemoVenue = !isSupabaseConfigured || venueId.startsWith('demo-');
+
+  // P14: guests order without an account. Counter Bestelcode needs nothing; a pre-order (pickup or arrival
+  // time) needs name + e-mail confirmed with a 6-digit code; delivery and "hou opzij" stay account-only.
+  const guestMode = !userId && !isDemoVenue;
+  const guestRules = guestPreorderSettings(orderingSettings);
+  const [guestContact, setGuestContact] = useState<GuestContact>(EMPTY_GUEST_CONTACT);
+  const [guestTicket, setGuestTicket] = useState<string | null>(null);
+  const [guestDone, setGuestDone] = useState<{ token: string; email: string } | null>(null);
+  const guestNeedsVerification =
+    guestMode && (fulfilment === 'pickup' || (fulfilment === 'counter' && Boolean(selectedArriveAt)));
+  const guestOverMax = guestNeedsVerification && cartSummary.subtotal_cents > guestRules.maxCents;
+  const guestBlocksSubmit =
+    (guestMode && fulfilment === 'delivery') ||
+    (guestNeedsVerification &&
+      (!guestRules.enabled || !guestTicket || guestOverMax || !isGuestContactComplete(guestContact)));
 
   const loadPreorderSlots = useCallback(async () => {
     if (isDemoVenue || !orderingSettings.preorder_enabled || preorderPaused) {
@@ -656,6 +685,100 @@ export function ShopCatalogAndOrder({
       return;
     }
 
+    if (guestMode) {
+      if (fulfilment === 'delivery') {
+        onRequireLogin();
+        return;
+      }
+      if (guestBlocksSubmit) return;
+      const guestItems = cartEntries.map((entry) =>
+        entry.kind === 'bundle'
+          ? { bundle_id: entry.bundle!.id, quantity: entry.quantity }
+          : {
+              product_id: entry.product!.id,
+              variant_id: entry.variant?.id ?? null,
+              quantity: entry.quantity,
+            },
+      );
+      const guestArgs = {
+        p_guest_email: guestContact.email.trim(),
+        p_guest_phone: guestContact.phone.trim() || null,
+        p_ticket: guestTicket,
+        p_news_opt_in: guestContact.newsOptIn,
+        p_locale: locale === 'en' ? 'en' : 'nl-BE',
+      };
+      setSubmitting(true);
+      if (fulfilment === 'counter') {
+        const { data, error: err } = await guestRpc<CreatedOrderCode & { guest_token?: string }>(
+          'create_guest_order_code',
+          selectedArriveAt
+            ? {
+                p_venue_id: venueId,
+                p_items: guestItems,
+                p_arrive_at: selectedArriveAt,
+                p_age_confirmed: ageConfirmed,
+                p_customer_name: guestContact.name.trim(),
+                p_notes: notes.trim() || null,
+                ...guestArgs,
+              }
+            : {
+                p_venue_id: venueId,
+                p_items: guestItems,
+                p_arrive_at: null,
+                p_age_confirmed: ageConfirmed,
+                p_customer_name: guestContact.name.trim() || null,
+                p_notes: notes.trim() || null,
+              },
+        );
+        setSubmitting(false);
+        if (err || !data) {
+          if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
+          setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(err, 'order') }));
+          return;
+        }
+        saveCachedCustomerOrderCode(data);
+        setActiveOrderCode(data);
+        if (data.guest_token) {
+          setGuestDone({ token: data.guest_token, email: guestContact.email.trim() });
+          setGuestTicket(null);
+        }
+        setCart({});
+        setAgeConfirmed(false);
+        setNotes('');
+        setSelectedArriveAt('');
+        onOrderCreated();
+        return;
+      }
+
+      const { data, error: err } = await guestRpc<{ order: { order_code: string }; token: string }>(
+        'create_guest_order',
+        {
+          p_venue_id: venueId,
+          p_items: guestItems,
+          p_slot_start: selectedPickupSlot || null,
+          p_guest_name: guestContact.name.trim(),
+          p_age_confirmed: ageConfirmed,
+          p_notes: notes.trim() || null,
+          ...guestArgs,
+        },
+      );
+      setSubmitting(false);
+      if (err || !data) {
+        if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
+        setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(err, 'booking') }));
+        return;
+      }
+      setLastOrderCode(data.order.order_code);
+      setGuestDone({ token: data.token, email: guestContact.email.trim() });
+      setGuestTicket(null);
+      setCart({});
+      setAgeConfirmed(false);
+      setNotes('');
+      setFeedback(intl.formatMessage({ id: 'shop.orderPlaced' }));
+      onOrderCreated();
+      return;
+    }
+
     if (!userId) {
       onRequireLogin();
       return;
@@ -866,6 +989,8 @@ export function ShopCatalogAndOrder({
           </div>
         )}
       </div>
+
+      {guestDone && <GuestDoneCard kind="order" token={guestDone.token} email={guestDone.email} />}
 
       {feedback && (
         <div className="primo-banner primo-banner--ok" role="status">
@@ -1711,11 +1836,70 @@ export function ShopCatalogAndOrder({
               </div>
             )}
 
+            {guestMode && fulfilment === 'counter' && !selectedArriveAt && (
+              <span style={{ fontSize: 13 }} data-testid="guest-counter-hint">
+                <FormattedMessage id="guest.preorder.counterNoDetails" />
+              </span>
+            )}
+
+            {guestMode && fulfilment === 'delivery' && (
+              <div className="primo-banner primo-banner--warn primo-stack" style={{ gap: 8 }} data-testid="guest-delivery-account">
+                <span>
+                  <FormattedMessage id="guest.preorder.deliveryAccountOnly" />
+                </span>
+                <button type="button" className="primo-btn primo-btn-secondary" onClick={onRequireLogin}>
+                  <FormattedMessage id="guest.preorder.signIn" />
+                </button>
+              </div>
+            )}
+
+            {guestNeedsVerification &&
+              (guestRules.enabled ? (
+                <div className="primo-stack" style={{ gap: 10 }} data-testid="guest-preorder">
+                  <GuestContactFields
+                    value={guestContact}
+                    onChange={setGuestContact}
+                    venueName={venueName}
+                    showName
+                    emailLocked={Boolean(guestTicket)}
+                  />
+                  <GuestEmailVerify
+                    venueId={venueId}
+                    email={guestContact.email}
+                    ticket={guestTicket}
+                    onTicket={setGuestTicket}
+                  />
+                  <span style={{ fontSize: 13 }}>
+                    <FormattedMessage
+                      id="guest.preorder.maxHint"
+                      values={{ amount: formatPriceCents(guestRules.maxCents, locale) }}
+                    />
+                  </span>
+                  {guestOverMax && (
+                    <div className="primo-banner primo-banner--warn" role="status" data-testid="guest-preorder-over-max">
+                      <FormattedMessage
+                        id="guest.preorder.overMax"
+                        values={{ amount: formatPriceCents(guestRules.maxCents, locale) }}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="primo-banner primo-banner--warn primo-stack" style={{ gap: 8 }} data-testid="guest-preorder-off">
+                  <span>
+                    <FormattedMessage id="guest.preorder.accountOnly" />
+                  </span>
+                  <button type="button" className="primo-btn primo-btn-secondary" onClick={onRequireLogin}>
+                    <FormattedMessage id="guest.preorder.signIn" />
+                  </button>
+                </div>
+              ))}
+
             <button
               type="submit"
               className="primo-btn primo-btn-primary"
               data-testid="order-submit"
-              disabled={submitting || Boolean(activeOrderClosure)}
+              disabled={submitting || Boolean(activeOrderClosure) || guestBlocksSubmit}
             >
               <FormattedMessage
                 id={fulfilment === 'counter' ? 'orderCode.show' : 'shop.placeOrder'}

@@ -18,6 +18,7 @@ import {
   type ShopDeliveryRoundRow,
   type ShopPackingListRow,
 } from '@/lib/shopCore';
+import { isGuestNoShowCandidate } from '@/lib/guest';
 
 interface StudioShopOrdersPanelProps {
   venueId: string;
@@ -330,6 +331,11 @@ export function StudioShopOrdersPanel({
                     <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
                       <strong>#{ord.order_code}</strong>
                       {ord.customer_name && <span>· {ord.customer_name}</span>}
+                      {!ord.customer_id && ord.guest_email && (
+                        <span className="primo-badge" data-testid="order-guest-badge">
+                          <FormattedMessage id="guest.studio.badge" />
+                        </span>
+                      )}
                       <strong>· {formatPriceCents(ord.total_cents, locale)}</strong>
                       <span className="primo-badge">
                         <FormattedMessage id={ord.fulfilment === 'delivery' ? 'shop.delivery' : 'shop.pickup'} />
@@ -462,6 +468,25 @@ export function StudioShopOrdersPanel({
                       >
                         <FormattedMessage id="shop.orderActionComplete" />
                       </button>
+                    )}
+                    {isGuestNoShowCandidate(ord) && (
+                      <button
+                        type="button"
+                        className="primo-btn primo-btn-secondary"
+                        data-testid="order-no-show"
+                        onClick={() => {
+                          if (window.confirm(intl.formatMessage({ id: 'guest.studio.noShowConfirm' }))) {
+                            void handleOrderStatus(ord, 'no_show');
+                          }
+                        }}
+                      >
+                        <FormattedMessage id="guest.studio.noShow" />
+                      </button>
+                    )}
+                    {!ord.customer_id && ord.guest_phone && (
+                      <a href={`tel:${ord.guest_phone}`} className="primo-btn primo-btn-secondary" data-testid="order-guest-phone">
+                        <FormattedMessage id="guest.studio.call" values={{ phone: ord.guest_phone }} />
+                      </a>
                     )}
                   </div>
                 </li>

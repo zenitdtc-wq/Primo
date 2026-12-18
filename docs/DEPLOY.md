@@ -81,3 +81,14 @@ What keeps Primo working when one part fails. Each line is a requirement; docs/R
 ## 7. Not used
 - **Vercel:** not needed; Cloudflare Pages already hosts the frontend with unlimited static bandwidth and your domain is there. Two hosts = two places to debug.
 - **Deploying from Antigravity:** no — builds must be reproducible from GitHub.
+
+## 10. Mails versturen (P14, notify-dispatch via Resend)
+De app zet transactionele mails (bevestiging + .ics, herinnering, statuswijziging, e-mailcode voor gasten) in de wachtrij `public.notifications`. pg_cron roept elke minuut `public.dispatch_notifications_tick()` aan; die stuurt via pg_net een POST naar de Edge Function `notify-dispatch`, die via de Resend HTTP API verstuurt (max. 5 pogingen, idempotent, geen inhoud/links/codes in de logs). Eenmalig door Matei (nooit in de repo, nooit `supabase config push`):
+1. Edge Function-geheimen: `npx supabase secrets set RESEND_API_KEY=… NOTIFY_DISPATCH_SECRET=<lange willekeurige waarde>`.
+2. Functie uitrollen: `npx supabase functions deploy notify-dispatch` (`verify_jwt = false` staat in `supabase/config.toml`; de functie controleert zelf de header `x-dispatch-secret`).
+3. In de SQL-editor van het project (Vault):
+   `select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/notify-dispatch', 'notify_dispatch_url');`
+   `select vault.create_secret('<dezelfde waarde als NOTIFY_DISPATCH_SECRET>', 'notify_dispatch_secret');`
+   Zonder deze twee geheimen doet de job niets (er wordt dan niets verstuurd).
+4. Controle: `select * from cron.job;` toont `primo-notify-dispatch` en `primo-guest-purge`; `job_heartbeats` toont `notify-dispatch` (elke minuut als er mail is) en `guest-purge` (dagelijks 02:30 UTC).
+Mails in de wachtrij die ouder zijn dan 6 uur worden nooit alsnog verstuurd (status `failed`, fout `stale`).
