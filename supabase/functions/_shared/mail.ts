@@ -165,6 +165,11 @@ export function renderMail(n: QueuedNotification): OutgoingMail | null {
   const code = /^\d{6}$/.test(str(payload.code)) ? str(payload.code) : '';
   const footer = str(payload.footer).trim() || t.footerDefault;
   const cta = ctaFor(n, payload, t);
+  // Optional list + extra paragraph (weekly owner digest, P10): plain strings only, escaped below.
+  const lines = Array.isArray(payload.lines)
+    ? (payload.lines as unknown[]).map((l) => str(l).trim()).filter((l) => l.length > 0).slice(0, 12)
+    : [];
+  const note = str(payload.note).trim();
 
   const attachments: OutgoingMail['attachments'] = [];
   const isBookingConfirm = n.template === 'booking.confirmed';
@@ -182,6 +187,8 @@ export function renderMail(n: QueuedNotification): OutgoingMail | null {
   }
 
   const textParts = [subject, '', body];
+  if (lines.length > 0) textParts.push('', ...lines.map((l) => `- ${l}`));
+  if (note) textParts.push('', note);
   if (code) textParts.push('', `${t.codeIntro} ${code}`);
   if (cta) textParts.push('', `${cta.label}: ${cta.href}`);
   if (cta?.personal) textParts.push(t.linkHint);
@@ -200,6 +207,8 @@ export function renderMail(n: QueuedNotification): OutgoingMail | null {
       ${venue ? `<p style="margin:0 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(venue)}</p>` : ''}
       <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;">${escapeHtml(subject)}</h1>
       ${body ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;">${escapeHtml(body)}</p>` : ''}
+      ${lines.length > 0 ? `<ul style="margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.7;">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : ''}
+      ${note ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.5;background:#fff4d6;border:2px solid #10142a;border-radius:12px;padding:10px 12px;">${escapeHtml(note)}</p>` : ''}
       ${code ? `<p style="margin:0 0 6px;font-size:14px;">${escapeHtml(t.codeIntro)}</p><p style="margin:0 0 16px;font-size:34px;font-weight:900;letter-spacing:8px;font-family:'Courier New',monospace;">${escapeHtml(code)}</p>` : ''}
       ${cta ? `<p style="margin:0 0 8px;"><a href="${escapeHtml(cta.href)}" style="display:inline-block;background:#ffcb21;color:#10142a;border:3px solid #10142a;border-radius:12px;padding:12px 18px;font-weight:800;text-decoration:none;">${escapeHtml(cta.label)}</a></p>` : ''}
       ${cta?.personal ? `<p style="margin:0 0 12px;font-size:12px;">${escapeHtml(t.linkHint)}</p>` : ''}
