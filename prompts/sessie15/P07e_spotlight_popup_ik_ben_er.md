@@ -13,6 +13,14 @@ A. Spotlight / pop-up-nieuws
    - Eerdere artiesten van de zaak kiesbaar uit een lijst ("Opnieuw in de spotlight").
 5. Beschikbaar voor alle sectoren; voorbeeldteksten per sector (café/bar: DJ/band; bakker: proeverij; winkel: live demo; kapper: walk-in-dag).
 
+A1b. Geluid (beslissing 17 dec)
+- **Nooit automatisch geluid**: browsers blokkeren autoplay met geluid zonder tik, en geluid dat vanzelf start in een stil café of op het werk is storend. Pop-up toont een knop **"▶ Luister"**.
+- Bronnen voor het fragment: (a) Spotify-embed (30 s-preview voor niet-ingelogde luisteraars) of YouTube-speler via youtube-nocookie — **pas laden na de tik**, officiële speler zichtbaar laten (YouTube-voorwaarden: geen verborgen speler of losgemaakte audio); (b) **eigen fragment uploaden** (mp3/m4a, max 30 s, max 2 MB) **alleen met vinkje "Ik heb de rechten of toestemming van de artiest"** (geen willekeurige hits — auteursrechten).
+- Volume standaard laag (≈ 40%), fade-in, stopt bij sluiten van de pop-up of wegscrollen; één geluid tegelijk.
+- **Geluidjes per sector** (optioneel, standaard UIT voor de klant; luidsprekericoon in de kopbalk zet ze aan en Primo onthoudt de keuze): café/bar glazen klinken / shaker, bakker ovenbelletje, kapper schaartje, winkel winkelbelletje, werkplaats/bandencentrale luchtsleutel "brrrt". Korte eigen of CC0-geluiden (licentie per bestand vastleggen in LICENSES-THIRD-PARTY.md), ≤ 1 s, ≤ 30 KB, lazy-loaded.
+- Uitbater kiest in Studio → Spotlight: geen geluid / fragment artiest / sectorgeluidje bij de pop-up. Geen geluid in ernstige Looks tenzij de uitbater het aanzet.
+- Toegankelijkheid: elke audio-knop heeft een label; ondertitel/tekst blijft de hoofdinformatie.
+
 A2. "Ons team" — personeel in de kijker
 5b. Studio: publieke **teamprofielen** (kok, barista, bakker, kapper, verkoper, …): foto met filterkeuze (Geen / Cartoon A+ / Pop art), voornaam (achternaam optioneel), rol, korte tekst (max 280), specialiteit/tip ("Mijn favoriet: …"), volgorde, zichtbaar aan/uit.
    - Los van de Team-tab met logins/rollen: een teamprofiel is géén account en heeft geen rechten. Optioneel koppelbaar aan een bestaand teamlid.

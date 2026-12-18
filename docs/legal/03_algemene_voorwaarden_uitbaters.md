@@ -16,6 +16,7 @@ Elke plek start met een gratis proef van **30 dagen**, zonder betaalgegevens. Zo
 ## 4. Prijzen en facturatie
 1. Prijzen staan op primoapp.org en zijn **exclusief btw (21%)**.
 2. Facturatie per **semester** (6 maanden vooraf) of per **jaar** (2 semesters vooraf, met korting). Semesters lopen vanaf de startdatum van de plek.
+   **Prijzen (excl. btw):** €30 per maand per plek; semester €180; jaar €300. Alle prijzen zijn **exclusief 21% btw**; de btw wordt op de factuur vermeld. Primo kan prijzen wijzigen met minstens 2 maanden voorafgaande kennisgeving; een lopend semester of jaar blijft aan de oude prijs.
 3. **Een begonnen semester is volledig verschuldigd.**
 4. Facturen worden elektronisch verstuurd via **Peppol**. Betaling via domiciliëring of betaallink (Mollie).
 5. Bij niet-betaling na herinnering kan Primo de betalende functies pauzeren; gegevens blijven bewaard.
