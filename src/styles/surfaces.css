@@ -1927,6 +1927,7 @@ textarea {
   background: #f2f1ec;
 }
 
+.primo-input[aria-invalid='true'],
 .primo-select[aria-invalid='true'] {
   border-color: var(--err-ink);
   background: var(--err-bg);

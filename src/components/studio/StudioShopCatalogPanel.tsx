@@ -1,6 +1,7 @@
 import { useMemo, useState, type DragEvent, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
+import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
 import { useLocale } from '@/i18n/LocaleProvider';
 import {
   formatPriceCents,
@@ -44,7 +45,8 @@ interface StudioShopCatalogPanelProps {
 interface BundleLineDraft {
   productId: string;
   variantId: string;
-  quantity: number;
+  quantity: string;
+  touched?: boolean;
 }
 
 export function StudioShopCatalogPanel({
@@ -107,6 +109,7 @@ export function StudioShopCatalogPanel({
   const [bundleDesc, setBundleDesc] = useState('');
   const [bundlePriceEur, setBundlePriceEur] = useState('24.90');
   const [bundleLines, setBundleLines] = useState<BundleLineDraft[]>([]);
+  const [bundleSubmitted, setBundleSubmitted] = useState(false);
   const [savingBundle, setSavingBundle] = useState(false);
 
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -411,15 +414,24 @@ export function StudioShopCatalogPanel({
     await onReload();
   };
 
+  const bundleLineChecks = bundleLines.map((l) =>
+    parseStrictInt(l.quantity, { min: 1, max: 100 }),
+  );
+  const allBundleLinesValid = bundleLineChecks.every((c) => c.ok && c.value !== null);
+
   const handleAddBundleLine = () => {
     const firstProd = products[0];
     if (!firstProd) return;
-    setBundleLines((prev) => [...prev, { productId: firstProd.id, variantId: '', quantity: 1 }]);
+    setBundleLines((prev) => [
+      ...prev,
+      { productId: firstProd.id, variantId: '', quantity: '1', touched: false },
+    ]);
   };
 
   const handleSaveBundle = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (!bundleName.trim() || bundleLines.length === 0) return;
+    setBundleSubmitted(true);
+    if (!bundleName.trim() || bundleLines.length === 0 || !allBundleLinesValid) return;
     setError(null);
     setSavingBundle(true);
     const cents = Math.max(0, Math.round((Number(bundlePriceEur.replace(',', '.')) || 0) * 100));
@@ -428,10 +440,12 @@ export function StudioShopCatalogPanel({
       p_name: bundleName.trim(),
       p_description: bundleDesc.trim(),
       p_price_cents: cents,
-      p_items: bundleLines.map((l) => ({
+      p_items: bundleLines.map((l, idx) => ({
         product_id: l.productId,
         variant_id: l.variantId || null,
-        quantity: Math.max(1, l.quantity),
+        quantity: bundleLineChecks[idx]?.ok && bundleLineChecks[idx]?.value !== null
+          ? bundleLineChecks[idx]!.value!
+          : 1,
       })),
       p_active: true,
     });
@@ -444,6 +458,7 @@ export function StudioShopCatalogPanel({
     setBundleDesc('');
     setBundlePriceEur('24.90');
     setBundleLines([]);
+    setBundleSubmitted(false);
     setFeedback(intl.formatMessage({ id: 'shop.savedToast' }));
     await onReload();
   };
@@ -1140,56 +1155,83 @@ export function StudioShopCatalogPanel({
                 + <FormattedMessage id="shop.bundleAddLine" />
               </button>
             </div>
-            {bundleLines.map((line, i) => (
-              <div key={i} className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                <select
-                  className="primo-select"
-                  value={line.productId}
-                  onChange={(ev) =>
-                    setBundleLines((prev) =>
-                      prev.map((l, idx) =>
-                        idx === i ? { ...l, productId: ev.target.value, variantId: '' } : l,
-                      ),
-                    )
-                  }
-                >
-                  {products.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
-                  className="primo-input"
-                  style={{ width: 76 }}
-                  value={line.quantity}
-                  onChange={(ev) =>
-                    setBundleLines((prev) =>
-                      prev.map((l, idx) =>
-                        idx === i ? { ...l, quantity: Math.max(1, Number(ev.target.value) || 1) } : l,
-                      ),
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  className="primo-btn primo-btn-danger"
-                  onClick={() => setBundleLines((prev) => prev.filter((_, idx) => idx !== i))}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
+            {bundleLines.map((line, i) => {
+              const lineCheck = bundleLineChecks[i]!;
+              const showLineError = (line.touched || bundleSubmitted) && !lineCheck.ok;
+              const lineError = showLineError ? formatNumericInputError(intl, lineCheck) : null;
+              return (
+                <div key={i} className="primo-stack" style={{ gap: 4 }}>
+                  <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                    <select
+                      className="primo-select"
+                      value={line.productId}
+                      onChange={(ev) =>
+                        setBundleLines((prev) =>
+                          prev.map((l, idx) =>
+                            idx === i ? { ...l, productId: ev.target.value, variantId: '' } : l,
+                          ),
+                        )
+                      }
+                    >
+                      {products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className="primo-input"
+                      data-testid={`shop-bundle-line-qty-${i}`}
+                      aria-invalid={showLineError || undefined}
+                      style={{ width: 76 }}
+                      value={line.quantity}
+                      onChange={(ev) =>
+                        setBundleLines((prev) =>
+                          prev.map((l, idx) =>
+                            idx === i ? { ...l, quantity: ev.target.value } : l,
+                          ),
+                        )
+                      }
+                      onBlur={() =>
+                        setBundleLines((prev) =>
+                          prev.map((l, idx) => (idx === i ? { ...l, touched: true } : l)),
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="primo-btn primo-btn-danger"
+                      onClick={() => setBundleLines((prev) => prev.filter((_, idx) => idx !== i))}
+                    >
+                      ×
+                    </button>
+                  </div>
+                  {lineError && (
+                    <span
+                      className="primo-field-error"
+                      role="alert"
+                      data-testid={`shop-bundle-line-qty-error-${i}`}
+                    >
+                      {lineError}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <button
             type="submit"
             className="primo-btn primo-btn-primary"
             data-testid="shop-bundle-save"
-            disabled={savingBundle || bundleLines.length === 0 || !bundleName.trim()}
+            disabled={
+              savingBundle ||
+              bundleLines.length === 0 ||
+              !bundleName.trim() ||
+              !allBundleLinesValid
+            }
           >
             <FormattedMessage id="shop.bundleAdd" />
           </button>

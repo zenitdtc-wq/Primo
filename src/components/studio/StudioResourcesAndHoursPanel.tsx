@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { brusselsLocalToIso } from '@/lib/datetime';
+import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
 import type {
   ResourceKind,
   ResourceRow,
@@ -9,6 +10,16 @@ import type {
   StaffAvailabilityRow,
   StaffMemberRow,
 } from '@/lib/bookingCore';
+
+const RESOURCE_KIND_I18N: Record<ResourceKind, string> = {
+  table: 'resources.kind.table',
+  chair: 'resources.kind.chair',
+  cabin: 'resources.kind.cabin',
+  room: 'resources.kind.room',
+  lane: 'resources.kind.lane',
+  vehicle: 'resources.kind.vehicle',
+  equipment: 'resources.kind.equipment',
+};
 
 interface StudioResourcesAndHoursPanelProps {
   venueId: string;
@@ -35,7 +46,9 @@ export function StudioResourcesAndHoursPanel({
 
   const [resKind, setResKind] = useState<ResourceKind>(isAppointment ? 'chair' : 'table');
   const [resName, setResName] = useState('');
-  const [resCap, setResCap] = useState(isAppointment ? 1 : 4);
+  const [resCapInput, setResCapInput] = useState(isAppointment ? '1' : '4');
+  const [resCapTouched, setResCapTouched] = useState(false);
+  const [resCapSubmitted, setResCapSubmitted] = useState(false);
 
   const [selectedStaffId, setSelectedStaffId] = useState(staffList[0]?.user_id ?? '');
   const [absDate, setAbsDate] = useState('');
@@ -47,14 +60,22 @@ export function StudioResourcesAndHoursPanel({
 
   const activeTablesCount = resources.filter((r) => r.kind === 'table' && r.active).length;
 
+  const resCapCheck = parseStrictInt(resCapInput, { min: 1, max: 50 });
+  const showResCapError = (resCapTouched || resCapSubmitted) && !resCapCheck.ok;
+  const resCapError = showResCapError ? formatNumericInputError(intl, resCapCheck) : null;
+
   const handleAddResource = async (ev: FormEvent) => {
     ev.preventDefault();
+    setResCapSubmitted(true);
+    if (!resName.trim() || !resCapCheck.ok || resCapCheck.value === null) {
+      return;
+    }
     setError(null);
     const { error: err } = await supabase.rpc('save_resource', {
       p_venue_id: venueId,
       p_kind: isAppointment ? resKind : 'table',
-      p_name: resName,
-      p_capacity: resCap,
+      p_name: resName.trim(),
+      p_capacity: resCapCheck.value,
       p_active: true,
     });
     if (err) {
@@ -62,6 +83,8 @@ export function StudioResourcesAndHoursPanel({
       return;
     }
     setResName('');
+    setResCapTouched(false);
+    setResCapSubmitted(false);
     await onReload();
   };
 
@@ -112,40 +135,74 @@ export function StudioResourcesAndHoursPanel({
           </div>
         )}
 
-        <form onSubmit={handleAddResource} className="primo-row">
-          {isAppointment && (
-            <select
-              className="primo-select"
-              style={{ width: 'auto' }}
-              value={resKind}
-              onChange={(ev) => setResKind(ev.target.value as ResourceKind)}
+        <form onSubmit={handleAddResource} className="primo-stack">
+          <div className="primo-grid-2">
+            {isAppointment && (
+              <label className="primo-field">
+                <FormattedMessage id="resources.kindLabel" />
+                <select
+                  className="primo-select"
+                  value={resKind}
+                  onChange={(ev) => setResKind(ev.target.value as ResourceKind)}
+                >
+                  <option value="chair">
+                    {intl.formatMessage({ id: 'resources.kind.chair' })}
+                  </option>
+                  <option value="cabin">
+                    {intl.formatMessage({ id: 'resources.kind.cabin' })}
+                  </option>
+                  <option value="room">
+                    {intl.formatMessage({ id: 'resources.kind.room' })}
+                  </option>
+                </select>
+              </label>
+            )}
+            <label className="primo-field">
+              <FormattedMessage id={isAppointment ? 'resources.nameLabel' : 'horeca.tableName'} />
+              <input
+                type="text"
+                className="primo-input"
+                data-testid="resource-name-input"
+                value={resName}
+                onChange={(ev) => setResName(ev.target.value)}
+                required
+              />
+            </label>
+            <label className="primo-field">
+              <FormattedMessage id="horeca.tableCapacity" />
+              <input
+                type="text"
+                inputMode="numeric"
+                className="primo-input"
+                data-testid="resource-capacity-input"
+                aria-invalid={showResCapError || undefined}
+                aria-describedby={showResCapError ? 'resource-capacity-error' : undefined}
+                value={resCapInput}
+                onChange={(ev) => setResCapInput(ev.target.value)}
+                onBlur={() => setResCapTouched(true)}
+              />
+              {resCapError && (
+                <span
+                  id="resource-capacity-error"
+                  className="primo-field-error"
+                  role="alert"
+                  data-testid="resource-capacity-error"
+                >
+                  {resCapError}
+                </span>
+              )}
+            </label>
+          </div>
+          <div>
+            <button
+              type="submit"
+              className="primo-btn primo-btn-primary"
+              data-testid="resource-add-submit"
+              disabled={!resCapCheck.ok}
             >
-              <option value="chair">chair</option>
-              <option value="cabin">cabin</option>
-              <option value="room">room</option>
-            </select>
-          )}
-          <input
-            className="primo-input"
-            style={{ flex: 2, minWidth: 140 }}
-            placeholder={intl.formatMessage({ id: 'horeca.tableName' })}
-            value={resName}
-            onChange={(ev) => setResName(ev.target.value)}
-            required
-          />
-          <input
-            type="number"
-            min={1}
-            max={50}
-            className="primo-input"
-            style={{ width: 90 }}
-            aria-label={intl.formatMessage({ id: 'horeca.tableCapacity' })}
-            value={resCap}
-            onChange={(ev) => setResCap(Math.max(1, Number(ev.target.value) || 1))}
-          />
-          <button type="submit" className="primo-btn primo-btn-primary">
-            <FormattedMessage id="horeca.addTable" />
-          </button>
+              <FormattedMessage id="horeca.addTable" />
+            </button>
+          </div>
         </form>
 
         <ul className="primo-list">
@@ -154,9 +211,11 @@ export function StudioResourcesAndHoursPanel({
               key={r.id}
               className="primo-list-item primo-row"
               style={{ justifyContent: 'space-between' }}
+              data-testid={`resource-row-${r.id}`}
             >
               <span>
-                <strong>{r.name}</strong> · {r.kind} ·{' '}
+                <strong>{r.name}</strong> ·{' '}
+                <FormattedMessage id={RESOURCE_KIND_I18N[r.kind]} /> ·{' '}
                 <FormattedMessage id="common.people" values={{ count: r.capacity }} />
               </span>
               <button

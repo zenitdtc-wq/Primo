@@ -3,6 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { brusselsLocalToIso, formatBrusselsDateTime, formatBrusselsTime } from '@/lib/datetime';
+import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
 import {
   mapBookingErrorToI18nKey,
   type BookingStatus,
@@ -67,7 +68,9 @@ export function StudioAgendaPanel({
   // Quick-add form state
   const [qaDate, setQaDate] = useState(todayBrusselsYmd);
   const [qaTime, setQaTime] = useState('14:00');
-  const [qaParty, setQaParty] = useState(2);
+  const [qaPartyInput, setQaPartyInput] = useState('2');
+  const [qaPartyTouched, setQaPartyTouched] = useState(false);
+  const [qaSubmitted, setQaSubmitted] = useState(false);
   const [qaServiceId, setQaServiceId] = useState(services[0]?.id ?? '');
   const [qaStaffId, setQaStaffId] = useState('');
   const [qaResourceId, setQaResourceId] = useState('');
@@ -100,8 +103,16 @@ export function StudioAgendaPanel({
   const selectedBooking =
     filteredBookings.find((b) => b.id === selectedBookingId) ?? filteredBookings[0] ?? null;
 
+  const qaPartyCheck = parseStrictInt(qaPartyInput, { min: 1, max: 50 });
+  const showQaPartyError = !isAppointment && (qaPartyTouched || qaSubmitted) && !qaPartyCheck.ok;
+  const qaPartyError = showQaPartyError ? formatNumericInputError(intl, qaPartyCheck) : null;
+
   const handleQuickAdd = async (ev: FormEvent) => {
     ev.preventDefault();
+    setQaSubmitted(true);
+    if (!isAppointment && (!qaPartyCheck.ok || qaPartyCheck.value === null)) {
+      return;
+    }
     setQaError(null);
     setQaBusy(true);
     try {
@@ -110,7 +121,11 @@ export function StudioAgendaPanel({
         p_venue_id: venueId,
         p_kind: isAppointment ? 'appointment' : 'table',
         p_start_at: startIso,
-        p_party_size: isAppointment ? 1 : qaParty,
+        p_party_size: isAppointment
+          ? 1
+          : qaPartyCheck.ok && qaPartyCheck.value !== null
+            ? qaPartyCheck.value
+            : 2,
         p_service_id: isAppointment && qaServiceId ? qaServiceId : null,
         p_staff_id: qaStaffId || null,
         p_resource_id: qaResourceId || null,
@@ -123,6 +138,8 @@ export function StudioAgendaPanel({
       }
       setQaName('');
       setQaNotes('');
+      setQaPartyTouched(false);
+      setQaSubmitted(false);
       setShowQuickAdd(false);
       await onReload();
     } catch {
@@ -309,13 +326,20 @@ export function StudioAgendaPanel({
               <label className="primo-field">
                 <FormattedMessage id="booking.partySize" />
                 <input
-                  type="number"
-                  min={1}
-                  max={50}
+                  type="text"
+                  inputMode="numeric"
                   className="primo-input"
-                  value={qaParty}
-                  onChange={(ev) => setQaParty(Number(ev.target.value) || 2)}
+                  data-testid="quick-add-party-input"
+                  aria-invalid={showQaPartyError || undefined}
+                  value={qaPartyInput}
+                  onChange={(ev) => setQaPartyInput(ev.target.value)}
+                  onBlur={() => setQaPartyTouched(true)}
                 />
+                {qaPartyError && (
+                  <span className="primo-field-error" role="alert" data-testid="quick-add-party-error">
+                    {qaPartyError}
+                  </span>
+                )}
               </label>
               {activeTables.length > 0 && (
                 <label className="primo-field">
@@ -345,7 +369,12 @@ export function StudioAgendaPanel({
               onChange={(ev) => setQaNotes(ev.target.value)}
             />
           </label>
-          <button type="submit" className="primo-btn primo-btn-primary" disabled={qaBusy}>
+          <button
+            type="submit"
+            className="primo-btn primo-btn-primary"
+            data-testid="quick-add-submit"
+            disabled={qaBusy || (!isAppointment && !qaPartyCheck.ok)}
+          >
             <FormattedMessage id="common.save" />
           </button>
         </form>

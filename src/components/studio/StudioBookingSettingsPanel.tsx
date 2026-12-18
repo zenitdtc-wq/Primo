@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
+import { formatNumericInputError, parseStrictInt } from '@/lib/numericInput';
 import {
   BOOKING_WINDOW_CHOICES,
   BOOKING_WINDOW_SPEC_DEFAULTS,
@@ -37,11 +38,13 @@ interface KindWindowOverrideDraft {
   min_lead_minutes: number;
 }
 
+const EMPTY_BOOKING_WINDOWS: VenueBookingWindowRow[] = [];
+
 export function StudioBookingSettingsPanel({
   venueId,
   businessType,
   settings,
-  bookingWindows = [],
+  bookingWindows = EMPTY_BOOKING_WINDOWS,
   onSaved,
 }: StudioBookingSettingsPanelProps) {
   const intl = useIntl();
@@ -49,11 +52,25 @@ export function StudioBookingSettingsPanel({
     () => bookingWindows.find((w) => w.kind === null) ?? null,
     [bookingWindows],
   );
+  const initialLeadTime = venueDefaultWindow?.min_lead_minutes ?? settings.lead_time_min;
   const [draft, setDraft] = useState<VenueBookingSettings>(() => ({
     ...settings,
     booking_window_days: venueDefaultWindow?.max_days_ahead ?? settings.booking_window_days,
-    lead_time_min: venueDefaultWindow?.min_lead_minutes ?? settings.lead_time_min,
+    lead_time_min: initialLeadTime,
   }));
+  const [leadTimeInput, setLeadTimeInput] = useState(String(initialLeadTime));
+  const [leadTimeTouched, setLeadTimeTouched] = useState(false);
+  const [maxPerSlotInput, setMaxPerSlotInput] = useState(
+    settings.max_per_slot === null ? '' : String(settings.max_per_slot),
+  );
+  const [maxPerSlotTouched, setMaxPerSlotTouched] = useState(false);
+  const [noShowInput, setNoShowInput] = useState(String(settings.no_show_block_threshold));
+  const [noShowTouched, setNoShowTouched] = useState(false);
+  const [maxPartyInput, setMaxPartyInput] = useState(String(settings.max_party_size));
+  const [maxPartyTouched, setMaxPartyTouched] = useState(false);
+  const [pickupLeadInput, setPickupLeadInput] = useState(String(settings.pickup_lead_time_min));
+  const [pickupLeadTouched, setPickupLeadTouched] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [kindOverrides, setKindOverrides] = useState<Record<string, KindWindowOverrideDraft>>({});
   const [postcodesText, setPostcodesText] = useState(settings.home_service_postcodes.join(', '));
   const [saving, setSaving] = useState(false);
@@ -61,11 +78,23 @@ export function StudioBookingSettingsPanel({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const nextLeadTime = venueDefaultWindow?.min_lead_minutes ?? settings.lead_time_min;
     setDraft({
       ...settings,
       booking_window_days: venueDefaultWindow?.max_days_ahead ?? settings.booking_window_days,
-      lead_time_min: venueDefaultWindow?.min_lead_minutes ?? settings.lead_time_min,
+      lead_time_min: nextLeadTime,
     });
+    setLeadTimeInput(String(nextLeadTime));
+    setLeadTimeTouched(false);
+    setMaxPerSlotInput(settings.max_per_slot === null ? '' : String(settings.max_per_slot));
+    setMaxPerSlotTouched(false);
+    setNoShowInput(String(settings.no_show_block_threshold));
+    setNoShowTouched(false);
+    setMaxPartyInput(String(settings.max_party_size));
+    setMaxPartyTouched(false);
+    setPickupLeadInput(String(settings.pickup_lead_time_min));
+    setPickupLeadTouched(false);
+    setSubmitAttempted(false);
     setPostcodesText(settings.home_service_postcodes.join(', '));
     const map: Record<string, KindWindowOverrideDraft> = {};
     for (const row of bookingWindows) {
@@ -82,6 +111,35 @@ export function StudioBookingSettingsPanel({
 
   const isHoreca = businessType === 'horeca';
   const isAppointment = businessType === 'appointment';
+
+  const leadTimeCheck = parseStrictInt(leadTimeInput, { min: 0, max: 10080 });
+  const maxPerSlotCheck = parseStrictInt(maxPerSlotInput, { min: 1, max: 200, allowEmpty: true });
+  const noShowCheck = parseStrictInt(noShowInput, { min: 0, max: 20 });
+  const maxPartyCheck = parseStrictInt(maxPartyInput, { min: 1, max: 50 });
+  const pickupLeadCheck = parseStrictInt(pickupLeadInput, { min: 5, max: 240 });
+
+  const showLeadTimeError = (leadTimeTouched || submitAttempted) && !leadTimeCheck.ok;
+  const showMaxPerSlotError = (maxPerSlotTouched || submitAttempted) && !maxPerSlotCheck.ok;
+  const showNoShowError = (noShowTouched || submitAttempted) && !noShowCheck.ok;
+  const showMaxPartyError = isHoreca && (maxPartyTouched || submitAttempted) && !maxPartyCheck.ok;
+  const showPickupLeadError =
+    isHoreca && (pickupLeadTouched || submitAttempted) && !pickupLeadCheck.ok;
+
+  const leadTimeError = showLeadTimeError ? formatNumericInputError(intl, leadTimeCheck) : null;
+  const maxPerSlotError = showMaxPerSlotError
+    ? formatNumericInputError(intl, maxPerSlotCheck)
+    : null;
+  const noShowError = showNoShowError ? formatNumericInputError(intl, noShowCheck) : null;
+  const maxPartyError = showMaxPartyError ? formatNumericInputError(intl, maxPartyCheck) : null;
+  const pickupLeadError = showPickupLeadError
+    ? formatNumericInputError(intl, pickupLeadCheck)
+    : null;
+
+  const allNumericValid =
+    leadTimeCheck.ok &&
+    maxPerSlotCheck.ok &&
+    noShowCheck.ok &&
+    (!isHoreca || (maxPartyCheck.ok && pickupLeadCheck.ok));
 
   const offeredWindowKinds: BookingWindowKind[] = useMemo(() => {
     const base: BookingWindowKind[] = [];
@@ -120,12 +178,39 @@ export function StudioBookingSettingsPanel({
 
   const handleSave = async (ev: FormEvent) => {
     ev.preventDefault();
+    setSubmitAttempted(true);
+    if (
+      !allNumericValid ||
+      !leadTimeCheck.ok ||
+      leadTimeCheck.value === null ||
+      !maxPerSlotCheck.ok ||
+      !noShowCheck.ok ||
+      noShowCheck.value === null ||
+      (isHoreca &&
+        (!maxPartyCheck.ok ||
+          maxPartyCheck.value === null ||
+          !pickupLeadCheck.ok ||
+          pickupLeadCheck.value === null))
+    ) {
+      return;
+    }
     setError(null);
     setFeedback(null);
     setSaving(true);
 
     const payload: VenueBookingSettings = {
       ...draft,
+      lead_time_min: leadTimeCheck.value,
+      max_per_slot: maxPerSlotCheck.value,
+      no_show_block_threshold: noShowCheck.value,
+      max_party_size:
+        isHoreca && maxPartyCheck.ok && maxPartyCheck.value !== null
+          ? maxPartyCheck.value
+          : draft.max_party_size,
+      pickup_lead_time_min:
+        isHoreca && pickupLeadCheck.ok && pickupLeadCheck.value !== null
+          ? pickupLeadCheck.value
+          : draft.pickup_lead_time_min,
       deposit_enabled: false,
       home_service_postcodes: postcodesText
         .split(',')
@@ -278,16 +363,20 @@ export function StudioBookingSettingsPanel({
           <label className="primo-field">
             <FormattedMessage id="studio.leadTime" /> (min)
             <input
-              type="number"
-              min={0}
-              max={10080}
+              type="text"
+              inputMode="numeric"
               className="primo-input"
               data-testid="settings-lead-time"
-              value={draft.lead_time_min}
-              onChange={(ev) =>
-                setDraft((p) => ({ ...p, lead_time_min: Math.max(0, Number(ev.target.value) || 0) }))
-              }
+              aria-invalid={showLeadTimeError || undefined}
+              value={leadTimeInput}
+              onChange={(ev) => setLeadTimeInput(ev.target.value)}
+              onBlur={() => setLeadTimeTouched(true)}
             />
+            {leadTimeError && (
+              <span className="primo-field-error" role="alert" data-testid="settings-lead-time-error">
+                {leadTimeError}
+              </span>
+            )}
             <div className="primo-kbar" style={{ marginTop: 4 }}>
               {[
                 { mins: 0, labelId: 'settings.leadNone' },
@@ -298,8 +387,11 @@ export function StudioBookingSettingsPanel({
                   key={preset.mins}
                   type="button"
                   className="primo-kchip"
-                  aria-pressed={draft.lead_time_min === preset.mins}
-                  onClick={() => setDraft((p) => ({ ...p, lead_time_min: preset.mins }))}
+                  aria-pressed={leadTimeCheck.ok && leadTimeCheck.value === preset.mins}
+                  onClick={() => {
+                    setLeadTimeInput(String(preset.mins));
+                    setDraft((p) => ({ ...p, lead_time_min: preset.mins }));
+                  }}
                 >
                   <FormattedMessage id={preset.labelId} />
                 </button>
@@ -381,7 +473,11 @@ export function StudioBookingSettingsPanel({
                         setKindOverride(kind, {
                           enabled: true,
                           max_days_ahead: days,
-                          min_lead_minutes: ov?.min_lead_minutes ?? draft.lead_time_min,
+                          min_lead_minutes:
+                            ov?.min_lead_minutes ??
+                            (leadTimeCheck.ok && leadTimeCheck.value !== null
+                              ? leadTimeCheck.value
+                              : draft.lead_time_min),
                         })
                       }
                     >
@@ -422,36 +518,44 @@ export function StudioBookingSettingsPanel({
           <label className="primo-field">
             <FormattedMessage id="settings.maxPerSlot" />
             <input
-              type="number"
-              min={1}
-              max={200}
+              type="text"
+              inputMode="numeric"
               className="primo-input"
-              value={draft.max_per_slot ?? ''}
-              onChange={(ev) =>
-                setDraft((p) => ({
-                  ...p,
-                  max_per_slot: ev.target.value ? Math.max(1, Number(ev.target.value)) : null,
-                }))
-              }
+              data-testid="settings-max-per-slot"
+              aria-invalid={showMaxPerSlotError || undefined}
+              value={maxPerSlotInput}
+              onChange={(ev) => setMaxPerSlotInput(ev.target.value)}
+              onBlur={() => setMaxPerSlotTouched(true)}
             />
+            {maxPerSlotError && (
+              <span className="primo-field-error" role="alert" data-testid="settings-max-per-slot-error">
+                {maxPerSlotError}
+              </span>
+            )}
           </label>
         </div>
 
         <label className="primo-field">
           <FormattedMessage id="settings.noShowThreshold" />
           <input
-            type="number"
-            min={0}
-            max={20}
+            type="text"
+            inputMode="numeric"
             className="primo-input"
-            value={draft.no_show_block_threshold}
-            onChange={(ev) =>
-              setDraft((p) => ({
-                ...p,
-                no_show_block_threshold: Math.max(0, Number(ev.target.value) || 0),
-              }))
-            }
+            data-testid="settings-no-show-threshold"
+            aria-invalid={showNoShowError || undefined}
+            value={noShowInput}
+            onChange={(ev) => setNoShowInput(ev.target.value)}
+            onBlur={() => setNoShowTouched(true)}
           />
+          {noShowError && (
+            <span
+              className="primo-field-error"
+              role="alert"
+              data-testid="settings-no-show-threshold-error"
+            >
+              {noShowError}
+            </span>
+          )}
         </label>
 
         <label className="primo-checkbox-row">
@@ -493,34 +597,46 @@ export function StudioBookingSettingsPanel({
               <label className="primo-field">
                 <FormattedMessage id="settings.maxPartySize" />
                 <input
-                  type="number"
-                  min={1}
-                  max={50}
+                  type="text"
+                  inputMode="numeric"
                   className="primo-input"
-                  value={draft.max_party_size}
-                  onChange={(ev) =>
-                    setDraft((p) => ({
-                      ...p,
-                      max_party_size: Math.max(1, Math.min(50, Number(ev.target.value) || 1)),
-                    }))
-                  }
+                  data-testid="settings-max-party-size"
+                  aria-invalid={showMaxPartyError || undefined}
+                  value={maxPartyInput}
+                  onChange={(ev) => setMaxPartyInput(ev.target.value)}
+                  onBlur={() => setMaxPartyTouched(true)}
                 />
+                {maxPartyError && (
+                  <span
+                    className="primo-field-error"
+                    role="alert"
+                    data-testid="settings-max-party-size-error"
+                  >
+                    {maxPartyError}
+                  </span>
+                )}
               </label>
               <label className="primo-field">
                 <FormattedMessage id="settings.pickupLeadTime" />
                 <input
-                  type="number"
-                  min={5}
-                  max={240}
+                  type="text"
+                  inputMode="numeric"
                   className="primo-input"
-                  value={draft.pickup_lead_time_min}
-                  onChange={(ev) =>
-                    setDraft((p) => ({
-                      ...p,
-                      pickup_lead_time_min: Math.max(5, Number(ev.target.value) || 20),
-                    }))
-                  }
+                  data-testid="settings-pickup-lead-time"
+                  aria-invalid={showPickupLeadError || undefined}
+                  value={pickupLeadInput}
+                  onChange={(ev) => setPickupLeadInput(ev.target.value)}
+                  onBlur={() => setPickupLeadTouched(true)}
                 />
+                {pickupLeadError && (
+                  <span
+                    className="primo-field-error"
+                    role="alert"
+                    data-testid="settings-pickup-lead-time-error"
+                  >
+                    {pickupLeadError}
+                  </span>
+                )}
               </label>
             </div>
 
@@ -667,7 +783,7 @@ export function StudioBookingSettingsPanel({
           type="submit"
           className="primo-btn primo-btn-primary"
           data-testid="settings-save"
-          disabled={saving}
+          disabled={saving || !allNumericValid}
         >
           <FormattedMessage id="common.save" />
         </button>
