@@ -25,9 +25,11 @@ import { GuestEmailVerify } from '@/components/guest/GuestEmailVerify';
 import { GuestBookingPage } from '@/pages/GuestBookingPage';
 import { GuestClaimPrompt } from '@/components/account/GuestClaimPrompt';
 import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
+import { GuestContactActions } from '@/components/guest/GuestContactActions';
 import { mergeBookingSettings } from '@/lib/bookingCore';
 import { mergeOrderingSettings } from '@/lib/orderCode';
 import {
+  attachGuestContacts,
   guestRpc,
   isGuestNoShowCandidate,
   isGuestToken,
@@ -312,6 +314,44 @@ describe('P14 — guest → account', () => {
     wrap(<GuestClaimPrompt />);
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith('guest_records_to_claim'));
     expect(screen.queryByTestId('guest-claim-prompt')).not.toBeInTheDocument();
+  });
+});
+
+describe('P14 — guest contact in the Studio agenda', () => {
+  it('shows tap-to-call and tap-to-mail links for a guest booking', () => {
+    wrap(<GuestContactActions email="lotte@example.com" phone="+32470123456" />);
+    expect(screen.getByTestId('booking-guest-badge')).toHaveTextContent('Gast');
+    expect(screen.getByTestId('booking-guest-phone')).toHaveAttribute('href', 'tel:+32470123456');
+    expect(screen.getByTestId('booking-guest-email')).toHaveAttribute('href', 'mailto:lotte@example.com');
+  });
+
+  it('renders nothing without contact data (e.g. not a venue member → RLS returned nothing)', () => {
+    wrap(<GuestContactActions email={null} phone={null} />);
+    expect(screen.queryByTestId('booking-guest-contact')).not.toBeInTheDocument();
+  });
+
+  it('attaches contacts only to guest rows and survives a failing query', async () => {
+    const inMock = vi.fn(async () => ({
+      data: [{ id: 'b-guest', guest_email: 'g@example.com', guest_phone: null }],
+      error: null,
+    }));
+    const { supabase } = await import('@/lib/supabase');
+    const original = supabase.from;
+    (supabase as unknown as { from: unknown }).from = () => ({ select: () => ({ in: inMock }) });
+    const rows = await attachGuestContacts([
+      { id: 'b-guest', customer_id: null },
+      { id: 'b-member', customer_id: 'u-1' },
+    ]);
+    expect(inMock).toHaveBeenCalledWith('id', ['b-guest']);
+    expect(rows[0]).toMatchObject({ guest_email: 'g@example.com' });
+    expect(rows[1]).not.toHaveProperty('guest_email');
+
+    (supabase as unknown as { from: unknown }).from = () => {
+      throw new Error('boom');
+    };
+    const same = await attachGuestContacts([{ id: 'x', customer_id: null }]);
+    expect(same).toEqual([{ id: 'x', customer_id: null }]);
+    (supabase as unknown as { from: unknown }).from = original;
   });
 });
 

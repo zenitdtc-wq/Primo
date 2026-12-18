@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { attachGuestContacts } from '@/lib/guest';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDate, formatBrusselsDateTime } from '@/lib/datetime';
@@ -441,7 +442,8 @@ export function StudioPage() {
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
-      setBookings(metaBookingsRes.data as StudioBookingMetaRow[]);
+      // P14: guest e-mail/phone for guest bookings (bookings RLS: venue members only)
+      setBookings(await attachGuestContacts(metaBookingsRes.data as StudioBookingMetaRow[]));
     } else {
       // Backwards-compatible fallback when RPC isn't mocked in Phase 03 unit tests
       const fallbackRaw = (rawBookingsRes.data as Array<Record<string, unknown>> | null) ?? [];

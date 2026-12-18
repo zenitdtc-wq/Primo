@@ -11,7 +11,15 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `booking-approve`
 - `booking-cancel`
 - `booking-closure-banner`
+- `booking-detail-guest-badge`
+- `booking-detail-guest-contact`
+- `booking-detail-guest-email`
+- `booking-detail-guest-phone`
 - `booking-group-suggestion`
+- `booking-guest-badge`
+- `booking-guest-contact`
+- `booking-guest-email`
+- `booking-guest-phone`
 - `booking-kind-group`
 - `booking-no-tables-notice`
 - `booking-not-accepting-yet`

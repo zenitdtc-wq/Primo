@@ -155,6 +155,38 @@ export interface GuestPreorderSettings {
   maxCents: number;
 }
 
+type GuestContactQuery = {
+  in?: (
+    column: string,
+    values: string[],
+  ) => PromiseLike<{ data: Array<{ id: string; guest_email: string | null; guest_phone: string | null }> | null; error: unknown }>;
+};
+
+/**
+ * P14 — adds the guest e-mail/phone to Studio agenda rows of guest bookings (customer_id = null).
+ * Read straight from `bookings`, so RLS decides: only active members of that venue get rows back.
+ * Never throws (the agenda keeps working without contacts).
+ */
+export async function attachGuestContacts<T extends { id: string; customer_id: string | null }>(
+  rows: T[],
+): Promise<Array<T & { guest_email?: string | null; guest_phone?: string | null }>> {
+  const ids = rows.filter((r) => !r.customer_id).map((r) => r.id);
+  if (ids.length === 0) return rows;
+  try {
+    const query = supabase.from('bookings').select('id, guest_email, guest_phone') as unknown as GuestContactQuery;
+    if (typeof query.in !== 'function') return rows;
+    const { data, error } = await query.in('id', ids);
+    if (error || !Array.isArray(data)) return rows;
+    const byId = new Map(data.map((d) => [d.id, d]));
+    return rows.map((r) => {
+      const c = byId.get(r.id);
+      return c && (c.guest_email || c.guest_phone) ? { ...r, guest_email: c.guest_email, guest_phone: c.guest_phone } : r;
+    });
+  } catch {
+    return rows;
+  }
+}
+
 /**
  * P14 — the venue may mark a guest pre-order as "Niet afgehaald" 30 minutes after its pickup/arrival time
  * (spec §16.7.18). The server then blocks that e-mail for pre-orders at this venue for 90 days.

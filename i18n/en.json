@@ -3588,6 +3588,7 @@
       "noShow": "Not picked up",
       "noShowConfirm": "Mark as not picked up? This guest then can’t order ahead with this email address for 90 days.",
       "call": "Call {phone}",
+      "mail": "Email {email}",
       "preorderToggle": "Guests without an account may order ahead",
       "preorderHint": "They first confirm their email address with a code. Max. 1 open order per email address.",
       "maxAmount": "Maximum amount per guest order (€)"
