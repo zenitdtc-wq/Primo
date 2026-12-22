@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { LookProvider } from '@/components/looks/LookProvider';
 import { CrowdGauge, crowdI18nKeyFor } from '@/components/hub/CrowdGauge';
+import { resolveCrowdBubbleKeys, resolveCrowdSector } from '@/lib/customerLevelsAndCrowd';
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
 import { CounterShelf } from '@/components/hub/CounterShelf';
 import { HubInboxSheet } from '@/components/hub/HubInboxSheet';
@@ -898,6 +899,14 @@ export function OwnerAppPage() {
                       <CrowdGauge
                         level={data.crowdLevel}
                         bubble={data.crowdBubble}
+                        bubbles={resolveCrowdBubbleKeys(
+                          data.crowdLevel,
+                          resolveCrowdSector(
+                            venue.business_type,
+                            data.categorySlug,
+                            isSober ? 'sober' : 'normal',
+                          ),
+                        ).map((id) => intl.formatMessage({ id }))}
                         interactive
                         onChange={(lvl) => void handleSetCrowd(lvl)}
                       />

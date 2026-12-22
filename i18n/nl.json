@@ -3775,5 +3775,119 @@
     "empty": "Geen gepubliceerde zaken gevonden.",
     "loading": "Zoeken…",
     "minChars": "Typ minstens 2 tekens om te zoeken."
+  },
+  "levels": {
+    "nieuwkomer": "Nieuwkomer",
+    "vaste_klant": "Vaste klant",
+    "stamgast": "Stamgast",
+    "huisvriend": "Huisvriend",
+    "stampsToNext": "Nog {count} {count, plural, one {stempel} other {stempels}} tot {next}",
+    "topLevel": "Hoogste niveau bereikt",
+    "guestHint": "Begin met sparen om jouw niveau op te bouwen",
+    "msg": {
+      "nieuwkomer": "Welkom! Fijn dat je ons gevonden hebt.",
+      "vaste_klant": "Jij weet de weg al. Het gewone?",
+      "stamgast": "Jij bent al bijna deel van het meubilair.",
+      "huisvriend": "Jouw stoel staat hier warm. Wat zouden we zonder jou doen?"
+    },
+    "soberMsg": {
+      "nieuwkomer": "Welkom bij {zaak}.",
+      "vaste_klant": "Welkom terug bij {zaak}.",
+      "stamgast": "Bedankt voor uw vaste vertrouwen in {zaak}.",
+      "huisvriend": "Hartelijk dank voor uw langdurige vertrouwen in {zaak}."
+    }
+  },
+  "crowdTexts": {
+    "tapToCycle": "{text} — tik voor een andere boodschap",
+    "horeca": {
+      "0": {
+        "0": "Drie man en een paardenkop",
+        "1": "Er is hier geen kat"
+      },
+      "1": {
+        "0": "Het borrelt hier",
+        "1": "Gezellig vol, er is nog plaats"
+      },
+      "2": {
+        "0": "Het is hier een bijenkorf",
+        "1": "Over de koppen lopen"
+      },
+      "3": {
+        "0": "Zo vol als een ei",
+        "1": "Geen speld tussen te krijgen"
+      }
+    },
+    "kapper": {
+      "0": {
+        "0": "Stoel staat klaar",
+        "1": "Rustig in de zaak"
+      },
+      "1": {
+        "0": "Gezellig aan het knippen",
+        "1": "Fijne drukte in het salon"
+      },
+      "2": {
+        "0": "Even geduld, de schaar draait",
+        "1": "Volle stoelen vandaag"
+      },
+      "3": {
+        "0": "Alle stoelen bezet",
+        "1": "Even geen plek vrij"
+      }
+    },
+    "bakker": {
+      "0": {
+        "0": "Nog genoeg vers brood",
+        "1": "Vers uit de oven, geen rij"
+      },
+      "1": {
+        "0": "Gezellig aan de toonbank",
+        "1": "Het loopt vlot door"
+      },
+      "2": {
+        "0": "Rij tot aan de deur",
+        "1": "Even aanschuiven voor lekkers"
+      },
+      "3": {
+        "0": "Topdrukte aan de toog",
+        "1": "Het vliegt de deur uit"
+      }
+    },
+    "winkel": {
+      "0": {
+        "0": "Rustig snuisteren",
+        "1": "Alle ruimte om te kijken"
+      },
+      "1": {
+        "0": "Gezellig druk in de winkel",
+        "1": "Fijn kuieren tussen de rekken"
+      },
+      "2": {
+        "0": "Druk aan de kassa",
+        "1": "Even aanschuiven"
+      },
+      "3": {
+        "0": "Volle winkel",
+        "1": "Geen speld tussen te krijgen"
+      }
+    },
+    "sober": {
+      "0": {
+        "0": "Rustig, geen wachttijd",
+        "1": "Vlot toegankelijk"
+      },
+      "1": {
+        "0": "Normale drukte",
+        "1": "Beperkte wachttijd"
+      },
+      "2": {
+        "0": "Drukker dan gewoonlijk",
+        "1": "Langere wachttijd mogelijk"
+      },
+      "3": {
+        "0": "Momenteel volzet",
+        "1": "Geen vrije plaatsen"
+      }
+    }
   }
 }

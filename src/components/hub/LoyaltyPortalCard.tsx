@@ -1,8 +1,9 @@
 import { useId } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { SectorMotifSticker } from '@/components/looks/SectorMotifSticker';
+import { resolveCustomerLevel } from '@/lib/customerLevelsAndCrowd';
 
 export interface LoyaltyPortalCardProps {
   stamps: number;
@@ -10,24 +11,44 @@ export interface LoyaltyPortalCardProps {
   rewardText: string;
   isLoggedIn: boolean;
   onOpenCard: () => void;
+  /** Lifetime total stamps earned at this venue (stamps + redeemed_count * stampsRequired) */
+  totalStamps?: number;
+  venueName?: string;
+  isSober?: boolean;
 }
+
+const MEDAL_PALETTES: ReadonlyArray<readonly [string, string]> = [
+  ['#9a5b2e', '#c98a52'], // 0: Nieuwkomer (bronze)
+  ['#6b737e', '#d7dde3'], // 1: Vaste klant (silver)
+  ['#a87a0a', '#ffd66b'], // 2: Stamgast (gold)
+  ['#0f6e56', '#7cffc4'], // 3: Huisvriend (emerald-platinum)
+];
 
 /**
  * Geometric star-medal emblem with radial progress ring (public/demo/index.html `medal()`).
  * Purely geometric medal/star — no cartoon characters.
  */
-function MedalStarSvg({ ratio, isCartoon }: { ratio: number; isCartoon: boolean }) {
+function MedalStarSvg({
+  ratio,
+  isCartoon,
+  tierIndex,
+}: {
+  ratio: number;
+  isCartoon: boolean;
+  tierIndex: 0 | 1 | 2 | 3;
+}) {
   const gradId = useId();
   const clamped = Math.max(0, Math.min(1, ratio));
   const ringDash = Math.round(163 * clamped);
+  const [darkStop, lightStop] = MEDAL_PALETTES[tierIndex] ?? MEDAL_PALETTES[0]!;
 
   return (
     <svg width={isCartoon ? 58 : 44} height={isCartoon ? 58 : 44} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <radialGradient id={gradId} cx="0.35" cy="0.3" r="0.8">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.35" stopColor="#ffd66b" />
-          <stop offset="1" stopColor="#b8860b" />
+          <stop offset="0.35" stopColor={lightStop} />
+          <stop offset="1" stopColor={darkStop} />
         </radialGradient>
       </defs>
       {isCartoon && (
@@ -86,14 +107,20 @@ export function LoyaltyPortalCard({
   rewardText,
   isLoggedIn,
   onOpenCard,
+  totalStamps,
+  venueName = '',
+  isSober = false,
 }: LoyaltyPortalCardProps) {
+  const intl = useIntl();
   const { look } = useLook();
   const isCartoon = look.slug === 'cartoon';
   const safeTotal = Math.max(1, stampsRequired);
-  const safeStamps = Math.max(0, Math.min(safeTotal, stamps));
+  const safeStamps = isLoggedIn ? Math.max(0, Math.min(safeTotal, stamps)) : 0;
   const remaining = Math.max(0, safeTotal - safeStamps);
   const ratio = safeStamps / safeTotal;
   const pct = Math.round(ratio * 100);
+  const effectiveTotalStamps = isLoggedIn ? (totalStamps ?? stamps) : 0;
+  const levelInfo = resolveCustomerLevel(effectiveTotalStamps, isSober ? 'sober' : 'normal');
 
   return (
     <section
@@ -116,15 +143,24 @@ export function LoyaltyPortalCard({
 
       <div className="primo-loyalty-top">
         <span className="primo-loyalty-medal">
-          <MedalStarSvg ratio={ratio} isCartoon={isCartoon} />
+          <MedalStarSvg
+            ratio={isLoggedIn ? levelInfo.tierProgress : ratio}
+            isCartoon={isCartoon}
+            tierIndex={levelInfo.tierIndex}
+          />
         </span>
         <div className="primo-loyalty-meta">
-          <span className="primo-loyalty-kicker">
-            <FormattedMessage
-              id="hub.stamps"
-              values={{ count: safeStamps, total: safeTotal }}
-            />
-          </span>
+          <div className="primo-loyalty-kicker-row">
+            <span className="primo-loyalty-kicker">
+              <FormattedMessage
+                id="hub.stamps"
+                values={{ count: safeStamps, total: safeTotal }}
+              />
+            </span>
+            <span className="primo-loyalty-level-badge" data-testid="loyalty-level-badge">
+              <FormattedMessage id={levelInfo.labelKey} />
+            </span>
+          </div>
           <span className="primo-loyalty-progress-text">
             {remaining === 0 ? (
               <FormattedMessage id="hub.cardFull" />
@@ -135,8 +171,27 @@ export function LoyaltyPortalCard({
               />
             )}
           </span>
+          <span className="primo-loyalty-level-next" data-testid="loyalty-level-next">
+            {!isLoggedIn ? (
+              <FormattedMessage id="levels.guestHint" />
+            ) : levelInfo.nextLabelKey ? (
+              <FormattedMessage
+                id="levels.stampsToNext"
+                values={{
+                  count: levelInfo.stampsToNext,
+                  next: intl.formatMessage({ id: levelInfo.nextLabelKey }),
+                }}
+              />
+            ) : (
+              <FormattedMessage id="levels.topLevel" />
+            )}
+          </span>
         </div>
       </div>
+
+      <p className="primo-loyalty-level-msg" data-testid="loyalty-level-message">
+        <FormattedMessage id={levelInfo.messageKey} values={{ zaak: venueName }} />
+      </p>
 
       <div className="primo-loyalty-bar" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />

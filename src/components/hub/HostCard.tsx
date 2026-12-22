@@ -6,6 +6,7 @@ import {
   type HostAvatarMood,
   type VenueHostProfile,
 } from '@/lib/hostProfile';
+import type { CustomerLevelInfo } from '@/lib/customerLevelsAndCrowd';
 
 export interface HostCardProps {
   host: VenueHostProfile | null | undefined;
@@ -16,6 +17,10 @@ export interface HostCardProps {
   /** Render even when name & hello are empty (used in Studio live preview) */
   forcePreview?: boolean;
   now?: Date;
+  /** Optional customer loyalty level info (P07f) — shown only for the customer themself */
+  customerLevel?: CustomerLevelInfo | null;
+  isLoggedIn?: boolean;
+  isSober?: boolean;
 }
 
 /**
@@ -29,6 +34,9 @@ export function HostCard({
   moodOverride,
   forcePreview = false,
   now,
+  customerLevel = null,
+  isLoggedIn = false,
+  isSober = false,
 }: HostCardProps) {
   const intl = useIntl();
 
@@ -41,17 +49,24 @@ export function HostCard({
     moodOverride ?? (isCheckedIn ? 'wink' : host.avatar_config.defaultMood || 'happy');
 
   const displayName = host.name || intl.formatMessage({ id: 'host.previewPlaceholderName' });
+  const levelBody = customerLevel
+    ? intl.formatMessage({ id: customerLevel.messageKey }, { zaak: venueName })
+    : null;
+  const baseHello =
+    levelBody ??
+    (host.hello || intl.formatMessage({ id: 'host.welcomeFallback' }, { name: venueName }));
+
   const messageText = isCheckedIn
     ? intl.formatMessage(
         { id: 'host.checkedInGreeting' },
         {
           greeting: greetingPrefix,
-          hello: host.hello || intl.formatMessage({ id: 'host.welcomeFallback' }, { name: venueName }),
+          hello: baseHello,
         },
       )
-    : host.hello
-      ? `${greetingPrefix}! ${host.hello}`
-      : `${greetingPrefix}! ${intl.formatMessage({ id: 'host.welcomeFallback' }, { name: venueName })}`;
+    : `${greetingPrefix}! ${baseHello}`;
+
+  const showLevelBadge = Boolean(customerLevel && isLoggedIn && !isSober);
 
   return (
     <section
@@ -72,8 +87,18 @@ export function HostCard({
         <div className="primo-hbub-head">
           <strong className="primo-hbub-name">{displayName}</strong>
           {host.role && <span className="primo-hbub-role">· {host.role}</span>}
+          {showLevelBadge && customerLevel && (
+            <span className="primo-level-pill" data-testid="host-level-badge">
+              <FormattedMessage id={customerLevel.labelKey} />
+            </span>
+          )}
         </div>
-        <p className="primo-hbub-text">{messageText}</p>
+        <p
+          className="primo-hbub-text"
+          data-testid={customerLevel ? 'host-level-message' : undefined}
+        >
+          {messageText}
+        </p>
         {isCheckedIn && (
           <span className="primo-hbub-here">
             <FormattedMessage id="host.hereBadge" />

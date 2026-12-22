@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import type { CrowdLevel } from '@/logic/surfaces';
 
@@ -51,6 +51,10 @@ export function crowdI18nKeyFor(level: CrowdLevel): string {
 export interface CrowdGaugeProps {
   level: CrowdLevel;
   bubble?: string;
+  /** Optional array of speech bubbles to rotate through when no explicit single bubble override is set. */
+  bubbles?: ReadonlyArray<string>;
+  /** Rotation interval in milliseconds when multiple bubbles are available (default: 5000ms). */
+  rotationMs?: number;
   /** Enables owner needle dragging, zone tapping, and keyboard slider controls (demo `setupGauge()`). */
   interactive?: boolean;
   onChange?: (level: CrowdLevel) => void;
@@ -65,6 +69,8 @@ export interface CrowdGaugeProps {
 export function CrowdGauge({
   level,
   bubble,
+  bubbles,
+  rotationMs = 5000,
   interactive = false,
   onChange,
   subLabelId,
@@ -78,6 +84,36 @@ export function CrowdGauge({
   const clamped = Math.max(0, Math.min(3, level)) as CrowdLevel;
   const labelText = intl.formatMessage({ id: crowdI18nKeyFor(clamped) });
   const needleDeg = -67.5 + 45 * clamped;
+
+  const effectiveBubbles = useMemo(() => {
+    const trimmedOverride = bubble?.trim();
+    if (trimmedOverride) return [trimmedOverride];
+    return (bubbles ?? []).map((b) => b.trim()).filter(Boolean);
+  }, [bubble, bubbles]);
+
+  const bubblesKey = effectiveBubbles.join('\u0000');
+  const [bubbleIndex, setBubbleIndex] = useState(0);
+
+  useEffect(() => {
+    setBubbleIndex(0);
+  }, [clamped, bubblesKey]);
+
+  useEffect(() => {
+    if (effectiveBubbles.length <= 1) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setBubbleIndex((prev) => (prev + 1) % effectiveBubbles.length);
+    }, rotationMs);
+    return () => window.clearInterval(timer);
+  }, [effectiveBubbles.length, bubblesKey, rotationMs]);
+
+  const activeBubble = effectiveBubbles[bubbleIndex % Math.max(1, effectiveBubbles.length)] ?? '';
+  const canCycleBubble = effectiveBubbles.length > 1;
 
   const commitLevel = (next: CrowdLevel) => {
     if (!interactive || !onChange) return;
@@ -148,7 +184,25 @@ export function CrowdGauge({
 
   return (
     <div className="primo-crowd-wrap" data-testid="hub-crowd-gauge">
-      {bubble?.trim() && <div className="primo-crowd-bubble">{bubble.trim()}</div>}
+      {activeBubble &&
+        (canCycleBubble ? (
+          <button
+            type="button"
+            className="primo-crowd-bubble primo-crowd-bubble--cycle"
+            data-testid="crowd-bubble"
+            aria-label={intl.formatMessage(
+              { id: 'crowdTexts.tapToCycle' },
+              { text: activeBubble },
+            )}
+            onClick={() => setBubbleIndex((prev) => (prev + 1) % effectiveBubbles.length)}
+          >
+            {activeBubble}
+          </button>
+        ) : (
+          <div className="primo-crowd-bubble" data-testid="crowd-bubble">
+            {activeBubble}
+          </div>
+        ))}
       <svg
         ref={svgRef}
         className={`primo-crowd-svg${interactive ? ' primo-crowd-svg--interactive' : ''}`}

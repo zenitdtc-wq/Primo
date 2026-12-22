@@ -47,6 +47,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `closure-submit`
 - `confirm-yes`
 - `contact-phone`
+- `crowd-bubble`
 - `crowd-level-${level}`
 - `detail`
 - `detail-close`
@@ -128,6 +129,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `host-fact-1`
 - `host-fact-2`
 - `host-hello`
+- `host-level-badge`
+- `host-level-message`
 - `host-live-preview`
 - `host-mood-${mood}`
 - `host-name`
@@ -185,6 +188,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `live-text`
 - `look-motifs-off`
 - `look-motifs-on`
+- `loyalty-level-badge`
+- `loyalty-level-message`
+- `loyalty-level-next`
 - `member-give-stamp`
 - `me-my-bookings`
 - `me-notifications`

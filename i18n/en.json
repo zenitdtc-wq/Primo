@@ -3775,5 +3775,119 @@
     "empty": "No published businesses found.",
     "loading": "Searching…",
     "minChars": "Type at least 2 characters to search."
+  },
+  "levels": {
+    "nieuwkomer": "Newcomer",
+    "vaste_klant": "Regular",
+    "stamgast": "Regular fixture",
+    "huisvriend": "House friend",
+    "stampsToNext": "{count} more {count, plural, one {stamp} other {stamps}} until {next}",
+    "topLevel": "Top level reached",
+    "guestHint": "Start collecting stamps to build your level",
+    "msg": {
+      "nieuwkomer": "Welcome! So glad you found us.",
+      "vaste_klant": "You already know the ropes. The usual?",
+      "stamgast": "You're practically part of the furniture.",
+      "huisvriend": "Your seat's always warm here. What would we do without you?"
+    },
+    "soberMsg": {
+      "nieuwkomer": "Welcome to {zaak}.",
+      "vaste_klant": "Welcome back to {zaak}.",
+      "stamgast": "Thank you for your continued trust in {zaak}.",
+      "huisvriend": "Thank you for your longstanding trust in {zaak}."
+    }
+  },
+  "crowdTexts": {
+    "tapToCycle": "{text} — tap for another quip",
+    "horeca": {
+      "0": {
+        "0": "Quiet as a mouse",
+        "1": "Hardly a soul in sight"
+      },
+      "1": {
+        "0": "Nice buzz in here",
+        "1": "Lively, plenty of room"
+      },
+      "2": {
+        "0": "Busy as a beehive",
+        "1": "Standing room only"
+      },
+      "3": {
+        "0": "Packed to the rafters",
+        "1": "Not a spare seat left"
+      }
+    },
+    "kapper": {
+      "0": {
+        "0": "Chair is ready for you",
+        "1": "Nice and calm in here"
+      },
+      "1": {
+        "0": "Steady hum of scissors",
+        "1": "Pleasantly busy today"
+      },
+      "2": {
+        "0": "Hang tight, shears are flying",
+        "1": "Almost every chair taken"
+      },
+      "3": {
+        "0": "Every chair is full",
+        "1": "Booked solid right now"
+      }
+    },
+    "bakker": {
+      "0": {
+        "0": "Plenty of fresh bread left",
+        "1": "Warm from the oven, no queue"
+      },
+      "1": {
+        "0": "Steady flow at the counter",
+        "1": "Moving briskly today"
+      },
+      "2": {
+        "0": "Queue out the door",
+        "1": "Short wait for fresh bakes"
+      },
+      "3": {
+        "0": "Peak rush at the counter",
+        "1": "Flying off the shelves"
+      }
+    },
+    "winkel": {
+      "0": {
+        "0": "Browse at your own pace",
+        "1": "Plenty of room to look around"
+      },
+      "1": {
+        "0": "Nice buzz in the shop",
+        "1": "Lively browsing today"
+      },
+      "2": {
+        "0": "Busy at the checkout",
+        "1": "Short queue at the till"
+      },
+      "3": {
+        "0": "Shop is packed",
+        "1": "Shoulder to shoulder in here"
+      }
+    },
+    "sober": {
+      "0": {
+        "0": "Quiet, no wait",
+        "1": "Easy access right now"
+      },
+      "1": {
+        "0": "Normal activity",
+        "1": "Short wait possible"
+      },
+      "2": {
+        "0": "Busier than usual",
+        "1": "Longer wait possible"
+      },
+      "3": {
+        "0": "Currently at capacity",
+        "1": "No spots available"
+      }
+    }
   }
 }

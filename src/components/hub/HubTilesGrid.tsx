@@ -14,6 +14,7 @@ export interface HubTilesGridProps {
   showCrowdGauge: boolean;
   crowdLevel: CrowdLevel;
   crowdBubble?: string;
+  crowdBubbles?: ReadonlyArray<string>;
   tiles: HubSecondaryTile[];
 }
 
@@ -26,6 +27,7 @@ export function HubTilesGrid({
   showCrowdGauge,
   crowdLevel,
   crowdBubble,
+  crowdBubbles,
   tiles,
 }: HubTilesGridProps) {
   if (!showCrowdGauge && tiles.length === 0) return null;
@@ -38,7 +40,7 @@ export function HubTilesGrid({
           data-testid="hub-quick-actions"
           data-edge-candidate="true"
         >
-          <CrowdGauge level={crowdLevel} bubble={crowdBubble} />
+          <CrowdGauge level={crowdLevel} bubble={crowdBubble} bubbles={crowdBubbles} />
         </div>
       )}
 

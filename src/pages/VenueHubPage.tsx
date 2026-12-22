@@ -112,6 +112,12 @@ import {
   normalizeHostProfile,
   type VenueHostProfile,
 } from '@/lib/hostProfile';
+import {
+  computeTotalStamps,
+  resolveCrowdBubbleKeys,
+  resolveCrowdSector,
+  resolveCustomerLevel,
+} from '@/lib/customerLevelsAndCrowd';
 
 interface VenueRow {
   id: string;
@@ -478,6 +484,7 @@ export function VenueHubPage() {
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [stamps, setStamps] = useState(0);
+  const [redeemedCount, setRedeemedCount] = useState(0);
   const [myBookings, setMyBookings] = useState<HubBookingSummary[]>([]);
   const [myWaitlist, setMyWaitlist] = useState<BookingWaitlistRow[]>([]);
   const [mySeries, setMySeries] = useState<CustomerSeriesRow[]>([]);
@@ -729,6 +736,7 @@ export function VenueHubPage() {
       following: boolean;
       venueNotifyOn: boolean;
       stamps: number;
+      redeemedCount: number;
       myBookings: HubBookingSummary[];
       myWaitlist: BookingWaitlistRow[];
       mySeries: CustomerSeriesRow[];
@@ -760,7 +768,7 @@ export function VenueHubPage() {
           .maybeSingle(),
         supabase
           .from('loyalty_cards')
-          .select('stamps')
+          .select('stamps, redeemed_count')
           .eq('venue_id', v.id)
           .eq('customer_id', userId)
           .maybeSingle(),
@@ -833,7 +841,9 @@ export function VenueHubPage() {
       userData = {
         following: Boolean(followRes.data),
         venueNotifyOn: (followRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false,
-        stamps: (cardRes.data as { stamps: number } | null)?.stamps ?? 0,
+        stamps: (cardRes.data as { stamps: number; redeemed_count?: number } | null)?.stamps ?? 0,
+        redeemedCount:
+          (cardRes.data as { stamps: number; redeemed_count?: number } | null)?.redeemed_count ?? 0,
         myBookings: (bookingsRes.data as HubBookingSummary[] | null) ?? [],
         myWaitlist: (waitlistRes.data as BookingWaitlistRow[] | null) ?? [],
         mySeries: (seriesRes.data as CustomerSeriesRow[] | null) ?? [],
@@ -928,6 +938,7 @@ export function VenueHubPage() {
       setFollowing(userData.following);
       setVenueNotifyOn(userData.venueNotifyOn);
       setStamps(userData.stamps);
+      setRedeemedCount(userData.redeemedCount);
       setMyBookings(userData.myBookings);
       setMyWaitlist(userData.myWaitlist);
       setMySeries(userData.mySeries);
@@ -939,6 +950,7 @@ export function VenueHubPage() {
     } else {
       setFollowing(false);
       setStamps(0);
+      setRedeemedCount(0);
       setMyBookings([]);
       setMyWaitlist([]);
       setMySeries([]);
@@ -1766,6 +1778,20 @@ export function VenueHubPage() {
     );
   }
 
+  const crowdSector = resolveCrowdSector(
+    venue?.business_type,
+    categorySlug,
+    effectiveTone,
+  );
+  const defaultCrowdBubbles = resolveCrowdBubbleKeys(crowdLevel, crowdSector).map((id) =>
+    intl.formatMessage({ id }),
+  );
+
+  const effectiveTotalStamps = user
+    ? computeTotalStamps(stamps, redeemedCount, visibleProgram?.stamps_required ?? 10)
+    : 0;
+  const customerLevel = resolveCustomerLevel(effectiveTotalStamps, effectiveTone);
+
   const headerStatusLine = sections.showCrowdGauge
     ? `${openStatusLabel} · ${crowdLabelText}`
     : openStatusLabel;
@@ -2098,8 +2124,14 @@ export function VenueHubPage() {
               />
             )}
 
-            {/* Host greeting card ("De mens achter de zaak", P07c) */}
-            <HostCard host={host} venueName={venue.name} />
+            {/* Host greeting card ("De mens achter de zaak", P07c + P07f level message) */}
+            <HostCard
+              host={host}
+              venueName={venue.name}
+              customerLevel={customerLevel}
+              isLoggedIn={Boolean(user)}
+              isSober={sections.isSober}
+            />
 
             {/* Planned Spotlight hero card (auto-hides after ends_at) */}
             {sections.showReel && activeSpotlight && (
@@ -2147,6 +2179,7 @@ export function VenueHubPage() {
               showCrowdGauge={sections.showCrowdGauge}
               crowdLevel={crowdLevel}
               crowdBubble={crowdBubble}
+              crowdBubbles={defaultCrowdBubbles}
               tiles={rightTiles}
             />
 
@@ -2185,8 +2218,11 @@ export function VenueHubPage() {
             {sections.showStampCard && visibleProgram && (
               <LoyaltyPortalCard
                 stamps={stamps}
+                totalStamps={effectiveTotalStamps}
                 stampsRequired={visibleProgram.stamps_required}
                 rewardText={visibleProgram.reward_text}
+                venueName={venue.name}
+                isSober={sections.isSober}
                 isLoggedIn={Boolean(user)}
                 onOpenCard={() => setDrawer('stamps')}
               />
@@ -2483,6 +2519,31 @@ export function VenueHubPage() {
             )}
             {drawer === 'stamps' && visibleProgram && (
               <div className="primo-stack" data-testid="drawer-stamps-panel">
+                <div className="primo-stamps-level-box">
+                  <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span className="primo-level-pill">
+                      <FormattedMessage id={customerLevel.labelKey} />
+                    </span>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, opacity: 0.85 }}>
+                      {!user ? (
+                        <FormattedMessage id="levels.guestHint" />
+                      ) : customerLevel.nextLabelKey ? (
+                        <FormattedMessage
+                          id="levels.stampsToNext"
+                          values={{
+                            count: customerLevel.stampsToNext,
+                            next: intl.formatMessage({ id: customerLevel.nextLabelKey }),
+                          }}
+                        />
+                      ) : (
+                        <FormattedMessage id="levels.topLevel" />
+                      )}
+                    </span>
+                  </div>
+                  <p style={{ margin: '6px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                    <FormattedMessage id={customerLevel.messageKey} values={{ zaak: venue.name }} />
+                  </p>
+                </div>
                 <div className="primo-stamps">
                   {Array.from({ length: visibleProgram.stamps_required }, (_, idx) => {
                     const filled = idx < stamps;
