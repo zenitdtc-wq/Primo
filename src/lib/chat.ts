@@ -297,7 +297,6 @@ export function mapChatErrorToI18nKey(err: { message?: string } | null | undefin
   if (msg.includes('CHAT_BOOKING_REQUIRED')) return 'chat.errBookingRequired';
   if (msg.includes('CHAT_NAME_REQUIRED')) return 'chat.errNameRequired';
   if (msg.includes('CHAT_NAME_INVALID')) return 'chat.nameInvalid';
-  if (msg.includes('CHAT_WAIT_COOLDOWN')) return 'chat.errWaitCooldown';
   if (msg.includes('CHAT_MAX_OPEN_THREADS')) return 'chat.errMaxOpenThreads';
   if (msg.includes('CHAT_RATE_LIMIT')) return 'chat.errRateLimit';
   if (msg.includes('CHAT_TOO_LONG')) return 'chat.errTooLong';

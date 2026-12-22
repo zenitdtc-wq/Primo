@@ -77,7 +77,6 @@ describe('P15 chat pure helpers', () => {
   it('maps server chat error codes to i18n keys', () => {
     expect(mapChatErrorToI18nKey({ message: 'CHAT_BLOCKED' })).toBe('chat.errBlocked');
     expect(mapChatErrorToI18nKey({ message: 'CHAT_RATE_LIMIT' })).toBe('chat.errRateLimit');
-    expect(mapChatErrorToI18nKey({ message: 'CHAT_WAIT_COOLDOWN' })).toBe('chat.errWaitCooldown');
     expect(mapChatErrorToI18nKey({ message: 'CHAT_MAX_OPEN_THREADS' })).toBe('chat.errMaxOpenThreads');
     expect(mapChatErrorToI18nKey({ message: 'Owner role required' })).toBe('chat.errOwnerOnly');
   });

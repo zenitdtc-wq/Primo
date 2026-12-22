@@ -408,7 +408,7 @@ describe('P15 Chat v1 migration 0038 — mechanical audit & live local Supabase 
       expect(okSend).toBeNull();
     });
 
-    it('SECURITY: enforces display name rules, 1000-char cap, 1 msg/min cooldown, max 3 open threads, and 20/hr rate limit', async () => {
+    it('SECURITY: enforces display name rules, 1000-char cap, 5 msg/min burst (5 allowed, 6th refused), 20/hr customer/venue, 60/min venue, and max 3 open threads', async () => {
       // Display name rejects email and phone
       const badEmail = await customerA.rpc('set_chat_display_name', { p_name: 'lotte@test.be' });
       expect(badEmail.error?.message).toContain('CHAT_NAME_INVALID');
@@ -423,22 +423,44 @@ describe('P15 Chat v1 migration 0038 — mechanical audit & live local Supabase 
       });
       expect(tooLong.error?.message).toContain('CHAT_TOO_LONG');
 
-      // Cooldown: customer sends one message, then immediate second message before venue replies is rejected
-      const firstFollowup = await customerA.rpc('send_chat_message', {
+      // Reset customerA's rate counters on venueA to verify exact burst & hourly boundaries cleanly
+      await admin
+        .from('rate_counters')
+        .delete()
+        .in('key', [
+          `chat:cust_min:${venueAId}:${customerAId}`,
+          `chat:cust_hr:${venueAId}:${customerAId}`,
+          `chat:user:${customerAId}`,
+          `chat:venue_min:${venueAId}`,
+          `chat:venue:${venueAId}`,
+        ]);
+
+      // Burst: 5 messages within 1 minute are ALL allowed (e.g. "Hoi!" -> "Kan ik vrijdag met 6?" -> "Om 19u?")
+      const burstTexts = ['Hoi!', 'Kan ik vrijdag met 6?', 'Om 19u?', 'Buiten op het terras liefst', 'Alvast bedankt!'];
+      for (const text of burstTexts) {
+        const res = await customerA.rpc('send_chat_message', {
+          p_venue_id: venueAId,
+          p_conversation_id: threadAId,
+          p_body: text,
+        });
+        expect(res.error).toBeNull();
+      }
+
+      // 6th message within the same minute is REFUSED
+      const sixthInMinute = await customerA.rpc('send_chat_message', {
         p_venue_id: venueAId,
         p_conversation_id: threadAId,
-        p_body: 'Eerste vervolgvraag',
+        p_body: 'Zesde bericht binnen 1 minuut',
       });
-      expect(firstFollowup.error).toBeNull();
+      expect(sixthInMinute.error?.message).toContain('CHAT_RATE_LIMIT');
 
-      const secondImmediate = await customerA.rpc('send_chat_message', {
-        p_venue_id: venueAId,
-        p_conversation_id: threadAId,
-        p_body: 'Tweede snelle vraag zonder antwoord',
-      });
-      expect(secondImmediate.error?.message).toContain('CHAT_WAIT_COOLDOWN');
+      // Advance the 1-minute burst window by 61s and verify max 3 open threads per customer per venue
+      const pastMinuteIso = new Date(Date.now() - 61_000).toISOString();
+      await admin
+        .from('rate_counters')
+        .update({ window_start: pastMinuteIso })
+        .eq('key', `chat:cust_min:${venueAId}:${customerAId}`);
 
-      // Max 3 open threads per customer per venue (threadAId is #1; create #2 and #3, #4 refused)
       const t2 = await customerA.rpc('send_chat_message', { p_venue_id: venueAId, p_body: 'Gesprek 2' });
       expect(t2.error).toBeNull();
       const t3 = await customerA.rpc('send_chat_message', { p_venue_id: venueAId, p_body: 'Gesprek 3' });
@@ -446,20 +468,59 @@ describe('P15 Chat v1 migration 0038 — mechanical audit & live local Supabase 
       const t4 = await customerA.rpc('send_chat_message', { p_venue_id: venueAId, p_body: 'Gesprek 4 te veel' });
       expect(t4.error?.message).toContain('CHAT_MAX_OPEN_THREADS');
 
-      // 20 msg/hr/conversation/side rate limit (test on venue side replying to threadAId)
-      let hitRateLimit = false;
-      for (let i = 0; i < 22; i += 1) {
-        const res = await ownerA.rpc('send_chat_message', {
+      // 20/hr per customer per venue: customerA currently has 7 hits in this hour (5 burst + t2 + t3).
+      // Send 13 more (advancing 1-min window every 5) -> 20th succeeds, 21st refused.
+      for (let i = 0; i < 13; i += 1) {
+        if (i % 5 === 0) {
+          await admin
+            .from('rate_counters')
+            .update({ window_start: new Date(Date.now() - 61_000).toISOString() })
+            .eq('key', `chat:cust_min:${venueAId}:${customerAId}`);
+        }
+        const res = await customerA.rpc('send_chat_message', {
           p_venue_id: venueAId,
           p_conversation_id: threadAId,
-          p_body: `Snelle reactie ${i + 1}`,
+          p_body: `Uurbericht ${i + 8}`,
         });
-        if (res.error?.message.includes('CHAT_RATE_LIMIT')) {
-          hitRateLimit = true;
-          break;
-        }
+        expect(res.error).toBeNull();
       }
-      expect(hitRateLimit).toBe(true);
+      await admin
+        .from('rate_counters')
+        .update({ window_start: new Date(Date.now() - 61_000).toISOString() })
+        .eq('key', `chat:cust_min:${venueAId}:${customerAId}`);
+
+      const twentyFirstInHour = await customerA.rpc('send_chat_message', {
+        p_venue_id: venueAId,
+        p_conversation_id: threadAId,
+        p_body: '21ste bericht binnen 1 uur',
+      });
+      expect(twentyFirstInHour.error?.message).toContain('CHAT_RATE_LIMIT');
+
+      // 60/min per venue cap enforced (61st in a minute refused)
+      await admin.from('rate_counters').upsert({
+        key: `chat:venue_min:${venueAId}`,
+        window_start: new Date().toISOString(),
+        count: 60,
+      });
+      const venueCapHit = await ownerA.rpc('send_chat_message', {
+        p_venue_id: venueAId,
+        p_conversation_id: threadAId,
+        p_body: 'Over de 60/min zaaksgrens',
+      });
+      expect(venueCapHit.error?.message).toContain('CHAT_RATE_LIMIT');
+
+      // Clean up rate counters for subsequent tests in this describe block
+      await admin
+        .from('rate_counters')
+        .delete()
+        .in('key', [
+          `chat:cust_min:${venueAId}:${customerAId}`,
+          `chat:cust_hr:${venueAId}:${customerAId}`,
+          `chat:user:${customerAId}`,
+          `chat:user:${ownerAId}`,
+          `chat:venue_min:${venueAId}`,
+          `chat:venue:${venueAId}`,
+        ]);
 
       // Venue cannot initiate a conversation with a customer who has no open booking/order or marketing consent
       const uneligible = await ownerB.rpc('venue_start_conversation', {
