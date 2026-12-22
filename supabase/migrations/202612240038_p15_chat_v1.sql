@@ -708,7 +708,6 @@ DECLARE
   v_customer_name text;
   v_staff_name text;
   v_open_count integer;
-  v_last_msg record;
   v_msg public.messages;
   v_auto_msg public.messages;
   v_auto_text text;
@@ -863,18 +862,6 @@ BEGIN
         END IF;
       END IF;
     END IF;
-
-    -- Customer cooldown: max 1 message per minute while venue has not replied yet.
-    SELECT m.sender, m.created_at INTO v_last_msg
-    FROM public.messages m
-    WHERE m.conversation_id = v_conv.id
-      AND m.sender IN ('customer', 'venue')
-    ORDER BY m.created_at DESC
-    LIMIT 1;
-
-    IF FOUND AND v_last_msg.sender = 'customer' AND v_last_msg.created_at > now() - interval '60 seconds' THEN
-      RAISE EXCEPTION 'CHAT_WAIT_COOLDOWN' USING ERRCODE = 'P0001';
-    END IF;
   ELSE
     -- Venue editor replying
     IF EXISTS (
@@ -895,11 +882,26 @@ BEGIN
     END;
   END IF;
 
-  -- Rate limits: 20 msg/hr/conversation/side, 40 msg/hr/user, 200 msg/hr/venue.
-  IF NOT public.hit('chat:conv:' || v_conv.id::text || ':' || v_side, 20, 3600) THEN
-    RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
+  -- Rate limits:
+  --  * Customer side: max 5 msg/min and 20 msg/hr per customer per venue (allows normal chat bursts) + 40 msg/hr global user cap.
+  --  * Venue side: max 20 msg/hr per conversation + 40 msg/hr per staff user.
+  --  * Venue-wide (both sides): max 60 msg/min and 200 msg/hr per venue.
+  IF v_side = 'customer' THEN
+    IF NOT public.hit('chat:cust_min:' || v_venue.id::text || ':' || v_uid::text, 5, 60) THEN
+      RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
+    END IF;
+    IF NOT public.hit('chat:cust_hr:' || v_venue.id::text || ':' || v_uid::text, 20, 3600) THEN
+      RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
+    END IF;
+  ELSE
+    IF NOT public.hit('chat:conv:' || v_conv.id::text || ':venue', 20, 3600) THEN
+      RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
+    END IF;
   END IF;
   IF NOT public.hit('chat:user:' || v_uid::text, 40, 3600) THEN
+    RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
+  END IF;
+  IF NOT public.hit('chat:venue_min:' || v_venue.id::text, 60, 60) THEN
     RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
   END IF;
   IF NOT public.hit('chat:venue:' || v_venue.id::text, 200, 3600) THEN
@@ -1055,6 +1057,7 @@ BEGIN
   END IF;
 
   IF NOT public.hit('chat:user:' || v_uid::text, 40, 3600)
+     OR NOT public.hit('chat:venue_min:' || p_venue_id::text, 60, 60)
      OR NOT public.hit('chat:venue:' || p_venue_id::text, 200, 3600)
   THEN
     RAISE EXCEPTION 'CHAT_RATE_LIMIT' USING ERRCODE = 'P0001';
