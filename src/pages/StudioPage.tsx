@@ -52,6 +52,7 @@ import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCa
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
 import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDetailsPanel';
+import { StudioVenueAboutPanel } from '@/components/studio/StudioVenueAboutPanel';
 import { VenuePublishPanel } from '@/components/studio/VenuePublishPanel';
 import { StudioOpeningHoursAndClosuresPanel } from '@/components/studio/StudioOpeningHoursAndClosuresPanel';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
@@ -155,6 +156,8 @@ interface StudioVenue {
   cover_focal_x?: number | null;
   cover_focal_y?: number | null;
   tagline?: string | null;
+  banner_sticker?: string | null;
+  features?: string[] | null;
   tone?: CategoryTone | null;
   plan?: string | null;
   draft_config?: Record<string, unknown> | null;
@@ -293,7 +296,7 @@ export function StudioPage() {
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, banner_sticker, features, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -917,6 +920,15 @@ export function StudioPage() {
       <StudioBusinessDetailsPanel
         venueId={venue.id}
         isOwner={membership?.role === 'owner'}
+        onSaved={loadStudio}
+      />
+      <StudioVenueAboutPanel
+        venueId={venue.id}
+        categorySlug={categorySlug}
+        businessType={venue.business_type}
+        initialBannerSticker={venue.banner_sticker ?? ''}
+        initialFeatures={venue.features ?? []}
+        canEdit={membership?.role === 'owner' || membership?.role === 'staff'}
         onSaved={loadStudio}
       />
       <StudioOpeningHoursAndClosuresPanel

@@ -92,6 +92,7 @@ import {
 } from '@/lib/spotlightLive';
 import { LoyaltyPortalCard } from '@/components/hub/LoyaltyPortalCard';
 import { VenueAboutTab } from '@/components/hub/VenueAboutTab';
+import type { VenueGalleryPhotoRow } from '@/lib/venueAbout';
 import { HostCard } from '@/components/hub/HostCard';
 import { HostPickCard } from '@/components/hub/HostPickCard';
 import { HubInboxSheet, type HubNotificationRow } from '@/components/hub/HubInboxSheet';
@@ -136,6 +137,8 @@ interface VenueRow {
   draft_config?: Record<string, unknown> | null;
   published_config?: Record<string, unknown> | null;
   tagline: string;
+  banner_sticker?: string | null;
+  features?: string[] | null;
   address: string | null;
   postcode: string | null;
   city: string | null;
@@ -474,6 +477,7 @@ export function VenueHubPage() {
   const [bundles, setBundles] = useState<BundleRow[]>([]);
   const [euClaims, setEuClaims] = useState<EuHealthClaimRow[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItemRow[]>([]);
+  const [galleryPhotos, setGalleryPhotos] = useState<VenueGalleryPhotoRow[]>([]);
   const [openingHours, setOpeningHours] = useState<OpeningHourRow[]>([]);
   const [hasOpeningHours, setHasOpeningHours] = useState(false);
   const [closures, setClosures] = useState<ClosureRow[]>([]);
@@ -561,7 +565,7 @@ export function VenueHubPage() {
     const { data: venueData, error: venueErr } = await supabase
       .from('venues')
       .select(
-        'id, slug, name, category_id, business_type, look_slug, accent_color, logo_url, cover_url, cover_focal_x, cover_focal_y, tone, plan, draft_config, published_config, tagline, address, postcode, city, phone, whatsapp, show_address, status, is_demo',
+        'id, slug, name, category_id, business_type, look_slug, accent_color, logo_url, cover_url, cover_focal_x, cover_focal_y, tone, plan, draft_config, published_config, tagline, banner_sticker, features, address, postcode, city, phone, whatsapp, show_address, status, is_demo',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -630,6 +634,7 @@ export function VenueHubPage() {
       hostRes,
       closuresRes,
       resourcesRes,
+      galleryRes,
     ] = await Promise.all([
       supabase
         .from('posts')
@@ -726,6 +731,13 @@ export function VenueHubPage() {
         .select('id, kind, capacity, active')
         .eq('venue_id', v.id)
         .eq('active', true),
+      supabase
+        .from('venue_gallery_photos')
+        .select('id, venue_id, image_url, storage_path, caption, sort_order, has_people, people_consent_confirmed, created_at')
+        .eq('venue_id', v.id)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true })
+        .limit(12),
     ]);
 
     if (seq !== loadSeqRef.current) return;
@@ -910,6 +922,7 @@ export function VenueHubPage() {
     setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
     setHost(normalizeHostProfile(hostRes?.data ?? null));
     setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
+    setGalleryPhotos((galleryRes.data as VenueGalleryPhotoRow[] | null) ?? []);
     setBookableStaff(Array.isArray(staffRes?.data) ? (staffRes.data as BookableStaffRow[]) : []);
 
     setCategorySchema(catRow?.extra_fields_schema ?? null);
@@ -1990,8 +2003,35 @@ export function VenueHubPage() {
               <VenueAboutTab
                 venueName={venue.name}
                 categoryLabel={categoryLabel}
+                categorySlug={categorySlug}
+                businessType={venue.business_type}
                 tagline={cleanTagline}
+                bannerSticker={venue.banner_sticker ?? null}
+                coverUrl={effectiveCoverUrl}
+                focalX={effectiveFocalX}
+                focalY={effectiveFocalY}
+                isDemo={venue.is_demo}
+                headerActionSlot={
+                  <button
+                    type="button"
+                    className={`primo-hub-follow-btn${following ? ' is-following' : ''}`}
+                    data-testid="hub-follow-btn"
+                    aria-pressed={following}
+                    disabled={followBusy}
+                    onClick={() => void handleToggleFollow()}
+                  >
+                    <FormattedMessage id={following ? 'hub.followingCheck' : 'hub.follow'} />
+                  </button>
+                }
+                primaryCtaLabel={primaryCtaLabel}
+                secondaryCtaLabel={secondaryCtaLabel}
+                onPrimaryCta={() => setDrawer(sections.primaryAction)}
+                onSecondaryCta={() => {
+                  if (sections.secondaryAction) setDrawer(sections.secondaryAction);
+                }}
                 host={host}
+                features={venue.features ?? []}
+                galleryPhotos={galleryPhotos}
                 address={venueAddress}
                 city={venue.city ?? ''}
                 showAddress={venue.show_address}

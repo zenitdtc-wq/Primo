@@ -2,6 +2,24 @@
 
 The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` â†’ `menu-item-promos`.
 
+- `about-ask-venue-btn`
+- `about-counter-shelf`
+- `about-facts`
+- `about-feature-chip`
+- `about-feature-toggle-${key}`
+- `about-features-card`
+- `about-gallery-card`
+- `about-gallery-item`
+- `about-hero-banner`
+- `about-host-quote`
+- `about-intro`
+- `about-more-card`
+- `about-offering-search`
+- `about-practical-card`
+- `about-save-btn`
+- `about-sticker-burst`
+- `about-sticker-input`
+- `about-story-card`
 - `admin-venue-kbo-${slug}`
 - `admin-venues-error`
 - `artist-links`
@@ -56,6 +74,11 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `event-going`
 - `event-row`
 - `feature`
+- `gallery-add-btn`
+- `gallery-caption-input`
+- `gallery-has-people`
+- `gallery-people-consent`
+- `gallery-photo-input`
 - `gig-cancel`
 - `gig-cancel-reason`
 - `gig-date`

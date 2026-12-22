@@ -125,9 +125,9 @@ describe('P07c — Host cards (Nu & Over ons) and Studio "Over mij" editor', () 
     const factsStrip = container.querySelector('.primo-about-facts');
     expect(aboutCard).toBeInTheDocument();
     expect(factsStrip).toBeTruthy();
-    // HostAboutCard must come BEFORE .primo-about-facts in DOM order
+    // P07g demo order: Intro (.primo-about-facts) -> Story -> HostAboutCard
     expect(
-      Boolean(aboutCard.compareDocumentPosition(factsStrip!) & Node.DOCUMENT_POSITION_FOLLOWING),
+      Boolean(factsStrip!.compareDocumentPosition(aboutCard) & Node.DOCUMENT_POSITION_FOLLOWING),
     ).toBe(true);
     expect(screen.getByTestId('host-about-story')).toHaveTextContent(
       'Mijn ouders stonden hier al achter de toog.',

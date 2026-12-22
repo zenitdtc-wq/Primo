@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
+import { LookCoverMotif } from '@/components/looks/LookCoverMotif';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { HostAboutCard } from '@/components/hub/HostAboutCard';
+import { CounterShelf } from '@/components/hub/CounterShelf';
 import type { VenueHostProfile } from '@/lib/hostProfile';
 import type { HubListRow } from '@/components/looks/LookHubRenderer';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -10,12 +12,33 @@ import { formatBrusselsDate } from '@/lib/datetime';
 import type { ResolvedClosureOccurrence, WeeklyHourDisplay } from '@/lib/openingHoursStatus';
 import type { PortfolioItemRow } from '@/lib/bookingCore';
 import { PortfolioGallery } from '@/components/afspraak/PortfolioGallery';
+import {
+  getFeatureMessageId,
+  isGalleryPhotoDisplayable,
+  parseSinceFact,
+  sanitizeVenueFeatureKeys,
+  type VenueGalleryPhotoRow,
+} from '@/lib/venueAbout';
 
 export interface VenueAboutTabProps {
   venueName: string;
   categoryLabel: string;
+  categorySlug?: string | null;
+  businessType?: string | null;
   tagline: string;
+  bannerSticker?: string | null;
+  coverUrl?: string | null;
+  focalX?: number;
+  focalY?: number;
+  isDemo?: boolean;
+  headerActionSlot?: ReactNode;
+  primaryCtaLabel?: string;
+  secondaryCtaLabel?: string;
+  onPrimaryCta?: () => void;
+  onSecondaryCta?: () => void;
   host?: VenueHostProfile | null;
+  features?: readonly string[] | null;
+  galleryPhotos?: readonly VenueGalleryPhotoRow[];
   address: string;
   city: string;
   showAddress: boolean;
@@ -29,21 +52,44 @@ export interface VenueAboutTabProps {
   offeringTitle?: string;
   offeringRows: HubListRow[];
   onSelectOffering?: () => void;
+  onAskVenue?: (query: string) => void;
   showPortfolio?: boolean;
   portfolioItems?: PortfolioItemRow[];
   safeHomeUrl?: string;
 }
 
 /**
- * Demo-matched "Over ons" tab (public/demo/index.html `about()` + `introBlock()`).
- * Uses colored-ribbon cards in Cartoon and Look-tinted surfaces in [data-th] Looks.
- * Zero cartoon characters (monogram only).
+ * Full "Over ons" tab matching public/demo/index.html `about()` + `introBlock()` + `hostAbout()` + `.tb .shelf`.
+ * Section order:
+ *   1. Title banner + optional sticker burst + optional tagline (+ Follow)
+ *   2. Intro ("Welkom bij …" + host greeting quote + facts strip + sector CTA row)
+ *   3. Story card (reusing `host.why` — one source per text, omitted if empty)
+ *   4. Host "Over mij" card (`HostAboutCard` with `omitWhy` + P07d2 Pop Art 4-vak)
+ *   5. Photo gallery (all sectors, horizontal swipe snap, omitted if empty)
+ *   6. Feature chips (validated i18n keys, omitted if empty)
+ *   7. "En nog veel meer" searchable offerings + "Vraag het aan de zaak" (omitted if empty)
+ *   8. Praktisch (full week hours with today highlighted, FIX1 closures/custom hours, contact)
+ *   9. CounterShelf (Speels/Cartoon Look ONLY)
  */
 export function VenueAboutTab({
   venueName,
   categoryLabel,
+  categorySlug = null,
+  businessType = null,
   tagline,
+  bannerSticker = null,
+  coverUrl = null,
+  focalX = 0.5,
+  focalY = 0.5,
+  isDemo = false,
+  headerActionSlot,
+  primaryCtaLabel,
+  secondaryCtaLabel,
+  onPrimaryCta,
+  onSecondaryCta,
   host,
+  features = [],
+  galleryPhotos = [],
   address,
   city,
   showAddress,
@@ -54,30 +100,42 @@ export function VenueAboutTab({
   activeClosure = null,
   upcomingClosures = [],
   exceptionalHoursText = null,
-  offeringTitle,
   offeringRows,
   onSelectOffering,
+  onAskVenue,
   showPortfolio = false,
   portfolioItems = [],
   safeHomeUrl,
 }: VenueAboutTabProps) {
   const intl = useIntl();
   const { locale } = useLocale();
-  const { look } = useLook();
+  const { look, showStarterBadge } = useLook();
   const isCartoon = look.slug === 'cartoon';
   const [query, setQuery] = useState('');
+  const [highlightContact, setHighlightContact] = useState(false);
+  const practicalRef = useRef<HTMLElement | null>(null);
 
   const fmtDate = (ymd: string) => {
     const dt = new Date(`${ymd}T12:00:00Z`);
     return Number.isNaN(dt.getTime()) ? ymd : formatBrusselsDate(dt, locale);
   };
 
-  const ownerInitial = (venueName.trim()[0] ?? 'P').toUpperCase();
-  const displayAddress = showAddress && address ? address : city || '—';
+  const cleanSticker = (bannerSticker ?? '').trim();
+  const cleanTagline = tagline.trim();
+  const hostHello = (host?.hello ?? '').trim();
+  const hostName = (host?.name ?? '').trim();
+  const storyText = (host?.why ?? '').trim();
+  const sinceFact = parseSinceFact(cleanSticker, host?.since);
+
+  const streetLine = showAddress && address.trim() ? address.split(',')[0]!.trim() : '';
+  const displayAddress = streetLine || city.trim();
   const mapsUrl =
-    showAddress && address
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    showAddress && address.trim()
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.trim())}`
       : null;
+
+  const validFeatures = sanitizeVenueFeatureKeys(features);
+  const visibleGallery = galleryPhotos.filter(isGalleryPhotoDisplayable);
 
   const trimmedQuery = query.trim().toLowerCase();
   const filteredRows = trimmedQuery
@@ -88,84 +146,242 @@ export function VenueAboutTab({
       )
     : offeringRows;
 
-  return (
-    <div className="primo-stack" data-testid="page-about" style={{ gap: 14 }}>
-      {/* "De mens achter de zaak" (P07c) at the very top, BEFORE venue facts */}
-      <HostAboutCard host={host} venueName={venueName} />
+  const factCount = (sinceFact ? 1 : 0) + (displayAddress ? 1 : 0) + 1;
 
-      {/* 3-fact quick strip (.facts3 from demo) */}
-      <div className="primo-about-facts">
-        <div className="primo-about-fact">
-          <span className="primo-about-fact-label">
-            <FormattedMessage id="hub.sectorLabel" />
-          </span>
-          <span className="primo-about-fact-val">{categoryLabel || '—'}</span>
+  const handleAskVenue = () => {
+    if (onAskVenue) {
+      onAskVenue(query.trim());
+      return;
+    }
+    setHighlightContact(true);
+    practicalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => setHighlightContact(false), 2600);
+  };
+
+  return (
+    <div className="primo-stack primo-about-root" data-testid="page-about">
+      {/* 1. Title banner (.hero in demo): 4:3 framed cover + display venue name + sticker burst + tagline */}
+      <div className="primo-about-hero-wrap" data-testid="about-hero-banner">
+        <div className="primo-about-hero" data-edge-candidate="true">
+          <div className="primo-about-hero-media">
+            <LookCoverMotif
+              look={look}
+              venueName={venueName}
+              coverUrl={coverUrl}
+              focalX={focalX}
+              focalY={focalY}
+            />
+          </div>
+          <h1 className="primo-about-hero-title" data-testid="hub-name">
+            {venueName}
+          </h1>
+          {cleanSticker && (
+            <span
+              className="primo-about-sticker-burst"
+              data-testid="about-sticker-burst"
+            >
+              {cleanSticker}
+            </span>
+          )}
         </div>
-        {mapsUrl ? (
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="primo-about-fact"
-            style={{ textDecoration: 'none' }}
-          >
-            <span className="primo-about-fact-label">
-              <FormattedMessage id="hub.route" />
-            </span>
-            <span className="primo-about-fact-val">{displayAddress}</span>
-          </a>
-        ) : (
-          <div className="primo-about-fact">
-            <span className="primo-about-fact-label">
-              <FormattedMessage id="hub.contact" />
-            </span>
-            <span className="primo-about-fact-val">{displayAddress}</span>
+
+        {(showStarterBadge || isDemo || categoryLabel) && (
+          <div className="primo-about-badges">
+            {showStarterBadge && (
+              <span className="primo-hub-starter-badge" data-testid="hub-starter-badge">
+                <FormattedMessage id="starter.badge" />
+              </span>
+            )}
+            {isDemo && (
+              <span className="primo-sticker" data-testid="hub-demo-badge">
+                <FormattedMessage id="mvp.demoBadge" />
+              </span>
+            )}
+            {categoryLabel && (
+              <span className="primo-hub-category" data-testid="hub-category-label">
+                {categoryLabel}
+              </span>
+            )}
           </div>
         )}
-        <div className="primo-about-fact">
-          <span className="primo-about-fact-label">
-            <FormattedMessage id="looks.openToday" />
-          </span>
-          <span className="primo-about-fact-val">{todayStatusLabel}</span>
-        </div>
+
+        {cleanTagline && (
+          <p className="primo-about-tagline" data-testid="hub-tagline">
+            {cleanTagline}
+          </p>
+        )}
+
+        {headerActionSlot && (
+          <div className="primo-hub-header-action-row">{headerActionSlot}</div>
+        )}
       </div>
 
-      {/* Story / About card with colored header ribbon */}
-      <section className="primo-demo-card" data-edge-candidate="true">
-        <h2 className="primo-demo-lbl">
-          <FormattedMessage id="hub.tabAbout" />
+      {/* 2. Intro block (introBlock() in demo): Welkom bij + host greeting quote + facts strip + CTA row */}
+      <section className="primo-about-intro" data-testid="about-intro">
+        <h2 className="primo-about-intro-title">
+          <FormattedMessage id="looks.aboutWelcome" values={{ name: venueName }} />
         </h2>
-        <div className="primo-demo-rib" aria-hidden="true">
-          <DemoShardsSvg
-            fill="var(--p-ribbon-1)"
-            width={300}
-            height={30}
-            variant={isCartoon ? 'cartoon' : 'refined'}
-          />
-        </div>
-        <div className="primo-demo-body">
-          <div className="primo-row" style={{ alignItems: 'center', gap: 12 }}>
-            <span className="primo-monogram" aria-hidden="true">
-              {ownerInitial}
-            </span>
-            <div className="primo-stack" style={{ gap: 2 }}>
-              <strong>
-                <FormattedMessage id="looks.aboutWelcome" values={{ name: venueName }} />
-              </strong>
-              {categoryLabel && (
-                <span style={{ fontSize: 13, color: 'var(--p-muted)' }}>{categoryLabel}</span>
+
+        {hostHello && (
+          <p className="primo-about-intro-quote" data-testid="about-host-quote">
+            <em>“{hostHello}”</em>
+            {hostName ? ` · ${hostName}` : ''}
+          </p>
+        )}
+
+        <div
+          className="primo-about-facts"
+          data-testid="about-facts"
+          data-cols={factCount}
+        >
+          {sinceFact && (
+            <div className="primo-about-fact">
+              <span className="primo-about-fact-val">{sinceFact.value}</span>
+              {sinceFact.showSinceLabel && (
+                <span className="primo-about-fact-label">
+                  <FormattedMessage id="looks.since" />
+                </span>
               )}
             </div>
+          )}
+
+          {displayAddress &&
+            (mapsUrl ? (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="primo-about-fact primo-about-fact--link"
+              >
+                <span className="primo-about-fact-val">{displayAddress}</span>
+                <span className="primo-about-fact-label">
+                  <FormattedMessage id="about.addressRoute" />
+                </span>
+              </a>
+            ) : (
+              <div className="primo-about-fact">
+                <span className="primo-about-fact-val">{displayAddress}</span>
+                <span className="primo-about-fact-label">
+                  <FormattedMessage id="hub.contact" />
+                </span>
+              </div>
+            ))}
+
+          <div className="primo-about-fact">
+            <span className="primo-about-fact-val">{todayStatusLabel}</span>
+            <span className="primo-about-fact-label">
+              <FormattedMessage id="about.todayLabel" />
+            </span>
           </div>
-          {tagline && <blockquote className="primo-about-quote">{tagline}</blockquote>}
         </div>
+
+        {primaryCtaLabel && onPrimaryCta && (
+          <div className="primo-hub-ctas primo-about-intro-cta">
+            <button
+              type="button"
+              className="primo-hub-btn primo-hub-btn--primary"
+              data-testid="hub-cta-primary"
+              data-edge-candidate="true"
+              data-glare-target="true"
+              onClick={onPrimaryCta}
+            >
+              {primaryCtaLabel}
+            </button>
+            {secondaryCtaLabel && onSecondaryCta && (
+              <button
+                type="button"
+                className="primo-hub-btn primo-hub-btn--secondary"
+                data-testid="hub-cta-secondary"
+                onClick={onSecondaryCta}
+              >
+                {secondaryCtaLabel}
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
-      {/* Searchable offerings preview card */}
-      {offeringRows.length > 0 && (
-        <section className="primo-demo-card primo-demo-card--tinted">
+      {/* 3. Owner's story section (single source: venue_hosts.why — never duplicated in HostAboutCard) */}
+      {storyText && (
+        <section
+          className="primo-demo-card"
+          data-testid="about-story-card"
+          data-edge-candidate="true"
+        >
           <h2 className="primo-demo-lbl">
-            {offeringTitle || <FormattedMessage id="cta.viewCatalog" />}
+            <FormattedMessage id="about.storyTitle" />
+          </h2>
+          <div className="primo-demo-rib" aria-hidden="true">
+            <DemoShardsSvg
+              fill="var(--p-ribbon-1)"
+              width={300}
+              height={30}
+              variant={isCartoon ? 'cartoon' : 'refined'}
+            />
+          </div>
+          <div className="primo-demo-body">
+            <p className="primo-about-story-text" data-testid="host-about-story">
+              {storyText}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Host "Over mij" card (avatar, role, since, P07d2 Pop Art 4-vak, pick, facts, handwritten note) */}
+      <HostAboutCard host={host} venueName={venueName} omitWhy />
+
+      {/* 5. Photo gallery for all sectors (horizontal swipe with snap) */}
+      {visibleGallery.length > 0 && (
+        <section className="primo-demo-card" data-testid="about-gallery-card">
+          <h2 className="primo-demo-lbl">
+            <FormattedMessage id="about.galleryTitle" />
+          </h2>
+          <div className="primo-demo-rib" aria-hidden="true">
+            <DemoShardsSvg
+              fill="var(--p-ribbon-3, #7b2cbf)"
+              width={300}
+              height={30}
+              variant={isCartoon ? 'cartoon' : 'refined'}
+            />
+          </div>
+          <div className="primo-demo-body">
+            <div className="primo-about-gallery-strip" role="list">
+              {visibleGallery.map((photo) => (
+                <figure
+                  key={photo.id}
+                  className="primo-about-gallery-item"
+                  data-testid="about-gallery-item"
+                  role="listitem"
+                >
+                  <img
+                    src={photo.image_url}
+                    alt={
+                      photo.caption.trim() ||
+                      intl.formatMessage({ id: 'about.galleryPhotoAlt' }, { name: venueName })
+                    }
+                    className="primo-about-gallery-img"
+                    loading="lazy"
+                  />
+                  {photo.caption.trim() && (
+                    <figcaption className="primo-about-gallery-caption">
+                      {photo.caption.trim()}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Appointment before/after portfolio gallery when enabled */}
+      {showPortfolio && portfolioItems.length > 0 && <PortfolioGallery items={portfolioItems} />}
+
+      {/* 6. Feature chips (validated sector keys via i18n) */}
+      {validFeatures.length > 0 && (
+        <section className="primo-demo-card" data-testid="about-features-card">
+          <h2 className="primo-demo-lbl">
+            <FormattedMessage id="about.featuresTitle" />
           </h2>
           <div className="primo-demo-rib" aria-hidden="true">
             <DemoShardsSvg
@@ -176,20 +392,62 @@ export function VenueAboutTab({
             />
           </div>
           <div className="primo-demo-body">
-            {offeringRows.length > 3 && (
-              <input
-                type="search"
-                className="primo-input"
-                value={query}
-                onChange={(ev) => setQuery(ev.target.value)}
-                placeholder={intl.formatMessage({ id: 'hub.searchOffering' })}
-                aria-label={intl.formatMessage({ id: 'hub.searchOffering' })}
-              />
-            )}
+            <div className="primo-about-chips">
+              {validFeatures.map((key) => (
+                <span
+                  key={key}
+                  className="primo-about-chip"
+                  data-testid="about-feature-chip"
+                >
+                  <FormattedMessage id={getFeatureMessageId(key)} />
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. "En nog veel meer" searchable offerings + "Vraag het aan de zaak" */}
+      {offeringRows.length > 0 && (
+        <section
+          className="primo-demo-card primo-demo-card--tinted"
+          data-testid="about-more-card"
+        >
+          <h2 className="primo-demo-lbl">
+            <FormattedMessage id="about.moreTitle" />
+          </h2>
+          <div className="primo-demo-rib" aria-hidden="true">
+            <DemoShardsSvg
+              fill="var(--p-ribbon-1)"
+              width={300}
+              height={30}
+              variant={isCartoon ? 'cartoon' : 'refined'}
+            />
+          </div>
+          <div className="primo-demo-body">
+            <input
+              type="search"
+              className="primo-input"
+              data-testid="about-offering-search"
+              value={query}
+              onChange={(ev) => setQuery(ev.target.value)}
+              placeholder={intl.formatMessage({ id: 'hub.searchOffering' })}
+              aria-label={intl.formatMessage({ id: 'hub.searchOffering' })}
+            />
             {filteredRows.length === 0 ? (
-              <p style={{ margin: 0, color: 'var(--p-muted)', fontSize: 13 }}>
-                <FormattedMessage id="common.empty" />
-              </p>
+              <div className="primo-stack" style={{ gap: 8 }}>
+                <p style={{ margin: 0, color: 'var(--p-muted)', fontSize: 13.5 }}>
+                  <FormattedMessage id="about.notFoundInList" />
+                </p>
+                <button
+                  type="button"
+                  className="primo-hub-btn primo-hub-btn--outline-accent"
+                  data-testid="about-ask-venue-btn"
+                  onClick={handleAskVenue}
+                >
+                  <FormattedMessage id="about.askVenue" />
+                </button>
+              </div>
             ) : (
               <div>
                 {filteredRows.map((row) => (
@@ -216,7 +474,7 @@ export function VenueAboutTab({
                 ))}
               </div>
             )}
-            {onSelectOffering && (
+            {onSelectOffering && filteredRows.length > 0 && (
               <button
                 type="button"
                 className="primo-hub-btn primo-hub-btn--outline-accent"
@@ -225,15 +483,20 @@ export function VenueAboutTab({
                 <FormattedMessage id="common.seeAll" />
               </button>
             )}
+            <p className="primo-about-disclaimer">
+              <FormattedMessage id="about.offeringDisclaimer" />
+            </p>
           </div>
         </section>
       )}
 
-      {/* Portfolio gallery (appointment venues only when enabled) */}
-      {showPortfolio && portfolioItems.length > 0 && <PortfolioGallery items={portfolioItems} />}
-
-      {/* Practical card: weekly opening hours + address + contact */}
-      <section className="primo-demo-card">
+      {/* 8. Praktisch: full weekly opening hours (today highlighted) + FIX1 closures + contact */}
+      <section
+        ref={practicalRef}
+        id="about-practical"
+        className={`primo-demo-card${highlightContact ? ' primo-about-practical--highlight' : ''}`}
+        data-testid="about-practical-card"
+      >
         <h2 className="primo-demo-lbl">
           <FormattedMessage id="hub.practical" />
         </h2>
@@ -246,6 +509,12 @@ export function VenueAboutTab({
           />
         </div>
         <div className="primo-demo-body">
+          {highlightContact && (
+            <div className="primo-banner" role="status">
+              <FormattedMessage id="about.askVenueHint" />
+            </div>
+          )}
+
           {activeClosure && (
             <div className="primo-vacation-banner" role="status">
               {activeClosure.dateFrom === activeClosure.dateTo ? (
@@ -291,7 +560,7 @@ export function VenueAboutTab({
           )}
 
           {weeklyHours.some((d) => d.slots.length > 0) ? (
-            <div>
+            <div className="primo-about-hours">
               {weeklyHours.map((day) => (
                 <div
                   key={day.weekday}
@@ -320,36 +589,39 @@ export function VenueAboutTab({
             <div style={{ fontSize: 13.5, fontWeight: 600 }}>{address}</div>
           )}
 
-          <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            {mapsUrl && (
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="primo-btn primo-btn-secondary"
-              >
-                <FormattedMessage id="hub.route" />
-              </a>
-            )}
-            {phone && (
-              <a
-                href={`tel:${phone.replace(/\s+/g, '')}`}
-                className="primo-btn primo-btn-secondary"
-              >
-                <FormattedMessage id="hub.call" />
-              </a>
-            )}
-            {whatsapp && (
-              <a
-                href={`https://wa.me/${whatsapp.replace(/[^\d]/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="primo-btn primo-btn-secondary"
-              >
-                <FormattedMessage id="hub.whatsapp" />
-              </a>
-            )}
-          </div>
+          {(mapsUrl || phone || whatsapp) && (
+            <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              {mapsUrl && (
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="primo-btn primo-btn-secondary"
+                >
+                  <FormattedMessage id="hub.route" />
+                </a>
+              )}
+              {phone && (
+                <a
+                  href={`tel:${phone.replace(/\s+/g, '')}`}
+                  className="primo-btn primo-btn-secondary"
+                  data-testid="contact-phone"
+                >
+                  <FormattedMessage id="hub.call" />
+                </a>
+              )}
+              {whatsapp && (
+                <a
+                  href={`https://wa.me/${whatsapp.replace(/[^\d]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="primo-btn primo-btn-secondary"
+                >
+                  <FormattedMessage id="hub.whatsapp" />
+                </a>
+              )}
+            </div>
+          )}
 
           {safeHomeUrl && safeHomeUrl.trim().length > 0 && (
             <div
@@ -379,6 +651,13 @@ export function VenueAboutTab({
           )}
         </div>
       </section>
+
+      {/* 9. Counter shelf (.tb .shelf): Speels (Cartoon) Look ONLY */}
+      <CounterShelf
+        categorySlug={categorySlug}
+        businessType={businessType}
+        testId="about-counter-shelf"
+      />
     </div>
   );
 }
