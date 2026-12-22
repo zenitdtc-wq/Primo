@@ -2424,3 +2424,92 @@ textarea {
   font-size: 12.5px;
   font-weight: 700;
 }
+
+/* Venue publish/unpublish checklist & tactile status pill (matches demo cards & badges) */
+.primo-publish-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: var(--border-w, 2.5px) solid var(--primo-ink);
+  border-radius: 14px;
+  background: var(--skin-soft, #fff8eb);
+  box-shadow: 3px 3px 0 rgba(16, 20, 42, 0.22);
+}
+
+.primo-publish-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--primo-ink);
+  border-radius: 11px;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font-size: 14px;
+}
+
+.primo-publish-check-row.is-ok {
+  background: color-mix(in srgb, #e6f7ee 70%, var(--primo-white));
+}
+
+.primo-publish-check-row.is-missing {
+  background: color-mix(in srgb, #fff3cd 65%, var(--primo-white));
+  font-weight: 600;
+}
+
+.primo-publish-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.primo-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 2px solid var(--primo-ink);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 2px 2px 0 rgba(16, 20, 42, 0.28);
+  text-decoration: none;
+}
+
+.primo-status-pill--online {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.primo-status-pill--draft {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.primo-status-pill--suspended {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.primo-status-pill--btn {
+  cursor: pointer;
+}
+
+.primo-owner-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border: var(--border-w, 2.5px) solid var(--primo-ink);
+  border-radius: 16px;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  box-shadow: 4px 4px 0 rgba(16, 20, 42, 0.28);
+}

@@ -52,6 +52,7 @@ import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCa
 import { StudioResourcesAndHoursPanel } from '@/components/studio/StudioResourcesAndHoursPanel';
 import { StudioBookingSettingsPanel } from '@/components/studio/StudioBookingSettingsPanel';
 import { StudioBusinessDetailsPanel } from '@/components/studio/StudioBusinessDetailsPanel';
+import { VenuePublishPanel } from '@/components/studio/VenuePublishPanel';
 import { StudioOpeningHoursAndClosuresPanel } from '@/components/studio/StudioOpeningHoursAndClosuresPanel';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
 import { StudioInstallOffer } from '@/components/pwa/StudioInstallOffer';
@@ -142,6 +143,11 @@ interface StudioVenue {
   published_config?: Record<string, unknown> | null;
   primo_code?: string | null;
   kbo_number?: string | null;
+  status?: string | null;
+  address?: string | null;
+  postcode?: string | null;
+  city?: string | null;
+  hours_unknown_acknowledged?: boolean | null;
   pilot_status?: string | null;
   is_demo?: boolean | null;
   created_at?: string | null;
@@ -180,7 +186,11 @@ export function StudioPage() {
     initialTabParam && VALID_STUDIO_TABS.has(initialTabParam) ? initialTabParam : 'bookings',
   );
   const [pendingScrollTarget, setPendingScrollTarget] = useState<string | null>(
-    initialSectionParam === 'hours' ? 'studio-opening-hours' : null,
+    initialSectionParam === 'hours'
+      ? 'studio-opening-hours'
+      : initialSectionParam === 'publish'
+        ? 'studio-publish-panel'
+        : null,
   );
   const [switchingAccount, setSwitchingAccount] = useState(false);
   const [drawer, setDrawer] = useState<StudioDrawerMode>(null);
@@ -263,7 +273,7 @@ export function StudioPage() {
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, pilot_status, is_demo, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -582,7 +592,7 @@ export function StudioPage() {
     if (!pendingScrollTarget || loading) return;
     const el = document.getElementById(pendingScrollTarget);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
       setPendingScrollTarget(null);
     }
   }, [pendingScrollTarget, loading, tab]);
@@ -743,6 +753,18 @@ export function StudioPage() {
     setPendingScrollTarget('studio-opening-hours');
   };
 
+  const openPublishInDetails = () => {
+    setDrawer(null);
+    setTab('details');
+    setPendingScrollTarget('studio-publish-panel');
+  };
+
+  const openBusinessDetailsSection = () => {
+    setDrawer(null);
+    setTab('details');
+    setPendingScrollTarget('studio-business-details');
+  };
+
   const openTablesTab = () => {
     setDrawer(null);
     setTab('resources');
@@ -851,6 +873,20 @@ export function StudioPage() {
 
   const detailsElement = venue && (
     <div className="primo-stack" style={{ gap: 16 }}>
+      <VenuePublishPanel
+        venueId={venue.id}
+        venueName={venue.name}
+        status={venue.status}
+        categoryId={venue.category_id}
+        address={venue.address}
+        city={venue.city}
+        openingHoursCount={openingHours.length}
+        hoursUnknownAcknowledged={Boolean(venue.hours_unknown_acknowledged)}
+        isOwner={membership?.role === 'owner'}
+        onStatusChanged={loadStudio}
+        onJumpToHours={openHoursInDetails}
+        onJumpToDetails={openBusinessDetailsSection}
+      />
       <StudioBusinessDetailsPanel
         venueId={venue.id}
         isOwner={membership?.role === 'owner'}
@@ -1014,8 +1050,33 @@ export function StudioPage() {
           <>
             <section className="primo-card primo-studio-header-card">
               <div className="primo-studio-header-bar">
-                <div className="primo-card-ribbon primo-studio-ribbon">
-                  <FormattedMessage id="nav.studio" /> · {venue.name}
+                <div className="primo-row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div className="primo-card-ribbon primo-studio-ribbon">
+                    <FormattedMessage id="nav.studio" /> · {venue.name}
+                  </div>
+                  <button
+                    type="button"
+                    className={`primo-status-pill primo-status-pill--btn ${
+                      venue.status === 'published'
+                        ? 'primo-status-pill--online'
+                        : venue.status === 'suspended'
+                          ? 'primo-status-pill--suspended'
+                          : 'primo-status-pill--draft'
+                    }`}
+                    data-testid="studio-venue-status-badge"
+                    data-status={venue.status ?? 'draft'}
+                    onClick={openPublishInDetails}
+                  >
+                    <FormattedMessage
+                      id={
+                        venue.status === 'published'
+                          ? 'publish.statusOnline'
+                          : venue.status === 'suspended'
+                            ? 'publish.statusSuspended'
+                            : 'publish.statusDraft'
+                      }
+                    />
+                  </button>
                 </div>
                 <div className="primo-row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <Link
@@ -1293,6 +1354,7 @@ export function StudioPage() {
               createdAt={venue.created_at}
               kboNumber={venue.kbo_number}
               pilotStatus={venue.pilot_status}
+              venueStatus={venue.status ?? 'draft'}
               isDemo={Boolean(venue.is_demo)}
               isOwner={membership.role === 'owner'}
               openingHoursCount={openingHours.length}
@@ -1304,6 +1366,7 @@ export function StudioPage() {
               }}
               onOpenHours={openHoursInDetails}
               onOpenTables={openTablesTab}
+              onOpenPublish={openPublishInDetails}
             />
 
             <StudioInstallOffer userId={user?.id} />
