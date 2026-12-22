@@ -47,6 +47,7 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.transliterate_ascii(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.transliterate_ascii(text) FROM anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 2. Read-only public RPC: public.search_published_venues(...)
