@@ -3046,7 +3046,8 @@
     "pushOff": "Uit",
     "pushRules": "Hooguit één melding per zaak per dag, nooit tussen 22u en 8u. Je inbox krijgt alles.",
     "pushUnavailable": "Meldingen zijn op dit toestel niet beschikbaar. Nieuwtjes zie je in je inbox.",
-    "venueNotificationsTitle": "Per zaak"
+    "venueNotificationsTitle": "Per zaak",
+    "followedVenuesTitle": "Zaken die je volgt"
   },
   "mvp": {
     "demoBadge": "Voorbeeld",
@@ -3761,5 +3762,13 @@
     "countdownHourMin": "Nog {hours}u {minutes}m",
     "countdownSec": "Nog {seconds}s",
     "historyTitle": "Eerdere live momenten"
+  },
+  "search": {
+    "title": "Zoek een zaak",
+    "placeholder": "Naam of gemeente (bv. Turnhout)",
+    "viewVenue": "Bekijk",
+    "empty": "Geen gepubliceerde zaken gevonden.",
+    "loading": "Zoeken…",
+    "minChars": "Typ minstens 2 tekens om te zoeken."
   }
 }

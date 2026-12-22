@@ -2897,3 +2897,88 @@ textarea {
   width: 100%;
 }
 
+
+/* ---------------------------------------------------------------------------
+ * Customer-side findability: "Zoek een zaak" search cards (320/390px, cartoon)
+ * ------------------------------------------------------------------------- */
+.primo-venue-search {
+  gap: 10px;
+  padding: 12px;
+  border: var(--border-w, 2.5px) solid var(--primo-ink);
+  border-radius: 14px;
+  background: var(--skin-soft, #fff8eb);
+  box-shadow: 3px 3px 0 rgba(16, 20, 42, 0.22);
+}
+
+.primo-venue-search-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--primo-ink-soft);
+}
+
+.primo-venue-search-empty {
+  padding: 10px 12px;
+  border: 1.5px dashed var(--primo-ink);
+  border-radius: 10px;
+  background: var(--primo-white);
+  font-size: 13.5px;
+  color: var(--primo-ink);
+}
+
+.primo-venue-search-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.primo-venue-search-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 2px solid var(--primo-ink);
+  border-left-width: 6px;
+  border-radius: 12px;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  box-shadow: 3px 3px 0 rgba(16, 20, 42, 0.24);
+}
+
+.primo-venue-search-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.primo-venue-search-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.primo-venue-search-card-name {
+  font-size: 15.5px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.primo-venue-search-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--primo-ink-soft);
+}
+
+.primo-venue-search-open {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 14px;
+  flex-shrink: 0;
+}

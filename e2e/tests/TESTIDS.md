@@ -1,4 +1,4 @@
-﻿# data-testid contract
+# data-testid contract
 
 The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` â†’ `menu-item-promos`.
 
@@ -406,5 +406,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `venue-add`
 - `venue-publish-btn`
 - `venue-publish-mfa-gate`
+- `venue-search-card-${slug}`
+- `venue-search-empty`
+- `venue-search-input`
+- `venue-search-open-${slug}`
 - `venue-unpublish-btn`
 - `venue-unpublish-confirm`

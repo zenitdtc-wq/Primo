@@ -9,9 +9,11 @@ import {
   fetchPublishedVenues,
   getLocalSeedCategories,
   normalizeSearch,
+  searchPublishedVenues,
   type CategoryRow,
   type PublishedCategoryCount,
   type PublishedVenueSummary,
+  type VenueSearchResult,
 } from '@/lib/categories';
 import {
   DEFAULT_COMPANY_CONTACT,
@@ -120,6 +122,9 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [townQuery, setTownQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [rpcSearchResults, setRpcSearchResults] = useState<VenueSearchResult[] | null>(null);
+  const [searchingVenues, setSearchingVenues] = useState(false);
+  const searchSeqRef = useRef(0);
   const [showTipDrawer, setShowTipDrawer] = useState(false);
 
   // Pause tilt-shift background animation when tab is hidden (§11.2)
@@ -215,27 +220,81 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
     [demoPreview, locale, intl],
   );
 
+  // Debounced server-side accent/case-insensitive search over published venues (min 2 chars, max 20)
+  useEffect(() => {
+    if (prerender || !isSupabaseConfigured) return;
+    const qTrim = searchQuery.trim();
+    const tTrim = townQuery.trim();
+    const seq = ++searchSeqRef.current;
+
+    if (qTrim.length < 2 && tTrim.length < 2) {
+      setRpcSearchResults(null);
+      setSearchingVenues(false);
+      return;
+    }
+
+    setSearchingVenues(true);
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        const rows = await searchPublishedVenues({
+          query: qTrim,
+          town: tTrim || undefined,
+          categoryId: selectedCategoryId,
+          limit: 20,
+        });
+        if (seq !== searchSeqRef.current) return;
+        setRpcSearchResults(rows);
+        setSearchingVenues(false);
+      })();
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [prerender, searchQuery, townQuery, selectedCategoryId]);
+
+  const catById = useMemo(
+    () => new Map(allCategories.map((c) => [c.id, c])),
+    [allCategories],
+  );
+
   const visibleVenues = useMemo(() => {
+    if (rpcSearchResults !== null) {
+      return rpcSearchResults.map((r) => ({
+        id: r.id,
+        slug: r.slug,
+        name: r.name,
+        category_id: r.category_id,
+        category_name_nl: r.category_name_nl,
+        category_name_en: r.category_name_en,
+        accent_color: r.accent_color,
+        tagline: '',
+        city: r.city,
+        is_demo: r.is_demo,
+      }));
+    }
+
     const q = normalizeSearch(searchQuery);
     const t = normalizeSearch(townQuery);
-    const catById = new Map(allCategories.map((c) => [c.id, c]));
 
-    return venues.filter((v) => {
-      if (selectedCategoryId && v.category_id !== selectedCategoryId) {
-        return false;
-      }
-      if (t) {
-        const cityHay = normalizeSearch(v.city ?? '');
-        if (!cityHay.includes(t)) return false;
-      }
-      if (!q) return true;
-      const cat = v.category_id ? catById.get(v.category_id) : undefined;
-      const hay = normalizeSearch(
-        [v.name, v.city ?? '', v.tagline, cat?.name_nl ?? '', cat?.name_en ?? '', cat?.slug ?? ''].join(' '),
-      );
-      return hay.includes(q);
-    });
-  }, [venues, selectedCategoryId, searchQuery, townQuery, allCategories]);
+    return venues
+      .filter((v) => {
+        if (selectedCategoryId && v.category_id !== selectedCategoryId) {
+          return false;
+        }
+        if (t) {
+          const cityHay = normalizeSearch(v.city ?? '');
+          if (!cityHay.includes(t)) return false;
+        }
+        if (!q) return true;
+        const cat = v.category_id ? catById.get(v.category_id) : undefined;
+        const hay = normalizeSearch(
+          [v.name, v.city ?? '', v.tagline, cat?.name_nl ?? '', cat?.name_en ?? '', cat?.slug ?? ''].join(' '),
+        );
+        return hay.includes(q);
+      })
+      .slice(0, 20);
+  }, [rpcSearchResults, venues, selectedCategoryId, searchQuery, townQuery, catById]);
 
   const handleSearchSubmit = (ev: FormEvent) => {
     ev.preventDefault();
@@ -710,7 +769,11 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
                 </div>
               )}
 
-              {visibleVenues.length === 0 ? (
+              {searchingVenues ? (
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--lp-muted)' }} role="status">
+                  <FormattedMessage id="search.loading" />
+                </p>
+              ) : visibleVenues.length === 0 ? (
                 <div className="primo-lp-venue-card primo-stack" data-testid="landing-empty-results">
                   <p style={{ margin: 0, fontWeight: 700 }}>
                     <FormattedMessage id="landing.searchEmpty" />
@@ -722,32 +785,68 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
                 </div>
               ) : (
                 <div className="primo-grid-2">
-                  {visibleVenues.map((venue) => (
-                    <article
-                      key={venue.slug}
-                      className="primo-lp-venue-card"
-                      data-testid={`landing-venue-card-${venue.slug}`}
-                    >
-                      <h3 className="primo-lp-h3">
-                        {venue.name}
-                        {venue.is_demo && (
-                          <span className="primo-badge" style={{ marginLeft: 8 }}>
-                            <FormattedMessage id="mvp.demoBadge" />
-                          </span>
+                  {visibleVenues.map((venue) => {
+                    const cat = venue.category_id ? catById.get(venue.category_id) : undefined;
+                    const categoryLabel =
+                      locale === 'en'
+                        ? (venue.category_name_en?.trim() || cat?.name_en?.trim() || venue.category_name_nl || cat?.name_nl || '')
+                        : (venue.category_name_nl?.trim() || cat?.name_nl?.trim() || '');
+                    const swatchColor = venue.accent_color || cat?.accent_color || '#E07A5F';
+                    return (
+                      <article
+                        key={venue.slug}
+                        className="primo-lp-venue-card"
+                        data-testid={`landing-venue-card-${venue.slug}`}
+                      >
+                        <h3 className="primo-lp-h3">
+                          {venue.name}
+                          {venue.is_demo && (
+                            <span className="primo-badge" style={{ marginLeft: 8 }}>
+                              <FormattedMessage id="mvp.demoBadge" />
+                            </span>
+                          )}
+                        </h3>
+                        {(categoryLabel || venue.city) && (
+                          <p
+                            className="primo-row"
+                            style={{
+                              margin: 0,
+                              fontSize: 13.5,
+                              color: 'var(--lp-muted)',
+                              gap: 6,
+                              alignItems: 'center',
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            {categoryLabel && (
+                              <span
+                                className="primo-cat-swatch"
+                                style={{ backgroundColor: swatchColor }}
+                                aria-hidden="true"
+                              />
+                            )}
+                            {categoryLabel && <span>{categoryLabel}</span>}
+                            {categoryLabel && venue.city && <span aria-hidden="true">·</span>}
+                            {venue.city && <span>{venue.city}</span>}
+                          </p>
                         )}
-                      </h3>
-                      {sanitizeCustomerTagline(venue.tagline) && (
-                        <p style={{ margin: 0, fontSize: 14 }}>
-                          {sanitizeCustomerTagline(venue.tagline)}
-                        </p>
-                      )}
-                      <div>
-                        <Link to={`/v/${venue.slug}`} className="primo-lp-btn primo-lp-btn--outline">
-                          <FormattedMessage id="mvp.openHub" />
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
+                        {sanitizeCustomerTagline(venue.tagline) && (
+                          <p style={{ margin: 0, fontSize: 14 }}>
+                            {sanitizeCustomerTagline(venue.tagline)}
+                          </p>
+                        )}
+                        <div>
+                          <Link
+                            to={`/v/${venue.slug}`}
+                            className="primo-lp-btn primo-lp-btn--outline"
+                            data-testid={`venue-search-open-${venue.slug}`}
+                          >
+                            <FormattedMessage id="search.viewVenue" />
+                          </Link>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
 

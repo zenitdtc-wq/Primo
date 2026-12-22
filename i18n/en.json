@@ -3046,7 +3046,8 @@
     "pushOff": "Off",
     "pushRules": "At most one notification per place per day, never between 10 pm and 8 am. Your inbox gets everything.",
     "pushUnavailable": "Notifications are not available on this device. You will see news in your inbox.",
-    "venueNotificationsTitle": "Per place"
+    "venueNotificationsTitle": "Per place",
+    "followedVenuesTitle": "Businesses you follow"
   },
   "mvp": {
     "demoBadge": "Example",
@@ -3761,5 +3762,13 @@
     "countdownHourMin": "{hours}h {minutes}m left",
     "countdownSec": "{seconds}s left",
     "historyTitle": "Past live moments"
+  },
+  "search": {
+    "title": "Find a business",
+    "placeholder": "Name or town (e.g. Turnhout)",
+    "viewVenue": "View",
+    "empty": "No published businesses found.",
+    "loading": "Searching…",
+    "minChars": "Type at least 2 characters to search."
   }
 }

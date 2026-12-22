@@ -68,11 +68,27 @@ export interface PublishedVenueSummary {
   slug: string;
   name: string;
   category_id: string | null;
+  category_slug?: string | null;
+  category_name_nl?: string | null;
+  category_name_en?: string | null;
   business_type: BusinessTypeSlug;
   look_slug: string;
   accent_color: string;
   tagline: string;
   city: string | null;
+  is_demo: boolean;
+}
+
+export interface VenueSearchResult {
+  id: string;
+  slug: string;
+  name: string;
+  category_id: string | null;
+  category_slug: string | null;
+  category_name_nl: string | null;
+  category_name_en: string | null;
+  city: string | null;
+  accent_color: string;
   is_demo: boolean;
 }
 
@@ -441,4 +457,50 @@ export async function fetchPublishedVenues(options?: {
     throw error;
   }
   return (data as PublishedVenueSummary[] | null) ?? [];
+}
+
+/**
+ * Case- and accent-insensitive search over published venues only (name + town,
+ * min 2 chars, max 20 results) via public.search_published_venues RPC.
+ * Returns null when Supabase is not configured or the RPC is unavailable/unmocked,
+ * allowing callers to fall back to client-side normalized filtering.
+ */
+export async function searchPublishedVenues(options: {
+  query?: string;
+  town?: string;
+  categoryId?: string | null;
+  limit?: number;
+}): Promise<VenueSearchResult[] | null> {
+  const cleanQuery = (options.query ?? '').trim();
+  const cleanTown = (options.town ?? '').trim();
+  if (cleanQuery.length < 2 && cleanTown.length < 2) {
+    return [];
+  }
+  if (!isSupabaseConfigured || typeof supabase.rpc !== 'function') {
+    return null;
+  }
+
+  const { data, error } = await supabase.rpc('search_published_venues', {
+    p_query: cleanQuery,
+    p_town: cleanTown || null,
+    p_category_id: options.categoryId ?? null,
+    p_limit: Math.min(Math.max(options.limit ?? 20, 1), 20),
+  });
+
+  if (error || !Array.isArray(data)) {
+    return null;
+  }
+
+  return (data as Array<Record<string, unknown>>).slice(0, 20).map((row) => ({
+    id: String(row.id ?? ''),
+    slug: String(row.slug ?? ''),
+    name: String(row.name ?? ''),
+    category_id: row.category_id ? String(row.category_id) : null,
+    category_slug: row.category_slug ? String(row.category_slug) : null,
+    category_name_nl: row.category_name_nl ? String(row.category_name_nl) : null,
+    category_name_en: row.category_name_en ? String(row.category_name_en) : null,
+    city: row.city ? String(row.city) : null,
+    accent_color: String(row.accent_color ?? '#E07A5F'),
+    is_demo: Boolean(row.is_demo),
+  }));
 }

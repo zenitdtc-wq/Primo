@@ -11,6 +11,7 @@ import { PrimoHeader } from '@/components/PrimoHeader';
 import { BirthDateSelect } from '@/components/BirthDateSelect';
 import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
 import { CustomerRecordsCard } from '@/components/booking/CustomerRecordsCard';
+import { VenueSearchBox } from '@/components/VenueSearchBox';
 import type {
   CustomerBookingRecord,
   CustomerBookingsAndOrdersResult,
@@ -220,101 +221,129 @@ export function ProfilePage() {
     <div className="primo-stage" data-skin="salon">
       <PrimoHeader />
       <main className="primo-shell">
-        {myVenues.length > 0 && (
-          <section className="primo-card" data-testid="me-my-venues-section">
-            <div className="primo-card-ribbon">
-              <FormattedMessage id="me.myVenuesSection" />
-            </div>
-            <div className="primo-stack" style={{ gap: 12 }}>
-              {myVenues.map((v) => {
-                const sectorLabel =
-                  locale === 'en' && v.sector_name_en ? v.sector_name_en : v.sector_name_nl || v.business_type;
-                return (
-                  <article
-                    key={v.venue_id}
-                    className="primo-me-venue-card"
-                    data-testid="me-venue-card"
-                    style={{ borderLeftColor: v.accent_color || '#E07A5F' }}
-                  >
-                    <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div className="primo-stack" style={{ gap: 4 }}>
-                        <div className="primo-row" style={{ gap: 8, alignItems: 'center' }}>
-                          <span
-                            className="primo-cat-swatch"
-                            style={{ backgroundColor: v.accent_color || '#E07A5F' }}
-                            aria-hidden="true"
-                          />
-                          <strong style={{ fontSize: 17 }}>{v.name}</strong>
-                        </div>
-                        <span style={{ fontSize: 13, color: 'var(--primo-ink-soft)' }}>
-                          {sectorLabel}
-                          {v.primo_code ? (
-                            <>
-                              {' · '}
-                              <FormattedMessage id="me.primoCodeLabel" />:{' '}
-                              <code>{formatPrimoShortCode(v.primo_code)}</code>
-                            </>
-                          ) : null}
-                        </span>
-                      </div>
-                      <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                        <span
-                          className={
-                            v.status === 'published'
-                              ? 'primo-badge primo-badge--ok'
-                              : v.status === 'suspended'
-                                ? 'primo-badge primo-badge--err'
-                                : 'primo-badge primo-badge--warn'
-                          }
-                        >
-                          <FormattedMessage
-                            id={
-                              v.status === 'published'
-                                ? 'publish.statusOnline'
-                                : v.status === 'suspended'
-                                  ? 'publish.statusSuspended'
-                                  : 'publish.statusDraft'
-                            }
-                          />
-                        </span>
-                        {v.pilot_status === 'paused' && (
-                          <span className="primo-badge">
-                            <FormattedMessage id="admin.pilotStatusValue.paused" />
+        <section className="primo-card" data-testid="me-my-venues-section">
+          <div className="primo-card-ribbon">
+            <FormattedMessage id="me.myVenuesSection" />
+          </div>
+          <div className="primo-stack" style={{ gap: 14 }}>
+            {myVenues.length > 0 && (
+              <div className="primo-stack" style={{ gap: 12 }}>
+                {myVenues.map((v) => {
+                  const sectorLabel =
+                    locale === 'en' && v.sector_name_en ? v.sector_name_en : v.sector_name_nl || v.business_type;
+                  return (
+                    <article
+                      key={v.venue_id}
+                      className="primo-me-venue-card"
+                      data-testid="me-venue-card"
+                      style={{ borderLeftColor: v.accent_color || '#E07A5F' }}
+                    >
+                      <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div className="primo-stack" style={{ gap: 4 }}>
+                          <div className="primo-row" style={{ gap: 8, alignItems: 'center' }}>
+                            <span
+                              className="primo-cat-swatch"
+                              style={{ backgroundColor: v.accent_color || '#E07A5F' }}
+                              aria-hidden="true"
+                            />
+                            <strong style={{ fontSize: 17 }}>{v.name}</strong>
+                          </div>
+                          <span style={{ fontSize: 13, color: 'var(--primo-ink-soft)' }}>
+                            {sectorLabel}
+                            {v.primo_code ? (
+                              <>
+                                {' · '}
+                                <FormattedMessage id="me.primoCodeLabel" />:{' '}
+                                <code>{formatPrimoShortCode(v.primo_code)}</code>
+                              </>
+                            ) : null}
                           </span>
-                        )}
+                        </div>
+                        <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                          <span
+                            className={
+                              v.status === 'published'
+                                ? 'primo-badge primo-badge--ok'
+                                : v.status === 'suspended'
+                                  ? 'primo-badge primo-badge--err'
+                                  : 'primo-badge primo-badge--warn'
+                            }
+                          >
+                            <FormattedMessage
+                              id={
+                                v.status === 'published'
+                                  ? 'publish.statusOnline'
+                                  : v.status === 'suspended'
+                                    ? 'publish.statusSuspended'
+                                    : 'publish.statusDraft'
+                              }
+                            />
+                          </span>
+                          {v.pilot_status === 'paused' && (
+                            <span className="primo-badge">
+                              <FormattedMessage id="admin.pilotStatusValue.paused" />
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                      <Link
-                        to={`/studio/${v.slug}`}
-                        className="primo-btn primo-btn-primary"
-                        data-testid="me-open-studio"
-                      >
-                        <FormattedMessage id="mvp.openStudio" />
-                      </Link>
-                      {showOwnerAppLink && (
+                      <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
                         <Link
-                          to={`/zaak/${v.slug}?zaak=v2`}
-                          className="primo-btn primo-btn-accent"
-                          data-testid="me-open-owner-app"
+                          to={`/studio/${v.slug}`}
+                          className="primo-btn primo-btn-primary"
+                          data-testid="me-open-studio"
                         >
-                          <FormattedMessage id="ownerApp.openOwnerApp" />
+                          <FormattedMessage id="mvp.openStudio" />
+                        </Link>
+                        {showOwnerAppLink && (
+                          <Link
+                            to={`/zaak/${v.slug}?zaak=v2`}
+                            className="primo-btn primo-btn-accent"
+                            data-testid="me-open-owner-app"
+                          >
+                            <FormattedMessage id="ownerApp.openOwnerApp" />
+                          </Link>
+                        )}
+                        <Link
+                          to={`/v/${v.slug}`}
+                          className="primo-btn primo-btn-secondary"
+                          data-testid="me-view-as-customer"
+                        >
+                          <FormattedMessage id="me.viewAsCustomer" />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {follows.length > 0 && (
+              <div className="primo-stack" style={{ gap: 8 }}>
+                <h3 className="primo-heading" style={{ fontSize: 16, margin: 0 }}>
+                  <FormattedMessage id="me.followedVenuesTitle" />
+                </h3>
+                <ul className="primo-list">
+                  {follows.map((f) => (
+                    <li key={f.venue_id} className="primo-list-item primo-notify-row">
+                      <strong>{f.venues?.name ?? intl.formatMessage({ id: 'common.yourVenue' })}</strong>
+                      {f.venues?.slug && (
+                        <Link
+                          to={`/v/${f.venues.slug}`}
+                          className="primo-btn primo-btn-secondary"
+                          style={{ minHeight: 38, padding: '6px 12px', fontSize: 13.5 }}
+                        >
+                          <FormattedMessage id="search.viewVenue" />
                         </Link>
                       )}
-                      <Link
-                        to={`/v/${v.slug}`}
-                        className="primo-btn primo-btn-secondary"
-                        data-testid="me-view-as-customer"
-                      >
-                        <FormattedMessage id="me.viewAsCustomer" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <VenueSearchBox />
+          </div>
+        </section>
 
         <section className="primo-card">
           <div className="primo-card-ribbon">
