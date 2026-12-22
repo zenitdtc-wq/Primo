@@ -1,4 +1,4 @@
-﻿# data-testid contract
+# data-testid contract
 
 The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` â†’ `menu-item-promos`.
 
@@ -143,8 +143,10 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `host-popart-grid`
 - `host-role`
 - `host-since`
+- `hub-follow-btn`
 - `hub-live-banner`
 - `hub-live-countdown`
+- `hub-loading-skeleton`
 - `hub-owner-fill-hours`
 - `hub-owner-fill-tables`
 - `hub-owner-preview-banner`
@@ -190,6 +192,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `menu-plus`
 - `menu-row`
 - `me-open-studio`
+- `me-push-device-state`
 - `me-push-global-toggle`
 - `me-venue-card`
 - `me-venue-notify-toggle`
@@ -406,5 +409,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `venue-add`
 - `venue-publish-btn`
 - `venue-publish-mfa-gate`
+- `venue-search-card-${slug}`
+- `venue-search-empty`
+- `venue-search-input`
+- `venue-search-open-${slug}`
 - `venue-unpublish-btn`
 - `venue-unpublish-confirm`

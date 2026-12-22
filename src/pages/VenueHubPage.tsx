@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
@@ -427,7 +427,7 @@ export function VenueHubPage() {
   const location = useLocation();
   const intl = useIntl();
   const { locale } = useLocale();
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const userId = user?.id ?? null;
   // P14: "Wijzig" on /reservatie/:token opens the booking flow here in guest-reschedule mode (token via router state, not URL).
   const routerGuestToken = (location.state as { guestRescheduleToken?: unknown } | null)?.guestRescheduleToken;
@@ -476,6 +476,7 @@ export function VenueHubPage() {
 
   const [isVenueStaff, setIsVenueStaff] = useState(false);
   const [following, setFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
   const [stamps, setStamps] = useState(0);
   const [myBookings, setMyBookings] = useState<HubBookingSummary[]>([]);
   const [myWaitlist, setMyWaitlist] = useState<BookingWaitlistRow[]>([]);
@@ -495,6 +496,9 @@ export function VenueHubPage() {
   const [togglingSpotlightGoing, setTogglingSpotlightGoing] = useState(false);
 
   const [loading, setLoading] = useState(true);
+  const loadSeqRef = useRef(0);
+  const loadedSlugRef = useRef<string | null>(null);
+  const pushOfferedSessionRef = useRef(false);
   const [venueOffline, setVenueOffline] = useState(false);
   const [offlineBookings, setOfflineBookings] = useState<CustomerBookingRecord[]>([]);
   const [offlineOrders, setOfflineOrders] = useState<CustomerOrderRecord[]>([]);
@@ -505,12 +509,26 @@ export function VenueHubPage() {
 
   const loadHub = useCallback(async () => {
     if (!slug || sampleLookMatch) {
+      loadedSlugRef.current = slug || null;
       setLoading(false);
       return;
     }
 
+    // Wait for AuthProvider to finish resolving session so we never flash guest/unfollowed CTAs
+    // before auth state (following, venue_staff, bookings) is known.
+    if (isSupabaseConfigured && authLoading) {
+      setLoading(true);
+      return;
+    }
+
+    const seq = ++loadSeqRef.current;
+    if (loadedSlugRef.current !== slug) {
+      setLoading(true);
+    }
+
     if (!isSupabaseConfigured) {
       const demo = buildOfflineDemoFixture(slug);
+      if (seq !== loadSeqRef.current) return;
       if (demo) {
         setVenue(demo.venue);
         setCategoryLabel(demo.categoryLabel);
@@ -528,6 +546,7 @@ export function VenueHubPage() {
       } else {
         setVenue(null);
       }
+      loadedSlugRef.current = slug;
       setLoading(false);
       return;
     }
@@ -539,6 +558,8 @@ export function VenueHubPage() {
       )
       .eq('slug', slug)
       .maybeSingle();
+
+    if (seq !== loadSeqRef.current) return;
 
     if (venueErr || !venueData) {
       const demo = buildOfflineDemoFixture(slug);
@@ -562,11 +583,13 @@ export function VenueHubPage() {
       } else {
         setVenue(null);
         const statusRes = await supabase.rpc('check_venue_public_status', { p_slug: slug });
+        if (seq !== loadSeqRef.current) return;
         const statusState = (statusRes?.data as { state?: string } | null)?.state;
         const isOffline = statusState === 'offline';
         setVenueOffline(isOffline);
         if (isOffline && userId) {
           const recRes = await supabase.rpc('my_bookings_and_orders', { p_venue_slug: slug });
+          if (seq !== loadSeqRef.current) return;
           const rec = recRes?.data as CustomerBookingsAndOrdersResult | null;
           setOfflineBookings(Array.isArray(rec?.bookings) ? rec.bookings : []);
           setOfflineOrders(Array.isArray(rec?.orders) ? rec.orders : []);
@@ -575,15 +598,12 @@ export function VenueHubPage() {
           setOfflineOrders([]);
         }
       }
+      loadedSlugRef.current = slug;
       setLoading(false);
       return;
     }
 
-    setVenueOffline(false);
-    setOfflineBookings([]);
-    setOfflineOrders([]);
     const v = venueData as VenueRow;
-    setVenue(v);
 
     const [
       postsRes,
@@ -701,79 +721,23 @@ export function VenueHubPage() {
         .eq('active', true),
     ]);
 
-    setPosts((postsRes.data as PostRow[] | null) ?? []);
-    setProgram((progRes.data as LoyaltyProgramRow | null) ?? null);
-    setServices((servicesRes.data as ServiceRow[] | null) ?? []);
-    const rawHours = Array.isArray(hoursRes.data) ? (hoursRes.data as OpeningHourRow[]) : [];
-    setHasOpeningHours(rawHours.length > 0);
-    setOpeningHours(
-      rawHours.filter((h) => typeof h.weekday === 'number' && typeof h.opens === 'string'),
-    );
-    setClosures(
-      Array.isArray(closuresRes?.data)
-        ? (closuresRes.data as ClosureRow[]).filter(
-            (c) => typeof c.date_from === 'string' && typeof c.date_to === 'string',
-          )
-        : [],
-    );
-    const rawResources = Array.isArray(resourcesRes?.data)
-      ? (resourcesRes.data as Array<{ kind?: string; capacity?: number; active?: boolean }>)
-      : [];
-    setActiveTableCapacities(
-      rawResources
-        .filter((r) => r.kind === 'table' && r.active !== false && typeof r.capacity === 'number' && r.capacity > 0)
-        .map((r) => Number(r.capacity)),
-    );
-    const settingsRow = settingsRes.data as {
-      booking?: Partial<VenueBookingSettings>;
-      look?: VenueLookSettings;
-      shop?: Partial<ShopSettings>;
-      ordering?: Partial<VenueOrderingSettings>;
-      adult_only_override?: boolean | null;
-    } | null;
-    const catRow = categoryRes.data as CategoryMetaRow | null;
-    setAdultOnly(
-      typeof settingsRow?.adult_only_override === 'boolean'
-        ? settingsRow.adult_only_override
-        : Boolean(catRow?.adult_only),
-    );
-    const resolvedCatSlug = catRow?.slug ?? null;
-    setCategorySlug(resolvedCatSlug);
-    const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
-    setCategoryCapabilities(caps);
-    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking, resolvedCatSlug));
-    setLookSettings(settingsRow?.look ?? {});
-    setShopSettings(mergeShopSettings(settingsRow?.shop, caps));
-    setOrderingSettings(mergeOrderingSettings(settingsRow?.ordering, catRow?.preorder_default));
-    setProducts((productsRes.data as ProductRow[] | null) ?? []);
-    setVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
-    setBundles((bundlesRes.data as BundleRow[] | null) ?? []);
-    setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
-    setHost(normalizeHostProfile(hostRes?.data ?? null));
-    setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
-    setBookableStaff(Array.isArray(staffRes?.data) ? (staffRes.data as BookableStaffRow[]) : []);
+    if (seq !== loadSeqRef.current) return;
 
-    setCategorySchema(catRow?.extra_fields_schema ?? null);
-    setCategoryTone(catRow?.tone === 'sober' ? 'sober' : 'normal');
-    setCategoryPitches(
-      [catRow?.pitch_nl, catRow?.pitch_en].filter((x): x is string => Boolean(x && x.trim())),
-    );
-    if (catRow?.name_nl || catRow?.name_en) {
-      setCategoryLabel(
-        locale === 'en' && catRow.name_en?.trim() ? catRow.name_en : (catRow.name_nl ?? ''),
-      );
-    } else {
-      setCategoryLabel('');
-    }
-
-    setBookingWindows(
-      Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
-    );
-    const liveRow = liveRes.data as { crowd_level?: number; bubble?: string } | null;
-    if (liveRow && typeof liveRow.crowd_level === 'number') {
-      setCrowdLevel(Math.max(0, Math.min(3, liveRow.crowd_level)) as CrowdLevel);
-      setCrowdBubble(liveRow.bubble ?? '');
-    }
+    // Fetch user-specific state BEFORE committing venue + settings + CTAs so React renders
+    // the exact final state (following, CTAs, staff preview) in one atomic commit without flashing.
+    let userData: {
+      following: boolean;
+      venueNotifyOn: boolean;
+      stamps: number;
+      myBookings: HubBookingSummary[];
+      myWaitlist: BookingWaitlistRow[];
+      mySeries: CustomerSeriesRow[];
+      myOrders: OrderRow[];
+      myHolds: ProductHoldRow[];
+      myAddresses: CustomerAddressRow[];
+      isVenueStaff: boolean;
+      notifications: HubNotificationRow[];
+    } | null = null;
 
     if (userId) {
       const [
@@ -864,19 +828,114 @@ export function VenueHubPage() {
           .limit(20),
       ]);
 
-      setFollowing(Boolean(followRes.data));
-      setVenueNotifyOn((followRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false);
-      setStamps((cardRes.data as { stamps: number } | null)?.stamps ?? 0);
-      setMyBookings((bookingsRes.data as HubBookingSummary[] | null) ?? []);
-      setMyWaitlist((waitlistRes.data as BookingWaitlistRow[] | null) ?? []);
-      setMySeries((seriesRes.data as CustomerSeriesRow[] | null) ?? []);
-      setMyOrders((ordersRes.data as OrderRow[] | null) ?? []);
-      setMyHolds((holdsRes.data as ProductHoldRow[] | null) ?? []);
-      setMyAddresses((addrRes.data as CustomerAddressRow[] | null) ?? []);
-      setIsVenueStaff(Boolean(staffRoleRes.data));
-      setNotifications(
-        Array.isArray(notifRes.data) ? (notifRes.data as HubNotificationRow[]) : [],
+      if (seq !== loadSeqRef.current) return;
+
+      userData = {
+        following: Boolean(followRes.data),
+        venueNotifyOn: (followRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false,
+        stamps: (cardRes.data as { stamps: number } | null)?.stamps ?? 0,
+        myBookings: (bookingsRes.data as HubBookingSummary[] | null) ?? [],
+        myWaitlist: (waitlistRes.data as BookingWaitlistRow[] | null) ?? [],
+        mySeries: (seriesRes.data as CustomerSeriesRow[] | null) ?? [],
+        myOrders: (ordersRes.data as OrderRow[] | null) ?? [],
+        myHolds: (holdsRes.data as ProductHoldRow[] | null) ?? [],
+        myAddresses: (addrRes.data as CustomerAddressRow[] | null) ?? [],
+        isVenueStaff: Boolean(staffRoleRes.data),
+        notifications: Array.isArray(notifRes.data) ? (notifRes.data as HubNotificationRow[]) : [],
+      };
+    }
+
+    // Atomic state commit: venue + settings + products + services + user state all update together.
+    setVenueOffline(false);
+    setOfflineBookings([]);
+    setOfflineOrders([]);
+    setVenue(v);
+    setPosts((postsRes.data as PostRow[] | null) ?? []);
+    setProgram((progRes.data as LoyaltyProgramRow | null) ?? null);
+    setServices((servicesRes.data as ServiceRow[] | null) ?? []);
+    const rawHours = Array.isArray(hoursRes.data) ? (hoursRes.data as OpeningHourRow[]) : [];
+    setHasOpeningHours(rawHours.length > 0);
+    setOpeningHours(
+      rawHours.filter((h) => typeof h.weekday === 'number' && typeof h.opens === 'string'),
+    );
+    setClosures(
+      Array.isArray(closuresRes?.data)
+        ? (closuresRes.data as ClosureRow[]).filter(
+            (c) => typeof c.date_from === 'string' && typeof c.date_to === 'string',
+          )
+        : [],
+    );
+    const rawResources = Array.isArray(resourcesRes?.data)
+      ? (resourcesRes.data as Array<{ kind?: string; capacity?: number; active?: boolean }>)
+      : [];
+    setActiveTableCapacities(
+      rawResources
+        .filter((r) => r.kind === 'table' && r.active !== false && typeof r.capacity === 'number' && r.capacity > 0)
+        .map((r) => Number(r.capacity)),
+    );
+    const settingsRow = settingsRes.data as {
+      booking?: Partial<VenueBookingSettings>;
+      look?: VenueLookSettings;
+      shop?: Partial<ShopSettings>;
+      ordering?: Partial<VenueOrderingSettings>;
+      adult_only_override?: boolean | null;
+    } | null;
+    const catRow = categoryRes.data as CategoryMetaRow | null;
+    setAdultOnly(
+      typeof settingsRow?.adult_only_override === 'boolean'
+        ? settingsRow.adult_only_override
+        : Boolean(catRow?.adult_only),
+    );
+    const resolvedCatSlug = catRow?.slug ?? null;
+    setCategorySlug(resolvedCatSlug);
+    const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
+    setCategoryCapabilities(caps);
+    setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking, resolvedCatSlug));
+    setLookSettings(settingsRow?.look ?? {});
+    setShopSettings(mergeShopSettings(settingsRow?.shop, caps));
+    setOrderingSettings(mergeOrderingSettings(settingsRow?.ordering, catRow?.preorder_default));
+    setProducts((productsRes.data as ProductRow[] | null) ?? []);
+    setVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
+    setBundles((bundlesRes.data as BundleRow[] | null) ?? []);
+    setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
+    setHost(normalizeHostProfile(hostRes?.data ?? null));
+    setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
+    setBookableStaff(Array.isArray(staffRes?.data) ? (staffRes.data as BookableStaffRow[]) : []);
+
+    setCategorySchema(catRow?.extra_fields_schema ?? null);
+    setCategoryTone(catRow?.tone === 'sober' ? 'sober' : 'normal');
+    setCategoryPitches(
+      [catRow?.pitch_nl, catRow?.pitch_en].filter((x): x is string => Boolean(x && x.trim())),
+    );
+    if (catRow?.name_nl || catRow?.name_en) {
+      setCategoryLabel(
+        locale === 'en' && catRow.name_en?.trim() ? catRow.name_en : (catRow.name_nl ?? ''),
       );
+    } else {
+      setCategoryLabel('');
+    }
+
+    setBookingWindows(
+      Array.isArray(windowsRes.data) ? (windowsRes.data as VenueBookingWindowRow[]) : [],
+    );
+    const liveRow = liveRes.data as { crowd_level?: number; bubble?: string } | null;
+    if (liveRow && typeof liveRow.crowd_level === 'number') {
+      setCrowdLevel(Math.max(0, Math.min(3, liveRow.crowd_level)) as CrowdLevel);
+      setCrowdBubble(liveRow.bubble ?? '');
+    }
+
+    if (userData) {
+      setFollowing(userData.following);
+      setVenueNotifyOn(userData.venueNotifyOn);
+      setStamps(userData.stamps);
+      setMyBookings(userData.myBookings);
+      setMyWaitlist(userData.myWaitlist);
+      setMySeries(userData.mySeries);
+      setMyOrders(userData.myOrders);
+      setMyHolds(userData.myHolds);
+      setMyAddresses(userData.myAddresses);
+      setIsVenueStaff(userData.isVenueStaff);
+      setNotifications(userData.notifications);
     } else {
       setFollowing(false);
       setStamps(0);
@@ -890,8 +949,9 @@ export function VenueHubPage() {
       setNotifications([]);
     }
 
+    loadedSlugRef.current = slug;
     setLoading(false);
-  }, [slug, sampleLookMatch, userId, locale]);
+  }, [slug, sampleLookMatch, userId, authLoading, locale]);
 
   useEffect(() => {
     void loadHub();
@@ -949,36 +1009,41 @@ export function VenueHubPage() {
   };
 
   const handleToggleFollow = async () => {
-    if (!venue) return;
+    if (!venue || followBusy) return;
     if (!user) {
       requireLogin();
       return;
     }
 
+    setFollowBusy(true);
     setError(null);
     setFeedback(null);
 
-    if (following) {
-      const { error: err } = await supabase.rpc('unfollow_venue', { p_venue_id: venue.id });
-      if (err) {
-        setError(intl.formatMessage({ id: 'errors.generic' }));
-        return;
+    try {
+      if (following) {
+        const { error: err } = await supabase.rpc('unfollow_venue', { p_venue_id: venue.id });
+        if (err) {
+          setError(intl.formatMessage({ id: 'errors.generic' }));
+          return;
+        }
+        setFollowing(false);
+      } else {
+        const { error: err } = await supabase.rpc('follow_venue', {
+          p_venue_id: venue.id,
+          p_invite_token: inviteToken,
+        });
+        if (err) {
+          setError(intl.formatMessage({ id: 'errors.generic' }));
+          return;
+        }
+        setFollowing(true);
+        // P10: ask for push once after following, never on the first visit.
+        void maybeOfferPush();
       }
-      setFollowing(false);
-    } else {
-      const { error: err } = await supabase.rpc('follow_venue', {
-        p_venue_id: venue.id,
-        p_invite_token: inviteToken,
-      });
-      if (err) {
-        setError(intl.formatMessage({ id: 'errors.generic' }));
-        return;
-      }
-      setFollowing(true);
-      // P10: ask for push only after a meaningful action (following), never on the first visit.
-      void maybeOfferPush();
+      await loadHub();
+    } finally {
+      setFollowBusy(false);
     }
-    await loadHub();
   };
 
   const handleCancelBooking = async (bookingId: string) => {
@@ -1317,11 +1382,14 @@ export function VenueHubPage() {
 
   async function maybeOfferPush() {
     if (!userId || !venue || venue.is_demo || !isSupabaseConfigured) return;
+    if (pushOfferedSessionRef.current) return;
     const support = await readPushSupport();
     const needsAdultAsk = adultOnly && !isConfirmedAdult(profile) && !wasAdultAskShown(userId);
     if ((support === 'ready' || support === 'needs-install') && !isPushOfferSnoozed()) {
+      pushOfferedSessionRef.current = true;
       setPushOffer({ support, needsAdultAsk });
     } else if (support === 'subscribed' && needsAdultAsk) {
+      pushOfferedSessionRef.current = true;
       setPushOffer({ support, needsAdultAsk });
     }
   }
@@ -1725,11 +1793,24 @@ export function VenueHubPage() {
       businessType={venue?.business_type ?? null}
       policy={lookPolicy}
     >
-      {loading ? (
-        <div className="primo-hub-column" style={{ padding: 20 }}>
-          <section className="primo-hub-card">
-            <FormattedMessage id="common.loading" />
-          </section>
+      {loading || (isSupabaseConfigured && authLoading) || (venue !== null && venue.slug !== slug) ? (
+        <div
+          className="primo-hub-column primo-hub-skeleton"
+          data-testid="hub-loading-skeleton"
+          role="status"
+          aria-busy="true"
+          aria-label={intl.formatMessage({ id: 'common.loading' })}
+        >
+          <div className="primo-hub-skeleton-bar" />
+          <div className="primo-hub-skeleton-cover" />
+          <div className="primo-hub-skeleton-body">
+            <div className="primo-hub-skeleton-line primo-hub-skeleton-line--title" />
+            <div className="primo-hub-skeleton-line primo-hub-skeleton-line--sub" />
+            <div className="primo-hub-skeleton-ctas">
+              <div className="primo-hub-skeleton-btn" />
+              <div className="primo-hub-skeleton-btn" />
+            </div>
+          </div>
         </div>
       ) : !venue ? (
         <div className="primo-hub-column primo-stack" style={{ padding: 20, gap: 16 }}>
@@ -1854,6 +1935,18 @@ export function VenueHubPage() {
                   <FormattedMessage id="hub.tabNow" />
                 </button>
               </div>
+            }
+            headerActionSlot={
+              <button
+                type="button"
+                className={`primo-hub-follow-btn${following ? ' is-following' : ''}`}
+                data-testid="hub-follow-btn"
+                aria-pressed={following}
+                disabled={followBusy}
+                onClick={() => void handleToggleFollow()}
+              >
+                <FormattedMessage id={following ? 'hub.followingCheck' : 'hub.follow'} />
+              </button>
             }
             primaryCtaLabel={primaryCtaLabel}
             secondaryCtaLabel={secondaryCtaLabel}

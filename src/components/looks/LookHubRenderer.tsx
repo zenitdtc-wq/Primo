@@ -41,6 +41,8 @@ export interface LookHubRendererProps {
   headerRight?: ReactNode;
   /** Dedicated Over ons / Nu tab bar rendered directly below the header (demo .pswitch) */
   tabsSlot?: ReactNode;
+  /** Persistent action rendered directly inside the venue hero identity header (e.g. Follow button) */
+  headerActionSlot?: ReactNode;
   hideHeader?: boolean;
   pageView?: 'now' | 'about';
   primaryCtaLabel: string;
@@ -84,6 +86,7 @@ export function LookHubRenderer({
   headerLeft,
   headerRight,
   tabsSlot,
+  headerActionSlot,
   hideHeader = false,
   pageView = 'now',
   primaryCtaLabel,
@@ -168,6 +171,9 @@ export function LookHubRenderer({
             <p className="primo-hub-tagline" data-testid="hub-tagline">
               {tagline}
             </p>
+          )}
+          {headerActionSlot && (
+            <div className="primo-hub-header-action-row">{headerActionSlot}</div>
           )}
         </div>
 
