@@ -12,6 +12,7 @@ import { BirthDateSelect } from '@/components/BirthDateSelect';
 import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
 import { CustomerRecordsCard } from '@/components/booking/CustomerRecordsCard';
 import { VenueSearchBox } from '@/components/VenueSearchBox';
+import { PrimoSwitch } from '@/components/PrimoSwitch';
 import type {
   CustomerBookingRecord,
   CustomerBookingsAndOrdersResult,
@@ -432,8 +433,8 @@ export function ProfilePage() {
           </h2>
           <div className="primo-notify-row">
             <div className="primo-stack" style={{ gap: 2 }}>
-              <strong>
-                <FormattedMessage id="me.pushThisDevice" />
+              <strong data-testid="me-push-device-state">
+                <FormattedMessage id={pushOn ? 'me.pushDeviceStateOn' : 'me.pushDeviceStateOff'} />
               </strong>
               <span className="primo-notify-hint">
                 <FormattedMessage
@@ -450,16 +451,13 @@ export function ProfilePage() {
               </span>
             </div>
             {(pushSupport === 'ready' || pushSupport === 'subscribed') && (
-              <button
-                type="button"
-                className={`primo-notify-switch${pushOn ? ' is-on' : ''}`}
-                aria-pressed={pushOn}
-                data-testid="me-push-global-toggle"
+              <PrimoSwitch
+                checked={pushOn}
                 disabled={pushBusy}
-                onClick={() => void handleTogglePush()}
-              >
-                <FormattedMessage id={pushOn ? 'me.pushOn' : 'me.pushOff'} />
-              </button>
+                testId="me-push-global-toggle"
+                ariaLabel={intl.formatMessage({ id: 'me.pushThisDevice' })}
+                onToggle={() => void handleTogglePush()}
+              />
             )}
           </div>
 
@@ -472,25 +470,23 @@ export function ProfilePage() {
             </p>
           ) : (
             <ul className="primo-list">
-              {follows.map((f) => (
-                <li key={f.venue_id} className="primo-list-item primo-notify-row">
-                  <span>
-                    <FormattedMessage
-                      id="me.pushForVenue"
-                      values={{ venue: f.venues?.name ?? intl.formatMessage({ id: 'common.yourVenue' }) }}
+              {follows.map((f) => {
+                const venueLabel = f.venues?.name ?? intl.formatMessage({ id: 'common.yourVenue' });
+                return (
+                  <li key={f.venue_id} className="primo-list-item primo-notify-row">
+                    <span>
+                      <FormattedMessage id="me.pushForVenue" values={{ venue: venueLabel }} />
+                    </span>
+                    <PrimoSwitch
+                      checked={f.push_enabled}
+                      testId="me-venue-notify-toggle"
+                      venueSlug={f.venues?.slug}
+                      ariaLabel={intl.formatMessage({ id: 'me.pushForVenue' }, { venue: venueLabel })}
+                      onToggle={() => void handleToggleVenuePush(f.venue_id, f.push_enabled)}
                     />
-                  </span>
-                  <button
-                    type="button"
-                    className={`primo-notify-switch${f.push_enabled ? ' is-on' : ''}`}
-                    aria-pressed={f.push_enabled}
-                    data-testid="me-venue-notify-toggle"
-                    onClick={() => void handleToggleVenuePush(f.venue_id, f.push_enabled)}
-                  >
-                    <FormattedMessage id={f.push_enabled ? 'me.pushOn' : 'me.pushOff'} />
-                  </button>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

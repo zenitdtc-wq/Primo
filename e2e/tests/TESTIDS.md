@@ -192,6 +192,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `menu-plus`
 - `menu-row`
 - `me-open-studio`
+- `me-push-device-state`
 - `me-push-global-toggle`
 - `me-venue-card`
 - `me-venue-notify-toggle`

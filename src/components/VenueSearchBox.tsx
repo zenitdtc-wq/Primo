@@ -17,12 +17,14 @@ export interface VenueSearchBoxProps {
   debounceMs?: number;
 }
 
+const EMPTY_FALLBACK_VENUES: VenueSearchResult[] = [];
+
 /**
  * Reusable "Zoek een zaak" search box (published venues only, name + town,
  * case/accent-insensitive, min 2 chars, max 20 results, debounced).
  */
 export function VenueSearchBox({
-  fallbackVenues = [],
+  fallbackVenues = EMPTY_FALLBACK_VENUES,
   hideTitle = false,
   debounceMs = 250,
 }: VenueSearchBoxProps) {
@@ -40,7 +42,7 @@ export function VenueSearchBox({
     const seq = ++reqSeqRef.current;
 
     if (trimmed.length < 2) {
-      setResults([]);
+      setResults((prev) => (prev.length === 0 ? prev : []));
       setSearching(false);
       setHasSearched(false);
       return;

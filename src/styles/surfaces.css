@@ -2982,3 +2982,71 @@ textarea {
   font-size: 14px;
   flex-shrink: 0;
 }
+
+/* ---------------------------------------------------------------------------
+ * Real sliding toggle switch (Mijn profiel -> Meldingen, role="switch")
+ * ------------------------------------------------------------------------- */
+.primo-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--primo-ink);
+  border-radius: 999px;
+  background: var(--primo-white);
+  color: var(--primo-ink);
+  font: 700 13px var(--font-body, Inter, system-ui, sans-serif);
+  box-shadow: 2px 2px 0 rgba(16, 20, 42, 0.22);
+  cursor: pointer;
+}
+
+.primo-switch:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.primo-switch-track {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid var(--primo-ink);
+  background: #e5e7eb;
+  transition: background-color 150ms ease;
+}
+
+.primo-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--primo-ink);
+  background: var(--primo-white);
+  transition: transform 150ms ease;
+}
+
+.primo-switch.is-on .primo-switch-track {
+  background: #16a34a;
+}
+
+.primo-switch.is-on .primo-switch-thumb {
+  transform: translateX(18px);
+}
+
+.primo-switch-label {
+  min-width: 24px;
+  text-align: left;
+  text-transform: lowercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primo-switch-track,
+  .primo-switch-thumb {
+    transition: none;
+  }
+}

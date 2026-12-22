@@ -195,9 +195,9 @@ test.describe('P10 Deel B — meldingen bij nieuwe posts, bereik en instellingen
     const section = customer.getByTestId('me-notifications');
     await expect(section).toBeVisible();
     const toggle = section.getByTestId('me-venue-notify-toggle');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(psql(`SELECT push_enabled FROM public.follows WHERE venue_id = ${q(venueId)} AND customer_id = ${q(customerId)};`)).toBe('t');
     await section.scrollIntoViewIfNeeded();
     await shot(customer, 'p10b-app-me-notifications.png');
