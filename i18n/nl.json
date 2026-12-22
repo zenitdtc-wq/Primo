@@ -357,6 +357,7 @@
   "hub": {
     "follow": "Volgen",
     "following": "Je volgt deze zaak",
+    "followingCheck": "Je volgt deze zaak ✓",
     "unfollow": "Niet meer volgen",
     "openNow": "Nu open",
     "closedNow": "Nu gesloten",

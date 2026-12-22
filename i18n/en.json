@@ -357,6 +357,7 @@
   "hub": {
     "follow": "Follow",
     "following": "You follow this place",
+    "followingCheck": "You follow this place ✓",
     "unfollow": "Unfollow",
     "openNow": "Open now",
     "closedNow": "Closed now",

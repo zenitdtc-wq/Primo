@@ -143,8 +143,10 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `host-popart-grid`
 - `host-role`
 - `host-since`
+- `hub-follow-btn`
 - `hub-live-banner`
 - `hub-live-countdown`
+- `hub-loading-skeleton`
 - `hub-owner-fill-hours`
 - `hub-owner-fill-tables`
 - `hub-owner-preview-banner`
