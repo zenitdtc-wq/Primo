@@ -136,69 +136,75 @@ export function LookHubRenderer({
 
       {tabsSlot && <div className="primo-hub-pswitch">{tabsSlot}</div>}
 
-      <LookCoverMotif
-        look={look}
-        venueName={venueName}
-        coverUrl={coverUrl}
-        focalX={focalX}
-        focalY={focalY}
-      />
+      {!(pageView === 'about' && customAbout) && (
+        <LookCoverMotif
+          look={look}
+          venueName={venueName}
+          coverUrl={coverUrl}
+          focalX={focalX}
+          focalY={focalY}
+        />
+      )}
 
       <main
         className="primo-hub-body"
         data-testid={pageView === 'now' ? 'page-now' : undefined}
       >
-        <div className="primo-hub-identity">
-          {showStarterBadge && (
-            <span className="primo-hub-starter-badge" data-testid="hub-starter-badge">
-              <FormattedMessage id="starter.badge" />
-            </span>
-          )}
-          {isDemo && (
-            <span className="primo-sticker" data-testid="hub-demo-badge">
-              <FormattedMessage id="mvp.demoBadge" />
-            </span>
-          )}
-          {categoryLabel && (
-            <div className="primo-hub-category" data-testid="hub-category-label">
-              {categoryLabel}
+        {!(pageView === 'about' && customAbout) && (
+          <>
+            <div className="primo-hub-identity">
+              {showStarterBadge && (
+                <span className="primo-hub-starter-badge" data-testid="hub-starter-badge">
+                  <FormattedMessage id="starter.badge" />
+                </span>
+              )}
+              {isDemo && (
+                <span className="primo-sticker" data-testid="hub-demo-badge">
+                  <FormattedMessage id="mvp.demoBadge" />
+                </span>
+              )}
+              {categoryLabel && (
+                <div className="primo-hub-category" data-testid="hub-category-label">
+                  {categoryLabel}
+                </div>
+              )}
+              <h1 className="primo-hub-title" data-testid="hub-name">
+                {venueName}
+              </h1>
+              {tagline && (
+                <p className="primo-hub-tagline" data-testid="hub-tagline">
+                  {tagline}
+                </p>
+              )}
+              {headerActionSlot && (
+                <div className="primo-hub-header-action-row">{headerActionSlot}</div>
+              )}
             </div>
-          )}
-          <h1 className="primo-hub-title" data-testid="hub-name">
-            {venueName}
-          </h1>
-          {tagline && (
-            <p className="primo-hub-tagline" data-testid="hub-tagline">
-              {tagline}
-            </p>
-          )}
-          {headerActionSlot && (
-            <div className="primo-hub-header-action-row">{headerActionSlot}</div>
-          )}
-        </div>
 
-        <div className="primo-hub-ctas">
-          <button
-            type="button"
-            className="primo-hub-btn primo-hub-btn--primary"
-            data-testid="hub-cta-primary"
-            data-edge-candidate="true"
-            data-glare-target="true"
-            onClick={onPrimaryCta}
-          >
-            {primaryCtaLabel}
-          </button>
-          {secondaryCtaLabel && (
-            <button
-              type="button"
-              className="primo-hub-btn primo-hub-btn--secondary"
-              data-testid="hub-cta-secondary"
-              onClick={onSecondaryCta}
-            >
-              {secondaryCtaLabel}
-            </button>
-          )}
-        </div>
+            <div className="primo-hub-ctas">
+              <button
+                type="button"
+                className="primo-hub-btn primo-hub-btn--primary"
+                data-testid="hub-cta-primary"
+                data-edge-candidate="true"
+                data-glare-target="true"
+                onClick={onPrimaryCta}
+              >
+                {primaryCtaLabel}
+              </button>
+              {secondaryCtaLabel && (
+                <button
+                  type="button"
+                  className="primo-hub-btn primo-hub-btn--secondary"
+                  data-testid="hub-cta-secondary"
+                  onClick={onSecondaryCta}
+                >
+                  {secondaryCtaLabel}
+                </button>
+              )}
+            </div>
+          </>
+        )}
 
         {pageView === 'about' ? (
           customAbout ?? (

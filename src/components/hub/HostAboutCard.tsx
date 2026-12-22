@@ -8,13 +8,15 @@ import { hasVisibleHostAbout, type VenueHostProfile } from '@/lib/hostProfile';
 export interface HostAboutCardProps {
   host: VenueHostProfile | null | undefined;
   venueName: string;
+  /** When true, omits `host.why` because the parent renders it in the dedicated Story section (one source per text). */
+  omitWhy?: boolean;
 }
 
 /**
- * Customer "Over ons" tab top card matching `hostAbout()` in public/demo/index.html.
- * Placed at the top of Over ons, BEFORE venue facts & Praktisch. Empty fields are omitted.
+ * Customer "Over ons" tab host card matching `hostAbout()` in public/demo/index.html.
+ * Empty fields are omitted.
  */
-export function HostAboutCard({ host, venueName }: HostAboutCardProps) {
+export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCardProps) {
   const intl = useIntl();
   const { look } = useLook();
   const isCartoon = look.slug === 'cartoon';
@@ -24,6 +26,24 @@ export function HostAboutCard({ host, venueName }: HostAboutCardProps) {
   }
 
   const nonEmptyFacts = host.facts.map((f) => f.trim()).filter(Boolean).slice(0, 3);
+  const hasPopArtGrid =
+    host.avatar_mode === 'photo_popart' &&
+    Boolean(host.show_popart_grid) &&
+    Boolean(host.avatar_popart_grid_url);
+
+  if (
+    omitWhy &&
+    !host.name.trim() &&
+    !host.role.trim() &&
+    !host.since.trim() &&
+    !host.pick.trim() &&
+    !host.note.trim() &&
+    nonEmptyFacts.length === 0 &&
+    !host.avatar_url &&
+    !hasPopArtGrid
+  ) {
+    return null;
+  }
 
   return (
     <section
@@ -62,7 +82,7 @@ export function HostAboutCard({ host, venueName }: HostAboutCardProps) {
           </div>
         </div>
 
-        {host.why && (
+        {!omitWhy && host.why && (
           <p className="primo-amwhy" data-testid="host-about-story">
             {host.why}
           </p>

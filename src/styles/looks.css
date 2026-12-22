@@ -4892,7 +4892,390 @@ button.primo-hub-tile:active {
   .primo-hub-skeleton-bar,
   .primo-hub-skeleton-cover,
   .primo-hub-skeleton-line,
-  .primo-hub-skeleton-btn {
+  .primo-hub-skeleton-btn,
+  .primo-about-sticker-burst {
     animation: none;
   }
 }
+
+/* ============================================================================
+ * P07g — Full "Over ons" tab (public/demo/index.html parity across all Looks)
+ * ============================================================================ */
+
+.primo-about-root {
+  gap: 14px;
+}
+
+.primo-about-hero-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 18px;
+}
+
+.primo-about-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--p-radius-lg, 16px);
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface);
+  box-shadow: var(--p-shadow, 0 8px 24px rgba(16, 20, 42, 0.08));
+}
+
+.primo-look-root[data-look='cartoon'] .primo-about-hero {
+  border: 3px solid #10142a;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 #10142a;
+}
+
+.primo-about-hero-media {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.primo-about-hero-media .primo-hub-cover {
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.primo-about-hero-title {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -20px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--p-font-heading);
+  font-size: clamp(22px, 6.5vw, 30px);
+  line-height: 1.08;
+  color: var(--p-text);
+  z-index: 2;
+  word-break: break-word;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-about-hero-title {
+  color: #ffffff;
+  text-transform: var(--p-heading-transform, uppercase);
+  -webkit-text-stroke: 2.5px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #10142a;
+  transform: rotate(-2deg);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-about-hero-title {
+  top: auto;
+  bottom: 12px;
+  padding: 6px 14px;
+  border-radius: var(--p-radius, 10px);
+  background: color-mix(in srgb, var(--p-surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--p-line);
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+}
+
+.primo-about-sticker-burst {
+  position: absolute;
+  right: -8px;
+  bottom: -16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 12px;
+  font-family: var(--p-font-heading);
+  font-size: 12px;
+  line-height: 1.05;
+  color: var(--p-on-accent, #ffffff);
+  background: var(--p-accent, #e0302a);
+  border: 1.5px solid var(--p-line);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(16, 20, 42, 0.18);
+  pointer-events: none;
+  max-width: 140px;
+  word-break: break-word;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-about-sticker-burst {
+  width: 78px;
+  height: 78px;
+  max-width: none;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: #e0302a;
+  color: #ffffff;
+  text-transform: uppercase;
+  -webkit-text-stroke: 1.5px #10142a;
+  paint-order: stroke fill;
+  clip-path: polygon(
+    50% 0, 61% 18%, 82% 10%, 80% 32%, 100% 40%,
+    85% 56%, 96% 76%, 74% 78%, 66% 100%, 50% 86%,
+    34% 100%, 26% 78%, 4% 76%, 15% 56%, 0 40%,
+    20% 32%, 18% 10%, 39% 18%
+  );
+  --r: -8deg;
+  transform: rotate(var(--r));
+  animation: primo-sticker-wob 2.8s ease-in-out infinite;
+}
+
+@keyframes primo-sticker-wob {
+  0%, 100% { transform: rotate(var(--r, -8deg)) scale(1); }
+  50% { transform: rotate(calc(var(--r, -8deg) + 3deg)) scale(1.06); }
+}
+
+.primo-about-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.primo-about-tagline {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p-text);
+  max-width: 340px;
+}
+
+.primo-about-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.primo-about-intro-title {
+  margin: 0;
+  font-family: var(--p-font-heading);
+  font-size: clamp(21px, 5.8vw, 26px);
+  line-height: 1.15;
+  color: var(--p-text);
+}
+
+.primo-about-intro-quote {
+  margin: 0;
+  max-width: 330px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--p-text);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-about-intro-quote {
+  color: var(--p-muted);
+}
+
+.primo-about-facts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.primo-about-facts[data-cols='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.primo-about-facts[data-cols='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.primo-about-fact--link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primo-about-fact--link:hover .primo-about-fact-label {
+  text-decoration: underline;
+}
+
+.primo-about-intro-cta {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.primo-about-story-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+  white-space: pre-line;
+  color: var(--p-text);
+}
+
+/* Horizontal swipe photo gallery (all sectors) */
+.primo-about-gallery-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.primo-about-gallery-item {
+  margin: 0;
+  flex: 0 0 78%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.primo-about-gallery-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--p-radius, 10px);
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-about-gallery-img {
+  border: 2px solid #10142a;
+  border-radius: 10px;
+}
+
+.primo-about-gallery-caption {
+  font-size: 12.5px;
+  line-height: 1.35;
+  margin-top: 4px;
+  color: var(--p-muted);
+}
+
+/* Feature chips */
+.primo-about-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.primo-about-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2);
+  color: var(--p-text);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-about-chip {
+  border: 1.5px solid #10142a;
+  background: #fff4d6;
+  color: #10142a;
+}
+
+.primo-about-disclaimer {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--p-muted);
+}
+
+.primo-about-practical--highlight {
+  outline: 3px solid var(--p-accent);
+  outline-offset: 2px;
+  transition: outline-color 0.25s ease;
+}
+
+/* Studio sticky submit bar & feature toggle chips */
+.primo-studio-sticky-submit {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  padding: 10px 12px;
+  margin-top: 12px;
+  border-radius: var(--p-radius, 12px);
+  border: 1.5px solid var(--p-line);
+  background: color-mix(in srgb, var(--p-surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(16, 20, 42, 0.14);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-studio-sticky-submit {
+  border: 2.5px solid #10142a;
+  background: #fffdf8;
+  box-shadow: 3px 3px 0 #10142a;
+}
+
+.primo-studio-feature-chip {
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2);
+  color: var(--p-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primo-studio-feature-chip[aria-pressed='true'] {
+  background: var(--p-accent);
+  color: var(--p-on-accent, #ffffff);
+  border-color: var(--p-accent);
+}
+
+.primo-look-root[data-look='cartoon'] .primo-studio-feature-chip {
+  border: 2px solid #10142a;
+  background: #ffffff;
+  color: #10142a;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-studio-feature-chip[aria-pressed='true'] {
+  background: #ffcb21;
+  color: #10142a;
+  border-color: #10142a;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-studio-gallery-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px;
+  border-radius: var(--p-radius, 10px);
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2);
+}
+
+.primo-studio-gallery-thumb {
+  width: 76px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid var(--p-line);
+  flex: none;
+}
+
+@media (max-width: 360px) {
+  .primo-about-hero-title {
+    font-size: 21px;
+  }
+  .primo-about-fact-val {
+    font-size: 12px;
+  }
+  .primo-about-fact-label {
+    font-size: 10px;
+  }
+}
+
