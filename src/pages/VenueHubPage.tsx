@@ -69,6 +69,12 @@ import {
 import { VenueActionDrawer, VenueActionMenu } from '@/components/VenueActionDrawer';
 import { BookingFlow, type HubBookingSummary } from '@/components/booking/BookingFlow';
 import { MyBookingsPanel } from '@/components/booking/MyBookingsPanel';
+import { CustomerRecordsCard } from '@/components/booking/CustomerRecordsCard';
+import type {
+  CustomerBookingRecord,
+  CustomerBookingsAndOrdersResult,
+  CustomerOrderRecord,
+} from '@/lib/venuePublish';
 import { HorecaMenuAndOrder } from '@/components/horeca/HorecaMenuAndOrder';
 import { ShopCatalogAndOrder } from '@/components/shop/ShopCatalogAndOrder';
 import { crowdI18nKeyFor } from '@/components/hub/CrowdGauge';
@@ -120,6 +126,7 @@ interface VenueRow {
   phone?: string | null;
   whatsapp?: string | null;
   show_address: boolean;
+  status?: string | null;
   is_demo: boolean;
 }
 
@@ -470,6 +477,9 @@ export function VenueHubPage() {
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [venueOffline, setVenueOffline] = useState(false);
+  const [offlineBookings, setOfflineBookings] = useState<CustomerBookingRecord[]>([]);
+  const [offlineOrders, setOfflineOrders] = useState<CustomerOrderRecord[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<HubDrawerMode>(null);
@@ -507,7 +517,7 @@ export function VenueHubPage() {
     const { data: venueData, error: venueErr } = await supabase
       .from('venues')
       .select(
-        'id, slug, name, category_id, business_type, look_slug, accent_color, logo_url, cover_url, cover_focal_x, cover_focal_y, tone, plan, draft_config, published_config, tagline, address, postcode, city, phone, whatsapp, show_address, is_demo',
+        'id, slug, name, category_id, business_type, look_slug, accent_color, logo_url, cover_url, cover_focal_x, cover_focal_y, tone, plan, draft_config, published_config, tagline, address, postcode, city, phone, whatsapp, show_address, status, is_demo',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -515,6 +525,9 @@ export function VenueHubPage() {
     if (venueErr || !venueData) {
       const demo = buildOfflineDemoFixture(slug);
       if (demo) {
+        setVenueOffline(false);
+        setOfflineBookings([]);
+        setOfflineOrders([]);
         setVenue(demo.venue);
         setCategoryLabel(demo.categoryLabel);
         setPosts(demo.posts);
@@ -530,11 +543,27 @@ export function VenueHubPage() {
         setStamps(3);
       } else {
         setVenue(null);
+        const statusRes = await supabase.rpc('check_venue_public_status', { p_slug: slug });
+        const statusState = (statusRes?.data as { state?: string } | null)?.state;
+        const isOffline = statusState === 'offline';
+        setVenueOffline(isOffline);
+        if (isOffline && userId) {
+          const recRes = await supabase.rpc('my_bookings_and_orders', { p_venue_slug: slug });
+          const rec = recRes?.data as CustomerBookingsAndOrdersResult | null;
+          setOfflineBookings(Array.isArray(rec?.bookings) ? rec.bookings : []);
+          setOfflineOrders(Array.isArray(rec?.orders) ? rec.orders : []);
+        } else {
+          setOfflineBookings([]);
+          setOfflineOrders([]);
+        }
       }
       setLoading(false);
       return;
     }
 
+    setVenueOffline(false);
+    setOfflineBookings([]);
+    setOfflineOrders([]);
     const v = venueData as VenueRow;
     setVenue(v);
 
@@ -1577,15 +1606,43 @@ export function VenueHubPage() {
           </section>
         </div>
       ) : !venue ? (
-        <div className="primo-hub-column" style={{ padding: 20 }}>
-          <section className="primo-hub-card primo-stack">
-            <h1 className="primo-hub-title">
-              <FormattedMessage id="errors.notFound" />
-            </h1>
-            <Link to="/" className="primo-hub-btn primo-hub-btn--primary">
-              <FormattedMessage id="mvp.backHome" />
-            </Link>
-          </section>
+        <div className="primo-hub-column primo-stack" style={{ padding: 20, gap: 16 }}>
+          {venueOffline ? (
+            <>
+              <section
+                className="primo-hub-card primo-stack"
+                data-testid="hub-venue-offline"
+                role="status"
+              >
+                <h1 className="primo-hub-title">
+                  <FormattedMessage id="hub.venueTemporarilyOffline" />
+                </h1>
+                <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5 }}>
+                  <FormattedMessage id="hub.venueTemporarilyOfflineBody" />
+                </p>
+                <Link to="/" className="primo-hub-btn primo-hub-btn--primary">
+                  <FormattedMessage id="mvp.backHome" />
+                </Link>
+              </section>
+              {(offlineBookings.length > 0 || offlineOrders.length > 0) && (
+                <CustomerRecordsCard
+                  bookings={offlineBookings}
+                  orders={offlineOrders}
+                  testId="hub-offline-my-bookings"
+                  onChanged={loadHub}
+                />
+              )}
+            </>
+          ) : (
+            <section className="primo-hub-card primo-stack">
+              <h1 className="primo-hub-title">
+                <FormattedMessage id="errors.notFound" />
+              </h1>
+              <Link to="/" className="primo-hub-btn primo-hub-btn--primary">
+                <FormattedMessage id="mvp.backHome" />
+              </Link>
+            </section>
+          )}
         </div>
       ) : (
         <>
@@ -1730,16 +1787,32 @@ export function VenueHubPage() {
             )}
 
             {/* Owner/staff-only "Bekijk als klant" guidance banner (never shown to customers) */}
-            {isVenueStaff && (!hasOpeningHours || (isHoreca && activeTableCapacities.length === 0)) && (
-              <section
-                className="primo-owner-preview-banner"
-                data-testid="hub-owner-preview-banner"
-                role="status"
-              >
-                <span className="primo-owner-preview-badge">
-                  <FormattedMessage id="hub.ownerPreviewBadge" />
-                </span>
-                {!hasOpeningHours && (
+            {isVenueStaff &&
+              (venue.status === 'draft' ||
+                !hasOpeningHours ||
+                (isHoreca && activeTableCapacities.length === 0)) && (
+                <section
+                  className="primo-owner-preview-banner"
+                  data-testid="hub-owner-preview-banner"
+                  role="status"
+                >
+                  <span className="primo-owner-preview-badge">
+                    <FormattedMessage id="hub.ownerPreviewBadge" />
+                  </span>
+                  {venue.status === 'draft' && (
+                    <div className="primo-owner-preview-row" data-testid="hub-owner-preview-draft">
+                      <span>
+                        <FormattedMessage id="hub.ownerPreviewDraft" />
+                      </span>
+                      <Link
+                        to={`/studio/${venue.slug}?tab=details&section=publish`}
+                        className="primo-btn primo-btn-primary"
+                      >
+                        <FormattedMessage id="publish.goOnlineCta" />
+                      </Link>
+                    </div>
+                  )}
+                  {!hasOpeningHours && (
                   <div className="primo-owner-preview-row">
                     <span>
                       <FormattedMessage id="hub.ownerPreviewMissingHours" />

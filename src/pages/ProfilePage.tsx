@@ -10,6 +10,12 @@ import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
 import { BirthDateSelect } from '@/components/BirthDateSelect';
 import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
+import { CustomerRecordsCard } from '@/components/booking/CustomerRecordsCard';
+import type {
+  CustomerBookingRecord,
+  CustomerBookingsAndOrdersResult,
+  CustomerOrderRecord,
+} from '@/lib/venuePublish';
 import { readPushSupport, subscribePush, unsubscribePush, type PushSupport } from '@/lib/push/pushClient';
 import {
   EMPTY_BIRTH_DATE_PARTS,
@@ -36,6 +42,8 @@ export function ProfilePage() {
   const [birthParts, setBirthParts] = useState<BirthDateParts>({ ...EMPTY_BIRTH_DATE_PARTS });
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [follows, setFollows] = useState<FollowedVenue[]>([]);
+  const [myBookings, setMyBookings] = useState<CustomerBookingRecord[]>([]);
+  const [myOrders, setMyOrders] = useState<CustomerOrderRecord[]>([]);
   // P10: general push switch (profiles.push_enabled) + this device's real Web Push subscription.
   const [pushSupport, setPushSupport] = useState<PushSupport | null>(null);
   const [profilePushEnabled, setProfilePushEnabled] = useState(true);
@@ -62,15 +70,19 @@ export function ProfilePage() {
   const loadAccountData = useCallback(async () => {
     if (!isSupabaseConfigured || !user) return;
 
-    const [followsRes, pushPrefRes] = await Promise.all([
+    const [followsRes, pushPrefRes, recordsRes] = await Promise.all([
       supabase
         .from('follows')
         .select('venue_id, push_enabled, venues(name, slug)')
         .eq('customer_id', user.id),
       supabase.from('profiles').select('push_enabled').eq('id', user.id).maybeSingle(),
+      supabase.rpc('my_bookings_and_orders'),
     ]);
 
     setFollows((followsRes.data as unknown as FollowedVenue[] | null) ?? []);
+    const rec = recordsRes?.data as CustomerBookingsAndOrdersResult | null;
+    setMyBookings(Array.isArray(rec?.bookings) ? rec.bookings : []);
+    setMyOrders(Array.isArray(rec?.orders) ? rec.orders : []);
     setProfilePushEnabled((pushPrefRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false);
     setPushSupport(await readPushSupport());
   }, [user]);
@@ -245,11 +257,32 @@ export function ProfilePage() {
                           ) : null}
                         </span>
                       </div>
-                      {v.pilot_status === 'paused' && (
-                        <span className="primo-badge">
-                          <FormattedMessage id="admin.pilotStatusValue.paused" />
+                      <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                        <span
+                          className={
+                            v.status === 'published'
+                              ? 'primo-badge primo-badge--ok'
+                              : v.status === 'suspended'
+                                ? 'primo-badge primo-badge--err'
+                                : 'primo-badge primo-badge--warn'
+                          }
+                        >
+                          <FormattedMessage
+                            id={
+                              v.status === 'published'
+                                ? 'publish.statusOnline'
+                                : v.status === 'suspended'
+                                  ? 'publish.statusSuspended'
+                                  : 'publish.statusDraft'
+                            }
+                          />
                         </span>
-                      )}
+                        {v.pilot_status === 'paused' && (
+                          <span className="primo-badge">
+                            <FormattedMessage id="admin.pilotStatusValue.paused" />
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
                       <Link
@@ -354,6 +387,13 @@ export function ProfilePage() {
             </form>
           </div>
         </section>
+
+        <CustomerRecordsCard
+          bookings={myBookings}
+          orders={myOrders}
+          testId="me-my-bookings"
+          onChanged={loadAccountData}
+        />
 
         <InstallPrimoCard />
 
