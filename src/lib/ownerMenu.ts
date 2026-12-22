@@ -7,6 +7,8 @@ export type OwnerActionId =
   | 'pgPreview'
   | 'theme'
   | 'skin'
+  | 'spot'
+  | 'live'
   | 'promos'
   | 'kaart'
   | 'catalog'
@@ -23,7 +25,7 @@ export type OwnerActionId =
   | 'customers'
   | 'settings';
 
-export type OwnerQuickTileIcon = 'tag' | 'food' | 'users' | 'cog' | 'cal';
+export type OwnerQuickTileIcon = 'mic' | 'bolt' | 'tag' | 'food' | 'users' | 'cog' | 'cal';
 
 export interface OwnerQuickTileItem {
   id: OwnerActionId;
@@ -97,6 +99,16 @@ export function resolveOwnerMenuGroups(input: OwnerMenuInput): DrawerMenuGroup[]
   const promotionItems = [
     ...(!input.isSober
       ? [
+          {
+            id: 'spot',
+            labelId: 'ownerApp.menuRow.spot',
+            hintId: 'ownerApp.menuRow.spotHint',
+          },
+          {
+            id: 'live',
+            labelId: 'ownerApp.menuRow.live',
+            hintId: 'ownerApp.menuRow.liveHint',
+          },
           {
             id: 'promos',
             labelId: 'ownerApp.menuRow.promos',
@@ -232,9 +244,8 @@ export function resolveOwnerMenuGroups(input: OwnerMenuInput): DrawerMenuGroup[]
 }
 
 /**
- * Resolves the backed quick action tiles for the bottom of ownerHome() (2x2 grid).
- * Strictly omits unbuilt demo shortcuts (Spotlight, Live moment, Portaal) until their
- * backing tables exist.
+ * Resolves the backed quick action tiles for the bottom of ownerHome() (2-column grid).
+ * Includes Spotlight & Live moment (P07e-lite) for non-sober venues; omits unbuilt Portaal.
  */
 export function resolveOwnerQuickTiles(input: OwnerMenuInput): OwnerQuickTileItem[] {
   const isHoreca = input.businessType === 'horeca';
@@ -242,6 +253,16 @@ export function resolveOwnerQuickTiles(input: OwnerMenuInput): OwnerQuickTileIte
   const tiles: OwnerQuickTileItem[] = [];
 
   if (!input.isSober) {
+    tiles.push({
+      id: 'spot',
+      labelId: 'ownerApp.quickSpot',
+      icon: 'mic',
+    });
+    tiles.push({
+      id: 'live',
+      labelId: 'ownerApp.quickLive',
+      icon: 'bolt',
+    });
     tiles.push({
       id: 'promos',
       labelId: 'ownerApp.quickPromos',

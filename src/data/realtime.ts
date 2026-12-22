@@ -219,6 +219,7 @@ const POSTGRES_ENTITY_TABLES: ReadonlyArray<{
 }> = [
   { table: 'venue_live', entity: 'crowd' },
   { table: 'venues', entity: 'look', filterColumn: 'id' },
+  { table: 'posts', entity: 'spotlight' },
   { table: 'bookings', entity: 'booking' },
   { table: 'orders', entity: 'order' },
   { table: 'products', entity: 'product' },

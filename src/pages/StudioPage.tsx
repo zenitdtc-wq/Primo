@@ -58,6 +58,8 @@ import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
 import { StudioInstallOffer } from '@/components/pwa/StudioInstallOffer';
 import { PostReachLine } from '@/components/studio/PostReachLine';
 import { StudioNotifySettings } from '@/components/studio/StudioNotifySettings';
+import { OwnerSpotlightPanel } from '@/components/studio/OwnerSpotlightPanel';
+import { OwnerLiveMomentPanel } from '@/components/studio/OwnerLiveMomentPanel';
 import { loadPostReach, type PostReach } from '@/lib/postReach';
 import { StudioOrderCodeSettingsPanel } from '@/components/studio/StudioOrderCodeSettingsPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
@@ -102,7 +104,18 @@ type StudioTab =
   | 'customers'
   | 'staff';
 
-type StudioDrawerMode = null | 'agenda' | 'kaart' | 'delivery' | 'settings' | 'details' | 'host' | 'orders' | 'skin';
+type StudioDrawerMode =
+  | null
+  | 'agenda'
+  | 'kaart'
+  | 'delivery'
+  | 'settings'
+  | 'details'
+  | 'host'
+  | 'orders'
+  | 'skin'
+  | 'spot'
+  | 'live';
 
 interface StaffRow extends StaffMemberRow {
   venue_id: string;
@@ -110,10 +123,15 @@ interface StaffRow extends StaffMemberRow {
 
 interface VenuePost {
   id: string;
-  type: 'update' | 'offer' | 'primeur';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
   title: string;
   body: string;
   image_url?: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  stopped_at?: string | null;
+  valid_until?: string | null;
+  links?: unknown;
   created_at: string;
 }
 
@@ -256,6 +274,8 @@ export function StudioPage() {
   const [postPhotoBubbleText, setPostPhotoBubbleText] = useState<string>(DEFAULT_POP_ART_BUBBLE_TEXT);
   const [postOwnPhotoConfirmed, setPostOwnPhotoConfirmed] = useState(false);
   const [postShowOwnPhotoError, setPostShowOwnPhotoError] = useState(false);
+  const [studioSpotBusy, setStudioSpotBusy] = useState(false);
+  const [studioLiveBusy, setStudioLiveBusy] = useState(false);
   const [publishingPost, setPublishingPost] = useState(false);
 
   useEffect(() => {
@@ -337,10 +357,10 @@ export function StudioPage() {
         .limit(20),
       supabase
         .from('posts')
-        .select('id, type, title, body, image_url, created_at')
+        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, valid_until, links, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
-        .limit(20),
+        .limit(30),
       supabase
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')
@@ -780,8 +800,15 @@ export function StudioPage() {
     }
   };
 
+  const isSober = venue?.tone === 'sober';
   const ownerMenuItems: DrawerMenuItem[] = [
     ...(!isShop || hasSecondaryAppointment ? [{ id: 'agenda', labelId: 'studio.agenda' }] : []),
+    ...(!isSober
+      ? [
+          { id: 'spot', labelId: 'ownerApp.menuRow.spot' },
+          { id: 'live', labelId: 'ownerApp.menuRow.live' },
+        ]
+      : []),
     ...(isHoreca || isShop ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
     ...(isShop ? [{ id: 'delivery', labelId: 'shop.deliverySettingsTitle' }] : []),
     { id: 'skin', labelId: 'looks.choose' },
@@ -1513,6 +1540,30 @@ export function StudioPage() {
               />
             )}
 
+            {tab === 'posts' && !isSober && (
+              <OwnerSpotlightPanel
+                venueId={venue.id}
+                lookSlug={venue.look_slug ?? DEFAULT_LOOK_SLUG}
+                posts={posts}
+                postStats={postStats}
+                formId="studio-spotlight-form"
+                onSaved={loadStudio}
+                onToast={setMessage}
+              />
+            )}
+
+            {tab === 'posts' && !isSober && (
+              <OwnerLiveMomentPanel
+                venueId={venue.id}
+                lookSlug={venue.look_slug ?? DEFAULT_LOOK_SLUG}
+                posts={posts}
+                postStats={postStats}
+                formId="studio-live-form"
+                onSaved={loadStudio}
+                onToast={setMessage}
+              />
+            )}
+
             {tab === 'posts' && (
               <section
                 className="primo-card primo-card--calm primo-card--ribboned primo-stack"
@@ -1609,7 +1660,9 @@ export function StudioPage() {
                 </form>
 
                 <ul className="primo-list">
-                  {posts.map((p) => (
+                  {posts
+                    .filter((p) => p.type === 'update' || p.type === 'offer' || p.type === 'primeur')
+                    .map((p) => (
                     <li
                       key={p.id}
                       className="primo-list-item primo-row"
@@ -1785,14 +1838,41 @@ export function StudioPage() {
                             : drawer === 'host'
                               ? 'host.studioTitle'
                               : drawer === 'skin'
-                              ? 'looks.choose'
-                              : drawer === 'orders'
-                                ? 'horeca.orderQueueTitle'
-                                : 'studio.agenda'
+                                ? 'looks.choose'
+                                : drawer === 'orders'
+                                  ? 'horeca.orderQueueTitle'
+                                  : drawer === 'spot'
+                                    ? 'spotlight.title'
+                                    : drawer === 'live'
+                                      ? 'live.title'
+                                      : 'studio.agenda'
                   }
                 />
               }
               onClose={() => setDrawer(null)}
+              footer={
+                drawer === 'spot' ? (
+                  <button
+                    type="submit"
+                    form="studio-drawer-spotlight-form"
+                    className="primo-btn primo-btn-primary"
+                    data-testid="spot-save"
+                    disabled={studioSpotBusy}
+                  >
+                    <FormattedMessage id="spotlight.saveCta" />
+                  </button>
+                ) : drawer === 'live' ? (
+                  <button
+                    type="submit"
+                    form="studio-drawer-live-form"
+                    className="primo-btn primo-btn-primary"
+                    data-testid="live-send"
+                    disabled={studioLiveBusy}
+                  >
+                    <FormattedMessage id="live.sendCta" />
+                  </button>
+                ) : undefined
+              }
             >
               {drawer === 'agenda' && agendaElement}
               {drawer === 'kaart' && menuElement}
@@ -1802,6 +1882,32 @@ export function StudioPage() {
               {drawer === 'host' && hostElement}
               {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
+              {drawer === 'spot' && (
+                <OwnerSpotlightPanel
+                  venueId={venue.id}
+                  lookSlug={venue.look_slug ?? DEFAULT_LOOK_SLUG}
+                  posts={posts}
+                  postStats={postStats}
+                  formId="studio-drawer-spotlight-form"
+                  hideInlineSubmit
+                  onBusyChange={setStudioSpotBusy}
+                  onSaved={loadStudio}
+                  onToast={setMessage}
+                />
+              )}
+              {drawer === 'live' && (
+                <OwnerLiveMomentPanel
+                  venueId={venue.id}
+                  lookSlug={venue.look_slug ?? DEFAULT_LOOK_SLUG}
+                  posts={posts}
+                  postStats={postStats}
+                  formId="studio-drawer-live-form"
+                  hideInlineSubmit
+                  onBusyChange={setStudioLiveBusy}
+                  onSaved={loadStudio}
+                  onToast={setMessage}
+                />
+              )}
             </VenueActionDrawer>
 
             {/* Mobile bottom tab bar (<768px, PRIMO_SPEC.md §11.3) */}

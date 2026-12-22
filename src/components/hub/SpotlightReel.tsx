@@ -3,7 +3,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 
-export type ReelSlideIcon = 'tag' | 'spark' | 'star' | 'bag' | 'cal';
+export type ReelSlideIcon = 'tag' | 'spark' | 'star' | 'bag' | 'cal' | 'music' | 'bolt';
 
 export interface HubReelSlide {
   id: string;
@@ -56,6 +56,20 @@ function SlideIconSvg({ icon }: { icon: ReelSlideIcon }) {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="5" width="16" height="16" rx="2" />
           <path d="M16 3v4M8 3v4M4 11h16" />
+        </svg>
+      );
+    case 'music':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      );
+    case 'bolt':
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
         </svg>
       );
     default:

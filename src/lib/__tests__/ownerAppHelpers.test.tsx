@@ -73,7 +73,7 @@ describe('P08 Commit 1 — Owner app helpers, interactive CrowdGauge & CounterSh
     });
   });
 
-  it('resolveOwnerMenuGroups builds 5 demo groups and excludes unbuilt features (ochat/spot/live/stats/games)', () => {
+  it('resolveOwnerMenuGroups builds 5 demo groups, includes spot & live on non-sober venues, and excludes unbuilt features (ochat/portals/stats/games)', () => {
     const groups = resolveOwnerMenuGroups({
       businessType: 'horeca',
       hasSecondaryAppointment: false,
@@ -92,14 +92,29 @@ describe('P08 Commit 1 — Owner app helpers, interactive CrowdGauge & CounterSh
     expect(allIds).toContain('agenda');
     expect(allIds).toContain('orders');
     expect(allIds).toContain('kaart');
+    expect(allIds).toContain('spot');
+    expect(allIds).toContain('live');
     expect(allIds).toContain('promos');
     expect(allIds).toContain('scan');
     expect(allIds).toContain('zaakqr');
     expect(allIds).toContain('pgPreview');
     // Unbuilt features MUST NOT appear
-    for (const forbidden of ['ochat', 'spot', 'live', 'portals', 'stats', 'huntEd', 'questEd', 'lastigO']) {
+    for (const forbidden of ['ochat', 'portals', 'stats', 'huntEd', 'questEd', 'lastigO']) {
       expect(allIds).not.toContain(forbidden);
     }
+
+    // Sober venues hide spot, live & promos
+    const soberGroups = resolveOwnerMenuGroups({
+      businessType: 'appointment',
+      hasSecondaryAppointment: false,
+      isOwner: true,
+      hasPrimoCode: true,
+      isSober: true,
+    });
+    const soberIds = soberGroups.flatMap((g) => g.items.map((i) => i.id));
+    expect(soberIds).not.toContain('spot');
+    expect(soberIds).not.toContain('live');
+    expect(soberIds).not.toContain('promos');
 
     // Non-owner staff does not see owner-only staff/customers rows
     const staffGroups = resolveOwnerMenuGroups({
@@ -116,7 +131,7 @@ describe('P08 Commit 1 — Owner app helpers, interactive CrowdGauge & CounterSh
     expect(staffIds).not.toContain('agenda');
   });
 
-  it('resolveOwnerQuickTiles returns only backed tiles and hides promos on sober venues', () => {
+  it('resolveOwnerQuickTiles returns backed tiles (including spot & live) and hides promos/spot/live on sober venues', () => {
     const horecaTiles = resolveOwnerQuickTiles({
       businessType: 'horeca',
       hasSecondaryAppointment: false,
@@ -124,7 +139,7 @@ describe('P08 Commit 1 — Owner app helpers, interactive CrowdGauge & CounterSh
       hasPrimoCode: true,
       isSober: false,
     });
-    expect(horecaTiles.map((t) => t.id)).toEqual(['promos', 'kaart', 'pgPreview', 'settings']);
+    expect(horecaTiles.map((t) => t.id)).toEqual(['spot', 'live', 'promos', 'kaart', 'pgPreview', 'settings']);
 
     const soberTiles = resolveOwnerQuickTiles({
       businessType: 'appointment',

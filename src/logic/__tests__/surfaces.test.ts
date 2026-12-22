@@ -115,17 +115,18 @@ function makeState(overrides: Partial<VenuePublicState> = {}): VenuePublicState 
 }
 
 describe('src/logic/surfaces.ts (pure single source of truth)', () => {
-  it('reelSlides builds spotlight, active promos, active gigs, posts and respects reel_prefs', () => {
+  it('reelSlides builds live, spotlight, active promos, active gigs, posts and respects reel_prefs', () => {
     const state = makeState();
     const all = reelSlides(state);
-    expect(all.map((s) => s.kind)).toEqual(['spotlight', 'promo', 'gig', 'post']);
-    expect(all[0]?.title).toBe('DJ Nora');
-    expect(all[2]?.badge).toBe('1'); // excludes cancelled gig
+    expect(all.map((s) => s.kind)).toEqual(['live', 'spotlight', 'promo', 'gig', 'post']);
+    expect(all[0]?.badge).toBe('LIVE');
+    expect(all[1]?.title).toBe('DJ Nora');
+    expect(all[3]?.badge).toBe('1'); // excludes cancelled gig
 
-    // Disable promo and spotlight via reel_prefs (W04)
+    // Disable live, promo and spotlight via reel_prefs (W04)
     const filtered = reelSlides(
       makeState({
-        reel_prefs: { promo: false, spotlight: false },
+        reel_prefs: { live: false, promo: false, spotlight: false },
       }),
     );
     expect(filtered.map((s) => s.kind)).toEqual(['gig', 'post']);
@@ -133,6 +134,7 @@ describe('src/logic/surfaces.ts (pure single source of truth)', () => {
     // Falls back to crowd slide when nothing else is enabled
     const fallback = reelSlides(
       makeState({
+        live_moments: [],
         spotlight: null,
         promos: [],
         gigs: [],

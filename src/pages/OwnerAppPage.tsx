@@ -24,7 +24,13 @@ import { StudioShopCatalogPanel } from '@/components/studio/StudioShopCatalogPan
 import { StudioAfspraakCatalogPanel } from '@/components/studio/StudioAfspraakCatalogPanel';
 import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
+import { OwnerSpotlightPanel } from '@/components/studio/OwnerSpotlightPanel';
+import { OwnerLiveMomentPanel } from '@/components/studio/OwnerLiveMomentPanel';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
+import {
+  formatSpotlightSchedule,
+  isTimedPostActiveNow,
+} from '@/lib/spotlightLive';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
 import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
@@ -58,6 +64,8 @@ type OwnerDrawerMode =
   | 'scan'
   | 'agenda'
   | 'orders'
+  | 'spot'
+  | 'live'
   | 'promos'
   | 'kaart'
   | 'catalog'
@@ -66,6 +74,19 @@ type OwnerDrawerMode =
 
 function QuickTileIconSvg({ icon }: { icon: OwnerQuickTileIcon }) {
   switch (icon) {
+    case 'mic':
+      return (
+        <svg className="primo-owner-qic" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+        </svg>
+      );
+    case 'bolt':
+      return (
+        <svg className="primo-owner-qic" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+        </svg>
+      );
     case 'tag':
       return (
         <svg className="primo-owner-qic" viewBox="0 0 24 24" aria-hidden="true">
@@ -153,6 +174,8 @@ export function OwnerAppPage() {
   const [postOwnPhotoConfirmed, setPostOwnPhotoConfirmed] = useState(false);
   const [postShowOwnPhotoError, setPostShowOwnPhotoError] = useState(false);
   const [publishingPost, setPublishingPost] = useState(false);
+  const [spotlightDrawerBusy, setSpotlightDrawerBusy] = useState(false);
+  const [liveDrawerBusy, setLiveDrawerBusy] = useState(false);
 
   useEffect(() => {
     setLocallyReadAt(null);
@@ -262,12 +285,51 @@ export function OwnerAppPage() {
   const menuGroups = useMemo(() => resolveOwnerMenuGroups(menuInput), [menuInput]);
   const quickTiles = useMemo(() => resolveOwnerQuickTiles(menuInput), [menuInput]);
 
-  // Customer-mirror "In de kijker" Reel: real posts + featured products only
+  const activeSpotlight = useMemo(
+    () => data.posts.find((p) => p.type === 'spotlight' && isTimedPostActiveNow(p)) ?? null,
+    [data.posts],
+  );
+  const activeLiveMoment = useMemo(
+    () => data.posts.find((p) => p.type === 'live' && isTimedPostActiveNow(p)) ?? null,
+    [data.posts],
+  );
+  const regularPosts = useMemo(
+    () => data.posts.filter((p) => p.type === 'update' || p.type === 'offer' || p.type === 'primeur'),
+    [data.posts],
+  );
+
+  // Customer-mirror "In de kijker" Reel: live moment + spotlight + posts + featured products
   const reelSlides: HubReelSlide[] = useMemo(() => {
     if (isSober || !activeLook.rules.showPrimeurs) return [];
     const out: HubReelSlide[] = [];
 
-    for (const post of data.posts) {
+    if (activeLiveMoment) {
+      out.push({
+        id: `live:${activeLiveMoment.id}`,
+        title: activeLiveMoment.title,
+        caption: intl.formatMessage({ id: 'live.activeLabel' }),
+        imageUrl: activeLiveMoment.image_url ?? null,
+        badge: intl.formatMessage({ id: 'hub.reelBadgeLive' }),
+        icon: 'bolt',
+        onClick: () => setDrawer('live'),
+      });
+    }
+
+    if (activeSpotlight) {
+      out.push({
+        id: `spotlight:${activeSpotlight.id}`,
+        title: activeSpotlight.title,
+        caption:
+          formatSpotlightSchedule(activeSpotlight.starts_at, activeSpotlight.ends_at, locale) ||
+          activeSpotlight.body,
+        imageUrl: activeSpotlight.image_url ?? null,
+        badge: intl.formatMessage({ id: 'hub.reelBadgeSpotlight' }),
+        icon: 'music',
+        onClick: () => setDrawer('spot'),
+      });
+    }
+
+    for (const post of regularPosts) {
       if (post.type === 'primeur') {
         out.push({
           id: `primeur:${post.id}`,
@@ -283,7 +345,7 @@ export function OwnerAppPage() {
       }
     }
 
-    for (const post of data.posts) {
+    for (const post of regularPosts) {
       if (post.type === 'offer') {
         out.push({
           id: `offer:${post.id}`,
@@ -313,7 +375,7 @@ export function OwnerAppPage() {
       });
     }
 
-    for (const post of data.posts) {
+    for (const post of regularPosts) {
       if (post.type === 'update') {
         out.push({
           id: `update:${post.id}`,
@@ -330,7 +392,7 @@ export function OwnerAppPage() {
     }
 
     return out.slice(0, 6);
-  }, [isSober, activeLook.rules.showPrimeurs, data.posts, data.products, intl, locale]);
+  }, [isSober, activeLook.rules.showPrimeurs, activeLiveMoment, activeSpotlight, regularPosts, data.products, intl, locale]);
 
   const greetingKey = getTimeOfDayGreetingKey();
   const greetingName =
@@ -527,6 +589,12 @@ export function OwnerAppPage() {
       case 'orders':
         setDrawer('orders');
         return;
+      case 'spot':
+        setDrawer('spot');
+        return;
+      case 'live':
+        setDrawer('live');
+        return;
       case 'promos':
         setDrawer('promos');
         return;
@@ -586,8 +654,12 @@ export function OwnerAppPage() {
         ? 'studio.agenda'
         : drawer === 'orders'
           ? 'studio.orders'
-          : drawer === 'promos'
-            ? 'ownerApp.menuRow.promos'
+          : drawer === 'spot'
+            ? 'spotlight.title'
+            : drawer === 'live'
+              ? 'live.title'
+              : drawer === 'promos'
+                ? 'ownerApp.menuRow.promos'
             : drawer === 'kaart'
               ? 'catalog.title'
               : drawer === 'catalog'
@@ -901,25 +973,33 @@ export function OwnerAppPage() {
                 onOpenOrders={() => setDrawer('orders')}
               />
 
-              {/* 8. Backed Quick Action Tiles (only real features, zero unbuilt placeholders) */}
+              {/* 8. Backed Quick Action Tiles (Spotlight, Live moment, Acties, Menu/Catalog, Preview, Studio) */}
               <section
                 className="primo-hub-tiles primo-owner-quick-tiles"
                 data-testid="owner-quick-actions"
               >
-                {quickTiles.map((qt) => (
-                  <button
-                    key={qt.id}
-                    type="button"
-                    className="primo-hub-tile primo-owner-quick-tile"
-                    data-testid={`owner-quick-${qt.id}`}
-                    onClick={() => handleAction(qt.id)}
-                  >
-                    <QuickTileIconSvg icon={qt.icon} />
-                    <span>
-                      <FormattedMessage id={qt.labelId} />
-                    </span>
-                  </button>
-                ))}
+                {quickTiles.map((qt) => {
+                  const isLiveActive =
+                    (qt.id === 'spot' && Boolean(activeSpotlight)) ||
+                    (qt.id === 'live' && Boolean(activeLiveMoment));
+                  return (
+                    <button
+                      key={qt.id}
+                      type="button"
+                      className="primo-hub-tile primo-owner-quick-tile"
+                      data-testid={`owner-quick-${qt.id}`}
+                      onClick={() => handleAction(qt.id)}
+                    >
+                      <QuickTileIconSvg icon={qt.icon} />
+                      <span>
+                        <FormattedMessage id={qt.labelId} />
+                      </span>
+                      {isLiveActive && (
+                        <span className="primo-owner-tile-live-dot" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
               </section>
 
               {/* 9. Bottom Counter Shelf (Cartoon / Speels Look ONLY) */}
@@ -951,6 +1031,26 @@ export function OwnerAppPage() {
                   disabled={publishingPost}
                 >
                   <FormattedMessage id="mvp.postPublish" />
+                </button>
+              ) : drawer === 'spot' ? (
+                <button
+                  type="submit"
+                  form="owner-spotlight-form"
+                  className="primo-btn primo-btn-primary"
+                  data-testid="spot-save"
+                  disabled={spotlightDrawerBusy}
+                >
+                  <FormattedMessage id="spotlight.saveCta" />
+                </button>
+              ) : drawer === 'live' ? (
+                <button
+                  type="submit"
+                  form="owner-live-form"
+                  className="primo-btn primo-btn-primary"
+                  data-testid="live-send"
+                  disabled={liveDrawerBusy}
+                >
+                  <FormattedMessage id="live.sendCta" />
                 </button>
               ) : undefined
             }
@@ -1070,6 +1170,34 @@ export function OwnerAppPage() {
               />
             )}
 
+            {drawer === 'spot' && (
+              <OwnerSpotlightPanel
+                venueId={venue.id}
+                lookSlug={effectiveLookSlug}
+                posts={data.posts}
+                postStats={postStats}
+                formId="owner-spotlight-form"
+                hideInlineSubmit
+                onBusyChange={setSpotlightDrawerBusy}
+                onSaved={data.reload}
+                onToast={setToastMsg}
+              />
+            )}
+
+            {drawer === 'live' && (
+              <OwnerLiveMomentPanel
+                venueId={venue.id}
+                lookSlug={effectiveLookSlug}
+                posts={data.posts}
+                postStats={postStats}
+                formId="owner-live-form"
+                hideInlineSubmit
+                onBusyChange={setLiveDrawerBusy}
+                onSaved={data.reload}
+                onToast={setToastMsg}
+              />
+            )}
+
             {drawer === 'promos' && (
               <section
                 className="primo-card primo-card--calm primo-card--ribboned primo-stack"
@@ -1153,7 +1281,7 @@ export function OwnerAppPage() {
                 </form>
 
                 <ul className="primo-list">
-                  {data.posts.map((p) => (
+                  {regularPosts.map((p) => (
                     <li
                       key={p.id}
                       className="primo-list-item primo-row"

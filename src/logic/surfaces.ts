@@ -55,11 +55,24 @@ export interface PublicLookSettings {
   starter_badge?: boolean;
 }
 
+export interface PublicSpotlightLink {
+  platform: string;
+  url: string;
+}
+
 export interface PublicSpotlight {
   id: string;
   name: string;
+  title?: string;
+  body?: string;
+  image_url?: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
   time?: string | null;
   ended_at?: string | null;
+  links?: PublicSpotlightLink[];
+  going_count?: number;
+  user_going?: boolean;
   sticker?: string | null;
   button_label?: string | null;
 }
@@ -79,7 +92,11 @@ export interface PublicPromo {
 
 export interface PublicLiveMoment {
   id: string;
+  title?: string;
   text: string;
+  image_url?: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
   until: string;
   stopped_at?: string | null;
   cta_label?: string | null;
@@ -132,11 +149,15 @@ export interface PriceHistoryPoint {
 
 export interface PublicPost {
   id: string;
-  type: 'update' | 'offer' | 'primeur';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
   title: string;
   body: string;
   image_url?: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  stopped_at?: string | null;
   valid_until?: string | null;
+  links?: PublicSpotlightLink[];
   is_sample?: boolean;
   created_at: string;
 }
@@ -212,7 +233,7 @@ export interface MemberSurfaceContext {
 
 export interface ReelSlide {
   id: string;
-  kind: 'spotlight' | 'promo' | 'featured' | 'gig' | 'post' | 'crowd';
+  kind: 'live' | 'spotlight' | 'promo' | 'featured' | 'gig' | 'post' | 'crowd';
   title: string;
   subtitle?: string;
   badge?: string;
@@ -286,13 +307,36 @@ export function reelSlides(
   const enabled = (kind: string) => prefs[kind] !== false;
   const slides: ReelSlide[] = [];
 
-  if (showPrimeurs && state.spotlight && !state.spotlight.ended_at && enabled('spotlight')) {
+  const nowMs = Date.parse(state.server_time || new Date().toISOString());
+
+  if (showPrimeurs && enabled('live')) {
+    for (const lm of state.live_moments ?? []) {
+      if (lm.stopped_at) continue;
+      if (!isFutureIso(lm.ends_at ?? lm.until, nowMs)) continue;
+      slides.push({
+        id: `live:${lm.id}`,
+        kind: 'live',
+        title: lm.title ?? lm.text,
+        badge: 'LIVE',
+        imageUrl: lm.image_url ?? null,
+      });
+    }
+  }
+
+  if (
+    showPrimeurs &&
+    state.spotlight &&
+    !state.spotlight.ended_at &&
+    (!state.spotlight.ends_at || isFutureIso(state.spotlight.ends_at, nowMs)) &&
+    enabled('spotlight')
+  ) {
     slides.push({
       id: `spotlight:${state.spotlight.id}`,
       kind: 'spotlight',
-      title: state.spotlight.name,
+      title: state.spotlight.title ?? state.spotlight.name,
       subtitle: state.spotlight.time ?? undefined,
       badge: 'Vanavond',
+      imageUrl: state.spotlight.image_url ?? null,
     });
   }
 
