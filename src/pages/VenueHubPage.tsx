@@ -96,6 +96,12 @@ import type { VenueGalleryPhotoRow } from '@/lib/venueAbout';
 import { HostCard } from '@/components/hub/HostCard';
 import { HostPickCard } from '@/components/hub/HostPickCard';
 import { HubInboxSheet, type HubNotificationRow } from '@/components/hub/HubInboxSheet';
+import { CustomerChatSheet } from '@/components/chat/CustomerChatSheet';
+import {
+  fetchVenueChatPublicInfo,
+  normalizeChatPublicInfo,
+  type VenueChatPublicInfo,
+} from '@/lib/chat';
 import { PushPermissionPrompt } from '@/components/push/PushPermissionPrompt';
 import {
   isConfirmedAdult,
@@ -193,7 +199,7 @@ function formatYmdShort(ymd: string, locale: string): string {
   }).format(d);
 }
 
-type HubDrawerMode = null | 'book' | 'order' | 'hold' | 'mybook' | 'stamps' | 'inbox' | 'hours' | 'post';
+type HubDrawerMode = null | 'book' | 'order' | 'hold' | 'mybook' | 'stamps' | 'chat' | 'inbox' | 'hours' | 'post';
 
 /**
  * Offline demo preview fixture (strictly labelled is_demo: true / "Voorbeeld")
@@ -436,7 +442,7 @@ export function VenueHubPage() {
   const location = useLocation();
   const intl = useIntl();
   const { locale } = useLocale();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, refreshAuth } = useAuth();
   const userId = user?.id ?? null;
   // P14: "Wijzig" on /reservatie/:token opens the booking flow here in guest-reschedule mode (token via router state, not URL).
   const routerGuestToken = (location.state as { guestRescheduleToken?: unknown } | null)?.guestRescheduleToken;
@@ -517,6 +523,12 @@ export function VenueHubPage() {
   const [error, setError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<HubDrawerMode>(null);
   const [reschedulingBooking, setReschedulingBooking] = useState<HubBookingSummary | null>(null);
+  const [chatInfo, setChatInfo] = useState<VenueChatPublicInfo>(() => normalizeChatPublicInfo(null));
+  const [chatInitialThreadId, setChatInitialThreadId] = useState<string | null>(null);
+  const [chatInitialBookingId, setChatInitialBookingId] = useState<string | null>(null);
+  const [chatInitialOrderId, setChatInitialOrderId] = useState<string | null>(null);
+  const [chatInitialPrefill, setChatInitialPrefill] = useState<string>('');
+  const chatDeepLinkHandledRef = useRef(false);
 
   const loadHub = useCallback(async () => {
     if (!slug || sampleLookMatch) {
@@ -635,6 +647,7 @@ export function VenueHubPage() {
       closuresRes,
       resourcesRes,
       galleryRes,
+      chatPublicInfo,
     ] = await Promise.all([
       supabase
         .from('posts')
@@ -738,6 +751,7 @@ export function VenueHubPage() {
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: true })
         .limit(12),
+      fetchVenueChatPublicInfo(v.id),
     ]);
 
     if (seq !== loadSeqRef.current) return;
@@ -923,6 +937,7 @@ export function VenueHubPage() {
     setHost(normalizeHostProfile(hostRes?.data ?? null));
     setPortfolio((portfolioRes.data as PortfolioItemRow[] | null) ?? []);
     setGalleryPhotos((galleryRes.data as VenueGalleryPhotoRow[] | null) ?? []);
+    setChatInfo(chatPublicInfo);
     setBookableStaff(Array.isArray(staffRes?.data) ? (staffRes.data as BookableStaffRow[]) : []);
 
     setCategorySchema(catRow?.extra_fields_schema ?? null);
@@ -1025,6 +1040,30 @@ export function VenueHubPage() {
       cancelled = true;
     };
   }, [guestRescheduleToken, venue, userId]);
+
+  const openChatDrawer = useCallback(
+    (opts?: { threadId?: string | null; bookingId?: string | null; orderId?: string | null; prefill?: string }) => {
+      setChatInitialThreadId(opts?.threadId ?? null);
+      setChatInitialBookingId(opts?.bookingId ?? null);
+      setChatInitialOrderId(opts?.orderId ?? null);
+      setChatInitialPrefill(opts?.prefill ?? '');
+      setDrawer('chat');
+    },
+    [],
+  );
+
+  // P15: deep-link /v/:slug?chat=1&thread=...&booking=...&order=...
+  useEffect(() => {
+    if (!venue || chatDeepLinkHandledRef.current) return;
+    if (searchParams.get('chat') === '1' || searchParams.get('thread')) {
+      chatDeepLinkHandledRef.current = true;
+      openChatDrawer({
+        threadId: searchParams.get('thread'),
+        bookingId: searchParams.get('booking'),
+        orderId: searchParams.get('order'),
+      });
+    }
+  }, [venue, searchParams, openChatDrawer]);
 
   const requireLogin = () => {
     if (!venue) return;
@@ -1632,10 +1671,15 @@ export function VenueHubPage() {
       action === 'hold' ||
       action === 'mybook' ||
       action === 'stamps' ||
+      action === 'chat' ||
       action === 'inbox' ||
       action === 'hours'
     ) {
-      setDrawer(action);
+      if (action === 'chat') {
+        openChatDrawer();
+      } else {
+        setDrawer(action);
+      }
     }
   };
 
@@ -1746,6 +1790,7 @@ export function VenueHubPage() {
       }}
       onCancelBooking={(id) => void handleCancelBooking(id)}
       onCancelWaitlist={(id) => void handleCancelWaitlist(id)}
+      onAskAboutBooking={(bookingId) => openChatDrawer({ bookingId })}
     />
   );
 
@@ -2053,15 +2098,35 @@ export function VenueHubPage() {
                     ? () => setDrawer(sections.canOrder ? 'order' : 'book')
                     : undefined
                 }
+                onAskVenue={(query) =>
+                  openChatDrawer({
+                    prefill: query.trim()
+                      ? intl.formatMessage({ id: 'chat.askVenuePrefill' }, { query: query.trim() })
+                      : '',
+                  })
+                }
                 showPortfolio={venue.business_type === 'appointment' && settings.portfolio_enabled}
                 portfolioItems={portfolio}
                 safeHomeUrl={isHoreca ? settings.safe_home_partner_url : undefined}
               />
             }
             footerExtra={
-              <Link to="/sectoren" style={{ color: 'var(--p-muted)' }}>
-                <FormattedMessage id="sectors.title" />
-              </Link>
+              <div className="primo-row" style={{ gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                {chatInfo.mode !== 'off' && (
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-secondary"
+                    style={{ minHeight: 38, padding: '6px 12px', fontSize: 13 }}
+                    data-testid="hub-chat-btn"
+                    onClick={() => openChatDrawer()}
+                  >
+                    <FormattedMessage id="chat.sendMessage" />
+                  </button>
+                )}
+                <Link to="/sectoren" style={{ color: 'var(--p-muted)' }}>
+                  <FormattedMessage id="sectors.title" />
+                </Link>
+              </div>
             }
           >
             {feedback && (
@@ -2334,8 +2399,10 @@ export function VenueHubPage() {
                         ? 'booking.mine'
                         : drawer === 'stamps'
                           ? 'hub.stampCard'
-                          : drawer === 'inbox'
-                            ? 'hub.notifications'
+                          : drawer === 'chat'
+                            ? 'chat.title'
+                            : drawer === 'inbox'
+                              ? 'hub.notifications'
                             : drawer === 'hours'
                               ? 'hub.practical'
                               : venue.business_type === 'appointment' || isShop
@@ -2356,6 +2423,56 @@ export function VenueHubPage() {
             {drawer === 'order' && (isShop ? shopCatalogElement : menuOrderElement)}
             {drawer === 'hold' && shopCatalogElement}
             {drawer === 'mybook' && myBookingsElement}
+            {drawer === 'chat' && (
+              <CustomerChatSheet
+                venueId={venue.id}
+                venueName={venue.name}
+                venueSlug={venue.slug}
+                phone={venue.phone ?? null}
+                whatsapp={venue.whatsapp ?? null}
+                address={venueAddress}
+                showAddress={venue.show_address}
+                todayStatusLabel={openStatusLabel}
+                weeklyHours={weeklyHours}
+                activeClosure={activeClosure}
+                upcomingClosures={upcomingClosures}
+                canBook={sections.canBook}
+                canOrder={sections.canOrder}
+                locale={locale}
+                chatInfo={chatInfo}
+                userId={user?.id ?? null}
+                profileDisplayName={profile?.display_name ?? ''}
+                chatDisplayName={profile?.chat_display_name ?? null}
+                following={following}
+                myBookings={myBookings}
+                myOrders={myOrders}
+                initialThreadId={chatInitialThreadId}
+                initialBookingId={chatInitialBookingId}
+                initialOrderId={chatInitialOrderId}
+                initialPrefill={chatInitialPrefill}
+                onRequireLogin={() =>
+                  navigate(
+                    `/login?next=${encodeURIComponent(
+                      `/v/${venue.slug}?chat=1${
+                        chatInitialBookingId
+                          ? `&booking=${chatInitialBookingId}`
+                          : chatInitialOrderId
+                            ? `&order=${chatInitialOrderId}`
+                            : ''
+                      }`,
+                    )}`,
+                  )
+                }
+                onDisplayNameSaved={() => {
+                  void refreshAuth();
+                }}
+                onFollowVenue={async () => {
+                  await handleToggleFollow();
+                }}
+                onOpenBooking={sections.canBook ? () => setDrawer('book') : undefined}
+                onOpenOrder={sections.canOrder ? () => setDrawer('order') : undefined}
+              />
+            )}
             {drawer === 'inbox' && (
               <HubInboxSheet
                 isLoggedIn={Boolean(user)}
@@ -2365,6 +2482,7 @@ export function VenueHubPage() {
                 onMarkAllRead={handleMarkAllRead}
                 onToggleFollow={() => void handleToggleFollow()}
                 onOpenPost={openPost}
+                onOpenChat={(conversationId) => openChatDrawer({ threadId: conversationId })}
                 onMuteVenue={() => void handleMuteVenue()}
                 venueMuted={!venueNotifyOn}
                 venueName={venue.name}

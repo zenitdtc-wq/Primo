@@ -10,6 +10,7 @@ import { resolveCrowdBubbleKeys, resolveCrowdSector } from '@/lib/customerLevels
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
 import { CounterShelf } from '@/components/hub/CounterShelf';
 import { HubInboxSheet } from '@/components/hub/HubInboxSheet';
+import { OwnerChatInboxPanel } from '@/components/chat/OwnerChatInboxPanel';
 import { PostReachLine } from '@/components/studio/PostReachLine';
 import { loadPostReach, type PostReach } from '@/lib/postReach';
 import { VenueActionDrawer } from '@/components/VenueActionDrawer';
@@ -71,6 +72,7 @@ type OwnerDrawerMode =
   | 'kaart'
   | 'catalog'
   | 'skin'
+  | 'ochat'
   | 'inbox';
 
 function QuickTileIconSvg({ icon }: { icon: OwnerQuickTileIcon }) {
@@ -153,6 +155,7 @@ export function OwnerAppPage() {
   const data = useOwnerVenueData(slug, userId, { queryLook: queryLookParam });
 
   const [drawer, setDrawer] = useState<OwnerDrawerMode>(null);
+  const [ownerChatThreadId, setOwnerChatThreadId] = useState<string | null>(null);
   const [switchingAccount, setSwitchingAccount] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -590,6 +593,10 @@ export function OwnerAppPage() {
       case 'orders':
         setDrawer('orders');
         return;
+      case 'ochat':
+        setOwnerChatThreadId(null);
+        setDrawer('ochat');
+        return;
       case 'spot':
         setDrawer('spot');
         return;
@@ -665,9 +672,11 @@ export function OwnerAppPage() {
               ? 'catalog.title'
               : drawer === 'catalog'
                 ? 'studio.services'
-                : drawer === 'skin'
-                  ? 'looks.choose'
-                  : 'hub.notifications';
+                : drawer === 'ochat'
+                  ? 'chat.ownerTab'
+                  : drawer === 'skin'
+                    ? 'looks.choose'
+                    : 'hub.notifications';
 
   return (
     <LookProvider
@@ -945,9 +954,23 @@ export function OwnerAppPage() {
                 </section>
               )}
 
-              {/* 5. Bento Tiles Row 2: Aan het werk (ONLY when staff_availability rows exist; Chats hidden until P15) */}
-              {staffSummary && (
-                <section className="primo-hub-tiles primo-owner-tiles-row2">
+              {/* 5. Bento Tiles Row 2: Chats (P15) + Aan het werk (when staff_availability exists) */}
+              <section className="primo-hub-tiles primo-owner-tiles-row2">
+                <button
+                  type="button"
+                  className="primo-hub-tile"
+                  data-testid="tile-chats"
+                  onClick={() => {
+                    setOwnerChatThreadId(null);
+                    setDrawer('ochat');
+                  }}
+                >
+                  <span className="primo-hub-tile-val">{data.chatUnreadCount}</span>
+                  <span className="primo-hub-tile-lbl">
+                    <FormattedMessage id="ownerApp.tileChats" />
+                  </span>
+                </button>
+                {staffSummary && (
                   <button
                     type="button"
                     className="primo-hub-tile"
@@ -961,8 +984,8 @@ export function OwnerAppPage() {
                       <FormattedMessage id="ownerApp.tileStaffOnShift" />
                     </span>
                   </button>
-                </section>
-              )}
+                )}
+              </section>
 
               {/* 6. Reel "In de kijker" (real posts + featured products, mirroring customer hub) */}
               {!isSober && activeLook.rules.showPrimeurs && (
@@ -1164,6 +1187,19 @@ export function OwnerAppPage() {
               />
             )}
 
+            {drawer === 'ochat' && (
+              <OwnerChatInboxPanel
+                venueId={venue.id}
+                venueName={venue.name}
+                role={membership.role}
+                locale={locale}
+                staffList={data.staffList}
+                chatSettings={data.chatSettings}
+                initialThreadId={ownerChatThreadId}
+                onUnreadCountChange={data.setChatUnreadCount}
+              />
+            )}
+
             {drawer === 'inbox' && (
               <HubInboxSheet
                 isLoggedIn
@@ -1176,6 +1212,10 @@ export function OwnerAppPage() {
                 }
                 onMarkAllRead={handleMarkAllInboxRead}
                 onToggleFollow={() => undefined}
+                onOpenChat={(conversationId) => {
+                  setOwnerChatThreadId(conversationId);
+                  setDrawer('ochat');
+                }}
               />
             )}
 

@@ -227,6 +227,8 @@ const POSTGRES_ENTITY_TABLES: ReadonlyArray<{
   { table: 'venue_booking_windows', entity: 'ordering' },
   { table: 'loyalty_cards', entity: 'stamp' },
   { table: 'booking_waitlist', entity: 'booking' },
+  { table: 'conversations', entity: 'chat' },
+  { table: 'messages', entity: 'chat' },
 ];
 
 export interface SubscribeVenueRealtimeOptions {

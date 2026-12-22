@@ -13,6 +13,15 @@ import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
 import { CustomerRecordsCard } from '@/components/booking/CustomerRecordsCard';
 import { VenueSearchBox } from '@/components/VenueSearchBox';
 import { PrimoSwitch } from '@/components/PrimoSwitch';
+import { formatBrusselsDateTime } from '@/lib/datetime';
+import {
+  fetchMyChatConversations,
+  mapChatErrorToI18nKey,
+  setChatDisplayName,
+  setVenueChatEmailEnabled,
+  validateChatDisplayName,
+  type CustomerChatOverviewItem,
+} from '@/lib/chat';
 import type {
   CustomerBookingRecord,
   CustomerBookingsAndOrdersResult,
@@ -41,6 +50,11 @@ export function ProfilePage() {
   const { user, profile, myVenues = [], loading: authLoading, refreshAuth, signOut } = useAuth();
 
   const [displayName, setDisplayName] = useState('');
+  const [chatName, setChatName] = useState('');
+  const [chatNameStatus, setChatNameStatus] = useState<string | null>(null);
+  const [chatNameError, setChatNameError] = useState<string | null>(null);
+  const [savingChatName, setSavingChatName] = useState(false);
+  const [myChats, setMyChats] = useState<CustomerChatOverviewItem[]>([]);
   const [birthParts, setBirthParts] = useState<BirthDateParts>({ ...EMPTY_BIRTH_DATE_PARTS });
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [follows, setFollows] = useState<FollowedVenue[]>([]);
@@ -64,6 +78,7 @@ export function ProfilePage() {
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.display_name ?? '');
+      setChatName(profile.chat_display_name ?? '');
       setBirthParts(parseBirthDateIso(profile.birth_date));
       setBirthDateError(null);
     }
@@ -72,19 +87,21 @@ export function ProfilePage() {
   const loadAccountData = useCallback(async () => {
     if (!isSupabaseConfigured || !user) return;
 
-    const [followsRes, pushPrefRes, recordsRes] = await Promise.all([
+    const [followsRes, pushPrefRes, recordsRes, chatRows] = await Promise.all([
       supabase
         .from('follows')
         .select('venue_id, push_enabled, venues(name, slug)')
         .eq('customer_id', user.id),
       supabase.from('profiles').select('push_enabled').eq('id', user.id).maybeSingle(),
       supabase.rpc('my_bookings_and_orders'),
+      fetchMyChatConversations(),
     ]);
 
     setFollows((followsRes.data as unknown as FollowedVenue[] | null) ?? []);
     const rec = recordsRes?.data as CustomerBookingsAndOrdersResult | null;
     setMyBookings(Array.isArray(rec?.bookings) ? rec.bookings : []);
     setMyOrders(Array.isArray(rec?.orders) ? rec.orders : []);
+    setMyChats(chatRows);
     setProfilePushEnabled((pushPrefRes.data as { push_enabled?: boolean } | null)?.push_enabled !== false);
     setPushSupport(await readPushSupport());
   }, [user]);
@@ -143,6 +160,41 @@ export function ProfilePage() {
     if (!user) return;
     const { error } = await supabase.rpc('set_venue_notifications', { p_venue_id: venueId, p_enabled: !current });
     if (!error) {
+      await loadAccountData();
+    }
+  };
+
+  const handleSaveChatName = async (e: FormEvent) => {
+    e.preventDefault();
+    setChatNameError(null);
+    setChatNameStatus(null);
+    const check = validateChatDisplayName(chatName);
+    if (!check.valid) {
+      const id =
+        check.error === 'email'
+          ? 'chat.nameNoEmail'
+          : check.error === 'phone'
+            ? 'chat.nameNoPhone'
+            : check.error === 'url'
+              ? 'chat.nameNoUrl'
+              : 'chat.nameLengthError';
+      setChatNameError(intl.formatMessage({ id }));
+      return;
+    }
+    setSavingChatName(true);
+    const { error: err } = await setChatDisplayName(check.cleaned);
+    setSavingChatName(false);
+    if (err) {
+      setChatNameError(intl.formatMessage({ id: mapChatErrorToI18nKey(err) }));
+      return;
+    }
+    await refreshAuth();
+    setChatNameStatus(intl.formatMessage({ id: 'chat.nameSaved' }));
+  };
+
+  const handleToggleChatEmail = async (venueId: string, current: boolean) => {
+    const { error: err } = await setVenueChatEmailEnabled(venueId, !current);
+    if (!err) {
       await loadAccountData();
     }
   };
@@ -415,7 +467,106 @@ export function ProfilePage() {
                 <FormattedMessage id="common.save" />
               </button>
             </form>
+
+            <form
+              onSubmit={(ev) => void handleSaveChatName(ev)}
+              className="primo-stack"
+              style={{ paddingTop: 12, borderTop: '1.5px solid var(--primo-ink)' }}
+              data-testid="me-chat-name-form"
+            >
+              <label className="primo-field">
+                <FormattedMessage id="chat.meNameLabel" />
+                <input
+                  type="text"
+                  className="primo-input"
+                  maxLength={30}
+                  data-testid="me-chat-name-input"
+                  value={chatName}
+                  onChange={(ev) => setChatName(ev.target.value)}
+                  placeholder={intl.formatMessage({ id: 'chat.displayNamePlaceholder' })}
+                />
+              </label>
+              <span className="primo-notify-hint">
+                <FormattedMessage id="chat.displayNameHint" />
+              </span>
+              {chatNameError && (
+                <div className="primo-banner primo-banner--err" role="alert">
+                  {chatNameError}
+                </div>
+              )}
+              {chatNameStatus && (
+                <div className="primo-banner primo-banner--ok" role="status">
+                  {chatNameStatus}
+                </div>
+              )}
+              <button
+                type="submit"
+                className="primo-btn primo-btn-secondary"
+                data-testid="me-chat-name-save"
+                disabled={savingChatName}
+              >
+                <FormattedMessage id="chat.displayNameSave" />
+              </button>
+            </form>
           </div>
+        </section>
+
+        <section className="primo-card primo-card--calm primo-stack" data-testid="me-messages-card">
+          <h2 className="primo-heading" style={{ margin: 0 }}>
+            <FormattedMessage id="chat.myMessagesTitle" />
+          </h2>
+          {myChats.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--primo-ink-soft)' }}>
+              <FormattedMessage id="chat.myMessagesEmpty" />
+            </p>
+          ) : (
+            <ul className="primo-chat-inbox-list">
+              {myChats.map((c) => (
+                <li
+                  key={c.id}
+                  className={`primo-chat-inbox-item${c.customer_unread > 0 ? ' is-unread' : ''}`}
+                  data-testid="me-message-row"
+                >
+                  <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <strong>{c.venue_name}</strong>
+                    <div className="primo-row" style={{ gap: 6, alignItems: 'center' }}>
+                      {c.customer_unread > 0 && (
+                        <span className="primo-chat-unread-dot">{c.customer_unread}</span>
+                      )}
+                      <span style={{ fontSize: 12, color: 'var(--primo-ink-soft)' }}>
+                        {formatBrusselsDateTime(c.last_message_at, locale)}
+                      </span>
+                    </div>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 13.5, color: 'var(--primo-ink-soft)' }}>
+                    {c.last_message_preview}
+                  </p>
+                  <div className="primo-row" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                    <Link
+                      to={`/v/${c.venue_slug}?chat=1&thread=${encodeURIComponent(c.id)}`}
+                      className="primo-btn primo-btn-primary"
+                      style={{ minHeight: 38, padding: '6px 12px', fontSize: 13.5 }}
+                      data-testid="me-message-open"
+                    >
+                      <FormattedMessage id="chat.openThread" />
+                    </Link>
+                    <div className="primo-row" style={{ gap: 6, alignItems: 'center' }}>
+                      <span style={{ fontSize: 12.5 }}>
+                        <FormattedMessage id="chat.emailFallbackShort" />
+                      </span>
+                      <PrimoSwitch
+                        checked={c.email_fallback_enabled}
+                        testId="me-venue-chat-email-toggle"
+                        venueSlug={c.venue_slug}
+                        ariaLabel={intl.formatMessage({ id: 'chat.emailFallbackToggle' })}
+                        onToggle={() => void handleToggleChatEmail(c.venue_id, c.email_fallback_enabled)}
+                      />
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <CustomerRecordsCard

@@ -21,6 +21,7 @@ interface MyBookingsPanelProps {
   onReschedule: (booking: HubBookingSummary) => void;
   onCancelBooking: (bookingId: string) => void;
   onCancelWaitlist: (waitlistId: string) => void;
+  onAskAboutBooking?: (bookingId: string) => void;
 }
 
 function downloadIcsFile(filename: string, ics: string): void {
@@ -44,6 +45,7 @@ export function MyBookingsPanel({
   onReschedule,
   onCancelBooking,
   onCancelWaitlist,
+  onAskAboutBooking,
 }: MyBookingsPanelProps) {
   const intl = useIntl();
   const { locale } = useLocale();
@@ -121,7 +123,17 @@ export function MyBookingsPanel({
                   )}
 
                   {isMutable && (
-                    <div className="primo-row">
+                    <div className="primo-row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                      {onAskAboutBooking && (
+                        <button
+                          type="button"
+                          className="primo-btn primo-btn-secondary"
+                          data-testid="booking-ask-chat"
+                          onClick={() => onAskAboutBooking(b.id)}
+                        >
+                          <FormattedMessage id="chat.askAboutBooking" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="primo-btn primo-btn-secondary"

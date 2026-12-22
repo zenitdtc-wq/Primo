@@ -67,6 +67,9 @@ import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
 import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
+import { OwnerChatInboxPanel } from '@/components/chat/OwnerChatInboxPanel';
+import { OwnerChatSettingsPanel } from '@/components/chat/OwnerChatSettingsPanel';
+import { fetchVenueChatUnreadCount, mergeChatSettings, type VenueChatSettings } from '@/lib/chat';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
 import { uploadProcessedVenuePhoto } from '@/lib/cartoonFilter';
 import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
@@ -91,6 +94,7 @@ import type { CategoryTone } from '@/lib/categories';
 type StudioTab =
   | 'bookings'
   | 'orders'
+  | 'messages'
   | 'menu'
   | 'delivery'
   | 'catalog'
@@ -114,6 +118,7 @@ type StudioDrawerMode =
   | 'details'
   | 'host'
   | 'orders'
+  | 'messages'
   | 'skin'
   | 'spot'
   | 'live';
@@ -177,6 +182,7 @@ interface StudioVenue {
 const VALID_STUDIO_TABS: ReadonlySet<StudioTab> = new Set([
   'bookings',
   'orders',
+  'messages',
   'menu',
   'delivery',
   'catalog',
@@ -247,6 +253,9 @@ export function StudioPage() {
   const [orderingSettings, setOrderingSettings] = useState<VenueOrderingSettings>(() =>
     mergeOrderingSettings(null),
   );
+  const [chatSettings, setChatSettings] = useState<VenueChatSettings>(() => mergeChatSettings(null));
+  const [chatUnreadCount, setChatUnreadCount] = useState(0);
+  const chatThreadId = searchParams.get('thread');
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
   const [supportedProductKinds, setSupportedProductKinds] = useState<ProductKind[]>([]);
@@ -350,6 +359,7 @@ export function StudioPage() {
       claimsRes,
       categoryRes,
       hostRes,
+      chatUnreadRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -370,7 +380,7 @@ export function StudioPage() {
         .eq('venue_id', v.id),
       supabase
         .from('venue_settings')
-        .select('booking, checkin, look, shop, ordering')
+        .select('booking, checkin, look, shop, ordering, chat')
         .eq('venue_id', v.id)
         .maybeSingle(),
       supabase
@@ -478,6 +488,7 @@ export function StudioPage() {
         )
         .eq('venue_id', v.id)
         .maybeSingle(),
+      fetchVenueChatUnreadCount(v.id),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -534,6 +545,9 @@ export function StudioPage() {
     });
     const rawLook = (settingsRes.data as { look?: VenueLookSettings } | null)?.look;
     setLookSettings(rawLook ?? {});
+    const rawChat = (settingsRes.data as { chat?: unknown } | null)?.chat;
+    setChatSettings(mergeChatSettings(rawChat));
+    setChatUnreadCount(chatUnreadRes);
     const catMeta = categoryRes.data as {
       slug?: string;
       extra_capabilities?: string[];
@@ -814,6 +828,7 @@ export function StudioPage() {
       : []),
     ...(isHoreca || isShop ? [{ id: 'kaart', labelId: 'catalog.title' }] : []),
     ...(isShop ? [{ id: 'delivery', labelId: 'shop.deliverySettingsTitle' }] : []),
+    { id: 'messages', labelId: 'chat.ownerTab' },
     { id: 'skin', labelId: 'looks.choose' },
     { id: 'host', labelId: 'host.studioTab' },
     { id: 'settings', labelId: 'booking.settings' },
@@ -970,6 +985,16 @@ export function StudioPage() {
         bookingWindows={bookingWindows}
         onSaved={loadStudio}
       />
+      <OwnerChatSettingsPanel
+        venueId={venue.id}
+        initialSettings={chatSettings}
+        isOwner={membership?.role === 'owner'}
+        canEditQuickReplies={membership?.role === 'owner' || membership?.role === 'staff'}
+        onSaved={(next) => {
+          setChatSettings(next);
+          void loadStudio();
+        }}
+      />
     </div>
   );
 
@@ -1010,6 +1035,7 @@ export function StudioPage() {
             {(
               [
                 ['bookings', 'studio.agenda'],
+                ['messages', 'chat.ownerTab'],
                 ...(isHoreca || isShop
                   ? [
                       ['orders', 'studio.orders'],
@@ -1046,6 +1072,7 @@ export function StudioPage() {
               >
                 <FormattedMessage id={labelId} />
                 {tKey === 'orders' ? ` (${orders.length})` : ''}
+                {tKey === 'messages' && chatUnreadCount > 0 ? ` (${chatUnreadCount})` : ''}
               </button>
             ))}
           </aside>
@@ -1289,6 +1316,20 @@ export function StudioPage() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={tab === 'messages'}
+                    className="primo-tab"
+                    data-testid="tile-chats"
+                    onClick={() => {
+                      setTab('messages');
+                      setDrawer('messages');
+                    }}
+                  >
+                    <FormattedMessage id="chat.ownerTab" />
+                    {chatUnreadCount > 0 ? ` (${chatUnreadCount})` : ''}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={tab === 'resources'}
                     className="primo-tab"
                     onClick={() => setTab('resources')}
@@ -1521,6 +1562,31 @@ export function StudioPage() {
                 staffAbsences={staffAbsences}
                 onReload={loadStudio}
               />
+            )}
+
+            {tab === 'messages' && drawer !== 'messages' && (
+              <div className="primo-stack" style={{ gap: 16 }} data-testid="studio-messages-tab">
+                <OwnerChatInboxPanel
+                  venueId={venue.id}
+                  venueName={venue.name}
+                  role={membership.role}
+                  locale={locale}
+                  staffList={staffList}
+                  chatSettings={chatSettings}
+                  initialThreadId={chatThreadId}
+                  onUnreadCountChange={setChatUnreadCount}
+                />
+                <OwnerChatSettingsPanel
+                  venueId={venue.id}
+                  initialSettings={chatSettings}
+                  isOwner={membership.role === 'owner'}
+                  canEditQuickReplies={membership.role === 'owner' || membership.role === 'staff'}
+                  onSaved={(next) => {
+                    setChatSettings(next);
+                    void loadStudio();
+                  }}
+                />
+              </div>
             )}
 
             {tab === 'settings' && drawer !== 'settings' && settingsElement}
@@ -1860,7 +1926,9 @@ export function StudioPage() {
                                 ? 'looks.choose'
                                 : drawer === 'orders'
                                   ? 'horeca.orderQueueTitle'
-                                  : drawer === 'spot'
+                                  : drawer === 'messages'
+                                    ? 'chat.ownerTab'
+                                    : drawer === 'spot'
                                     ? 'spotlight.title'
                                     : drawer === 'live'
                                       ? 'live.title'
@@ -1901,6 +1969,18 @@ export function StudioPage() {
               {drawer === 'host' && hostElement}
               {drawer === 'skin' && lookPanelElement}
               {drawer === 'orders' && ordersElement}
+              {drawer === 'messages' && (
+                <OwnerChatInboxPanel
+                  venueId={venue.id}
+                  venueName={venue.name}
+                  role={membership.role}
+                  locale={locale}
+                  staffList={staffList}
+                  chatSettings={chatSettings}
+                  initialThreadId={chatThreadId}
+                  onUnreadCountChange={setChatUnreadCount}
+                />
+              )}
               {drawer === 'spot' && (
                 <OwnerSpotlightPanel
                   venueId={venue.id}

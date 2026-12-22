@@ -127,4 +127,58 @@ describe('notify-dispatch mail rendering (P14)', () => {
     expect(safeEqual('abc', 'abd')).toBe(false);
     expect(safeEqual('abc', 'abcd')).toBe(false);
   });
+
+  it('renders P15 chat unread fallback mails with safe primoapp.org CTA and zero message text', () => {
+    const custMail = renderMail({
+      id: 'chat-mail-1',
+      template: 'chat.unread_for_customer',
+      channel: 'email',
+      recipient_email: 'lotte@example.be',
+      payload: {
+        locale: 'nl-BE',
+        venue_name: 'De Kroon',
+        venue_slug: 'de-kroon',
+        subject: 'Je hebt een nieuw bericht van De Kroon',
+        body: 'Er staat een ongelezen bericht voor je klaar in Primo.',
+        chat_url: 'https://primoapp.org/v/de-kroon?chat=1&thread=11111111-1111-1111-1111-111111111111',
+      },
+    })!;
+    expect(custMail.subject).toBe('Je hebt een nieuw bericht van De Kroon');
+    expect(custMail.html).toContain('Open het gesprek');
+    expect(custMail.html).toContain('https://primoapp.org/v/de-kroon?chat=1&amp;thread=11111111-1111-1111-1111-111111111111');
+
+    const venueMail = renderMail({
+      id: 'chat-mail-2',
+      template: 'chat.unread_for_venue',
+      channel: 'email',
+      recipient_email: 'rita@dekroon.be',
+      payload: {
+        locale: 'en',
+        venue_name: 'De Kroon',
+        venue_slug: 'de-kroon',
+        subject: 'New message for De Kroon',
+        body: 'A customer sent a message via Primo.',
+        chat_url: 'https://primoapp.org/studio/de-kroon?tab=messages&thread=11111111-1111-1111-1111-111111111111',
+      },
+    })!;
+    expect(venueMail.html).toContain('Open your messages');
+    expect(venueMail.html).toContain('https://primoapp.org/studio/de-kroon?tab=messages');
+
+    // Rejects untrusted chat_url domains
+    const evilMail = renderMail({
+      id: 'chat-mail-3',
+      template: 'chat.unread_for_customer',
+      channel: 'email',
+      recipient_email: 'lotte@example.be',
+      payload: {
+        locale: 'nl-BE',
+        venue_name: 'De Kroon',
+        venue_slug: 'de-kroon',
+        subject: 'Je hebt een nieuw bericht van De Kroon',
+        body: 'Er staat een ongelezen bericht voor je klaar in Primo.',
+        chat_url: 'https://evil.example/phish',
+      },
+    })!;
+    expect(evilMail.html).not.toContain('evil.example');
+  });
 });

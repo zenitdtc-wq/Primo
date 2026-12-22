@@ -28,6 +28,7 @@ import {
 } from '@/components/admin/AdminVenuesPanel';
 import { AdminLooksOverviewPanel } from '@/components/admin/AdminLooksOverviewPanel';
 import { ALL_LOOKS } from '@/lib/looks';
+import { fetchConversationMessages, type AdminChatReportRow, type ChatMessageRow } from '@/lib/chat';
 
 type AdminTab =
   | 'venues'
@@ -36,7 +37,8 @@ type AdminTab =
   | 'suggestions'
   | 'prospects'
   | 'welcome_packs'
-  | 'looks';
+  | 'looks'
+  | 'chat_reports';
 
 interface AdminProspectRow {
   id: string;
@@ -82,6 +84,9 @@ export function AdminPage() {
   const [venues, setVenues] = useState<AdminVenueRow[]>([]);
   const [venuesError, setVenuesError] = useState<string | null>(null);
   const [welcomePacks, setWelcomePacks] = useState<AdminWelcomePackRow[]>([]);
+  const [chatReports, setChatReports] = useState<AdminChatReportRow[]>([]);
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
+  const [selectedReportMsgs, setSelectedReportMsgs] = useState<ChatMessageRow[]>([]);
 
   const [loadingData, setLoadingData] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -103,16 +108,18 @@ export function AdminPage() {
     setError(null);
     setVenuesError(null);
     try {
-      const [cats, wlSumRes, suggRes, prospectsRes, packsRes, venuesRes] = await Promise.all([
+      const [cats, wlSumRes, suggRes, prospectsRes, packsRes, venuesRes, reportsRes] = await Promise.all([
         fetchAllCategories(),
         supabase.rpc('admin_waitlist_summary'),
         supabase.rpc('admin_list_suggestions', { p_limit: 20, p_offset: 0 }),
         supabase.rpc('admin_list_prospects', { p_limit: 20, p_offset: 0 }),
         supabase.rpc('admin_list_welcome_packs'),
         supabase.rpc('admin_list_venues'),
+        supabase.rpc('admin_list_chat_reports', { p_status: 'all' }),
       ]);
 
       setCategories(cats);
+      setChatReports(Array.isArray(reportsRes.data) ? (reportsRes.data as AdminChatReportRow[]) : []);
       if (wlSumRes.error) {
         setError(intl.formatMessage({ id: 'errors.forbidden' }));
       } else {
@@ -325,6 +332,16 @@ export function AdminPage() {
                   >
                     <FormattedMessage id="admin.looksOverview" /> (
                     {categories.filter((c) => c.status !== 'excluded').length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'chat_reports'}
+                    className={`primo-chip${tab === 'chat_reports' ? ' primo-chip--active' : ''}`}
+                    data-testid="admin-tab-chat-reports"
+                    onClick={() => setTab('chat_reports')}
+                  >
+                    <FormattedMessage id="chat.adminReportsTab" /> ({chatReports.filter((r) => r.status === 'open').length})
                   </button>
                 </div>
 
@@ -728,6 +745,99 @@ export function AdminPage() {
                   <AdminWelcomePacksPanel packs={welcomePacks} onReload={loadAdminData} />
                 )}
                 {tab === 'looks' && <AdminLooksOverviewPanel categories={categories} />}
+                {tab === 'chat_reports' && (
+                  <div className="primo-stack" data-testid="admin-chat-reports-panel">
+                    {chatReports.length === 0 ? (
+                      <p style={{ margin: 0 }}>
+                        <FormattedMessage id="chat.adminReportsEmpty" />
+                      </p>
+                    ) : (
+                      <div className="primo-table-wrap">
+                        <table className="primo-admin-table">
+                          <thead>
+                            <tr>
+                              <th><FormattedMessage id="onboarding.businessName" /></th>
+                              <th><FormattedMessage id="chat.reportReasonCol" /></th>
+                              <th><FormattedMessage id="common.status" /></th>
+                              <th><FormattedMessage id="common.date" /></th>
+                              <th />
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {chatReports.map((r) => (
+                              <tr key={r.id} data-testid="admin-chat-report-row">
+                                <td>
+                                  <strong>{r.venue_name}</strong>
+                                  <div style={{ fontSize: 12 }}>
+                                    {r.customer_display_name} ({r.reporter_side})
+                                  </div>
+                                </td>
+                                <td>{r.reason}</td>
+                                <td>{r.status}</td>
+                                <td>{formatBrusselsDateTime(r.created_at, locale)}</td>
+                                <td>
+                                  <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                                    <button
+                                      type="button"
+                                      className="primo-btn primo-btn-secondary"
+                                      onClick={() => {
+                                        setSelectedReportId(r.id);
+                                        void fetchConversationMessages(r.conversation_id).then(setSelectedReportMsgs);
+                                      }}
+                                    >
+                                      <FormattedMessage id="chat.openThread" />
+                                    </button>
+                                    {r.status === 'open' && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          className="primo-btn primo-btn-primary"
+                                          onClick={() =>
+                                            void supabase
+                                              .rpc('admin_resolve_chat_report', { p_report_id: r.id, p_status: 'reviewed' })
+                                              .then(() => loadAdminData())
+                                          }
+                                        >
+                                          <FormattedMessage id="chat.adminMarkReviewed" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="primo-btn primo-btn-secondary"
+                                          onClick={() =>
+                                            void supabase
+                                              .rpc('admin_resolve_chat_report', { p_report_id: r.id, p_status: 'dismissed' })
+                                              .then(() => loadAdminData())
+                                          }
+                                        >
+                                          <FormattedMessage id="chat.adminMarkDismissed" />
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {selectedReportId && (
+                      <div className="primo-chat-stream" data-testid="admin-chat-report-messages">
+                        {selectedReportMsgs.map((m) => (
+                          <div key={m.id} className="primo-chat-msg primo-chat-msg--them">
+                            <span className="primo-chat-msg-sender">
+                              {m.sender} · {m.sender_label}
+                            </span>
+                            <p className="primo-chat-msg-body">{m.body}</p>
+                            <span className="primo-chat-msg-foot">
+                              {formatBrusselsDateTime(m.created_at, locale)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </MfaGate>
           )}
