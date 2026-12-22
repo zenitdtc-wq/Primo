@@ -80,6 +80,11 @@ export interface OwnerVenueRow {
   published_config?: Record<string, unknown> | null;
   primo_code?: string | null;
   kbo_number?: string | null;
+  status?: string | null;
+  address?: string | null;
+  postcode?: string | null;
+  city?: string | null;
+  hours_unknown_acknowledged?: boolean | null;
   pilot_status?: string | null;
   is_demo?: boolean | null;
   created_at?: string | null;
@@ -161,6 +166,11 @@ function buildOfflineOwnerDemoFixture(
       plan: 'pro',
       primo_code: '7K4Q2M',
       kbo_number: null,
+      status: 'published',
+      address: 'Grote Markt 12',
+      postcode: '2300',
+      city: 'Turnhout',
+      hours_unknown_acknowledged: false,
       pilot_status: 'pilot',
       is_demo: true,
       created_at: created7DaysAgo,
@@ -433,7 +443,7 @@ export function useOwnerVenueData(
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, pilot_status, is_demo, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();

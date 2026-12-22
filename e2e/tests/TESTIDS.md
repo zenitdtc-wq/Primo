@@ -145,9 +145,11 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `hub-owner-fill-hours`
 - `hub-owner-fill-tables`
 - `hub-owner-preview-banner`
+- `hub-owner-preview-draft`
 - `hub-post-cta`
 - `hub-post-detail`
 - `hub-vacation-banner`
+- `hub-venue-offline`
 - `inbox-bell`
 - `inbox-item-post`
 - `inbox-item`
@@ -172,6 +174,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `live-text`
 - `look-motifs-off`
 - `look-motifs-on`
+- `me-my-bookings`
 - `me-notifications`
 - `me-open-studio`
 - `me-push-global-toggle`
@@ -201,6 +204,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `order-row`
 - `order-submit`
 - `order-where`
+- `owner-app-status-badge`
 - `page-${which}`
 - `page-tab-${which}`
 - `photo-filter-cartoon`
@@ -248,6 +252,12 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `promo-row`
 - `promo-save`
 - `promo-stop`
+- `publish-checklist`
+- `publish-checklist-category`
+- `publish-checklist-location`
+- `publish-checklist-name`
+- `publish-checklist-opening-hours`
+- `publish-hours-unknown-ack`
 - `push-adult-ask`
 - `push-adult-save`
 - `push-adult-skip`
@@ -338,6 +348,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-business-tagline`
 - `studio-business-unlock-billing`
 - `studio-checklist-hours`
+- `studio-checklist-publish`
 - `studio-checklist-tables`
 - `studio-closures-list`
 - `studio-hours-closes`
@@ -348,6 +359,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-no-tables-banner`
 - `studio-notify-settings`
 - `studio-opening-hours-panel`
+- `studio-publish-panel`
 - `studio-resources-empty-tables`
 - `studio-root`
 - `studio-switch-account`
@@ -359,6 +371,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-trial-kbo-banner`
 - `studio-trial-kbo-cta`
 - `studio-vacation-panel`
+- `studio-venue-status-badge`
 - `studio-view-as-customer`
 - `studio-weekly-digest-toggle`
 - `ticket-accept`
@@ -366,3 +379,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `tile-chats`
 - `tile-orders`
 - `venue-add`
+- `venue-publish-btn`
+- `venue-publish-mfa-gate`
+- `venue-unpublish-btn`
+- `venue-unpublish-confirm`

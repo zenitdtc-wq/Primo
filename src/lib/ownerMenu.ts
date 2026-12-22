@@ -1,6 +1,7 @@
 import type { DrawerMenuGroup } from '@/components/VenueActionDrawer';
 
 export type OwnerActionId =
+  | 'publish'
   | 'host'
   | 'practical'
   | 'pgPreview'
@@ -54,6 +55,15 @@ export function resolveOwnerMenuGroups(input: OwnerMenuInput): DrawerMenuGroup[]
   const hasBookings = !isShop || input.hasSecondaryAppointment;
 
   const myPageItems = [
+    ...(input.isOwner
+      ? [
+          {
+            id: 'publish',
+            labelId: 'ownerApp.menuRow.publish',
+            hintId: 'ownerApp.menuRow.publishHint',
+          },
+        ]
+      : []),
     {
       id: 'host',
       labelId: 'ownerApp.menuRow.host',

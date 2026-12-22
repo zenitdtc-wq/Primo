@@ -15,6 +15,7 @@ import { VenueActionDrawer } from '@/components/VenueActionDrawer';
 import { OwnerAppHeader } from '@/components/owner/OwnerAppHeader';
 import { OwnerTodayCard } from '@/components/owner/OwnerTodayCard';
 import { StudioTrialKboBanner } from '@/components/studio/StudioTrialKboBanner';
+import { VenuePublishPanel } from '@/components/studio/VenuePublishPanel';
 import { StudioAgendaPanel } from '@/components/studio/StudioAgendaPanel';
 import { StudioHorecaOrdersPanel } from '@/components/studio/StudioHorecaOrdersPanel';
 import { StudioShopOrdersPanel } from '@/components/studio/StudioShopOrdersPanel';
@@ -53,6 +54,7 @@ import type { CrowdLevel } from '@/logic/surfaces';
 
 type OwnerDrawerMode =
   | null
+  | 'publish'
   | 'scan'
   | 'agenda'
   | 'orders'
@@ -513,6 +515,9 @@ export function OwnerAppPage() {
     if (!venue) return;
     const id = rawId as OwnerActionId;
     switch (id) {
+      case 'publish':
+        setDrawer('publish');
+        return;
       case 'scan':
         setDrawer('scan');
         return;
@@ -573,8 +578,10 @@ export function OwnerAppPage() {
   };
 
   const drawerTitleId =
-    drawer === 'scan'
-      ? 'ownerApp.scanCodeCta'
+    drawer === 'publish'
+      ? 'publish.drawerTitle'
+      : drawer === 'scan'
+        ? 'ownerApp.scanCodeCta'
       : drawer === 'agenda'
         ? 'studio.agenda'
         : drawer === 'orders'
@@ -722,11 +729,61 @@ export function OwnerAppPage() {
                 </div>
               )}
 
+              {/* 1b. Venue publish status bar (Online / Nog niet online) */}
+              <div className="primo-owner-status-bar">
+                <span
+                  className={`primo-status-pill ${
+                    venue.status === 'published'
+                      ? 'primo-status-pill--online'
+                      : venue.status === 'suspended'
+                        ? 'primo-status-pill--suspended'
+                        : 'primo-status-pill--draft'
+                  }`}
+                  data-testid="owner-app-status-badge"
+                  data-status={venue.status ?? 'draft'}
+                >
+                  <FormattedMessage
+                    id={
+                      venue.status === 'published'
+                        ? 'publish.statusOnline'
+                        : venue.status === 'suspended'
+                          ? 'publish.statusSuspended'
+                          : 'publish.statusDraft'
+                    }
+                  />
+                </span>
+                {membership.role === 'owner' && venue.status !== 'suspended' && (
+                  <button
+                    type="button"
+                    className={
+                      venue.status === 'published'
+                        ? 'primo-btn primo-btn-secondary'
+                        : 'primo-btn primo-btn-primary'
+                    }
+                    data-testid={
+                      venue.status === 'published'
+                        ? 'owner-app-open-unpublish'
+                        : 'owner-app-open-publish'
+                    }
+                    onClick={() => setDrawer('publish')}
+                  >
+                    <FormattedMessage
+                      id={
+                        venue.status === 'published'
+                          ? 'publish.takeOfflineCta'
+                          : 'publish.goOnlineCta'
+                      }
+                    />
+                  </button>
+                )}
+              </div>
+
               {/* 2. Trial banner (real days + checklist/KBO, zero fake "47 klanten") */}
               <StudioTrialKboBanner
                 createdAt={venue.created_at}
                 kboNumber={venue.kbo_number}
                 pilotStatus={venue.pilot_status}
+                venueStatus={venue.status ?? 'draft'}
                 isDemo={Boolean(venue.is_demo)}
                 isOwner={membership.role === 'owner'}
                 openingHoursCount={data.openingHours.length}
@@ -735,6 +792,7 @@ export function OwnerAppPage() {
                 onOpenBusinessDetails={() => navigate(`/studio/${venue.slug}?tab=details`)}
                 onOpenHours={() => navigate(`/studio/${venue.slug}?tab=details&section=hours`)}
                 onOpenTables={() => navigate(`/studio/${venue.slug}?tab=resources`)}
+                onOpenPublish={() => setDrawer('publish')}
               />
 
               {/* 3. Big tactile "Scan een code" CTA (.here) */}
@@ -977,6 +1035,23 @@ export function OwnerAppPage() {
                 products={data.products}
                 services={data.services}
                 onSaved={data.reload}
+              />
+            )}
+
+            {drawer === 'publish' && (
+              <VenuePublishPanel
+                venueId={venue.id}
+                venueName={venue.name}
+                status={venue.status}
+                categoryId={venue.category_id}
+                address={venue.address}
+                city={venue.city}
+                openingHoursCount={data.openingHours.length}
+                hoursUnknownAcknowledged={Boolean(venue.hours_unknown_acknowledged)}
+                isOwner={membership.role === 'owner'}
+                onStatusChanged={data.reload}
+                onJumpToHours={() => navigate(`/studio/${venue.slug}?tab=details&section=hours`)}
+                onJumpToDetails={() => navigate(`/studio/${venue.slug}?tab=details`)}
               />
             )}
 

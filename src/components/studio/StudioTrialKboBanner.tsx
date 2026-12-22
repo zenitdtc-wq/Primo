@@ -5,6 +5,7 @@ interface StudioTrialKboBannerProps {
   createdAt: string | null | undefined;
   kboNumber: string | null | undefined;
   pilotStatus?: string | null;
+  venueStatus?: string | null;
   isDemo?: boolean;
   isOwner: boolean;
   openingHoursCount?: number;
@@ -13,6 +14,7 @@ interface StudioTrialKboBannerProps {
   onOpenBusinessDetails: () => void;
   onOpenHours?: () => void;
   onOpenTables?: () => void;
+  onOpenPublish?: () => void;
   now?: Date;
 }
 
@@ -20,6 +22,7 @@ export function StudioTrialKboBanner({
   createdAt,
   kboNumber,
   pilotStatus,
+  venueStatus,
   isDemo = false,
   isOwner,
   openingHoursCount,
@@ -28,6 +31,7 @@ export function StudioTrialKboBanner({
   onOpenBusinessDetails,
   onOpenHours,
   onOpenTables,
+  onOpenPublish,
   now,
 }: StudioTrialKboBannerProps) {
   const state = computeTrialKboReminder({
@@ -54,7 +58,9 @@ export function StudioTrialKboBanner({
   const hasHoursCheck = typeof openingHoursCount === 'number' && Boolean(onOpenHours);
   const hoursMissing = hasHoursCheck && openingHoursCount === 0;
   const tablesMissing = showTablesCheck && typeof activeTablesCount === 'number' && activeTablesCount === 0 && Boolean(onOpenTables);
-  const showChecklist = hasHoursCheck || (showTablesCheck && Boolean(onOpenTables));
+  const hasPublishCheck = Boolean(onOpenPublish) && typeof venueStatus === 'string';
+  const publishMissing = hasPublishCheck && venueStatus === 'draft';
+  const showChecklist = hasHoursCheck || (showTablesCheck && Boolean(onOpenTables)) || hasPublishCheck;
 
   return (
     <section
@@ -75,7 +81,7 @@ export function StudioTrialKboBanner({
         <FormattedMessage id="studio.trialBannerSub" values={{ left: state.daysLeft }} />
       </p>
 
-      {showChecklist && (hoursMissing || tablesMissing) && (
+      {showChecklist && (hoursMissing || tablesMissing || publishMissing) && (
         <div className="primo-trial-checklist" data-testid="studio-trial-checklist">
           <p className="primo-trial-checklist-title">
             <FormattedMessage id="studio.checklistTitle" />
@@ -117,6 +123,26 @@ export function StudioTrialKboBanner({
                     onClick={onOpenTables}
                   >
                     <FormattedMessage id="horeca.tablePlanTitle" />
+                  </button>
+                )}
+              </div>
+            )}
+            {hasPublishCheck && (
+              <div className="primo-trial-check-row">
+                <span>
+                  {publishMissing ? '○' : '✓'}{' '}
+                  <FormattedMessage
+                    id={publishMissing ? 'studio.checklistPublishTodo' : 'studio.checklistPublishDone'}
+                  />
+                </span>
+                {publishMissing && onOpenPublish && (
+                  <button
+                    type="button"
+                    className="primo-btn primo-btn-primary primo-trial-check-btn"
+                    data-testid="studio-checklist-publish"
+                    onClick={onOpenPublish}
+                  >
+                    <FormattedMessage id="publish.goOnlineCta" />
                   </button>
                 )}
               </div>

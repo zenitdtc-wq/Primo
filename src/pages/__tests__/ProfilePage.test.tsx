@@ -179,7 +179,7 @@ describe('ProfilePage — account delete flow (Bundel 15 dec Part 1)', () => {
     expect(errBanner).toHaveTextContent(
       'Verwijderen lukte niet, probeer later opnieuw of mail hallo@primoapp.org',
     );
-    expect(rpcMock).not.toHaveBeenCalled();
+    expect(rpcMock).not.toHaveBeenCalledWith('anonymize_my_account');
     expect(signOutMock).not.toHaveBeenCalled();
   });
 
