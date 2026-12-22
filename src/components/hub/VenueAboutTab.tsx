@@ -5,7 +5,7 @@ import { LookCoverMotif } from '@/components/looks/LookCoverMotif';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { HostAboutCard } from '@/components/hub/HostAboutCard';
 import { CounterShelf } from '@/components/hub/CounterShelf';
-import type { VenueHostProfile } from '@/lib/hostProfile';
+import { resolveVisibleHostFeature, type VenueHostProfile } from '@/lib/hostProfile';
 import type { HubListRow } from '@/components/looks/LookHubRenderer';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDate } from '@/lib/datetime';
@@ -136,6 +136,7 @@ export function VenueAboutTab({
 
   const validFeatures = sanitizeVenueFeatureKeys(features);
   const visibleGallery = galleryPhotos.filter(isGalleryPhotoDisplayable);
+  const featuredImage = resolveVisibleHostFeature(host);
 
   const trimmedQuery = query.trim().toLowerCase();
   const filteredRows = trimmedQuery
@@ -327,8 +328,56 @@ export function VenueAboutTab({
         </section>
       )}
 
-      {/* 4. Host "Over mij" card (avatar, role, since, P07d2 Pop Art 4-vak, pick, facts, handwritten note) */}
-      <HostAboutCard host={host} venueName={venueName} omitWhy />
+      {/* 3b. Featured image card (P07d2: separate image or 4-vak, with legacy fallback) */}
+      {featuredImage && (
+        <section
+          className="primo-demo-card primo-feature-card"
+          data-testid="about-feature-card"
+          data-edge-candidate="true"
+        >
+          <div className="primo-demo-rib" aria-hidden="true">
+            <DemoShardsSvg
+              fill="var(--p-ribbon-host, #e8336d)"
+              width={300}
+              height={30}
+              variant={isCartoon ? 'cartoon' : 'refined'}
+            />
+          </div>
+          <div className="primo-demo-body">
+            <figure
+              className="primo-host-popart-grid"
+              data-testid={
+                featuredImage.layout === 'grid' ? 'host-popart-grid' : 'about-feature-figure'
+              }
+            >
+              <img
+                src={featuredImage.imageUrl}
+                alt={
+                  featuredImage.caption ||
+                  intl.formatMessage(
+                    {
+                      id:
+                        featuredImage.layout === 'grid' ? 'host.popartGridAlt' : 'host.featureAlt',
+                    },
+                    { name: hostName || venueName },
+                  )
+                }
+                className="primo-host-popart-grid-img"
+                data-testid="about-feature-img"
+                loading="lazy"
+              />
+              {featuredImage.caption && (
+                <figcaption className="primo-feature-caption" data-testid="about-feature-caption">
+                  {featuredImage.caption}
+                </figcaption>
+              )}
+            </figure>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Host "Over mij" card (avatar, role, since, pick, facts, handwritten note) */}
+      <HostAboutCard host={host} venueName={venueName} omitWhy omitFeature />
 
       {/* 5. Photo gallery for all sectors (horizontal swipe with snap) */}
       {visibleGallery.length > 0 && (

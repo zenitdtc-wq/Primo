@@ -717,7 +717,7 @@ export function VenueHubPage() {
       supabase
         .from('venue_hosts')
         .select(
-          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, avatar_popart_grid_url, show_popart_grid, published',
+          'name, role, since, hello, pick, pick_why, why, note, facts, avatar_mode, avatar_config, avatar_url, avatar_popart_grid_url, show_popart_grid, feature_image_url, feature_image_mode, feature_layout, feature_caption, show_feature, feature_has_people, feature_consent_at, published',
         )
         .eq('venue_id', v.id)
         .maybeSingle(),
@@ -1824,6 +1824,10 @@ export function VenueHubPage() {
       coverUrl={effectiveCoverUrl}
       coverFocalX={effectiveFocalX}
       coverFocalY={effectiveFocalY}
+      bgImageUrl={lookSettings.bg_image_url ?? null}
+      bgFocalX={lookSettings.bg_focal_x ?? 0.5}
+      bgFocalY={lookSettings.bg_focal_y ?? 0.5}
+      bgMode={lookSettings.bg_mode ?? 'sfeer'}
       background={resolvedBg}
       edges={resolvedEdges}
       glare={resolvedGlare}

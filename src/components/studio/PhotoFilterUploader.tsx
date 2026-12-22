@@ -38,6 +38,10 @@ export interface PhotoFilterUploaderProps {
   showPopArtGridToggle?: boolean;
   showPopArtGrid?: boolean;
   onShowPopArtGridChange?: (show: boolean) => void;
+  /** Whether Pop Art filter tab is offered (default true; false for background photos). */
+  allowPopArt?: boolean;
+  /** Optional max dimension override in pixels (e.g. 1280 for background photos). */
+  maxDimensionOverride?: number;
   disabled?: boolean;
   /** Custom data-testid for the file input (e.g. 'host-photo-input', 'post-photo-input', 'product-photo-input'). */
   inputTestId?: string;
@@ -68,6 +72,8 @@ export function PhotoFilterUploader({
   showPopArtGridToggle = false,
   showPopArtGrid = false,
   onShowPopArtGridChange,
+  allowPopArt = true,
+  maxDimensionOverride,
   disabled = false,
   inputTestId = 'photo-input',
   showOwnPhotoError = false,
@@ -100,8 +106,8 @@ export function PhotoFilterUploader({
     }
   };
 
-  const parsedPopArt = parsePopArtChoice(choice);
-  const isPopArtActive = parsedPopArt !== null;
+  const parsedPopArt = allowPopArt ? parsePopArtChoice(choice) : null;
+  const isPopArtActive = allowPopArt && parsedPopArt !== null;
   const activeStyle: PopArtStyleId = parsedPopArt?.style ?? DEFAULT_POPART_STYLE;
   const activeVariantIndex = parsedPopArt?.variantIndex ?? 0;
   const isAvatar = mode === 'avatar';
@@ -119,7 +125,7 @@ export function PhotoFilterUploader({
       // Dynamic import: keeps MediaPipe WASM + filter code out of customer bundles
       const { buildFilteredPhotoCandidates } = await import('@/lib/photoFilterPipeline');
       const built = await buildFilteredPhotoCandidates(file, {
-        maxDimension: isAvatar ? HOST_AVATAR_MAX_PX : MEDIA_PHOTO_MAX_PX,
+        maxDimension: maxDimensionOverride ?? (isAvatar ? HOST_AVATAR_MAX_PX : MEDIA_PHOTO_MAX_PX),
         squareCrop: isAvatar,
         lookSlug: look.slug,
         scheme,
@@ -162,7 +168,10 @@ export function PhotoFilterUploader({
 
   return (
     <div className="primo-photo-uploader primo-stack" style={{ gap: 10 }}>
-      <p className="primo-host-photo-tip" data-testid="host-photo-tip">
+      <p
+        className="primo-host-photo-tip"
+        data-testid={inputTestId === 'host-photo-input' ? 'host-photo-tip' : undefined}
+      >
         <FormattedMessage id="host.photoTip" />
       </p>
 
@@ -265,27 +274,29 @@ export function PhotoFilterUploader({
               </strong>
             </button>
 
-            <button
-              type="button"
-              className={`primo-photo-choice${isPopArtActive ? ' primo-photo-choice--active' : ''}`}
-              data-testid="photo-filter-popart"
-              aria-pressed={isPopArtActive}
-              disabled={disabled}
-              onClick={() => {
-                if (!isPopArtActive) {
-                  onChoiceChange(lastPopArtChoiceRef.current);
-                }
-              }}
-            >
-              <img
-                src={popArtTabThumbUrl}
-                alt={intl.formatMessage({ id: 'photo.filterPopart' })}
-                className={`primo-photo-choice-img${isAvatar ? ' primo-photo-choice-img--round' : ''}`}
-              />
-              <strong>
-                <FormattedMessage id="photo.filterPopart" />
-              </strong>
-            </button>
+            {allowPopArt && (
+              <button
+                type="button"
+                className={`primo-photo-choice${isPopArtActive ? ' primo-photo-choice--active' : ''}`}
+                data-testid="photo-filter-popart"
+                aria-pressed={isPopArtActive}
+                disabled={disabled}
+                onClick={() => {
+                  if (!isPopArtActive) {
+                    onChoiceChange(lastPopArtChoiceRef.current);
+                  }
+                }}
+              >
+                <img
+                  src={popArtTabThumbUrl}
+                  alt={intl.formatMessage({ id: 'photo.filterPopart' })}
+                  className={`primo-photo-choice-img${isAvatar ? ' primo-photo-choice-img--round' : ''}`}
+                />
+                <strong>
+                  <FormattedMessage id="photo.filterPopart" />
+                </strong>
+              </button>
+            )}
           </div>
 
           {/* Pop art 2-step selector: 1) Style (4 buttons) -> 2) Color (4 fixed + Look) */}

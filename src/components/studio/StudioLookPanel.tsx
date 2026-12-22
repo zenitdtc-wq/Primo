@@ -2,8 +2,15 @@ import { useMemo, useState, type ChangeEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { supabase } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { uploadResponsiveWebp } from '@/lib/imageResize';
+import {
+  BACKGROUND_PHOTO_MAX_PX,
+  uploadBackgroundWebp,
+  uploadResponsiveWebp,
+} from '@/lib/imageResize';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
+import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
+import type { FilteredPhotoCandidateSet } from '@/lib/photoFilterPipeline';
+import type { PhotoFilterChoice } from '@/lib/photoFilterSession';
 import { formatPriceCents, type ProductRow, type ServiceRow } from '@/lib/bookingCore';
 import type { CategoryTone } from '@/lib/categories';
 import {
@@ -21,9 +28,11 @@ import {
   isLookAllowedForVenue,
   isSoberVenue,
   isStarterPreActive,
+  normalizeBgClarityMode,
   resolveBusinessTypeCtas,
   resolveEffectiveLookSlug,
   type LookBackgroundMode,
+  type LookBgClarityMode,
   type LookEdgesMode,
   type LookGlareMode,
   type LookGroup,
@@ -124,6 +133,23 @@ export function StudioLookPanel({
   const [background, setBackground] = useState<LookBackgroundMode>(
     () => initialDraft?.background ?? lookSettings.background ?? 'foto',
   );
+  const [bgMode, setBgMode] = useState<LookBgClarityMode>(() =>
+    normalizeBgClarityMode(initialDraft?.bg_mode ?? lookSettings.bg_mode ?? 'sfeer'),
+  );
+  const [bgImageUrl, setBgImageUrl] = useState<string | null>(
+    () => initialDraft?.bg_image_url ?? lookSettings.bg_image_url ?? null,
+  );
+  const [clearBgImage, setClearBgImage] = useState(false);
+  const [bgFocalX, setBgFocalX] = useState<number>(
+    () => Number(initialDraft?.bg_focal_x ?? lookSettings.bg_focal_x ?? 0.5),
+  );
+  const [bgFocalY, setBgFocalY] = useState<number>(
+    () => Number(initialDraft?.bg_focal_y ?? lookSettings.bg_focal_y ?? 0.5),
+  );
+  const [bgCandidates, setBgCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
+  const [bgFilterChoice, setBgFilterChoice] = useState<PhotoFilterChoice>('plain');
+  const [bgOwnConfirmed, setBgOwnConfirmed] = useState(false);
+  const [showBgOwnError, setShowBgOwnError] = useState(false);
   const [edges, setEdges] = useState<LookEdgesMode>(
     () => initialDraft?.edges ?? lookSettings.edges ?? 'spin',
   );
@@ -199,9 +225,33 @@ export function StudioLookPanel({
       return;
     }
 
+    if (bgCandidates && !bgOwnConfirmed) {
+      setShowBgOwnError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
+
     setSaving(true);
     setError(null);
+    setShowBgOwnError(false);
     setFeedback(null);
+
+    let finalBgUrl = clearBgImage ? null : bgImageUrl;
+    if (bgCandidates) {
+      try {
+        const chosen = bgFilterChoice === 'cartoon' ? 'cartoon' : 'plain';
+        const blob = await bgCandidates.getBlobForChoice(chosen);
+        finalBgUrl = await uploadBackgroundWebp(supabase, venue.id, blob);
+        setBgImageUrl(finalBgUrl);
+        setClearBgImage(false);
+        setBgCandidates(null);
+        setBgOwnConfirmed(false);
+      } catch {
+        setSaving(false);
+        setError(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+    }
 
     const nextScheme = overrides && 'scheme' in overrides ? overrides.scheme : scheme;
     const { error: rpcErr } = await supabase.rpc('save_look', {
@@ -218,6 +268,11 @@ export function StudioLookPanel({
       p_edges: edges,
       p_mode: mode,
       p_motifs: motifs,
+      p_bg_mode: bgMode,
+      p_bg_image_url: finalBgUrl,
+      p_clear_bg_image: clearBgImage && !finalBgUrl,
+      p_bg_focal_x: Number(bgFocalX.toFixed(3)),
+      p_bg_focal_y: Number(bgFocalY.toFixed(3)),
     });
 
     setSaving(false);
@@ -601,6 +656,119 @@ export function StudioLookPanel({
                 <span style={{ fontSize: 12 }}>
                   <FormattedMessage id="looks.bgHelp" />
                 </span>
+
+                {background === 'foto' && (
+                  <div className="primo-stack" style={{ gap: 10, marginTop: 6 }}>
+                    <div className="primo-stack" style={{ gap: 6 }}>
+                      <strong style={{ fontSize: 13 }}>
+                        <FormattedMessage id="looks.bgClarityLabel" />
+                      </strong>
+                      <div className="primo-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                        {(['sfeer', 'herkenbaar', 'duidelijk'] as const).map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            className={`primo-chip${bgMode === m ? ' primo-chip--active' : ''}`}
+                            data-testid={`look-bg-mode-${m}`}
+                            aria-pressed={bgMode === m}
+                            onClick={() => setBgMode(m)}
+                          >
+                            <FormattedMessage
+                              id={
+                                m === 'sfeer'
+                                  ? 'looks.bgModeSfeer'
+                                  : m === 'herkenbaar'
+                                    ? 'looks.bgModeHerkenbaar'
+                                    : 'looks.bgModeDuidelijk'
+                              }
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Optional separate background photo (max 1280px WebP, Geen / Cartoon only) */}
+                    <div className="primo-stack" style={{ gap: 6 }}>
+                      <strong style={{ fontSize: 13 }}>
+                        <FormattedMessage id="looks.bgPhotoTitle" />
+                      </strong>
+                      <span style={{ fontSize: 12, color: 'var(--p-muted)' }}>
+                        <FormattedMessage id="looks.bgPhotoHint" />
+                      </span>
+                      <PhotoFilterUploader
+                        mode="media"
+                        allowPopArt={false}
+                        maxDimensionOverride={BACKGROUND_PHOTO_MAX_PX}
+                        choice={bgFilterChoice === 'cartoon' ? 'cartoon' : 'plain'}
+                        onChoiceChange={(next) =>
+                          setBgFilterChoice(next === 'cartoon' ? 'cartoon' : 'plain')
+                        }
+                        candidates={bgCandidates}
+                        onCandidatesChange={(next) => {
+                          setBgCandidates(next);
+                          setShowBgOwnError(false);
+                          if (next) {
+                            setClearBgImage(false);
+                            setBgFocalX(0.5);
+                            setBgFocalY(0.5);
+                          }
+                        }}
+                        ownPhotoConfirmed={bgOwnConfirmed}
+                        onOwnPhotoConfirmedChange={(ok) => {
+                          setBgOwnConfirmed(ok);
+                          if (ok) setShowBgOwnError(false);
+                        }}
+                        existingImageUrl={clearBgImage ? null : bgImageUrl}
+                        onClearExisting={() => {
+                          setBgCandidates(null);
+                          setBgImageUrl(null);
+                          setClearBgImage(true);
+                        }}
+                        disabled={saving}
+                        inputTestId="look-bg-photo-input"
+                        showOwnPhotoError={showBgOwnError}
+                      />
+
+                      {((bgImageUrl && !clearBgImage) || bgCandidates) && (
+                        <>
+                          <FocalPointPicker
+                            imageUrl={
+                              bgCandidates
+                                ? bgCandidates.getDataUrlForChoice(
+                                    bgFilterChoice === 'cartoon' ? 'cartoon' : 'plain',
+                                  )
+                                : bgImageUrl!
+                            }
+                            focalX={bgFocalX}
+                            focalY={bgFocalY}
+                            onChange={(x, y) => {
+                              setBgFocalX(x);
+                              setBgFocalY(y);
+                            }}
+                            labelId="looks.coverFocalHint"
+                            aspectRatio="16 / 9"
+                            testId="look-bg-photo-focal-picker"
+                          />
+                          <div>
+                            <button
+                              type="button"
+                              className="primo-btn primo-btn-secondary"
+                              style={{ minHeight: 36, fontSize: 13 }}
+                              data-testid="look-bg-photo-use-cover"
+                              onClick={() => {
+                                setBgCandidates(null);
+                                setBgImageUrl(null);
+                                setClearBgImage(true);
+                              }}
+                            >
+                              <FormattedMessage id="looks.bgPhotoUseCover" />
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="primo-stack" style={{ gap: 6 }}>
@@ -722,14 +890,15 @@ export function StudioLookPanel({
             )}
           </div>
 
-          {/* Draft & Publish buttons (§14.4) */}
-          <div className="primo-row" style={{ gap: 10 }}>
+          {/* Draft & Publish buttons (§14.4, sticky on mobile 320/390px) */}
+          <div className="primo-sticky-submit primo-row" style={{ gap: 10 }}>
             <button
               type="button"
               className="primo-btn primo-btn-secondary"
               data-testid="look-save-draft"
               disabled={saving || !accentValid}
               onClick={() => void persistLook('draft')}
+              style={{ flex: 1 }}
             >
               <FormattedMessage id="looks.saveDraft" />
             </button>
@@ -739,6 +908,7 @@ export function StudioLookPanel({
               data-testid="look-publish"
               disabled={saving || !accentValid}
               onClick={() => void persistLook('publish')}
+              style={{ flex: 1 }}
             >
               <FormattedMessage id="looks.publish" />
             </button>
@@ -758,6 +928,18 @@ export function StudioLookPanel({
               coverUrl={clearCover ? null : coverUrl}
               coverFocalX={focalX}
               coverFocalY={focalY}
+              bgImageUrl={
+                bgCandidates
+                  ? bgCandidates.getDataUrlForChoice(
+                      bgFilterChoice === 'cartoon' ? 'cartoon' : 'plain',
+                    )
+                  : clearBgImage
+                    ? null
+                    : bgImageUrl
+              }
+              bgFocalX={bgFocalX}
+              bgFocalY={bgFocalY}
+              bgMode={bgMode}
               glare={glare}
               background={background}
               edges={edges}

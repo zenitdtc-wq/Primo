@@ -12,14 +12,17 @@ import {
   DEFAULT_LOOK_SLUG,
   getLookBySlug,
   getLookGoogleFontsUrl,
+  normalizeBgClarityMode,
   resolveEffectiveLookSlug,
   resolveLookCssVars,
   type LookBackgroundMode,
+  type LookBgClarityMode,
   type LookEdgesMode,
   type LookGlareMode,
   type NormalizedLook,
   type VenueLookPolicyContext,
 } from '@/lib/looks';
+import { resolveBackgroundVariantUrl } from '@/lib/imageResize';
 import { getSectorMotifDefinition } from '@/lib/sectorMotifs';
 
 export interface LookContextValue {
@@ -32,6 +35,7 @@ export interface LookContextValue {
   noCartoon: boolean;
   glare: LookGlareMode;
   background: LookBackgroundMode;
+  bgMode: LookBgClarityMode;
   edges: LookEdgesMode;
   motifsEnabled: boolean;
   categorySlug: string | null;
@@ -54,6 +58,7 @@ export function useLook(): LookContextValue {
       noCartoon: false,
       glare: 'random',
       background: 'foto',
+      bgMode: 'sfeer',
       edges: 'spin',
       motifsEnabled: true,
       categorySlug: null,
@@ -70,6 +75,10 @@ export interface LookProviderProps {
   coverUrl?: string | null;
   coverFocalX?: number | null;
   coverFocalY?: number | null;
+  bgImageUrl?: string | null;
+  bgFocalX?: number | null;
+  bgFocalY?: number | null;
+  bgMode?: LookBgClarityMode;
   glare?: LookGlareMode;
   background?: LookBackgroundMode;
   edges?: LookEdgesMode;
@@ -109,6 +118,10 @@ export function LookProvider({
   coverUrl,
   coverFocalX = 0.5,
   coverFocalY = 0.5,
+  bgImageUrl = null,
+  bgFocalX = null,
+  bgFocalY = null,
+  bgMode = 'sfeer',
   glare = 'random',
   background = 'foto',
   edges = 'spin',
@@ -231,6 +244,8 @@ export function LookProvider({
     });
   }, [look.noCartoon, look.slug, glare]);
 
+  const normalizedBgMode = normalizeBgClarityMode(bgMode);
+
   const contextValue = useMemo<LookContextValue>(
     () => ({
       look,
@@ -241,6 +256,7 @@ export function LookProvider({
       noCartoon: look.noCartoon,
       glare,
       background,
+      bgMode: normalizedBgMode,
       edges,
       motifsEnabled,
       categorySlug: categorySlug ?? null,
@@ -256,6 +272,7 @@ export function LookProvider({
       showStarterBadge,
       glare,
       background,
+      normalizedBgMode,
       edges,
       motifsEnabled,
       categorySlug,
@@ -270,10 +287,15 @@ export function LookProvider({
     [categorySlug, businessType],
   );
   const showPhotoBgLayer = look.noCartoon && background === 'foto';
-  const fxPct = Math.round(Math.min(1, Math.max(0, coverFocalX ?? 0.5)) * 100);
-  const fyPct = Math.round(Math.min(1, Math.max(0, coverFocalY ?? 0.5)) * 100);
-  const bgLayerStyle: CSSProperties = coverUrl
-    ? { backgroundImage: `url("${coverUrl}")`, backgroundPosition: `${fxPct}% ${fyPct}%` }
+  const hasSeparateBg = Boolean(bgImageUrl && bgImageUrl.trim().length > 0);
+  const rawBgUrl = hasSeparateBg ? bgImageUrl : coverUrl;
+  const effectiveBgUrl = resolveBackgroundVariantUrl(rawBgUrl, normalizedBgMode);
+  const fxSource = hasSeparateBg ? (bgFocalX ?? 0.5) : (coverFocalX ?? 0.5);
+  const fySource = hasSeparateBg ? (bgFocalY ?? 0.5) : (coverFocalY ?? 0.5);
+  const fxPct = Math.round(Math.min(1, Math.max(0, fxSource)) * 100);
+  const fyPct = Math.round(Math.min(1, Math.max(0, fySource)) * 100);
+  const bgLayerStyle: CSSProperties = effectiveBgUrl
+    ? { backgroundImage: `url("${effectiveBgUrl}")`, backgroundPosition: `${fxPct}% ${fyPct}%` }
     : { backgroundImage: cssVars['--p-blur-blobs'] ?? look.tokens.coverPlaceholder };
 
   const motifPatternId = embedded ? `primo-mot-emb-${testId}` : `primo-mot-${testId}`;
@@ -290,6 +312,7 @@ export function LookProvider({
         data-align={look.align}
         data-has-texture={look.tokens.texture !== 'none' ? 'true' : 'false'}
         data-bg={showPhotoBgLayer ? 'foto' : 'off'}
+        data-bg-mode={showPhotoBgLayer ? normalizedBgMode : undefined}
         data-motifs={showCartoonMotifs ? motifDef.key : 'off'}
         data-edge={look.noCartoon && edges !== 'off' ? edges : undefined}
         data-glare={look.noCartoon && glare !== 'off' ? glare : undefined}
