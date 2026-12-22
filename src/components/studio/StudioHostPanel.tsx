@@ -14,6 +14,7 @@ import {
   type PhotoFilterChoice,
 } from '@/lib/photoFilterSession';
 import { PhotoFilterUploader } from '@/components/studio/PhotoFilterUploader';
+import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
 import {
   DEFAULT_HOST_AVATAR_CONFIG,
   EMPTY_HOST_PROFILE,
@@ -21,6 +22,7 @@ import {
   HOST_COLLAR_STYLES,
   HOST_EARRINGS_STYLES,
   HOST_EYEBROW_STYLES,
+  HOST_FEATURE_CAPTION_MAX_CHARS,
   HOST_GLASSES_STYLES,
   HOST_HAIR_COLORS,
   HOST_HAIR_STYLES,
@@ -32,6 +34,8 @@ import {
   type HostAvatarConfig,
   type HostAvatarMode,
   type HostAvatarMood,
+  type HostFeatureImageMode,
+  type HostFeatureLayout,
   type VenueHostProfile,
 } from '@/lib/hostProfile';
 import { HostCard } from '@/components/hub/HostCard';
@@ -42,6 +46,9 @@ export interface StudioHostPanelProps {
   venueId: string;
   venueName: string;
   host: VenueHostProfile | null;
+  venueCoverUrl?: string | null;
+  venueCoverFocalX?: number | null;
+  venueCoverFocalY?: number | null;
   isOwner: boolean;
   onSaved: () => Promise<void> | void;
 }
@@ -50,6 +57,9 @@ export function StudioHostPanel({
   venueId,
   venueName,
   host,
+  venueCoverUrl = null,
+  venueCoverFocalX = 0.5,
+  venueCoverFocalY = 0.5,
   isOwner,
   onSaved,
 }: StudioHostPanelProps) {
@@ -114,9 +124,85 @@ export function StudioHostPanel({
     () => initialSession?.ownPhotoConfirmed ?? false,
   );
   const [showOwnPhotoError, setShowOwnPhotoError] = useState(false);
+
+  // Separate Image 1: Cover photo ("Kopfoto") accessible right alongside Avatar & Featured image
+  const [coverCandidates, setCoverCandidates] = useState<FilteredPhotoCandidateSet | null>(null);
+  const [coverFilterChoice, setCoverFilterChoice] = useState<PhotoFilterChoice>('plain');
+  const [coverBubbleText, setCoverBubbleText] = useState<string>(() =>
+    intl.formatMessage({ id: 'photo.popartBubbleDefault' }),
+  );
+  const [coverOwnConfirmed, setCoverOwnConfirmed] = useState(false);
+  const [showCoverOwnError, setShowCoverOwnError] = useState(false);
+  const [savedCoverUrl, setSavedCoverUrl] = useState<string | null>(venueCoverUrl ?? null);
+  const [coverFocalX, setCoverFocalX] = useState<number>(Number(venueCoverFocalX ?? 0.5));
+  const [coverFocalY, setCoverFocalY] = useState<number>(Number(venueCoverFocalY ?? 0.5));
+  const [savingCover, setSavingCover] = useState(false);
+  const [coverFeedback, setCoverFeedback] = useState<string | null>(null);
+
+  // Separate Image 3: Featured image on Over ons ("Uitgelicht beeld")
+  const featureSessionKey = `host-feature:${venueId}`;
+  const initialFeatureSession = useMemo(
+    () => getPhotoFilterSession(featureSessionKey),
+    [featureSessionKey],
+  );
+  const [featureCandidates, setFeatureCandidates] = useState<FilteredPhotoCandidateSet | null>(
+    () => initialFeatureSession?.candidates ?? null,
+  );
+  const [featureFilterChoice, setFeatureFilterChoice] = useState<PhotoFilterChoice>(() => {
+    if (initialFeatureSession) return initialFeatureSession.choice;
+    if (base.feature_image_mode === 'photo_popart') return DEFAULT_POPART_CHOICE;
+    if (base.feature_image_mode === 'photo_cartoon') return 'cartoon';
+    return 'plain';
+  });
+  const [featureBubbleText, setFeatureBubbleText] = useState<string>(
+    () => initialFeatureSession?.bubbleText ?? intl.formatMessage({ id: 'photo.popartBubbleDefault' }),
+  );
+  const [featureOwnConfirmed, setFeatureOwnConfirmed] = useState<boolean>(
+    () => initialFeatureSession?.ownPhotoConfirmed ?? false,
+  );
+  const [showFeatureOwnError, setShowFeatureOwnError] = useState(false);
+  const [savedFeatureUrl, setSavedFeatureUrl] = useState<string | null>(
+    base.feature_image_url ?? null,
+  );
+  const [featureImageMode, setFeatureImageMode] = useState<HostFeatureImageMode>(
+    base.feature_image_mode ?? 'none',
+  );
+  const [featureLayout, setFeatureLayout] = useState<HostFeatureLayout>(
+    base.feature_layout ?? 'single',
+  );
+  const [featureCaption, setFeatureCaption] = useState<string>(base.feature_caption ?? '');
+  const [showFeature, setShowFeature] = useState<boolean>(Boolean(base.show_feature));
+  const [featureHasPeople, setFeatureHasPeople] = useState<boolean>(Boolean(base.feature_has_people));
+  const [featurePeopleConsent, setFeaturePeopleConsent] = useState<boolean>(
+    Boolean(base.feature_consent_confirmed || base.feature_consent_at),
+  );
+
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSavedCoverUrl(venueCoverUrl ?? null);
+    setCoverFocalX(Number(venueCoverFocalX ?? 0.5));
+    setCoverFocalY(Number(venueCoverFocalY ?? 0.5));
+  }, [venueCoverUrl, venueCoverFocalX, venueCoverFocalY]);
+
+  useEffect(() => {
+    if (featureCandidates) {
+      setPhotoFilterSession(featureSessionKey, {
+        candidates: featureCandidates,
+        choice: featureFilterChoice,
+        bubbleText: featureBubbleText,
+        ownPhotoConfirmed: featureOwnConfirmed,
+      });
+    }
+  }, [
+    featureSessionKey,
+    featureCandidates,
+    featureFilterChoice,
+    featureBubbleText,
+    featureOwnConfirmed,
+  ]);
 
   useEffect(() => {
     if (candidates) {
@@ -146,6 +232,7 @@ export function StudioHostPanel({
     setPreviewMood(normCfg.defaultMood);
     setSavedAvatarUrl(next.avatar_url);
     setSavedPopArtGridUrl(next.avatar_popart_grid_url ?? null);
+    setSavedFeatureUrl(next.feature_image_url ?? null);
 
     // Keep active in-session source photo + chosen Pop Art style/variant/bubble intact across saves
     const activeSession = getPhotoFilterSession(sessionKey);
@@ -160,7 +247,24 @@ export function StudioHostPanel({
       );
       setShowPopArtGrid(Boolean(next.show_popart_grid));
     }
-  }, [host, sessionKey]);
+
+    const activeFeatureSession = getPhotoFilterSession(featureSessionKey);
+    if (!activeFeatureSession?.candidates) {
+      setFeatureImageMode(next.feature_image_mode ?? 'none');
+      setFeatureLayout(next.feature_layout ?? 'single');
+      setFeatureCaption(next.feature_caption ?? '');
+      setShowFeature(Boolean(next.show_feature));
+      setFeatureHasPeople(Boolean(next.feature_has_people));
+      setFeaturePeopleConsent(Boolean(next.feature_consent_confirmed || next.feature_consent_at));
+      setFeatureFilterChoice(
+        next.feature_image_mode === 'photo_popart'
+          ? DEFAULT_POPART_CHOICE
+          : next.feature_image_mode === 'photo_cartoon'
+            ? 'cartoon'
+            : 'plain',
+      );
+    }
+  }, [host, sessionKey, featureSessionKey]);
 
   const activePreviewUrl = useMemo(() => {
     if (avatarMode === 'svg') return null;
@@ -242,6 +346,100 @@ export function StudioHostPanel({
     setFeedback(null);
   };
 
+  const handleSaveCover = async () => {
+    if (!isOwner || savingCover) return;
+    if (coverCandidates && !coverOwnConfirmed) {
+      setShowCoverOwnError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
+
+    setSavingCover(true);
+    setError(null);
+    setShowCoverOwnError(false);
+    setCoverFeedback(null);
+
+    try {
+      let nextCoverUrl = savedCoverUrl;
+      if (coverCandidates) {
+        const blob = await coverCandidates.getBlobForChoice(coverFilterChoice, coverBubbleText);
+        nextCoverUrl = await uploadProcessedVenuePhoto(supabase, venueId, 'cover', blob);
+        setSavedCoverUrl(nextCoverUrl);
+        setCoverCandidates(null);
+        setCoverOwnConfirmed(false);
+      }
+
+      const { error: rpcErr } = await supabase.rpc('save_look', {
+        p_venue_id: venueId,
+        p_cover_url: nextCoverUrl,
+        p_clear_cover: !nextCoverUrl,
+        p_focal_x: Number(coverFocalX.toFixed(3)),
+        p_focal_y: Number(coverFocalY.toFixed(3)),
+        p_mode: 'publish',
+      });
+
+      if (rpcErr) {
+        setError(intl.formatMessage({ id: 'errors.generic' }));
+        return;
+      }
+
+      setCoverFeedback(intl.formatMessage({ id: 'host.coverSavedToast' }));
+      await onSaved();
+    } catch {
+      setError(intl.formatMessage({ id: 'errors.generic' }));
+    } finally {
+      setSavingCover(false);
+    }
+  };
+
+  const handleUseAvatarAsFeature = () => {
+    if (candidates) {
+      setFeatureCandidates(candidates);
+      setFeatureFilterChoice(filterChoice);
+      setFeatureBubbleText(bubbleText);
+      setFeatureOwnConfirmed(ownPhotoConfirmed);
+      setFeatureImageMode(
+        isPopArtChoice(filterChoice)
+          ? 'photo_popart'
+          : filterChoice === 'cartoon'
+            ? 'photo_cartoon'
+            : 'photo_plain',
+      );
+      setFeatureLayout(isPopArtChoice(filterChoice) ? 'grid' : 'single');
+      setShowFeature(true);
+      setFeedback(null);
+      return;
+    }
+    if (savedAvatarUrl) {
+      setFeatureCandidates(null);
+      setSavedFeatureUrl(savedAvatarUrl);
+      const nextMode: HostFeatureImageMode =
+        avatarMode === 'photo_popart'
+          ? 'photo_popart'
+          : avatarMode === 'photo_cartoon'
+            ? 'photo_cartoon'
+            : 'photo_plain';
+      setFeatureImageMode(nextMode);
+      setFeatureLayout('single');
+      setShowFeature(true);
+      setFeedback(null);
+    }
+  };
+
+  const handleFeatureChoiceChange = (nextChoice: PhotoFilterChoice) => {
+    setFeatureFilterChoice(nextChoice);
+    if (isPopArtChoice(nextChoice)) {
+      setFeatureImageMode('photo_popart');
+    } else if (nextChoice === 'cartoon') {
+      setFeatureImageMode('photo_cartoon');
+      setFeatureLayout('single');
+    } else {
+      setFeatureImageMode('photo_plain');
+      setFeatureLayout('single');
+    }
+    setFeedback(null);
+  };
+
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
     if (!isOwner) return;
@@ -252,9 +450,22 @@ export function StudioHostPanel({
       return;
     }
 
+    if (featureCandidates && !featureOwnConfirmed) {
+      setShowFeatureOwnError(true);
+      setError(intl.formatMessage({ id: 'photo.ownPhotoRequired' }));
+      return;
+    }
+
+    const hasFeatureImage = Boolean(featureCandidates || savedFeatureUrl);
+    if (hasFeatureImage && featureHasPeople && !featurePeopleConsent) {
+      setError(intl.formatMessage({ id: 'host.featurePeopleConsentRequired' }));
+      return;
+    }
+
     setSaving(true);
     setError(null);
     setShowOwnPhotoError(false);
+    setShowFeatureOwnError(false);
     setFeedback(null);
 
     try {
@@ -290,6 +501,63 @@ export function StudioHostPanel({
         setSavedPopArtGridUrl(finalGridUrl);
       }
 
+      let finalFeatureUrl: string | null = savedFeatureUrl;
+      let finalFeatureMode: HostFeatureImageMode = savedFeatureUrl
+        ? featureImageMode === 'none'
+          ? 'photo_plain'
+          : featureImageMode
+        : 'none';
+      let finalFeatureLayout: HostFeatureLayout =
+        finalFeatureMode === 'photo_popart' ? featureLayout : 'single';
+
+      if (featureCandidates) {
+        if (isPopArtChoice(featureFilterChoice)) {
+          finalFeatureMode = 'photo_popart';
+          finalFeatureLayout = featureLayout;
+          if (featureLayout === 'grid') {
+            const parsed = parsePopArtChoice(featureFilterChoice);
+            const gridBlob = await featureCandidates.buildPopArtGridBlob(
+              parsed?.style ?? DEFAULT_POPART_STYLE,
+              parsed?.variantIndex ?? 0,
+              featureBubbleText,
+            );
+            finalFeatureUrl = await uploadProcessedVenuePhoto(
+              supabase,
+              venueId,
+              'host-feature-grid',
+              gridBlob,
+            );
+          } else {
+            const singleBlob = await featureCandidates.getBlobForChoice(
+              featureFilterChoice,
+              featureBubbleText,
+            );
+            finalFeatureUrl = await uploadProcessedVenuePhoto(
+              supabase,
+              venueId,
+              'host-feature',
+              singleBlob,
+            );
+          }
+        } else {
+          finalFeatureMode = featureFilterChoice === 'cartoon' ? 'photo_cartoon' : 'photo_plain';
+          finalFeatureLayout = 'single';
+          const singleBlob = await featureCandidates.getBlobForChoice(
+            featureFilterChoice,
+            featureBubbleText,
+          );
+          finalFeatureUrl = await uploadProcessedVenuePhoto(
+            supabase,
+            venueId,
+            'host-feature',
+            singleBlob,
+          );
+        }
+        setSavedFeatureUrl(finalFeatureUrl);
+        setFeatureImageMode(finalFeatureMode);
+        setFeatureLayout(finalFeatureLayout);
+      }
+
       const cleanFacts = facts.map((f) => f.trim()).filter(Boolean).slice(0, 3);
       const { error: rpcErr } = await supabase.rpc('save_venue_host', {
         p_venue_id: venueId,
@@ -308,6 +576,13 @@ export function StudioHostPanel({
         p_published: true,
         p_avatar_popart_grid_url: finalGridUrl,
         p_show_popart_grid: avatarMode === 'photo_popart' && showPopArtGrid && Boolean(finalGridUrl),
+        p_feature_image_url: finalFeatureUrl,
+        p_feature_image_mode: finalFeatureUrl ? finalFeatureMode : 'none',
+        p_feature_layout: finalFeatureLayout,
+        p_feature_caption: featureCaption.trim().slice(0, HOST_FEATURE_CAPTION_MAX_CHARS),
+        p_show_feature: Boolean(showFeature && finalFeatureUrl),
+        p_feature_has_people: Boolean(finalFeatureUrl && featureHasPeople),
+        p_feature_people_consent: Boolean(finalFeatureUrl && featureHasPeople && featurePeopleConsent),
       });
 
       if (rpcErr) {
@@ -876,15 +1151,281 @@ export function StudioHostPanel({
           </div>
         </fieldset>
 
+        {/* Beelden van je zaak: (1) Kopfoto + (3) Uitgelicht beeld op Over ons */}
+        <fieldset
+          className="primo-host-fieldset primo-stack"
+          style={{ gap: 14 }}
+          data-testid="host-images-section"
+          disabled={!isOwner}
+        >
+          <legend className="primo-host-legend">
+            <FormattedMessage id="host.imagesSectionTitle" />
+          </legend>
+
+          {/* 1. Kopfoto (venues.cover_url + FocalPointPicker) */}
+          <div className="primo-stack" style={{ gap: 8 }}>
+            <strong style={{ fontSize: 14 }}>
+              <FormattedMessage id="host.coverSubheading" />
+            </strong>
+            <PhotoFilterUploader
+              mode="media"
+              choice={coverFilterChoice}
+              onChoiceChange={(next) => {
+                setCoverFilterChoice(next);
+                setCoverFeedback(null);
+              }}
+              candidates={coverCandidates}
+              onCandidatesChange={(next) => {
+                setCoverCandidates(next);
+                setShowCoverOwnError(false);
+                if (next) {
+                  setCoverFocalX(0.5);
+                  setCoverFocalY(0.5);
+                }
+              }}
+              ownPhotoConfirmed={coverOwnConfirmed}
+              onOwnPhotoConfirmedChange={(ok) => {
+                setCoverOwnConfirmed(ok);
+                if (ok) setShowCoverOwnError(false);
+              }}
+              bubbleText={coverBubbleText}
+              onBubbleTextChange={setCoverBubbleText}
+              existingImageUrl={savedCoverUrl}
+              onClearExisting={() => {
+                setCoverCandidates(null);
+                setSavedCoverUrl(null);
+              }}
+              disabled={!isOwner || savingCover}
+              inputTestId="host-cover-input"
+              showOwnPhotoError={showCoverOwnError}
+            />
+
+            {(coverCandidates || savedCoverUrl) && (
+              <FocalPointPicker
+                imageUrl={
+                  coverCandidates
+                    ? coverCandidates.getDataUrlForChoice(coverFilterChoice, coverBubbleText)
+                    : savedCoverUrl!
+                }
+                focalX={coverFocalX}
+                focalY={coverFocalY}
+                onChange={(x, y) => {
+                  setCoverFocalX(x);
+                  setCoverFocalY(y);
+                }}
+                labelId="looks.coverFocalHint"
+                aspectRatio="16 / 9"
+                testId="host-cover-focal-picker"
+              />
+            )}
+
+            {coverFeedback && (
+              <div className="primo-banner primo-banner--ok" role="status">
+                {coverFeedback}
+              </div>
+            )}
+
+            <div>
+              <button
+                type="button"
+                className="primo-btn primo-btn-secondary"
+                data-testid="host-cover-save"
+                disabled={!isOwner || savingCover}
+                onClick={() => void handleSaveCover()}
+              >
+                <FormattedMessage id={savingCover ? 'common.loading' : 'host.coverSaveBtn'} />
+              </button>
+            </div>
+          </div>
+
+          <hr style={{ border: 0, borderTop: '1px solid var(--p-line)', margin: '4px 0' }} />
+
+          {/* 3. Uitgelicht beeld op Over ons (los van de avatar) */}
+          <div className="primo-stack" style={{ gap: 10 }} data-testid="host-feature-section">
+            <div className="primo-stack" style={{ gap: 4 }}>
+              <strong style={{ fontSize: 14 }}>
+                <FormattedMessage id="host.featureHeading" />
+              </strong>
+              <p style={{ margin: 0, fontSize: 12.5, color: 'var(--p-muted)' }}>
+                <FormattedMessage id="host.featureIntro" />
+              </p>
+            </div>
+
+            <label className="primo-checkbox-row">
+              <input
+                type="checkbox"
+                checked={showFeature}
+                data-testid="host-feature-show-toggle"
+                onChange={(ev) => setShowFeature(ev.target.checked)}
+              />
+              <span>
+                <FormattedMessage id="host.featureShowToggle" />
+              </span>
+            </label>
+
+            {(candidates || savedAvatarUrl) && (
+              <div>
+                <button
+                  type="button"
+                  className="primo-btn primo-btn-secondary"
+                  style={{ minHeight: 36, fontSize: 13 }}
+                  data-testid="host-feature-use-avatar"
+                  onClick={handleUseAvatarAsFeature}
+                >
+                  <FormattedMessage id="host.featureUseAvatarBtn" />
+                </button>
+              </div>
+            )}
+
+            <PhotoFilterUploader
+              mode="media"
+              choice={featureFilterChoice}
+              onChoiceChange={handleFeatureChoiceChange}
+              candidates={featureCandidates}
+              onCandidatesChange={(next) => {
+                setFeatureCandidates(next);
+                setShowFeatureOwnError(false);
+                if (next) {
+                  setShowFeature(true);
+                  setFeatureImageMode(
+                    isPopArtChoice(featureFilterChoice)
+                      ? 'photo_popart'
+                      : featureFilterChoice === 'cartoon'
+                        ? 'photo_cartoon'
+                        : 'photo_plain',
+                  );
+                } else {
+                  clearPhotoFilterSession(featureSessionKey);
+                }
+              }}
+              ownPhotoConfirmed={featureOwnConfirmed}
+              onOwnPhotoConfirmedChange={(ok) => {
+                setFeatureOwnConfirmed(ok);
+                if (ok) setShowFeatureOwnError(false);
+              }}
+              bubbleText={featureBubbleText}
+              onBubbleTextChange={(next) => {
+                setFeatureBubbleText(next);
+                setFeedback(null);
+              }}
+              existingImageUrl={savedFeatureUrl}
+              onClearExisting={() => {
+                clearPhotoFilterSession(featureSessionKey);
+                setFeatureCandidates(null);
+                setSavedFeatureUrl(null);
+                setFeatureImageMode('none');
+                setFeatureLayout('single');
+                setShowFeature(false);
+                setFeatureHasPeople(false);
+                setFeaturePeopleConsent(false);
+              }}
+              disabled={!isOwner || saving}
+              inputTestId="host-feature-input"
+              showOwnPhotoError={showFeatureOwnError}
+            />
+
+            {(featureCandidates || savedFeatureUrl) && (
+              <div className="primo-stack" style={{ gap: 10 }}>
+                {/* Layout: single or 4-vak (4-vak only for Pop Art) */}
+                <div className="primo-stack" style={{ gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700 }}>
+                    <FormattedMessage id="host.featureLayoutLabel" />
+                  </span>
+                  <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className={`primo-chip${featureLayout === 'single' ? ' primo-chip--active' : ''}`}
+                      data-testid="host-feature-layout-single"
+                      aria-pressed={featureLayout === 'single'}
+                      onClick={() => setFeatureLayout('single')}
+                    >
+                      <FormattedMessage id="host.featureLayoutSingle" />
+                    </button>
+                    <button
+                      type="button"
+                      className={`primo-chip${featureLayout === 'grid' ? ' primo-chip--active' : ''}`}
+                      data-testid="host-feature-layout-grid"
+                      aria-pressed={featureLayout === 'grid'}
+                      disabled={featureImageMode !== 'photo_popart' && !isPopArtChoice(featureFilterChoice)}
+                      onClick={() => setFeatureLayout('grid')}
+                    >
+                      <FormattedMessage id="host.featureLayoutGrid" />
+                    </button>
+                  </div>
+                  {featureImageMode !== 'photo_popart' && !isPopArtChoice(featureFilterChoice) && (
+                    <small style={{ color: 'var(--p-muted)', fontSize: 12 }}>
+                      <FormattedMessage id="host.featureLayoutGridHint" />
+                    </small>
+                  )}
+                </div>
+
+                {/* Optional caption (<= 80 chars) */}
+                <label className="primo-field">
+                  <span>
+                    <FormattedMessage id="host.featureCaptionLabel" />{' '}
+                    <small style={{ color: 'var(--p-muted)', fontWeight: 500 }}>
+                      ({featureCaption.length}/{HOST_FEATURE_CAPTION_MAX_CHARS})
+                    </small>
+                  </span>
+                  <input
+                    type="text"
+                    className="primo-input"
+                    data-testid="host-feature-caption"
+                    maxLength={HOST_FEATURE_CAPTION_MAX_CHARS}
+                    value={featureCaption}
+                    placeholder={intl.formatMessage({ id: 'host.featureCaptionPlaceholder' })}
+                    onChange={(ev) => setFeatureCaption(ev.target.value)}
+                  />
+                </label>
+
+                {/* People consent checkbox (P07g rules) */}
+                <label className="primo-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={featureHasPeople}
+                    data-testid="host-feature-has-people"
+                    onChange={(ev) => {
+                      setFeatureHasPeople(ev.target.checked);
+                      if (!ev.target.checked) {
+                        setFeaturePeopleConsent(false);
+                      }
+                    }}
+                  />
+                  <span>
+                    <FormattedMessage id="host.featureHasPeople" />
+                  </span>
+                </label>
+
+                {featureHasPeople && (
+                  <label className="primo-checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={featurePeopleConsent}
+                      data-testid="host-feature-people-consent"
+                      onChange={(ev) => setFeaturePeopleConsent(ev.target.checked)}
+                    />
+                    <span>
+                      <FormattedMessage id="host.featurePeopleConsent" />
+                    </span>
+                  </label>
+                )}
+              </div>
+            )}
+          </div>
+        </fieldset>
+
         {isOwner && (
-          <button
-            type="submit"
-            className="primo-btn primo-btn-primary"
-            data-testid="story-save"
-            disabled={saving}
-          >
-            <FormattedMessage id={saving ? 'common.loading' : 'common.save'} />
-          </button>
+          <div className="primo-sticky-submit">
+            <button
+              type="submit"
+              className="primo-btn primo-btn-primary"
+              data-testid="story-save"
+              disabled={saving}
+              style={{ width: '100%' }}
+            >
+              <FormattedMessage id={saving ? 'common.loading' : 'common.save'} />
+            </button>
+          </div>
         )}
       </form>
     </section>

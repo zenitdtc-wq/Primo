@@ -132,6 +132,7 @@
   filter: blur(22px) saturate(1.25);
   transform: scale(1.16);
   opacity: 0.78;
+  will-change: transform;
 }
 
 .primo-bglay .primo-veil {
@@ -139,6 +140,43 @@
   inset: 0;
   background: var(--p-bg);
   opacity: 0.36;
+}
+
+/* Background clarity modes (P07d2): less blur => stronger Look-tinted veil + stronger matglas */
+.primo-look-root[data-bg='foto'][data-bg-mode='herkenbaar'] .primo-bglay .primo-bgph {
+  inset: -16px;
+  filter: blur(10px) saturate(1.12);
+  transform: scale(1.08);
+  opacity: 0.84;
+}
+
+.primo-look-root[data-bg='foto'][data-bg-mode='herkenbaar'] .primo-bglay .primo-veil {
+  opacity: 0.56;
+}
+
+.primo-look-root[data-bg='foto'][data-bg-mode='duidelijk'] .primo-bglay .primo-bgph {
+  inset: -6px;
+  filter: blur(3px) saturate(1.05);
+  transform: scale(1.03);
+  opacity: 0.9;
+}
+
+.primo-look-root[data-bg='foto'][data-bg-mode='duidelijk'] .primo-bglay .primo-veil {
+  opacity: 0.72;
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='herkenbaar'] .primo-hub-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='herkenbaar'] .primo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='herkenbaar'] .primo-demo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='herkenbaar'] .primo-hub-tile:not(.primo-game-surface *) {
+  background-color: color-mix(in srgb, var(--p-surface) 90%, transparent);
+}
+
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='duidelijk'] .primo-hub-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='duidelijk'] .primo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='duidelijk'] .primo-demo-card:not(.primo-game-surface *),
+.primo-look-root[data-no-cartoon='true'][data-bg='foto'][data-bg-mode='duidelijk'] .primo-hub-tile:not(.primo-game-surface *) {
+  background-color: color-mix(in srgb, var(--p-surface) 94%, transparent);
 }
 
 .primo-look-content {
@@ -2986,6 +3024,92 @@ button.primo-hub-tile:active {
   text-shadow: 0 2px 0 #10142a;
   transform: rotate(-2deg);
   z-index: 2;
+}
+
+/* Over mij finishing (P07d2): title rendered INSIDE the shard band instead of floating above it */
+.primo-demo-rib--titled {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  height: auto;
+  padding: 6px 12px;
+}
+
+.primo-demo-rib-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.primo-demo-rib--titled .primo-demo-lbl--in-rib {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  padding: 0;
+  margin: 0;
+  z-index: 1;
+  line-height: 1.15;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-demo-rib--titled {
+  min-height: 38px;
+  height: auto;
+  padding: 6px 12px;
+}
+
+.primo-look-root[data-look='cartoon'] .primo-demo-rib--titled .primo-demo-lbl--in-rib {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: #ffffff;
+  -webkit-text-stroke: 2px #10142a;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #10142a;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-demo-rib--titled {
+  height: auto;
+  min-height: 40px;
+  padding: 10px 14px 8px;
+  background: var(--p-surface-2);
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-demo-rib--titled .primo-demo-rib-bg {
+  height: 10px;
+  bottom: auto;
+  opacity: 0.55;
+}
+
+.primo-look-root[data-no-cartoon='true'] .primo-demo-rib--titled .primo-demo-lbl--in-rib {
+  padding-top: 4px;
+  color: var(--p-text);
+}
+
+.primo-feature-caption {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--p-muted);
+  text-align: center;
+}
+
+/* Sticky submit bar for Studio forms on 320/390px viewports */
+.primo-sticky-submit {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 10px 0 4px;
+  background: linear-gradient(
+    to top,
+    var(--p-card-surface, var(--p-surface)) 78%,
+    transparent 100%
+  );
 }
 
 .primo-demo-body {

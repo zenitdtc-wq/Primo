@@ -3,20 +3,32 @@ import { useLook } from '@/components/looks/LookProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { SectorMotifSticker } from '@/components/looks/SectorMotifSticker';
 import { HostAvatar } from '@/components/host/HostAvatar';
-import { hasVisibleHostAbout, type VenueHostProfile } from '@/lib/hostProfile';
+import {
+  hasVisibleHostAbout,
+  isBareYearSince,
+  resolveVisibleHostFeature,
+  type VenueHostProfile,
+} from '@/lib/hostProfile';
 
 export interface HostAboutCardProps {
   host: VenueHostProfile | null | undefined;
   venueName: string;
   /** When true, omits `host.why` because the parent renders it in the dedicated Story section (one source per text). */
   omitWhy?: boolean;
+  /** When true, omits the featured image because the parent renders it in its own Over ons card. */
+  omitFeature?: boolean;
 }
 
 /**
  * Customer "Over ons" tab host card matching `hostAbout()` in public/demo/index.html.
  * Empty fields are omitted.
  */
-export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCardProps) {
+export function HostAboutCard({
+  host,
+  venueName,
+  omitWhy = false,
+  omitFeature = false,
+}: HostAboutCardProps) {
   const intl = useIntl();
   const { look } = useLook();
   const isCartoon = look.slug === 'cartoon';
@@ -26,10 +38,7 @@ export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCar
   }
 
   const nonEmptyFacts = host.facts.map((f) => f.trim()).filter(Boolean).slice(0, 3);
-  const hasPopArtGrid =
-    host.avatar_mode === 'photo_popart' &&
-    Boolean(host.show_popart_grid) &&
-    Boolean(host.avatar_popart_grid_url);
+  const resolvedFeature = omitFeature ? null : resolveVisibleHostFeature(host);
 
   if (
     omitWhy &&
@@ -40,10 +49,12 @@ export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCar
     !host.note.trim() &&
     nonEmptyFacts.length === 0 &&
     !host.avatar_url &&
-    !hasPopArtGrid
+    !resolvedFeature
   ) {
     return null;
   }
+
+  const sinceTrimmed = host.since.trim();
 
   return (
     <section
@@ -51,17 +62,19 @@ export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCar
       data-testid="host-about-card"
       data-edge-candidate="true"
     >
-      <h2 className="primo-demo-lbl">
-        <FormattedMessage id="looks.aboutMeTitle" />
-        {host.name ? ` · ${host.name}` : ''}
-      </h2>
-      <div className="primo-demo-rib" aria-hidden="true">
-        <DemoShardsSvg
-          fill="var(--p-ribbon-host, #e8336d)"
-          width={300}
-          height={30}
-          variant={isCartoon ? 'cartoon' : 'refined'}
-        />
+      <div className="primo-demo-rib primo-demo-rib--titled">
+        <div className="primo-demo-rib-bg" aria-hidden="true">
+          <DemoShardsSvg
+            fill="var(--p-ribbon-host, #e8336d)"
+            width={300}
+            height={38}
+            variant={isCartoon ? 'cartoon' : 'refined'}
+          />
+        </div>
+        <h2 className="primo-demo-lbl primo-demo-lbl--in-rib">
+          <FormattedMessage id="looks.aboutMeTitle" />
+          {host.name ? ` · ${host.name}` : ''}
+        </h2>
       </div>
       <SectorMotifSticker position="top-right" />
       <div className="primo-demo-body">
@@ -78,7 +91,15 @@ export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCar
           <div className="primo-aboutme-meta">
             {host.name && <strong className="primo-aboutme-name">{host.name}</strong>}
             {host.role && <span className="primo-aboutme-role">{host.role}</span>}
-            {host.since && <small className="primo-aboutme-since">{host.since}</small>}
+            {sinceTrimmed && (
+              <small className="primo-aboutme-since" data-testid="host-about-since">
+                {isBareYearSince(sinceTrimmed) ? (
+                  <FormattedMessage id="host.sinceYear" values={{ year: sinceTrimmed }} />
+                ) : (
+                  sinceTrimmed
+                )}
+              </small>
+            )}
           </div>
         </div>
 
@@ -88,21 +109,33 @@ export function HostAboutCard({ host, venueName, omitWhy = false }: HostAboutCar
           </p>
         )}
 
-        {host.avatar_mode === 'photo_popart' &&
-          host.show_popart_grid &&
-          host.avatar_popart_grid_url && (
-            <figure className="primo-host-popart-grid" data-testid="host-popart-grid">
-              <img
-                src={host.avatar_popart_grid_url}
-                alt={intl.formatMessage(
-                  { id: 'host.popartGridAlt' },
+        {resolvedFeature && (
+          <figure
+            className="primo-host-popart-grid"
+            data-testid={
+              resolvedFeature.layout === 'grid' ? 'host-popart-grid' : 'about-feature-figure'
+            }
+          >
+            <img
+              src={resolvedFeature.imageUrl}
+              alt={
+                resolvedFeature.caption ||
+                intl.formatMessage(
+                  { id: resolvedFeature.layout === 'grid' ? 'host.popartGridAlt' : 'host.featureAlt' },
                   { name: host.name || venueName },
-                )}
-                className="primo-host-popart-grid-img"
-                loading="lazy"
-              />
-            </figure>
-          )}
+                )
+              }
+              className="primo-host-popart-grid-img"
+              data-testid="about-feature-img"
+              loading="lazy"
+            />
+            {resolvedFeature.caption && (
+              <figcaption className="primo-feature-caption" data-testid="about-feature-caption">
+                {resolvedFeature.caption}
+              </figcaption>
+            )}
+          </figure>
+        )}
 
         {host.pick && (
           <p className="primo-ampick">

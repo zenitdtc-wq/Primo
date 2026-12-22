@@ -5,6 +5,9 @@
  */
 
 export type HostAvatarMode = 'svg' | 'photo_popart' | 'photo_cartoon' | 'photo_plain';
+export type HostFeatureImageMode = 'none' | 'photo_plain' | 'photo_cartoon' | 'photo_popart';
+export type HostFeatureLayout = 'single' | 'grid';
+export const HOST_FEATURE_CAPTION_MAX_CHARS = 80;
 export type HostAvatarMood = 'happy' | 'wink' | 'shock' | 'lach';
 export type HostHairStyle =
   | 'knot'
@@ -52,6 +55,14 @@ export interface VenueHostProfile {
   avatar_url: string | null;
   avatar_popart_grid_url?: string | null;
   show_popart_grid?: boolean;
+  feature_image_url?: string | null;
+  feature_image_mode?: HostFeatureImageMode;
+  feature_layout?: HostFeatureLayout;
+  feature_caption?: string;
+  show_feature?: boolean;
+  feature_has_people?: boolean;
+  feature_consent_confirmed?: boolean;
+  feature_consent_at?: string | null;
   published?: boolean;
 }
 
@@ -142,6 +153,14 @@ export const EMPTY_HOST_PROFILE: VenueHostProfile = {
   avatar_url: null,
   avatar_popart_grid_url: null,
   show_popart_grid: false,
+  feature_image_url: null,
+  feature_image_mode: 'none',
+  feature_layout: 'single',
+  feature_caption: '',
+  show_feature: false,
+  feature_has_people: false,
+  feature_consent_confirmed: false,
+  feature_consent_at: null,
   published: true,
 };
 
@@ -198,6 +217,35 @@ export function normalizeHostProfile(raw: unknown): VenueHostProfile | null {
       : null;
   const showPopartGrid = mode === 'photo_popart' && Boolean(r.show_popart_grid) && Boolean(popartGridUrl);
 
+  const featureMode = pickEnum<HostFeatureImageMode>(
+    r.feature_image_mode,
+    ['none', 'photo_plain', 'photo_cartoon', 'photo_popart'],
+    'none',
+  );
+  const rawFeatureUrl =
+    typeof r.feature_image_url === 'string' && r.feature_image_url.trim().length > 0
+      ? r.feature_image_url.trim()
+      : null;
+  const rawFeatureLayout = pickEnum<HostFeatureLayout>(
+    r.feature_layout,
+    ['single', 'grid'],
+    'single',
+  );
+  const featureLayout: HostFeatureLayout =
+    featureMode === 'photo_popart' ? rawFeatureLayout : 'single';
+  const featureHasPeople = Boolean(r.feature_has_people);
+  const featureConsentAt =
+    typeof r.feature_consent_at === 'string' && r.feature_consent_at.trim().length > 0
+      ? r.feature_consent_at.trim()
+      : null;
+  const featureConsentConfirmed =
+    Boolean(r.feature_consent_confirmed) || Boolean(featureConsentAt);
+  const showFeature =
+    Boolean(r.show_feature) &&
+    Boolean(rawFeatureUrl) &&
+    featureMode !== 'none' &&
+    (!featureHasPeople || featureConsentConfirmed);
+
   return {
     name: str('name'),
     role: str('role'),
@@ -213,8 +261,67 @@ export function normalizeHostProfile(raw: unknown): VenueHostProfile | null {
     avatar_url: mode === 'svg' ? null : avatarUrl,
     avatar_popart_grid_url: showPopartGrid ? popartGridUrl : null,
     show_popart_grid: showPopartGrid,
+    feature_image_url: rawFeatureUrl,
+    feature_image_mode: rawFeatureUrl ? featureMode : 'none',
+    feature_layout: featureLayout,
+    feature_caption: str('feature_caption').slice(0, HOST_FEATURE_CAPTION_MAX_CHARS),
+    show_feature: showFeature,
+    feature_has_people: featureHasPeople,
+    feature_consent_confirmed: featureConsentConfirmed,
+    feature_consent_at: featureConsentAt,
     published: r.published === false ? false : true,
   };
+}
+
+export interface ResolvedHostFeatureImage {
+  imageUrl: string;
+  layout: HostFeatureLayout;
+  caption: string;
+  isLegacyPopArtFallback: boolean;
+}
+
+/**
+ * Resolves the visible featured image on Over ons, preferring the dedicated P07d2
+ * `feature_*` fields and falling back to legacy `avatar_popart_grid_url` if present.
+ */
+export function resolveVisibleHostFeature(
+  host: VenueHostProfile | null | undefined,
+): ResolvedHostFeatureImage | null {
+  if (!host || host.published === false) return null;
+
+  if (
+    host.show_feature &&
+    host.feature_image_url &&
+    host.feature_image_mode !== 'none' &&
+    (!host.feature_has_people || host.feature_consent_confirmed || Boolean(host.feature_consent_at))
+  ) {
+    return {
+      imageUrl: host.feature_image_url,
+      layout: host.feature_image_mode === 'photo_popart' ? (host.feature_layout ?? 'single') : 'single',
+      caption: (host.feature_caption ?? '').trim(),
+      isLegacyPopArtFallback: false,
+    };
+  }
+
+  if (
+    host.avatar_mode === 'photo_popart' &&
+    host.show_popart_grid &&
+    host.avatar_popart_grid_url
+  ) {
+    return {
+      imageUrl: host.avatar_popart_grid_url,
+      layout: 'grid',
+      caption: '',
+      isLegacyPopArtFallback: true,
+    };
+  }
+
+  return null;
+}
+
+/** True when `since` is a bare 4-digit year (e.g. "2016") that should display as "Sinds 2016" / "Since 2016". */
+export function isBareYearSince(since: string | null | undefined): boolean {
+  return /^\d{4}$/.test((since ?? '').trim());
 }
 
 /** True when at least one public host field should be rendered on the Over ons tab. */
@@ -227,7 +334,8 @@ export function hasVisibleHostAbout(host: VenueHostProfile | null | undefined): 
       host.why ||
       host.pick ||
       host.note ||
-      host.facts.some((f) => f.trim().length > 0),
+      host.facts.some((f) => f.trim().length > 0) ||
+      resolveVisibleHostFeature(host),
   );
 }
 

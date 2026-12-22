@@ -7,7 +7,55 @@ import type { BusinessTypeSlug, CategoryTone } from '@/lib/categories';
 export type LookGroup = 'speels' | 'standard' | 'stoer' | 'elegant' | 'rust';
 export type LookGlareMode = 'random' | 'calm' | 'off';
 export type LookBackgroundMode = 'foto' | 'off';
+export type LookBgClarityMode = 'sfeer' | 'herkenbaar' | 'duidelijk';
 export type LookEdgesMode = 'spin' | 'pulse' | 'off';
+
+export interface BgClaritySpec {
+  mode: LookBgClarityMode;
+  blurPx: number;
+  photoOpacity: number;
+  veilOpacity: number;
+  glassSurfaceMixPct: number;
+  glassTintMixPct: number;
+}
+
+/**
+ * Background clarity presets (P07d2): less blur => stronger Look-tinted veil & higher
+ * matglas card opacity so text stays >= 4.5:1 AA on every Look in every mode.
+ */
+export const BG_CLARITY_SPECS: Readonly<Record<LookBgClarityMode, BgClaritySpec>> = {
+  sfeer: {
+    mode: 'sfeer',
+    blurPx: 22,
+    photoOpacity: 0.78,
+    veilOpacity: 0.36,
+    glassSurfaceMixPct: 84,
+    glassTintMixPct: 88,
+  },
+  herkenbaar: {
+    mode: 'herkenbaar',
+    blurPx: 10,
+    photoOpacity: 0.84,
+    veilOpacity: 0.56,
+    glassSurfaceMixPct: 90,
+    glassTintMixPct: 92,
+  },
+  duidelijk: {
+    mode: 'duidelijk',
+    blurPx: 3,
+    photoOpacity: 0.9,
+    veilOpacity: 0.72,
+    glassSurfaceMixPct: 94,
+    glassTintMixPct: 96,
+  },
+};
+
+export function normalizeBgClarityMode(raw: unknown): LookBgClarityMode {
+  if (raw === 'herkenbaar' || raw === 'duidelijk' || raw === 'sfeer') {
+    return raw;
+  }
+  return 'sfeer';
+}
 
 export const DEFAULT_LOOK_SLUG = 'cartoon';
 
@@ -108,6 +156,10 @@ export interface VenueLookSettings {
   scheme?: string | null;
   glare?: LookGlareMode;
   background?: LookBackgroundMode;
+  bg_mode?: LookBgClarityMode;
+  bg_image_url?: string | null;
+  bg_focal_x?: number;
+  bg_focal_y?: number;
   edges?: LookEdgesMode;
   motifs?: boolean;
   draft?: {
@@ -119,6 +171,10 @@ export interface VenueLookSettings {
     scheme?: string | null;
     glare?: LookGlareMode;
     background?: LookBackgroundMode;
+    bg_mode?: LookBgClarityMode;
+    bg_image_url?: string | null;
+    bg_focal_x?: number;
+    bg_focal_y?: number;
     edges?: LookEdgesMode;
     motifs?: boolean;
     saved_at?: string;
