@@ -54,10 +54,15 @@ export interface OwnerStaffRow extends StaffMemberRow {
 
 export interface OwnerVenuePost {
   id: string;
-  type: 'update' | 'offer' | 'primeur';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
   title: string;
   body: string;
   image_url?: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  stopped_at?: string | null;
+  valid_until?: string | null;
+  links?: unknown;
   is_sample?: boolean;
   created_at: string;
 }
@@ -509,10 +514,10 @@ export function useOwnerVenueData(
         .limit(20),
       supabase
         .from('posts')
-        .select('id, type, title, body, image_url, is_sample, created_at')
+        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, valid_until, links, is_sample, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
-        .limit(20),
+        .limit(30),
       supabase
         .from('venue_staff')
         .select('venue_id, user_id, role, display_name, active')

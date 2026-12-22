@@ -2513,3 +2513,387 @@ textarea {
   color: var(--primo-ink);
   box-shadow: 4px 4px 0 rgba(16, 20, 42, 0.28);
 }
+
+/* ---------------------------------------------------------------------------
+ * P07e-lite: Spotlight hero card, Live moment banner, and Owner controls
+ * Look-aware, thick border + offset shadow (demo-matched), never plain on plain
+ * ------------------------------------------------------------------------- */
+.primo-owner-quick-tile {
+  position: relative;
+}
+
+.primo-owner-tile-live-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e0302a;
+  border: 2px solid var(--p-line, #10142a);
+  box-shadow: 0 0 0 2px rgba(224, 48, 42, 0.28);
+}
+
+.primo-live-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e0302a;
+  border: 1.5px solid #10142a;
+  flex-shrink: 0;
+  animation: primo-live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes primo-live-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primo-live-dot {
+    animation: none;
+  }
+}
+
+/* Customer Live moment banner at top of venue page */
+.primo-live-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  border: var(--p-border-w, 2.5px) solid var(--p-line, #10142a);
+  border-radius: var(--p-radius, 16px);
+  background: linear-gradient(135deg, var(--p-slide-2, #c2361f) 0%, #991b1b 100%);
+  color: #ffffff;
+  box-shadow: var(--p-shadow, 4px 4px 0 #10142a);
+  font-family: inherit;
+  transition: transform 140ms ease;
+}
+
+.primo-live-banner:active {
+  transform: translate(1px, 1px);
+}
+
+.primo-live-banner-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  flex-shrink: 0;
+}
+
+.primo-live-banner-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.primo-live-banner-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primo-live-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #10142a;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  border: 1.5px solid #10142a;
+}
+
+.primo-live-countdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 20, 42, 0.34);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.primo-live-banner-text {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.primo-live-banner-chev {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+}
+
+/* Customer Spotlight hero card */
+.primo-spotlight-hero {
+  border: var(--p-border-w, 2.5px) solid var(--p-line, #10142a);
+  border-radius: var(--p-radius, 18px);
+  overflow: hidden;
+  background: var(--p-surface, #ffffff);
+  color: var(--p-ink, #10142a);
+  box-shadow: var(--p-shadow, 4px 4px 0 #10142a);
+}
+
+.primo-spotlight-hero-head {
+  position: relative;
+  min-height: 146px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--p-slide-1, #2f6fe0);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.primo-spotlight-hero-photo,
+.primo-spotlight-hero-shards {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.primo-spotlight-hero-photo {
+  object-fit: cover;
+}
+
+.primo-spotlight-hero-shards svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.primo-spotlight-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 20, 42, 0.14) 0%, rgba(16, 20, 42, 0.72) 100%);
+}
+
+.primo-spotlight-hero-head-content {
+  position: relative;
+  z-index: 1;
+  padding: 14px 16px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.primo-spotlight-sticker {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--p-accent, #ffcb21);
+  color: #10142a;
+  border: 2px solid #10142a;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-spotlight-hero-title {
+  margin: 4px 0 0;
+  font-family: var(--p-font-display, inherit);
+  font-size: 24px;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(16, 20, 42, 0.8);
+  overflow-wrap: anywhere;
+}
+
+.primo-spotlight-hero-time {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.primo-spotlight-hero-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--p-surface, #ffffff);
+  color: var(--p-ink, #10142a);
+}
+
+.primo-spotlight-hero-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.primo-spotlight-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primo-spotlight-link-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--p-line, #10142a);
+  background: var(--p-bg-soft, #faf7f0);
+  color: var(--p-ink, #10142a);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 rgba(16, 20, 42, 0.22);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.primo-spotlight-link-name {
+  flex-shrink: 0;
+}
+
+.primo-spotlight-link-host {
+  color: var(--p-muted, #4a4a46);
+  font-weight: 600;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.primo-spotlight-link-ext {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-weight: 900;
+}
+
+.primo-platform-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #10142a;
+  flex-shrink: 0;
+}
+
+.primo-spotlight-going-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primo-spotlight-going-btn {
+  min-height: 44px;
+  font-weight: 800;
+}
+
+.primo-spotlight-going-count {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--p-muted, #4a4a46);
+}
+
+.primo-spotlight-login-hint {
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  color: var(--p-muted, #4a4a46);
+}
+
+/* Owner Spotlight & Live moment controls */
+.primo-spotlight-active-box,
+.primo-live-active-box {
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--p-line, #10142a);
+  background: var(--p-bg-soft, #fff9e6);
+}
+
+.primo-live-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid var(--p-line, #10142a);
+  flex-shrink: 0;
+}
+
+.primo-spotlight-time-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.primo-spotlight-time-grid > .primo-field {
+  min-width: 0;
+}
+
+.primo-spotlight-time-grid > .primo-field:first-child {
+  grid-column: 1 / -1;
+}
+
+.primo-spotlight-time-grid .primo-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.primo-spotlight-links-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.primo-spotlight-links-preview .primo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.primo-live-templates,
+.primo-live-durations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primo-live-pill {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 13.5px;
+}
+
+.primo-studio-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 10px 0 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--p-surface, #ffffff) 26%);
+}
+
+.primo-studio-sticky-bar .primo-btn-primary {
+  width: 100%;
+}
+

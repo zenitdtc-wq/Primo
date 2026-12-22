@@ -318,13 +318,13 @@ describe('P08 Phase B1 — /zaak/:slug OwnerAppPage & Studio Fixes', () => {
     expect(todayCard).toHaveTextContent('Lotte');
     expect(todayCard).toHaveTextContent('Bestelling 4821');
 
-    // Quick tiles show ONLY backed features (no Spotlight / Live moment / Portaal)
+    // Quick tiles show backed features including Spotlight & Live moment (no unbuilt Portaal)
+    expect(screen.getByTestId('owner-quick-spot')).toBeInTheDocument();
+    expect(screen.getByTestId('owner-quick-live')).toBeInTheDocument();
     expect(screen.getByTestId('owner-quick-promos')).toBeInTheDocument();
     expect(screen.getByTestId('owner-quick-kaart')).toBeInTheDocument();
     expect(screen.getByTestId('owner-quick-pgPreview')).toBeInTheDocument();
     expect(screen.getByTestId('owner-quick-settings')).toBeInTheDocument();
-    expect(screen.queryByTestId('owner-quick-spot')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('owner-quick-live')).not.toBeInTheDocument();
     expect(screen.queryByTestId('owner-quick-portals')).not.toBeInTheDocument();
 
     // Cartoon Look renders the bottom CounterShelf

@@ -80,6 +80,16 @@ import { ShopCatalogAndOrder } from '@/components/shop/ShopCatalogAndOrder';
 import { crowdI18nKeyFor } from '@/components/hub/CrowdGauge';
 import { HubTilesGrid, type HubSecondaryTile } from '@/components/hub/HubTilesGrid';
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
+import { LiveMomentBanner } from '@/components/hub/LiveMomentBanner';
+import { SpotlightHeroCard } from '@/components/hub/SpotlightHeroCard';
+import {
+  ARTIST_PLATFORM_META,
+  extractDisplayHost,
+  formatSpotlightSchedule,
+  isTimedPostActiveNow,
+  normalizeSpotlightLinks,
+  type SpotlightAttendanceSummary,
+} from '@/lib/spotlightLive';
 import { LoyaltyPortalCard } from '@/components/hub/LoyaltyPortalCard';
 import { VenueAboutTab } from '@/components/hub/VenueAboutTab';
 import { HostCard } from '@/components/hub/HostCard';
@@ -132,10 +142,14 @@ interface VenueRow {
 
 interface PostRow {
   id: string;
-  type: 'update' | 'offer' | 'primeur';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
   title: string;
   body: string;
   image_url?: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  stopped_at?: string | null;
+  links?: unknown;
   valid_until: string | null;
   is_sample: boolean;
   created_at: string;
@@ -475,6 +489,10 @@ export function VenueHubPage() {
   const [adultOnly, setAdultOnly] = useState(false);
   const [pushOffer, setPushOffer] = useState<{ support: PushSupport; needsAdultAsk: boolean } | null>(null);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [spotlightGoingCount, setSpotlightGoingCount] = useState(0);
+  const [spotlightUserGoing, setSpotlightUserGoing] = useState(false);
+  const [togglingSpotlightGoing, setTogglingSpotlightGoing] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [venueOffline, setVenueOffline] = useState(false);
@@ -588,10 +606,10 @@ export function VenueHubPage() {
     ] = await Promise.all([
       supabase
         .from('posts')
-        .select('id, type, title, body, image_url, valid_until, is_sample, created_at')
+        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, links, valid_until, is_sample, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
-        .limit(20),
+        .limit(30),
       supabase
         .from('loyalty_programs')
         .select('stamps_required, reward_text')
@@ -1083,11 +1101,93 @@ export function VenueHubPage() {
 
   const crowdLabelText = intl.formatMessage({ id: crowdI18nKeyFor(crowdLevel) });
 
-  // Sereen & sober venues hide primeurs, offers, stamp cards & countdowns (§14.3)
-  const visiblePosts = showPrimeurs
-    ? posts
-    : posts.filter((p) => p.type !== 'offer' && p.type !== 'primeur');
+  // Sereen & sober venues hide primeurs, offers, spotlight, live moments, stamp cards & countdowns (§14.3)
+  const visiblePosts = useMemo(
+    () =>
+      posts.filter((p) => {
+        if (!showPrimeurs && (p.type === 'offer' || p.type === 'primeur' || p.type === 'spotlight' || p.type === 'live')) {
+          return false;
+        }
+        if (p.type === 'spotlight' || p.type === 'live') {
+          return isTimedPostActiveNow(p, nowMs);
+        }
+        return true;
+      }),
+    [posts, showPrimeurs, nowMs],
+  );
+  const activeLiveMoment = useMemo(
+    () => visiblePosts.find((p) => p.type === 'live') ?? null,
+    [visiblePosts],
+  );
+  const activeSpotlight = useMemo(
+    () => visiblePosts.find((p) => p.type === 'spotlight') ?? null,
+    [visiblePosts],
+  );
   const visibleProgram = showPrimeurs ? program : null;
+
+  // Auto-hide spotlight / live moment immediately when ends_at passes
+  useEffect(() => {
+    const endTimes = [activeLiveMoment?.ends_at, activeSpotlight?.ends_at]
+      .filter((x): x is string => Boolean(x))
+      .map((x) => Date.parse(x))
+      .filter((ts) => !Number.isNaN(ts) && ts > Date.now());
+    if (endTimes.length === 0) return;
+    const soonest = Math.min(...endTimes);
+    const delay = Math.min(soonest - Date.now() + 150, 2_147_483_000);
+    const timer = window.setTimeout(() => setNowMs(Date.now()), Math.max(200, delay));
+    return () => window.clearTimeout(timer);
+  }, [activeLiveMoment?.ends_at, activeSpotlight?.ends_at]);
+
+  // Load public "Ik kom!" count + caller's own boolean (zero attendee identities)
+  const activeSpotlightId = activeSpotlight?.id ?? null;
+  useEffect(() => {
+    if (!activeSpotlightId || !isSupabaseConfigured || venue?.is_demo) {
+      setSpotlightGoingCount(0);
+      setSpotlightUserGoing(false);
+      return;
+    }
+    let cancelled = false;
+    void supabase
+      .rpc('get_spotlight_attendance_summary', { p_post_id: activeSpotlightId })
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const summary = data as SpotlightAttendanceSummary;
+        setSpotlightGoingCount(Number(summary.count) || 0);
+        setSpotlightUserGoing(Boolean(summary.user_going));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSpotlightId, userId, venue?.is_demo]);
+
+  const handleToggleSpotlightGoing = async (postId?: string) => {
+    const targetId = postId ?? activeSpotlight?.id;
+    if (!targetId) return;
+    if (!userId) {
+      requireLogin();
+      return;
+    }
+    if (!isSupabaseConfigured || venue?.is_demo) {
+      setSpotlightUserGoing((prev) => {
+        setSpotlightGoingCount((c) => Math.max(0, c + (prev ? -1 : 1)));
+        return !prev;
+      });
+      return;
+    }
+    setTogglingSpotlightGoing(true);
+    setError(null);
+    const { data, error: err } = await supabase.rpc('toggle_spotlight_attendance', {
+      p_post_id: targetId,
+    });
+    setTogglingSpotlightGoing(false);
+    if (err || !data) {
+      setError(intl.formatMessage({ id: 'errors.generic' }));
+      return;
+    }
+    const res = data as { going?: boolean; count?: number };
+    setSpotlightUserGoing(Boolean(res.going));
+    setSpotlightGoingCount(Number(res.count) || 0);
+  };
 
   const sections = useMemo(
     () =>
@@ -1228,10 +1328,36 @@ export function VenueHubPage() {
 
   const selectedPost = selectedPostId ? posts.find((p) => p.id === selectedPostId) ?? null : null;
 
-  // Build swipeable "In de kijker" slides from primeurs, offers, featured products, and updates
+  // Build swipeable "In de kijker" slides from live moment, spotlight, primeurs, offers, featured products, and updates
   const reelSlides: HubReelSlide[] = useMemo(() => {
     if (!sections.showReel) return [];
     const out: HubReelSlide[] = [];
+
+    if (activeLiveMoment) {
+      out.push({
+        id: `live:${activeLiveMoment.id}`,
+        title: activeLiveMoment.title,
+        caption: intl.formatMessage({ id: 'live.activeLabel' }),
+        imageUrl: activeLiveMoment.image_url ?? null,
+        badge: intl.formatMessage({ id: 'hub.reelBadgeLive' }),
+        icon: 'bolt',
+        onClick: () => openPost(activeLiveMoment.id),
+      });
+    }
+
+    if (activeSpotlight) {
+      out.push({
+        id: `spotlight:${activeSpotlight.id}`,
+        title: activeSpotlight.title,
+        caption:
+          formatSpotlightSchedule(activeSpotlight.starts_at, activeSpotlight.ends_at, locale) ||
+          activeSpotlight.body,
+        imageUrl: activeSpotlight.image_url ?? null,
+        badge: intl.formatMessage({ id: 'hub.reelBadgeSpotlight' }),
+        icon: 'music',
+        onClick: () => openPost(activeSpotlight.id),
+      });
+    }
 
     for (const post of visiblePosts) {
       if (post.type === 'primeur') {
@@ -1297,7 +1423,7 @@ export function VenueHubPage() {
     }
 
     return out.slice(0, 6);
-  }, [sections.showReel, sections.canOrder, sections.canBook, visiblePosts, products, intl, locale]);
+  }, [sections.showReel, sections.canOrder, sections.canBook, activeLiveMoment, activeSpotlight, visiblePosts, products, intl, locale]);
 
   // Right-hand Bento tiles beside CrowdGauge (only what the venue actually has enabled)
   const rightTiles: HubSecondaryTile[] = useMemo(() => {
@@ -1870,8 +1996,30 @@ export function VenueHubPage() {
               </div>
             )}
 
+            {/* Spontaneous Live moment banner at top of venue page (auto-hides at ends_at) */}
+            {sections.showReel && activeLiveMoment && (
+              <LiveMomentBanner
+                post={activeLiveMoment}
+                onOpenDetail={() => openPost(activeLiveMoment.id)}
+                onExpired={() => setNowMs(Date.now())}
+              />
+            )}
+
             {/* Host greeting card ("De mens achter de zaak", P07c) */}
             <HostCard host={host} venueName={venue.name} />
+
+            {/* Planned Spotlight hero card (auto-hides after ends_at) */}
+            {sections.showReel && activeSpotlight && (
+              <SpotlightHeroCard
+                post={activeSpotlight}
+                locale={locale}
+                goingCount={spotlightGoingCount}
+                userGoing={spotlightUserGoing}
+                togglingGoing={togglingSpotlightGoing}
+                isLoggedIn={Boolean(user)}
+                onToggleGoing={() => void handleToggleSpotlightGoing(activeSpotlight.id)}
+              />
+            )}
 
             {/* Compact active booking/order/hold shortcut strip (only when the customer has active items) */}
             {activeBookingsCount > 0 && (
@@ -2059,16 +2207,84 @@ export function VenueHubPage() {
                     id={
                       selectedPost.is_sample
                         ? 'mvp.demoBadge'
-                        : selectedPost.type === 'primeur'
-                          ? 'hub.reelBadgePrimeur'
-                          : selectedPost.type === 'offer'
-                            ? 'hub.reelBadgeOffer'
-                            : 'hub.reelBadgeNew'
+                        : selectedPost.type === 'spotlight'
+                          ? 'hub.reelBadgeSpotlight'
+                          : selectedPost.type === 'live'
+                            ? 'hub.reelBadgeLive'
+                            : selectedPost.type === 'primeur'
+                              ? 'hub.reelBadgePrimeur'
+                              : selectedPost.type === 'offer'
+                                ? 'hub.reelBadgeOffer'
+                                : 'hub.reelBadgeNew'
                     }
                   />
                 </span>
                 <h3 className="primo-heading" style={{ margin: 0 }}>{selectedPost.title}</h3>
-                <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{selectedPost.body}</p>
+                {selectedPost.type === 'spotlight' && selectedPost.starts_at && (
+                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--p-muted)' }}>
+                    {formatSpotlightSchedule(selectedPost.starts_at, selectedPost.ends_at, locale)}
+                  </p>
+                )}
+                {selectedPost.body && (
+                  <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{selectedPost.body}</p>
+                )}
+                {selectedPost.type === 'spotlight' && (() => {
+                  const detailLinks = normalizeSpotlightLinks(selectedPost.links);
+                  return (
+                    <>
+                      {detailLinks.length > 0 && (
+                        <div className="primo-spotlight-links">
+                          {detailLinks.map((link) => {
+                            const meta = ARTIST_PLATFORM_META[link.platform];
+                            return (
+                              <a
+                                key={link.url}
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="primo-spotlight-link-btn"
+                              >
+                                <span
+                                  className="primo-platform-dot"
+                                  style={{ background: meta.color }}
+                                  aria-hidden="true"
+                                />
+                                <span className="primo-spotlight-link-name">{meta.label}</span>
+                                <span className="primo-spotlight-link-host">
+                                  · {extractDisplayHost(link.url)}
+                                </span>
+                                <span className="primo-spotlight-link-ext" aria-hidden="true">
+                                  ↗
+                                </span>
+                              </a>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {activeSpotlight?.id === selectedPost.id && (
+                        <div className="primo-spotlight-going-row">
+                          <button
+                            type="button"
+                            className={`primo-btn ${spotlightUserGoing ? 'primo-btn-secondary' : 'primo-btn-primary'} primo-spotlight-going-btn`}
+                            aria-pressed={spotlightUserGoing}
+                            disabled={togglingSpotlightGoing}
+                            onClick={() => void handleToggleSpotlightGoing(selectedPost.id)}
+                          >
+                            <FormattedMessage
+                              id={spotlightUserGoing ? 'spotlight.goingActiveCta' : 'spotlight.goingCta'}
+                            />
+                          </button>
+                          <span className="primo-spotlight-going-count">
+                            <FormattedMessage
+                              id="spotlight.goingCount"
+                              values={{ count: spotlightGoingCount }}
+                            />
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
                 {(sections.canOrder || sections.canBook) && (
                   <button
                     type="button"
