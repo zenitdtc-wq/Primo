@@ -1,13 +1,10 @@
-# data-testid contract
+﻿# data-testid contract
 
-The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` → `menu-item-promos`.
+The wire tests drive the real app only through these `data-testid` values (from tests/support/appDriver.ts). Put each on the element it names. `${...}` stands for a value, e.g. `menu-item-${act}` â†’ `menu-item-promos`.
 
 - `admin-venue-kbo-${slug}`
 - `admin-venues-error`
 - `artist-links`
-- `book-name`
-- `book-plus`
-- `book-submit`
 - `booking-approve`
 - `booking-cancel`
 - `booking-closure-banner`
@@ -25,6 +22,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `booking-not-accepting-yet`
 - `booking-row`
 - `booking-switch-to-group`
+- `book-name`
+- `book-plus`
+- `book-submit`
 - `chat-input`
 - `chat-mode-${mode}`
 - `chat-send`
@@ -50,6 +50,7 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `crowd-level-${level}`
 - `detail`
 - `detail-close`
+- `detail-footer`
 - `event-artist`
 - `event-going`
 - `event-row`
@@ -142,26 +143,29 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `host-popart-grid`
 - `host-role`
 - `host-since`
+- `hub-live-banner`
+- `hub-live-countdown`
 - `hub-owner-fill-hours`
 - `hub-owner-fill-tables`
 - `hub-owner-preview-banner`
 - `hub-owner-preview-draft`
 - `hub-post-cta`
 - `hub-post-detail`
+- `hub-spotlight-hero`
 - `hub-vacation-banner`
 - `hub-venue-offline`
 - `inbox-bell`
-- `inbox-item-post`
 - `inbox-item`
+- `inbox-item-post`
 - `inbox-mark-all-read`
 - `inbox-mute-venue`
 - `inbox-open-post`
 - `inbox-venue-muted`
 - `invite-gift`
+- `invite-joined`
 - `invite-join-email`
 - `invite-join-name`
 - `invite-join-submit`
-- `invite-joined`
 - `invite-landing`
 - `invite-name`
 - `invite-row`
@@ -169,22 +173,27 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `invite-stop`
 - `live-duration-${minutes}`
 - `live-edit`
+- `live-photo-input`
 - `live-send`
 - `live-stop`
+- `live-template-dj-starts`
+- `live-template-fresh-oven`
+- `live-template-happy-hour`
+- `live-template-last-spots`
 - `live-text`
 - `look-motifs-off`
 - `look-motifs-on`
+- `member-give-stamp`
 - `me-my-bookings`
 - `me-notifications`
+- `menu-item-${act}`
+- `menu-plus`
+- `menu-row`
 - `me-open-studio`
 - `me-push-global-toggle`
 - `me-venue-card`
 - `me-venue-notify-toggle`
 - `me-view-as-customer`
-- `member-give-stamp`
-- `menu-item-${act}`
-- `menu-plus`
-- `menu-row`
 - `myvenue-remove`
 - `myvenue-row`
 - `nav-home`
@@ -205,6 +214,12 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `order-submit`
 - `order-where`
 - `owner-app-status-badge`
+- `owner-live-active`
+- `owner-live-panel`
+- `owner-quick-live`
+- `owner-quick-spot`
+- `owner-spotlight-active`
+- `owner-spotlight-panel`
 - `page-${which}`
 - `page-tab-${which}`
 - `photo-filter-cartoon`
@@ -270,8 +285,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `pwa-install-card`
 - `pwa-install-later`
 - `pwa-install-more`
-- `pwa-ios-hint-dismiss`
 - `pwa-ios-hint`
+- `pwa-ios-hint-dismiss`
 - `reel-kind-${kind}`
 - `reel-slide-photo`
 - `reel-slide-title`
@@ -315,8 +330,18 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `signup-primo-email`
 - `signup-public-email`
 - `signup-whatsapp-same`
+- `spot-attendees-list`
+- `spot-attendees-toggle`
+- `spot-body`
+- `spot-date`
+- `spot-edit`
+- `spot-end-time`
+- `spotlight-artist-link`
+- `spotlight-going-btn`
+- `spotlight-going-count`
 - `spot-name`
 - `spot-off`
+- `spot-photo-input`
 - `spot-save`
 - `spot-time`
 - `stamps-guest-signin`
