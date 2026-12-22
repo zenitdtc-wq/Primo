@@ -563,6 +563,16 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `ticket-refuse`
 - `tile-chats`
 - `tile-orders`
+- `turnstile-chat-message`
+- `turnstile-chat-name`
+- `turnstile-fallback`
+- `turnstile-guest-booking`
+- `turnstile-guest-email-code`
+- `turnstile-guest-order`
+- `turnstile-me-chat-name`
+- `turnstile-retry`
+- `turnstile-tip-venue`
+- `turnstile-widget`
 - `venue-add`
 - `venue-publish-btn`
 - `venue-publish-mfa-gate`

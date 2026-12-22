@@ -36,9 +36,11 @@ import { BookingMonthCalendar } from '@/components/booking/BookingMonthCalendar'
 import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
 import { GuestContactFields } from '@/components/guest/GuestContactFields';
 import { GuestDoneCard } from '@/components/guest/GuestDoneCard';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 import {
   EMPTY_GUEST_CONTACT,
   guestRpc,
+  guestTurnstileRpc,
   isValidGuestEmail,
   isValidGuestPhone,
   mapGuestErrorToI18nKey,
@@ -154,6 +156,9 @@ export function BookingFlow({
   const [guestDone, setGuestDone] = useState<{ token: string; email: string; booking: HubBookingSummary } | null>(
     null,
   );
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const handleTurnstileToken = useCallback((token: string | null) => setTurnstileToken(token), []);
 
   const availableKinds: BookingKindOption[] = useMemo(() => {
     const allowed: BookingKindOption[] =
@@ -694,17 +699,22 @@ export function BookingFlow({
       };
 
       if (guestMode) {
-        const { data: guestData, error: guestErr } = await guestRpc<{ booking: HubBookingSummary; token: string }>(
-          'create_guest_booking',
-          {
-            ...sharedArgs,
-            p_guest_name: guestName.trim(),
-            p_guest_email: guestContact.email.trim(),
-            p_guest_phone: guestContact.phone.trim() || null,
-            p_news_opt_in: guestContact.newsOptIn,
-            p_locale: locale === 'en' ? 'en' : 'nl-BE',
-          },
-        );
+        if (!turnstileToken) {
+          setError(intl.formatMessage({ id: 'turnstile.required' }));
+          return;
+        }
+        const { data: guestData, error: guestErr } = await guestTurnstileRpc<{
+          booking: HubBookingSummary;
+          token: string;
+        }>('guest_booking', turnstileToken, {
+          ...sharedArgs,
+          p_guest_name: guestName.trim(),
+          p_guest_email: guestContact.email.trim(),
+          p_guest_phone: guestContact.phone.trim() || null,
+          p_news_opt_in: guestContact.newsOptIn,
+          p_locale: locale === 'en' ? 'en' : 'nl-BE',
+        });
+        setTurnstileResetKey((k) => k + 1);
         if (guestErr || !guestData) {
           setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(guestErr) }));
           return;
@@ -1571,6 +1581,16 @@ export function BookingFlow({
           </span>
         </div>
 
+        {guestMode && !reschedulingBooking && (
+          <TurnstileWidget
+            required
+            action="guest_booking"
+            onToken={handleTurnstileToken}
+            resetKey={turnstileResetKey}
+            testId="turnstile-guest-booking"
+          />
+        )}
+
         <button
           type="submit"
           className="primo-btn primo-btn-primary"
@@ -1581,6 +1601,7 @@ export function BookingFlow({
             postcodeOutsideArea ||
             Boolean(selectedDateClosure) ||
             partyExceedsMaxTable ||
+            (guestMode && !reschedulingBooking && !turnstileToken) ||
             (hasOpeningHours && !selectedSlot && !isGroup)
           }
         >

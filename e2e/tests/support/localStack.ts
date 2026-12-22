@@ -30,7 +30,12 @@ export async function latestAuthCode(email: string, notBefore = 0): Promise<stri
 /** Logs in with e-mail + 6-digit code (creates the account on first use) and returns the auth user id. */
 export async function loginWithCode(page: Page, email: string, next = '/me'): Promise<string> {
   const startedAt = Date.now();
-  await page.goto(`/login?next=${encodeURIComponent(next)}`, { waitUntil: 'networkidle' });
+  await page.goto(`/login?next=${encodeURIComponent(next)}`, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByTestId('auth-email-input')).toBeVisible({ timeout: 15_000 });
+  const ts = page.getByTestId('turnstile-widget');
+  if (await ts.count()) {
+    await expect(ts.first()).toHaveAttribute('data-turnstile-state', 'ready', { timeout: 20_000 });
+  }
   await page.getByTestId('auth-email-input').fill(email);
   await page.getByTestId('auth-send-code-btn').click();
   const codeInput = page.getByTestId('auth-code-input');

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { guestRpc, isValidGuestEmail, mapGuestErrorToI18nKey } from '@/lib/guest';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { guestRpc, guestTurnstileRpc, isValidGuestEmail, mapGuestErrorToI18nKey } from '@/lib/guest';
 
 interface GuestEmailVerifyProps {
   venueId: string;
@@ -25,6 +26,9 @@ export function GuestEmailVerify({ venueId, email, ticket, onTicket, disabled = 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const handleTurnstileToken = useCallback((t: string | null) => setTurnstileToken(t), []);
   const verifiedFor = useRef<string | null>(null);
   const sentTo = useRef<string | null>(null);
 
@@ -51,13 +55,18 @@ export function GuestEmailVerify({ venueId, email, ticket, onTicket, disabled = 
       setError(intl.formatMessage({ id: 'guest.errors.emailInvalid' }));
       return;
     }
+    if (!turnstileToken) {
+      setError(intl.formatMessage({ id: 'turnstile.required' }));
+      return;
+    }
     setBusy(true);
     setError(null);
-    const { error: err } = await guestRpc('request_guest_email_code', {
+    const { error: err } = await guestTurnstileRpc('guest_email_code', turnstileToken, {
       p_venue_id: venueId,
       p_email: email.trim(),
       p_locale: locale === 'en' ? 'en' : 'nl-BE',
     });
+    setTurnstileResetKey((k) => k + 1);
     setBusy(false);
     if (err) {
       setError(intl.formatMessage({ id: mapGuestErrorToI18nKey(err, 'order') }));
@@ -114,12 +123,20 @@ export function GuestEmailVerify({ venueId, email, ticket, onTicket, disabled = 
         <FormattedMessage id="guest.code.why" />
       </span>
 
+      <TurnstileWidget
+        required
+        action="guest_email_code"
+        onToken={handleTurnstileToken}
+        resetKey={turnstileResetKey}
+        testId="turnstile-guest-email-code"
+      />
+
       {step === 'idle' ? (
         <button
           type="button"
           className="primo-btn primo-btn-accent"
           data-testid="guest-code-send"
-          disabled={disabled || busy || !isValidGuestEmail(email)}
+          disabled={disabled || busy || !isValidGuestEmail(email) || !turnstileToken}
           onClick={() => void sendCode()}
         >
           <FormattedMessage id="guest.code.send" />
@@ -158,7 +175,7 @@ export function GuestEmailVerify({ venueId, email, ticket, onTicket, disabled = 
             type="button"
             className="primo-btn primo-btn-secondary"
             data-testid="guest-code-resend"
-            disabled={disabled || busy || cooldown > 0}
+            disabled={disabled || busy || cooldown > 0 || !turnstileToken}
             onClick={() => void sendCode()}
           >
             {cooldown > 0 ? (

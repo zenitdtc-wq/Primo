@@ -25,6 +25,7 @@ import {
   type VenueChatPublicInfo,
 } from '@/lib/chat';
 import { PrimoSwitch } from '@/components/PrimoSwitch';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 
 export interface CustomerChatBookingOption {
   id: string;
@@ -60,6 +61,8 @@ export interface CustomerChatSheetProps {
   userId: string | null;
   profileDisplayName: string;
   chatDisplayName: string | null;
+  /** True for new accounts (<24h, not yet Turnstile-verified for chat). */
+  needsChatTurnstile?: boolean;
   following: boolean;
   myBookings: CustomerChatBookingOption[];
   myOrders: CustomerChatOrderOption[];
@@ -95,6 +98,7 @@ export function CustomerChatSheet({
   userId,
   profileDisplayName,
   chatDisplayName,
+  needsChatTurnstile = false,
   following,
   myBookings,
   myOrders,
@@ -120,6 +124,17 @@ export function CustomerChatSheet({
   });
   const [nameError, setNameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
+  const [turnstilePending, setTurnstilePending] = useState(needsChatTurnstile);
+  const [nameTurnstileToken, setNameTurnstileToken] = useState<string | null>(null);
+  const [nameTurnstileResetKey, setNameTurnstileResetKey] = useState(0);
+  const [msgTurnstileToken, setMsgTurnstileToken] = useState<string | null>(null);
+  const [msgTurnstileResetKey, setMsgTurnstileResetKey] = useState(0);
+  const handleNameTurnstile = useCallback((t: string | null) => setNameTurnstileToken(t), []);
+  const handleMsgTurnstile = useCallback((t: string | null) => setMsgTurnstileToken(t), []);
+
+  useEffect(() => {
+    setTurnstilePending(needsChatTurnstile);
+  }, [needsChatTurnstile]);
 
   const [conversations, setConversations] = useState<ChatConversationRow[]>([]);
   const [activeConvId, setActiveConvId] = useState<string | null>(initialThreadId);
@@ -409,14 +424,24 @@ export function CustomerChatSheet({
       return;
     }
 
+    if (turnstilePending && !nameTurnstileToken) {
+      setNameError(intl.formatMessage({ id: 'turnstile.required' }));
+      return;
+    }
+
     setSavingName(true);
-    const { data, error } = await setChatDisplayName(check.cleaned);
+    const { data, error } = await setChatDisplayName(
+      check.cleaned,
+      turnstilePending ? nameTurnstileToken : undefined,
+    );
+    if (turnstilePending) setNameTurnstileResetKey((k) => k + 1);
     setSavingName(false);
     if (error) {
       setNameError(intl.formatMessage({ id: mapChatErrorToI18nKey(error) }));
       return;
     }
     const finalName = typeof data === 'string' ? data : check.cleaned;
+    if (turnstilePending) setTurnstilePending(false);
     setSavedName(finalName);
     onDisplayNameSaved(finalName);
   };
@@ -452,11 +477,20 @@ export function CustomerChatSheet({
             aria-label={intl.formatMessage({ id: 'chat.displayNameQuestion' })}
             required
           />
+          {turnstilePending && (
+            <TurnstileWidget
+              required
+              action="chat_display_name"
+              onToken={handleNameTurnstile}
+              resetKey={nameTurnstileResetKey}
+              testId="turnstile-chat-name"
+            />
+          )}
           <button
             type="submit"
             className="primo-btn primo-btn-primary"
             data-testid="chat-display-name-save"
-            disabled={savingName}
+            disabled={savingName || (turnstilePending && !nameTurnstileToken)}
           >
             <FormattedMessage id="chat.displayNameSave" />
           </button>
@@ -477,6 +511,12 @@ export function CustomerChatSheet({
       return;
     }
 
+    const needsFirstMsgTurnstile = turnstilePending && conversations.length === 0;
+    if (needsFirstMsgTurnstile && !msgTurnstileToken) {
+      setErrorMsg(intl.formatMessage({ id: 'turnstile.required' }));
+      return;
+    }
+
     setSending(true);
     const { data, error } = await sendChatMessage({
       venueId,
@@ -484,12 +524,18 @@ export function CustomerChatSheet({
       conversationId: activeConversation?.id ?? null,
       bookingId: !activeConversation && selectedBookingId ? selectedBookingId : null,
       orderId: !activeConversation && selectedOrderId ? selectedOrderId : null,
+      ...(needsFirstMsgTurnstile ? { turnstileToken: msgTurnstileToken } : {}),
     });
+    if (needsFirstMsgTurnstile) setMsgTurnstileResetKey((k) => k + 1);
     setSending(false);
 
     if (error) {
       setErrorMsg(intl.formatMessage({ id: mapChatErrorToI18nKey(error) }));
       return;
+    }
+    if (needsFirstMsgTurnstile) {
+      setTurnstilePending(false);
+      onDisplayNameSaved(savedName);
     }
 
     setBody('');
@@ -1068,6 +1114,15 @@ export function CustomerChatSheet({
               <FormattedMessage id="chat.piiWarning" />
             </div>
           )}
+          {turnstilePending && conversations.length === 0 && (
+            <TurnstileWidget
+              required
+              action="chat_first_message"
+              onToken={handleMsgTurnstile}
+              resetKey={msgTurnstileResetKey}
+              testId="turnstile-chat-message"
+            />
+          )}
           <div className="primo-chat-composer-row">
             <textarea
               ref={inputRef}
@@ -1084,7 +1139,11 @@ export function CustomerChatSheet({
               type="submit"
               className="primo-btn primo-btn-primary primo-chat-send-btn"
               data-testid="chat-send"
-              disabled={sending || body.trim().length === 0}
+              disabled={
+                sending ||
+                body.trim().length === 0 ||
+                (turnstilePending && conversations.length === 0 && !msgTurnstileToken)
+              }
             >
               <FormattedMessage id="chat.send" />
             </button>

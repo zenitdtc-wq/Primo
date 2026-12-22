@@ -207,7 +207,7 @@ test.describe('P14 — gastflows zonder login (real app, local stack)', () => {
     );
     psql(
       `SELECT set_config('request.headers', '{"x-forwarded-for":"198.51.100.14"}', false);
-       SET ROLE anon;
+       SET ROLE service_role;
        SELECT public.create_guest_booking(p_venue_id := '${CAFE}', p_kind := 'table', p_start_at := '${start}', p_party_size := 2,
          p_guest_name := '${tag} Claim', p_guest_email := '${email}') IS NOT NULL;`,
     );
@@ -220,6 +220,10 @@ test.describe('P14 — gastflows zonder login (real app, local stack)', () => {
     await expect(page.getByTestId('stamps-guest-signin')).toContainText('geen wachtwoord');
     await expect(page).not.toHaveURL(/\/login/);
     await page.getByTestId('stamps-guest-signin-email').fill(email);
+    const ts = page.getByTestId('turnstile-widget');
+    if (await ts.count()) {
+      await expect(ts.first()).toHaveAttribute('data-turnstile-state', 'ready', { timeout: 20_000 });
+    }
     await shot(page, 'app-08-stamp-invite.png');
     await page.getByTestId('stamps-guest-signin-send').click();
 

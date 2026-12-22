@@ -92,3 +92,20 @@ De app zet transactionele mails (bevestiging + .ics, herinnering, statuswijzigin
    Zonder deze twee geheimen doet de job niets (er wordt dan niets verstuurd).
 4. Controle: `select * from cron.job;` toont `primo-notify-dispatch` en `primo-guest-purge`; `job_heartbeats` toont `notify-dispatch` (elke minuut als er mail is) en `guest-purge` (dagelijks 02:30 UTC).
 Mails in de wachtrij die ouder zijn dan 6 uur worden nooit alsnog verstuurd (status `failed`, fout `stale`).
+
+## 11. Cloudflare Turnstile op gastformulieren & nieuwe chataccounts (auth-verify-turnstile)
+Gastformulieren (`create_guest_booking`, `request_guest_email_code`, `create_guest_order`, `create_guest_order_code`, `submit_venue_suggestion`) en de eerste chatstappen van nieuwe accounts (`set_chat_display_name`, eerste `send_chat_message`) lopen server-side via de Edge Function `auth-verify-turnstile`.
+1. **Cloudflare Dashboard → Turnstile → Add widget**:
+   - Hostnames: `primoapp.org` (en preview-domein voor staging).
+   - Widget Mode: **Managed** (aanbevolen; onzichtbaar via `appearance: 'interaction-only'` tenzij verdacht) of **Invisible**.
+2. **Cloudflare Pages / Workers → Settings → Variables and Secrets (Build variable)**:
+   - Zet `VITE_TURNSTILE_SITE_KEY=<site key>`.
+3. **Supabase Edge Function secret** (nooit in de repo, nooit `supabase config push`):
+   - `npx supabase secrets set TURNSTILE_SECRET_KEY=<secret key>`
+4. **Uitrolvolgorde (belangrijk — voorkomt een venster waarin gast-RPC's niet meer direct aanroepbaar zijn)**:
+   1. `npx supabase functions deploy auth-verify-turnstile --no-verify-jwt`
+   2. `npx supabase db push --remote`
+   3. `git push` (triggert meteen de Cloudflare-build met de nieuwe frontend).
+5. **Lokaal testen** (alleen via Cloudflare's officiële testkeys):
+   - Frontend: `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000BB` (Always-Passes Invisible)
+   - Edge Function: `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA` (Always-Passes Test Secret)

@@ -13,6 +13,8 @@ import { InstallPrimoCard } from '@/components/pwa/InstallPrimoCard';
 import { CustomerRecordsCard } from '@/components/booking/CustomerRecordsCard';
 import { VenueSearchBox } from '@/components/VenueSearchBox';
 import { PrimoSwitch } from '@/components/PrimoSwitch';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { isNewAccountNeedingChatTurnstile } from '@/lib/turnstile';
 import { formatBrusselsDateTime } from '@/lib/datetime';
 import {
   fetchMyChatConversations,
@@ -54,6 +56,10 @@ export function ProfilePage() {
   const [chatNameStatus, setChatNameStatus] = useState<string | null>(null);
   const [chatNameError, setChatNameError] = useState<string | null>(null);
   const [savingChatName, setSavingChatName] = useState(false);
+  const [chatNameTurnstileToken, setChatNameTurnstileToken] = useState<string | null>(null);
+  const [chatNameTurnstileResetKey, setChatNameTurnstileResetKey] = useState(0);
+  const handleChatNameTurnstile = useCallback((t: string | null) => setChatNameTurnstileToken(t), []);
+  const needsChatTurnstile = isNewAccountNeedingChatTurnstile(profile, myVenues.length);
   const [myChats, setMyChats] = useState<CustomerChatOverviewItem[]>([]);
   const [birthParts, setBirthParts] = useState<BirthDateParts>({ ...EMPTY_BIRTH_DATE_PARTS });
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
@@ -181,8 +187,16 @@ export function ProfilePage() {
       setChatNameError(intl.formatMessage({ id }));
       return;
     }
+    if (needsChatTurnstile && !chatNameTurnstileToken) {
+      setChatNameError(intl.formatMessage({ id: 'turnstile.required' }));
+      return;
+    }
     setSavingChatName(true);
-    const { error: err } = await setChatDisplayName(check.cleaned);
+    const { error: err } = await setChatDisplayName(
+      check.cleaned,
+      needsChatTurnstile ? chatNameTurnstileToken : undefined,
+    );
+    if (needsChatTurnstile) setChatNameTurnstileResetKey((k) => k + 1);
     setSavingChatName(false);
     if (err) {
       setChatNameError(intl.formatMessage({ id: mapChatErrorToI18nKey(err) }));
@@ -499,11 +513,20 @@ export function ProfilePage() {
                   {chatNameStatus}
                 </div>
               )}
+              {needsChatTurnstile && (
+                <TurnstileWidget
+                  required
+                  action="chat_display_name"
+                  onToken={handleChatNameTurnstile}
+                  resetKey={chatNameTurnstileResetKey}
+                  testId="turnstile-me-chat-name"
+                />
+              )}
               <button
                 type="submit"
                 className="primo-btn primo-btn-secondary"
                 data-testid="me-chat-name-save"
-                disabled={savingChatName}
+                disabled={savingChatName || (needsChatTurnstile && !chatNameTurnstileToken)}
               >
                 <FormattedMessage id="chat.displayNameSave" />
               </button>

@@ -11,7 +11,7 @@ const { rpcMock, fromMock } = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
-  turnstileSiteKey: '',
+  turnstileSiteKey: '1x00000000000000000000BB',
   supabase: {
     rpc: rpcMock,
     from: fromMock,

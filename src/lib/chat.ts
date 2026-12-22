@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { invokeTurnstileAction, mapTurnstileErrorToI18nKey } from '@/lib/turnstile';
 
 export type ChatMode = 'off' | 'bookings_only' | 'open';
 
@@ -290,6 +291,8 @@ export function responseBadgeBucket(
 }
 
 export function mapChatErrorToI18nKey(err: { message?: string } | null | undefined): string {
+  const turnstileKey = mapTurnstileErrorToI18nKey(err);
+  if (turnstileKey) return turnstileKey;
   const msg = err?.message ?? '';
   if (msg.includes('CHAT_BLOCKED')) return 'chat.errBlocked';
   if (msg.includes('CHAT_VENUE_BLOCKED')) return 'chat.errVenueBlocked';
@@ -322,7 +325,12 @@ export async function fetchVenueChatPublicInfo(venueId: string): Promise<VenueCh
   }
 }
 
-export async function setChatDisplayName(name: string) {
+export async function setChatDisplayName(name: string, turnstileToken?: string | null) {
+  if (turnstileToken !== undefined) {
+    return invokeTurnstileAction<string>('chat_display_name', turnstileToken, {
+      p_name: name.trim(),
+    });
+  }
   return supabase.rpc('set_chat_display_name', { p_name: name.trim() });
 }
 
@@ -336,14 +344,19 @@ export async function sendChatMessage(input: {
   conversationId?: string | null;
   bookingId?: string | null;
   orderId?: string | null;
+  turnstileToken?: string | null;
 }) {
-  return supabase.rpc('send_chat_message', {
+  const payload = {
     p_venue_id: input.venueId,
     p_body: input.body,
     p_conversation_id: input.conversationId ?? null,
     p_booking_id: input.bookingId ?? null,
     p_order_id: input.orderId ?? null,
-  });
+  };
+  if (input.turnstileToken !== undefined) {
+    return invokeTurnstileAction<{ conversation_id: string }>('chat_first_message', input.turnstileToken, payload);
+  }
+  return supabase.rpc('send_chat_message', payload);
 }
 
 export async function venueStartConversation(input: {

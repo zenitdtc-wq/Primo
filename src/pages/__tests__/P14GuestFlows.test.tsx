@@ -4,17 +4,30 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 
 const rpcMock = vi.fn();
+const turnstileActionMock = vi.fn();
 const authState: { user: { id: string; email: string } | null } = { user: null };
 
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
-  turnstileSiteKey: '',
+  turnstileSiteKey: '1x00000000000000000000BB',
   supabase: {
     rpc: (...args: unknown[]) => rpcMock(...args),
     from: () => ({ select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) }),
-    auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn() },
+    auth: {
+      signInWithOtp: vi.fn(),
+      verifyOtp: vi.fn(),
+      getSession: vi.fn(async () => ({ data: { session: null } })),
+    },
   },
 }));
+
+vi.mock('@/lib/turnstile', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/turnstile')>('@/lib/turnstile');
+  return {
+    ...actual,
+    invokeTurnstileAction: (...args: unknown[]) => turnstileActionMock(...args),
+  };
+});
 
 vi.mock('@/auth/AuthProvider', () => ({
   useAuth: () => ({ user: authState.user, profile: null, loading: false, aal: null }),
@@ -103,14 +116,23 @@ describe('P14 — guest helpers', () => {
 describe('P14 — book without login', () => {
   beforeEach(() => {
     rpcMock.mockReset();
+    turnstileActionMock.mockReset();
     authState.user = null;
+    window.turnstile = {
+      render: (_el, opts) => {
+        queueMicrotask(() => opts.callback('XXXX.DUMMY.TOKEN.XXXX'));
+        return 'widget-1';
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
   });
 
-  it('asks name + e-mail (phone optional, news opt-in OFF) and calls create_guest_booking instead of /login', async () => {
+  it('asks name + e-mail (phone optional, news opt-in OFF) and calls auth-verify-turnstile (guest_booking) instead of /login', async () => {
     const slot = tomorrowSlot();
     const onRequireLogin = vi.fn();
     const onSuccess = vi.fn();
-    rpcMock.mockImplementation((fn: string, args: Record<string, unknown>) => {
+    rpcMock.mockImplementation((fn: string) => {
       if (fn === 'available_days_summary') return Promise.resolve({ data: [], error: null });
       if (fn === 'day_slots_with_status') {
         return Promise.resolve({
@@ -118,7 +140,10 @@ describe('P14 — book without login', () => {
           error: null,
         });
       }
-      if (fn === 'create_guest_booking') {
+      return Promise.resolve({ data: null, error: null });
+    });
+    turnstileActionMock.mockImplementation((action: string, _token: string, args: Record<string, unknown>) => {
+      if (action === 'guest_booking') {
         return Promise.resolve({
           data: {
             token: TOKEN,
@@ -161,8 +186,9 @@ describe('P14 — book without login', () => {
 
     expect(await screen.findByTestId('guest-booking-done')).toBeInTheDocument();
     expect(onRequireLogin).not.toHaveBeenCalled();
-    const call = rpcMock.mock.calls.find((c) => c[0] === 'create_guest_booking')!;
-    expect(call[1]).toMatchObject({
+    const call = turnstileActionMock.mock.calls.find((c) => c[0] === 'guest_booking')!;
+    expect(call[1]).toBe('XXXX.DUMMY.TOKEN.XXXX');
+    expect(call[2]).toMatchObject({
       p_venue_id: 'venue-1',
       p_kind: 'table',
       p_guest_name: 'Lotte',
@@ -171,9 +197,52 @@ describe('P14 — book without login', () => {
       p_news_opt_in: false,
       p_locale: 'nl-BE',
     });
-    expect(call[1]).not.toHaveProperty('p_series_id');
+    expect(call[2]).not.toHaveProperty('p_series_id');
     expect(screen.getByTestId('guest-booking-manage-link')).toHaveAttribute('href', `/reservatie/${TOKEN}`);
     expect(onSuccess).toHaveBeenCalled();
+  });
+
+  it('shows graceful fallback message and keeps submit disabled when Turnstile fails to load', async () => {
+    const slot = tomorrowSlot();
+    window.turnstile = {
+      render: (_el, opts) => {
+        queueMicrotask(() => opts['error-callback']?.('600010'));
+        return 'widget-err';
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+    rpcMock.mockImplementation((fn: string) => {
+      if (fn === 'available_days_summary') return Promise.resolve({ data: [], error: null });
+      if (fn === 'day_slots_with_status') {
+        return Promise.resolve({
+          data: [{ slot_start: slot, slot_end: slot, slot_status: 'free', day_part: 'evening', remaining_capacity: 3 }],
+          error: null,
+        });
+      }
+      return Promise.resolve({ data: null, error: null });
+    });
+
+    wrap(
+      <BookingFlow
+        venue={venue}
+        settings={mergeBookingSettings('horeca', null)}
+        services={[]}
+        bookableStaff={[]}
+        customerSeries={[]}
+        categoryExtraFieldsSchema={null}
+        hasOpeningHours
+        activeTableCapacities={[2, 4]}
+        userId={null}
+        defaultGuestName=""
+        onRequireLogin={vi.fn()}
+        onSuccess={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByTestId('turnstile-fallback')).toBeInTheDocument();
+    expect(screen.getByTestId('turnstile-retry')).toBeInTheDocument();
+    expect(screen.getByTestId('book-submit')).toBeDisabled();
   });
 
   it('blocks submit with an invalid e-mail and never calls the server', async () => {
@@ -198,12 +267,26 @@ describe('P14 — book without login', () => {
 });
 
 describe('P14 — e-mail code before a guest pre-order', () => {
-  beforeEach(() => rpcMock.mockReset());
+  beforeEach(() => {
+    rpcMock.mockReset();
+    turnstileActionMock.mockReset();
+    window.turnstile = {
+      render: (_el, opts) => {
+        queueMicrotask(() => opts.callback('XXXX.DUMMY.TOKEN.XXXX'));
+        return 'widget-code';
+      },
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+  });
 
-  it('sends a code, rejects a wrong one, and hands over the ticket after the right one', async () => {
+  it('sends a code via Turnstile, rejects a wrong one, and hands over the ticket after the right one', async () => {
     const onTicket = vi.fn();
+    turnstileActionMock.mockImplementation((action: string) => {
+      if (action === 'guest_email_code') return Promise.resolve({ data: { ok: true }, error: null });
+      return Promise.resolve({ data: null, error: null });
+    });
     rpcMock.mockImplementation((fn: string, args: Record<string, unknown>) => {
-      if (fn === 'request_guest_email_code') return Promise.resolve({ data: { ok: true }, error: null });
       if (fn === 'verify_guest_email_code') {
         return Promise.resolve({
           data: args.p_code === '123456' ? { ok: true, ticket: 'a'.repeat(32) } : { ok: false, reason: 'invalid' },
@@ -214,9 +297,10 @@ describe('P14 — e-mail code before a guest pre-order', () => {
     });
     wrap(<GuestEmailVerify venueId="venue-1" email="sam@example.com" ticket={null} onTicket={onTicket} />);
 
+    await waitFor(() => expect(screen.getByTestId('guest-code-send')).not.toBeDisabled());
     fireEvent.click(screen.getByTestId('guest-code-send'));
     expect(await screen.findByTestId('guest-code-sent')).toHaveTextContent('sam@example.com');
-    expect(rpcMock).toHaveBeenCalledWith('request_guest_email_code', {
+    expect(turnstileActionMock).toHaveBeenCalledWith('guest_email_code', 'XXXX.DUMMY.TOKEN.XXXX', {
       p_venue_id: 'venue-1',
       p_email: 'sam@example.com',
       p_locale: 'nl-BE',

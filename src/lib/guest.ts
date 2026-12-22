@@ -1,6 +1,11 @@
 import { supabase } from '@/lib/supabase';
 import { mapBookingErrorToI18nKey } from '@/lib/bookingCore';
 import { mapOrderCodeErrorToI18nKey, type VenueOrderingSettings } from '@/lib/orderCode';
+import {
+  invokeTurnstileAction,
+  mapTurnstileErrorToI18nKey,
+  type TurnstileAction,
+} from '@/lib/turnstile';
 
 /**
  * P14 — Klanten zonder login (gastflows).
@@ -64,11 +69,35 @@ export async function guestRpc<T>(
   return { data: (data as T) ?? null, error: null };
 }
 
-/** Guest-specific codes first, then the booking / Bestelcode mappers. */
+export async function guestTurnstileRpc<T>(
+  action: Extract<
+    TurnstileAction,
+    'guest_booking' | 'guest_email_code' | 'guest_order' | 'guest_order_code'
+  >,
+  token: string | null | undefined,
+  args: Record<string, unknown>,
+): Promise<{ data: T | null; error: GuestRpcError | null }> {
+  const res = await invokeTurnstileAction<T>(action, token, args);
+  if (res.error) {
+    return {
+      data: null,
+      error: {
+        message: res.error.message,
+        code: res.error.code ?? null,
+        maxCents: res.error.maxCents ?? null,
+      },
+    };
+  }
+  return { data: res.data, error: null };
+}
+
+/** Guest-specific codes first, then Turnstile, then the booking / Bestelcode mappers. */
 export function mapGuestErrorToI18nKey(
   err: GuestRpcError | { message?: string | null } | null | undefined,
   fallback: 'booking' | 'order' = 'booking',
 ): string {
+  const turnstileKey = mapTurnstileErrorToI18nKey(err);
+  if (turnstileKey) return turnstileKey;
   const upper = (err?.message ?? '').toUpperCase();
   if (upper.includes('GUEST_RATE_LIMIT')) return 'guest.errors.rateLimit';
   if (upper.includes('GUEST_EMAIL_INVALID')) return 'guest.errors.emailInvalid';

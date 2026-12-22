@@ -146,6 +146,15 @@
     "mfaChallengeBody": "Enter the 6-digit code from your authenticator app to continue.",
     "emailPlaceholder": "name@example.com"
   },
+  "turnstile": {
+    "loading": "Loading security check…",
+    "required": "Please wait a moment for the security check to finish and try again.",
+    "loadFailed": "The security check couldn't load. Please reload the page or temporarily disable your ad blocker.",
+    "unavailable": "The security check is temporarily unavailable. Please try again later.",
+    "failed": "Security verification failed. Please try again.",
+    "retry": "Try again",
+    "counterAskStaff": "Not working? Just ask staff — they can create an order code for you right away."
+  },
   "nav": {
     "home": "Home",
     "myVenues": "My places",

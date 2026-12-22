@@ -201,6 +201,14 @@ describe('P15 Chat v1 migration 0038 — mechanical audit & live local Supabase 
       });
       if (modeErr) throw new Error(`save_chat_settings failed: ${modeErr.message}`);
 
+      // Migration 0039: brand-new accounts must pass Turnstile before chat display-name / first message.
+      const unverifiedErr = await customerA.rpc('set_chat_display_name', { p_name: 'Lotte' });
+      if (!unverifiedErr.error?.message?.includes('TURNSTILE_REQUIRED')) {
+        throw new Error(`Expected TURNSTILE_REQUIRED for unverified new account, got: ${unverifiedErr.error?.message ?? 'ok'}`);
+      }
+      await admin.rpc('mark_chat_turnstile_verified', { p_user_id: customerAId });
+      await admin.rpc('mark_chat_turnstile_verified', { p_user_id: customerBId });
+
       // Customer A sets valid display name & sends first message (without following!)
       const { error: nameErr } = await customerA.rpc('set_chat_display_name', { p_name: 'Lotte' });
       if (nameErr) throw new Error(`set_chat_display_name failed: ${nameErr.message}`);

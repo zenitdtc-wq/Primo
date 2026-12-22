@@ -29,6 +29,7 @@ const { rpcMock, fromMock, authState } = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
+  turnstileSiteKey: '1x00000000000000000000BB',
   supabase: {
     rpc: rpcMock,
     from: fromMock,

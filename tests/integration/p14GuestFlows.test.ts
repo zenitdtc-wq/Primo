@@ -143,6 +143,10 @@ liveSuite('P14 live (local Supabase)', () => {
       ['create_booking', { p_venue_id: CAFE, p_kind: 'table', p_start_at: tomorrowAt('19:00') }],
       ['create_order', { p_venue_id: CAFE, p_items: [] }],
       ['create_order_code', { p_venue_id: CAFE, p_items: [] }],
+      ['create_guest_booking', { p_venue_id: CAFE, p_kind: 'table', p_start_at: tomorrowAt('19:00'), p_guest_name: 'x', p_guest_email: `x@${tag}.test` }],
+      ['request_guest_email_code', { p_venue_id: CAFE, p_email: `x@${tag}.test` }],
+      ['create_guest_order', { p_venue_id: CAFE, p_items: [], p_slot_start: tomorrowAt('19:00'), p_guest_name: 'x', p_guest_email: `x@${tag}.test`, p_ticket: 'a'.repeat(32) }],
+      ['create_guest_order_code', { p_venue_id: CAFE, p_items: [] }],
       ['claim_email_notifications', { p_limit: 1 }],
       ['purge_guest_data', {}],
       ['claim_guest_records', {}],
@@ -153,7 +157,7 @@ liveSuite('P14 live (local Supabase)', () => {
   });
 
   it('books a table as guest, returns a 128-bit token that works, and rejects a wrong token', async () => {
-    const { data, error } = await anon.rpc('create_guest_booking', {
+    const { data, error } = await admin.rpc('create_guest_booking', {
       p_venue_id: CAFE,
       p_kind: 'table',
       p_start_at: tomorrowAt('19:00'),
@@ -191,7 +195,7 @@ liveSuite('P14 live (local Supabase)', () => {
 
   it('keeps the personal link valid for a booking 30 days ahead, until the booking + 1 day', async () => {
     const start = tomorrowAt('19:00', 30);
-    const { data, error } = await anon.rpc('create_guest_booking', {
+    const { data, error } = await admin.rpc('create_guest_booking', {
       p_venue_id: CAFE,
       p_kind: 'table',
       p_start_at: start,
@@ -224,7 +228,7 @@ liveSuite('P14 live (local Supabase)', () => {
 
   it('mails the guest a cancellation confirmation (without link) when the booking is cancelled via the link', async () => {
     const email = `annul@${tag}.test`;
-    const { data } = await anon.rpc('create_guest_booking', {
+    const { data } = await admin.rpc('create_guest_booking', {
       p_venue_id: CAFE,
       p_kind: 'table',
       p_start_at: tomorrowAt('19:30', 4),
@@ -247,7 +251,7 @@ liveSuite('P14 live (local Supabase)', () => {
   });
 
   it('venue staff see their own guest bookings; another venue and other customers do not; nobody else can reschedule them', async () => {
-    const { data } = await anon.rpc('create_guest_booking', {
+    const { data } = await admin.rpc('create_guest_booking', {
       p_venue_id: CAFE,
       p_kind: 'table',
       p_start_at: tomorrowAt('20:00'),
@@ -295,35 +299,35 @@ liveSuite('P14 live (local Supabase)', () => {
     const getCode = () =>
       psql(`SELECT payload ->> 'code' FROM public.notifications WHERE recipient_email = '${email}' AND template = 'guest.email_code' ORDER BY created_at DESC LIMIT 1;`);
     const ticketFor = async () => {
-      const req = await anon.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: email });
+      const req = await admin.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: email });
       expect(req.error).toBeNull();
       const v = await anon.rpc('verify_guest_email_code', { p_venue_id: CAFE, p_email: email, p_code: getCode() });
       return (v.data as { ticket: string }).ticket;
     };
 
     // without a verified ticket → refused
-    const noTicket = await anon.rpc('create_guest_order', {
+    const noTicket = await admin.rpc('create_guest_order', {
       p_venue_id: CAFE, p_items: [{ product_id: CAPPUCCINO, quantity: 1 }], p_slot_start: slot,
       p_guest_name: `${tag} Sam`, p_guest_email: email, p_ticket: 'f'.repeat(32),
     });
     expect((noTicket.data as { error: string }).error).toBe('GUEST_VERIFICATION_REQUIRED');
 
     // wrong code counts an attempt and does not return a ticket
-    await anon.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: email });
+    await admin.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: email });
     const bad = await anon.rpc('verify_guest_email_code', { p_venue_id: CAFE, p_email: email, p_code: '000000' === getCode() ? '111111' : '000000' });
     expect(bad.data).toMatchObject({ ok: false, reason: 'invalid' });
 
     // max amount €5: 2× croque (€19) is refused, and the ticket stays usable afterwards
     psql(`UPDATE public.venue_settings SET ordering = ordering || '{"guest_preorder_max_cents": 500}' WHERE venue_id = '${CAFE}';`);
     const ticket = (await anon.rpc('verify_guest_email_code', { p_venue_id: CAFE, p_email: email, p_code: getCode() })).data as { ticket: string };
-    const tooMuch = await anon.rpc('create_guest_order', {
+    const tooMuch = await admin.rpc('create_guest_order', {
       p_venue_id: CAFE, p_items: [{ product_id: CROQUE, quantity: 2 }], p_slot_start: slot,
       p_guest_name: `${tag} Sam`, p_guest_email: email, p_ticket: ticket.ticket,
     });
     expect((tooMuch.data as { error: string }).error).toBe('GUEST_PREORDER_MAX_AMOUNT');
     psql(`UPDATE public.venue_settings SET ordering = ordering - 'guest_preorder_max_cents' WHERE venue_id = '${CAFE}';`);
 
-    const ok = await anon.rpc('create_guest_order', {
+    const ok = await admin.rpc('create_guest_order', {
       p_venue_id: CAFE, p_items: [{ product_id: CAPPUCCINO, quantity: 2 }], p_slot_start: slot,
       p_guest_name: `${tag} Sam`, p_guest_email: email, p_ticket: ticket.ticket,
     });
@@ -338,7 +342,7 @@ liveSuite('P14 live (local Supabase)', () => {
     psql(`UPDATE public.orders SET status = 'placed' WHERE id = '${order.order.id}';`);
 
     // second open order with a fresh ticket → refused
-    const second = await anon.rpc('create_guest_order', {
+    const second = await admin.rpc('create_guest_order', {
       p_venue_id: CAFE, p_items: [{ product_id: CAPPUCCINO, quantity: 1 }], p_slot_start: slot,
       p_guest_name: `${tag} Sam`, p_guest_email: email, p_ticket: await ticketFor(),
     });
@@ -348,27 +352,27 @@ liveSuite('P14 live (local Supabase)', () => {
     psql(`UPDATE public.orders SET status = 'no_show' WHERE id = '${order.order.id}';`);
     expect(psql(`SELECT count(*) FROM public.guest_blocks WHERE venue_id = '${CAFE}' AND email_hash = encode(extensions.digest('${email}', 'sha256'), 'hex') AND blocked_until > now() + interval '89 days';`)).toBe('1');
     expect(psql(`SELECT count(*) FROM public.notifications WHERE recipient_email = '${email}' AND template = 'order.no_show';`)).toBe('1');
-    const blocked = await anon.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: email });
+    const blocked = await admin.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: email });
     expect(blocked.error?.message).toBe('GUEST_BLOCKED');
 
     // owner switches guest pre-orders off
     psql(`UPDATE public.venue_settings SET ordering = ordering || '{"guest_preorder_enabled": false}' WHERE venue_id = '${CAFE}';`);
-    const off = await anon.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: `other@${tag}.test` });
+    const off = await admin.rpc('request_guest_email_code', { p_venue_id: CAFE, p_email: `other@${tag}.test` });
     expect(off.error?.message).toBe('GUEST_PREORDER_DISABLED');
     psql(`UPDATE public.venue_settings SET ordering = ordering - 'guest_preorder_enabled' WHERE venue_id = '${CAFE}';`);
 
     // counter Bestelcode needs no details at all
-    const counter = await anon.rpc('create_guest_order_code', { p_venue_id: CAFE, p_items: [{ product_id: CAPPUCCINO, quantity: 1 }] });
+    const counter = await admin.rpc('create_guest_order_code', { p_venue_id: CAFE, p_items: [{ product_id: CAPPUCCINO, quantity: 1 }] });
     expect((counter.data as { short_code: string }).short_code).toMatch(/^\d{4}$/);
   });
 
   it('rate-limits e-mail codes per address (3 per 15 min)', async () => {
     const email = `burst@${tag}.test`;
     for (let i = 0; i < 3; i += 1) {
-      const r = await anon.rpc('request_guest_email_code', { p_venue_id: SALON, p_email: email });
+      const r = await admin.rpc('request_guest_email_code', { p_venue_id: SALON, p_email: email });
       expect(r.error).toBeNull();
     }
-    const fourth = await anon.rpc('request_guest_email_code', { p_venue_id: SALON, p_email: email });
+    const fourth = await admin.rpc('request_guest_email_code', { p_venue_id: SALON, p_email: email });
     expect(fourth.error?.message).toBe('GUEST_RATE_LIMIT');
   });
 
@@ -394,7 +398,7 @@ liveSuite('P14 live (local Supabase)', () => {
 
   it('links guest records to an account only for a verified e-mail and only on request', async () => {
     const email = `claim@${tag}.test`;
-    await anon.rpc('create_guest_booking', {
+    await admin.rpc('create_guest_booking', {
       p_venue_id: CAFE, p_kind: 'table', p_start_at: tomorrowAt('18:30', 3), p_party_size: 2,
       p_guest_name: `${tag} Claim`, p_guest_email: email,
     });
