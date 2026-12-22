@@ -14,6 +14,7 @@ Primo is een handelsnaam van **OnePigeon**, Harmoniestraat 42, 2300 Turnhout, Be
 | E-mailadres, naam, geboortedatum | account maken en inloggen met een code; leeftijdscontrole waar de wet dat vraagt | uitvoering van de overeenkomst | zolang je account bestaat; daarna max. 30 dagen |
 | Je zaken ("Mijn zaken"), meldingsinstellingen | je app werkt zoals jij wil | overeenkomst | zolang je account bestaat |
 | Stempels, bestellingen, reservaties, check-ins bij een zaak | dienst van die zaak | overeenkomst (met de zaak) | volgens de zaak; check-ins na 13 maanden alleen nog als tellingen |
+| Chatberichten tussen klant en zaak (weergavenaam + tekst, geen e-mail/telefoon gedeeld) | vragen over reservaties, bestellingen of de zaak | overeenkomst (met de zaak) | **12 maanden** automatisch bewaard, daarna gewist; je kan je eigen kant altijd eerder wissen |
 | Tegoed bij een zaak | opladen, uitgeven, terugbetalen | overeenkomst + wettelijke boekhoudplicht van de zaak | zolang nodig voor de boekhouding van de zaak (tot [7] jaar) |
 | Betaalgegevens | betalen bij een zaak of aan Primo | overeenkomst | wij zien geen kaartnummers; de betaalprovider (Mollie) verwerkt ze |
 | Technische gegevens (foutmeldingen, beveiligingslogs) | veiligheid, fraude voorkomen, fouten herstellen | gerechtvaardigd belang | max. [90] dagen |

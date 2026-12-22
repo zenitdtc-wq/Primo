@@ -252,6 +252,14 @@ export function GuestBookingPage() {
               </div>
             )}
 
+            <Link
+              to={`/login?next=${encodeURIComponent(`/v/${view.venue.slug}?chat=1&booking=${view.id}`)}`}
+              className="primo-btn primo-btn-secondary"
+              data-testid="guest-ask-chat"
+            >
+              <FormattedMessage id="chat.guestAskAboutBooking" />
+            </Link>
+
             {view.news_opt_in && (
               <button
                 type="button"

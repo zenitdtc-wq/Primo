@@ -3050,3 +3050,285 @@ textarea {
     transition: none;
   }
 }
+
+/* ===========================================================================
+ * P15 — Chat v1 (customer <-> venue, Look-styled, never plain-on-plain, 320/390px)
+ * Matches public/demo/index.html (.msg.me / .msg.them / .row / .opt / .go)
+ * =========================================================================== */
+.primo-chat-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.primo-chat-faq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2.5px solid var(--primo-ink, #10142a);
+  border-radius: 14px;
+  background: var(--p-surface-2, var(--skin-soft, #fff4d6));
+  color: var(--p-text, #10142a);
+  box-shadow: 4px 4px 0 var(--primo-ink, #10142a);
+}
+
+.primo-chat-faq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.primo-chat-chip {
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 2px solid var(--primo-ink, #10142a);
+  border-radius: 999px;
+  background: var(--primo-white, #ffffff);
+  color: var(--primo-ink, #10142a);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+  text-align: left;
+  box-shadow: 2px 2px 0 var(--primo-ink, #10142a);
+}
+
+.primo-chat-chip[aria-pressed='true'],
+.primo-chat-chip.is-active {
+  background: var(--p-accent-solid, var(--p-accent, #ffcb21));
+  color: var(--p-on-accent, #10142a);
+}
+
+.primo-chat-faq-answer {
+  padding: 10px 12px;
+  border: 2px solid var(--primo-ink, #10142a);
+  border-radius: 12px;
+  background: var(--primo-white, #ffffff);
+  color: var(--primo-ink, #10142a);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.primo-chat-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 2px solid var(--primo-ink, #10142a);
+  border-radius: 999px;
+  background: var(--p-surface-2, #fff4d6);
+  color: var(--p-text, #10142a);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.primo-chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2.5px solid var(--primo-ink, #10142a);
+  border-radius: 14px;
+  background: var(--p-surface-2, var(--skin-soft, #f7f3e8));
+  min-height: 120px;
+}
+
+.primo-chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 86%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.42;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.primo-chat-msg--me {
+  align-self: flex-end;
+  background: #10142a;
+  color: #ffffff;
+  border: 2px solid #10142a;
+  border-bottom-right-radius: 4px;
+  box-shadow: 2px 2px 0 rgba(16, 20, 42, 0.24);
+}
+
+.primo-chat-msg--them {
+  align-self: flex-start;
+  background: #ffffff;
+  color: #10142a;
+  border: 2px solid #10142a;
+  border-bottom-left-radius: 4px;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-chat-msg--auto {
+  align-self: flex-start;
+  background: #fff4d6;
+  color: #10142a;
+  border: 2px solid #10142a;
+  border-bottom-left-radius: 4px;
+  box-shadow: 2px 2px 0 #10142a;
+}
+
+.primo-chat-msg-sender {
+  font-size: 11.5px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.primo-chat-msg-body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.primo-chat-msg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.primo-chat-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.primo-chat-composer--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border: 2.5px solid var(--primo-ink, #10142a);
+  border-radius: 14px;
+  background: var(--primo-white, #ffffff);
+  color: var(--primo-ink, #10142a);
+  box-shadow: 0 -4px 14px rgba(16, 20, 42, 0.14), 3px 3px 0 var(--primo-ink, #10142a);
+}
+
+.primo-chat-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.primo-chat-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  max-height: 120px;
+  resize: vertical;
+  padding: 9px 11px;
+  border: 2px solid var(--primo-ink, #10142a);
+  border-radius: 12px;
+  background: #ffffff;
+  color: #10142a;
+  font: 500 15px/1.35 var(--font-body, Inter, system-ui, sans-serif);
+}
+
+.primo-chat-send-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.primo-chat-composer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--primo-ink-soft, #475569);
+}
+
+.primo-chat-inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.primo-chat-inbox-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 2.5px solid var(--primo-ink, #10142a);
+  border-radius: 14px;
+  background: var(--primo-white, #ffffff);
+  color: var(--primo-ink, #10142a);
+  box-shadow: 4px 4px 0 var(--primo-ink, #10142a);
+  cursor: pointer;
+}
+
+.primo-chat-inbox-item.is-unread {
+  background: #fff8dc;
+}
+
+.primo-chat-inbox-item.is-flagged {
+  border-color: #b91c1c;
+  box-shadow: 4px 4px 0 #b91c1c;
+}
+
+.primo-chat-unread-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 2px solid #10142a;
+  background: #e8336d;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.primo-chat-follow-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2.5px solid #10142a;
+  border-radius: 14px;
+  background: #fff4d6;
+  color: #10142a;
+  box-shadow: 4px 4px 0 #10142a;
+}
+
+.primo-chat-mode-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 360px) {
+  .primo-chat-msg {
+    max-width: 92%;
+    padding: 8px 10px;
+    font-size: 13.5px;
+  }
+  .primo-chat-send-btn {
+    padding: 0 11px;
+    font-size: 13.5px;
+  }
+}

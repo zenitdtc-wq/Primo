@@ -31,6 +31,8 @@ const TEXTS: Record<Locale, Record<string, string>> = {
     manageOrder: 'Bekijk of annuleer je bestelling',
     openVenue: 'Open {venue} in Primo',
     openStudio: 'Open je zaak in Primo',
+    openChat: 'Open het gesprek',
+    openOwnerMessages: 'Open je berichten',
     codeIntro: 'Je code:',
     icsHint: 'In de bijlage zit een agenda-item: open het om je reservatie in je agenda te zetten.',
     linkHint: 'Deze link is persoonlijk. Stuur hem niet door.',
@@ -43,6 +45,8 @@ const TEXTS: Record<Locale, Record<string, string>> = {
     manageOrder: 'View or cancel your order',
     openVenue: 'Open {venue} in Primo',
     openStudio: 'Open your business in Primo',
+    openChat: 'Open the conversation',
+    openOwnerMessages: 'Open your messages',
     codeIntro: 'Your code:',
     icsHint: 'A calendar item is attached: open it to add your booking to your calendar.',
     linkHint: 'This link is personal. Please do not forward it.',
@@ -138,6 +142,15 @@ function ctaFor(n: QueuedNotification, payload: Record<string, unknown>, t: Reco
   if (secret) {
     const isOrder = n.template.startsWith('order.');
     return { href: secret, label: isOrder ? t.manageOrder : t.manageBooking, personal: true };
+  }
+  const chatUrl = safeAppUrl(str(payload.chat_url));
+  if (chatUrl && n.template.startsWith('chat.')) {
+    const isVenueChat = n.template.endsWith('_for_venue');
+    return {
+      href: chatUrl,
+      label: isVenueChat ? t.openOwnerMessages : t.openChat,
+      personal: false,
+    };
   }
   const slug = str(payload.venue_slug).trim();
   if (!slug || !/^[a-z0-9-]{1,80}$/.test(slug)) return null;

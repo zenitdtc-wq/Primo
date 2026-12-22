@@ -8,6 +8,7 @@ import type { SupportedLocale } from '@/i18n/messages';
 export interface UserProfile {
   id: string;
   display_name: string;
+  chat_display_name?: string | null;
   phone: string | null;
   birth_date: string | null;
   birth_date_locked: boolean;
@@ -67,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const [profileRes, aalRes, venuesList] = await Promise.all([
         supabase
           .from('profiles')
-          .select('id, display_name, phone, birth_date, birth_date_locked, locale, is_admin')
+          .select('id, display_name, chat_display_name, phone, birth_date, birth_date_locked, locale, is_admin')
           .eq('id', activeSession.user.id)
           .maybeSingle(),
         supabase.auth.mfa.getAuthenticatorAssuranceLevel(),

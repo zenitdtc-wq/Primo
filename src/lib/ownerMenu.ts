@@ -17,6 +17,7 @@ export type OwnerActionId =
   | 'zaakqr'
   | 'agenda'
   | 'orders'
+  | 'ochat'
   | 'bookset'
   | 'resources'
   | 'delivery'
@@ -178,6 +179,11 @@ export function resolveOwnerMenuGroups(input: OwnerMenuInput): DrawerMenuGroup[]
           },
         ]
       : []),
+    {
+      id: 'ochat',
+      labelId: 'ownerApp.menuRow.ochat',
+      hintId: 'ownerApp.menuRow.ochatHint',
+    },
     {
       id: 'bookset',
       labelId: 'ownerApp.menuRow.bookset',

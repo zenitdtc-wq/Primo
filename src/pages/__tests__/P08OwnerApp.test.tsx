@@ -304,8 +304,8 @@ describe('P08 Phase B1 — /zaak/:slug OwnerAppPage & Studio Fixes', () => {
     expect(screen.getByTestId('owner-tile-bookings')).toHaveTextContent('1');
     expect(screen.getByTestId('tile-orders')).toHaveTextContent('1');
 
-    // Unbuilt tiles strictly hidden: no Chats tile, no Aan het werk when staff_availability is empty
-    expect(screen.queryByTestId('tile-chats')).not.toBeInTheDocument();
+    // P15 Chats tile renders with real unread count (0); Aan het werk stays hidden when staff_availability is empty
+    expect(screen.getByTestId('tile-chats')).toHaveTextContent('0');
     expect(screen.queryByTestId('owner-tile-staff')).not.toBeInTheDocument();
 
     // Real customer-mirror Reel shows venue's real post + featured product

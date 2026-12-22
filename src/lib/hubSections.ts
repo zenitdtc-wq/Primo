@@ -8,6 +8,7 @@ export type HubDrawerAction =
   | 'hold'
   | 'mybook'
   | 'stamps'
+  | 'chat'
   | 'inbox'
   | 'hours'
   | 'mycode'
@@ -199,6 +200,12 @@ export function resolveHubSections(input: HubSectionsInput): HubSectionsConfig {
   });
 
   const infoItems: HubMenuGroup['items'] = [
+    {
+      id: 'chat',
+      labelId: 'chat.sendMessage',
+      hintId: 'chat.menuHint',
+      action: 'chat',
+    },
     {
       id: 'hours',
       labelId: 'hub.practical',

@@ -29,6 +29,7 @@ import {
   type ShopSettings,
 } from '@/lib/shopCore';
 import { mergeOrderingSettings, type VenueOrderingSettings } from '@/lib/orderCode';
+import { fetchVenueChatUnreadCount, mergeChatSettings, type VenueChatSettings } from '@/lib/chat';
 import { useVenueLiveSync } from '@/lib/useVenueLiveSync';
 import type { CrowdLevel } from '@/logic/surfaces';
 import {
@@ -117,6 +118,9 @@ export interface OwnerVenueDataState {
   euClaims: EuHealthClaimRow[];
   shopSettings: ShopSettings;
   orderingSettings: VenueOrderingSettings;
+  chatSettings: VenueChatSettings;
+  chatUnreadCount: number;
+  setChatUnreadCount: (count: number) => void;
   categorySlug: string | null;
   categoryCapabilities: string[];
   supportedProductKinds: ProductKind[];
@@ -395,6 +399,8 @@ export function useOwnerVenueData(
   const [orderingSettings, setOrderingSettings] = useState<VenueOrderingSettings>(() =>
     mergeOrderingSettings(null),
   );
+  const [chatSettings, setChatSettings] = useState<VenueChatSettings>(() => mergeChatSettings(null));
+  const [chatUnreadCount, setChatUnreadCount] = useState(0);
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [categoryCapabilities, setCategoryCapabilities] = useState<string[]>([]);
   const [supportedProductKinds, setSupportedProductKinds] = useState<ProductKind[]>([]);
@@ -504,6 +510,7 @@ export function useOwnerVenueData(
       categoryRes,
       hostRes,
       notifRes,
+      chatUnreadRes,
     ] = await Promise.all([
       supabase.rpc('get_venue_bookings_with_meta', { p_venue_id: v.id, p_limit: 20, p_offset: 0 }),
       supabase
@@ -524,7 +531,7 @@ export function useOwnerVenueData(
         .eq('venue_id', v.id),
       supabase
         .from('venue_settings')
-        .select('booking, checkin, look, shop, ordering')
+        .select('booking, checkin, look, shop, ordering, chat')
         .eq('venue_id', v.id)
         .maybeSingle(),
       supabase
@@ -640,6 +647,7 @@ export function useOwnerVenueData(
         .eq('channel', 'in_app')
         .order('created_at', { ascending: false })
         .limit(20),
+      fetchVenueChatUnreadCount(v.id),
     ]);
 
     if (!metaBookingsRes.error && Array.isArray(metaBookingsRes.data)) {
@@ -720,6 +728,9 @@ export function useOwnerVenueData(
     const rawOrdering = (settingsRes.data as { ordering?: Partial<VenueOrderingSettings> } | null)
       ?.ordering;
     setOrderingSettings(mergeOrderingSettings(rawOrdering, catMeta?.preorder_default));
+    const rawChat = (settingsRes.data as { chat?: unknown } | null)?.chat;
+    setChatSettings(mergeChatSettings(rawChat));
+    setChatUnreadCount(chatUnreadRes);
     setProductVariants((variantsRes.data as ProductVariantRow[] | null) ?? []);
     setProductHolds((holdsRes.data as ProductHoldRow[] | null) ?? []);
     setEuClaims((claimsRes.data as EuHealthClaimRow[] | null) ?? []);
@@ -789,6 +800,9 @@ export function useOwnerVenueData(
     euClaims,
     shopSettings,
     orderingSettings,
+    chatSettings,
+    chatUnreadCount,
+    setChatUnreadCount,
     categorySlug,
     categoryCapabilities,
     supportedProductKinds,

@@ -150,6 +150,14 @@ export function GuestOrderPage() {
               <FormattedMessage id="guest.manage.payAtCounter" />
             </span>
 
+            <Link
+              to={`/login?next=${encodeURIComponent(`/v/${view.venue.slug}?chat=1&order=${view.id}`)}`}
+              className="primo-btn primo-btn-secondary"
+              data-testid="guest-ask-chat"
+            >
+              <FormattedMessage id="chat.guestAskAboutOrder" />
+            </Link>
+
             {feedback && (
               <div className="primo-banner primo-banner--ok" role="status" data-testid="guest-manage-feedback">
                 {feedback}

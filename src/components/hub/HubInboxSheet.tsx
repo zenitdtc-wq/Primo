@@ -20,6 +20,8 @@ export interface HubInboxSheetProps {
   onToggleFollow: () => void;
   /** P10: tap on a "new post" item opens that post on the venue page. */
   onOpenPost?: (postId: string) => void;
+  /** P15: tap on a chat notification opens that conversation. */
+  onOpenChat?: (conversationId: string) => void;
   /** P10: one tap "Stil voor deze zaak" (customer side only). */
   onMuteVenue?: () => void;
   venueMuted?: boolean;
@@ -43,6 +45,18 @@ function postIdOf(row: HubNotificationRow): string | null {
   return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
 }
 
+function conversationIdOf(row: HubNotificationRow): string | null {
+  if (
+    row.template !== 'chat.message_for_customer' &&
+    row.template !== 'chat.message_for_venue' &&
+    row.template !== 'chat.flagged_for_owner'
+  ) {
+    return null;
+  }
+  const id = row.payload?.conversation_id;
+  return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}
+
 /**
  * Calm notification inbox opened from the header bell ([data-testid="inbox-bell"]).
  */
@@ -54,6 +68,7 @@ export function HubInboxSheet({
   onMarkAllRead,
   onToggleFollow,
   onOpenPost,
+  onOpenChat,
   onMuteVenue,
   venueMuted = false,
   venueName = '',
@@ -89,6 +104,7 @@ export function HubInboxSheet({
             {notifications.map((item) => {
               const unread = !item.read_at;
               const postId = postIdOf(item);
+              const convId = conversationIdOf(item);
               return (
                 <li
                   key={item.id}
@@ -125,6 +141,17 @@ export function HubInboxSheet({
                       onClick={() => onOpenPost(postId)}
                     >
                       <FormattedMessage id="hub.inboxOpenPost" />
+                    </button>
+                  )}
+                  {convId && onOpenChat && (
+                    <button
+                      type="button"
+                      className="primo-btn primo-btn-secondary"
+                      style={{ minHeight: 36, padding: '4px 12px', fontSize: 13 }}
+                      data-testid="inbox-open-chat"
+                      onClick={() => onOpenChat(convId)}
+                    >
+                      <FormattedMessage id="chat.openThread" />
                     </button>
                   )}
                 </li>

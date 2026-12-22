@@ -73,7 +73,7 @@ describe('P08 Commit 1 — Owner app helpers, interactive CrowdGauge & CounterSh
     });
   });
 
-  it('resolveOwnerMenuGroups builds 5 demo groups, includes spot & live on non-sober venues, and excludes unbuilt features (ochat/portals/stats/games)', () => {
+  it('resolveOwnerMenuGroups builds 5 demo groups, includes spot, live & ochat on non-sober venues, and excludes unbuilt features (portals/stats/games)', () => {
     const groups = resolveOwnerMenuGroups({
       businessType: 'horeca',
       hasSecondaryAppointment: false,
@@ -96,10 +96,11 @@ describe('P08 Commit 1 — Owner app helpers, interactive CrowdGauge & CounterSh
     expect(allIds).toContain('live');
     expect(allIds).toContain('promos');
     expect(allIds).toContain('scan');
+    expect(allIds).toContain('ochat');
     expect(allIds).toContain('zaakqr');
     expect(allIds).toContain('pgPreview');
     // Unbuilt features MUST NOT appear
-    for (const forbidden of ['ochat', 'portals', 'stats', 'huntEd', 'questEd', 'lastigO']) {
+    for (const forbidden of ['portals', 'stats', 'huntEd', 'questEd', 'lastigO']) {
       expect(allIds).not.toContain(forbidden);
     }
 

@@ -166,6 +166,15 @@ export function CustomerRecordsCard({
 
                 {isMutable && (
                   <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    {b.venue_status === 'published' && (
+                      <Link
+                        to={`/v/${b.venue_slug}?chat=1&booking=${encodeURIComponent(b.id)}`}
+                        className="primo-btn primo-btn-secondary"
+                        data-testid="booking-ask-chat"
+                      >
+                        <FormattedMessage id="chat.askAboutBooking" />
+                      </Link>
+                    )}
                     <button
                       type="button"
                       className="primo-btn primo-btn-secondary"
@@ -248,8 +257,17 @@ export function CustomerRecordsCard({
                     {when ? `${formatBrusselsDateTime(when, locale)} · ` : ''}
                     {formatPriceCents(o.total_cents, locale)}
                   </div>
-                  {canCancel && (
-                    <div className="primo-row">
+                  <div className="primo-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    {o.venue_status === 'published' && (
+                      <Link
+                        to={`/v/${o.venue_slug}?chat=1&order=${encodeURIComponent(o.id)}`}
+                        className="primo-btn primo-btn-secondary"
+                        data-testid="order-ask-chat"
+                      >
+                        <FormattedMessage id="chat.askAboutOrder" />
+                      </Link>
+                    )}
+                    {canCancel && (
                       <button
                         type="button"
                         className="primo-btn primo-btn-secondary"
@@ -258,8 +276,8 @@ export function CustomerRecordsCard({
                       >
                         <FormattedMessage id="guest.manage.orderCancel" />
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </li>
               );
             })}
