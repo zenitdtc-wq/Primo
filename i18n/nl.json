@@ -146,6 +146,15 @@
     "mfaChallengeBody": "Vul de code van 6 cijfers uit je authenticator-app in om verder te gaan.",
     "emailPlaceholder": "naam@voorbeeld.be"
   },
+  "turnstile": {
+    "loading": "Beveiligingscontrole laden…",
+    "required": "Wacht heel even tot de beveiligingscontrole klaar is en probeer opnieuw.",
+    "loadFailed": "De beveiligingscontrole kon niet laden. Herlaad de pagina of schakel je adblocker tijdelijk uit.",
+    "unavailable": "De beveiligingscontrole is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+    "failed": "De beveiligingscontrole is niet gelukt. Probeer het opnieuw.",
+    "retry": "Probeer opnieuw",
+    "counterAskStaff": "Lukt het niet? Vraag gerust aan het personeel — zij kunnen meteen een bestelcode voor je aanmaken."
+  },
   "nav": {
     "home": "Start",
     "myVenues": "Mijn zaken",

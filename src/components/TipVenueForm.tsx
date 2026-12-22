@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { resolveCategoryName, type CategoryRow } from '@/lib/categories';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { invokeTurnstileAction, mapTurnstileErrorToI18nKey } from '@/lib/turnstile';
 
 interface TipVenueFormProps {
   categories: CategoryRow[];
@@ -22,6 +24,9 @@ export function TipVenueForm({ categories, initialBusinessName = '', compact = f
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const handleTurnstileToken = useCallback((token: string | null) => setTurnstileToken(token), []);
 
   const selectableCategories = categories.filter((c) => c.status !== 'excluded');
 
@@ -44,18 +49,25 @@ export function TipVenueForm({ categories, initialBusinessName = '', compact = f
       return;
     }
 
+    if (!turnstileToken) {
+      setError(intl.formatMessage({ id: 'turnstile.required' }));
+      return;
+    }
+
     setSubmitting(true);
-    const { error: rpcErr } = await supabase.rpc('submit_venue_suggestion', {
+    const { error: rpcErr } = await invokeTurnstileAction('tip_venue', turnstileToken, {
       p_business_name: businessName.trim(),
       p_category_id: categoryId || null,
       p_city: city.trim(),
       p_contact: contact.trim() || null,
       p_suggested_by_email: suggestedByEmail.trim() || null,
     });
+    setTurnstileResetKey((k) => k + 1);
     setSubmitting(false);
 
     if (rpcErr) {
-      setError(intl.formatMessage({ id: 'errors.generic' }));
+      const turnstileKey = mapTurnstileErrorToI18nKey(rpcErr);
+      setError(intl.formatMessage({ id: turnstileKey ?? 'errors.generic' }));
       return;
     }
 
@@ -175,12 +187,20 @@ export function TipVenueForm({ categories, initialBusinessName = '', compact = f
         />
       </div>
 
+      <TurnstileWidget
+        required
+        action="tip_venue"
+        onToken={handleTurnstileToken}
+        resetKey={turnstileResetKey}
+        testId="turnstile-tip-venue"
+      />
+
       <div>
         <button
           type="submit"
           className="primo-btn primo-btn-accent"
           data-testid="tip-submit"
-          disabled={submitting}
+          disabled={submitting || !turnstileToken}
         >
           <FormattedMessage id={submitting ? 'common.loading' : 'tip.submit'} />
         </button>

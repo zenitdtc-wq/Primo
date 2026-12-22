@@ -45,10 +45,11 @@ import { findActiveClosureForDate } from '@/lib/openingHoursStatus';
 import { GuestContactFields } from '@/components/guest/GuestContactFields';
 import { GuestEmailVerify } from '@/components/guest/GuestEmailVerify';
 import { GuestDoneCard } from '@/components/guest/GuestDoneCard';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 import {
   EMPTY_GUEST_CONTACT,
   guestPreorderSettings,
-  guestRpc,
+  guestTurnstileRpc,
   isGuestContactComplete,
   mapGuestErrorToI18nKey,
   type GuestContact,
@@ -262,11 +263,16 @@ export function ShopCatalogAndOrder({
   const [guestContact, setGuestContact] = useState<GuestContact>(EMPTY_GUEST_CONTACT);
   const [guestTicket, setGuestTicket] = useState<string | null>(null);
   const [guestDone, setGuestDone] = useState<{ token: string; email: string } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const handleTurnstileToken = useCallback((token: string | null) => setTurnstileToken(token), []);
   const guestNeedsVerification =
     guestMode && (fulfilment === 'pickup' || (fulfilment === 'counter' && Boolean(selectedArriveAt)));
+  const isCounterNoArrive = guestMode && fulfilment === 'counter' && !selectedArriveAt;
   const guestOverMax = guestNeedsVerification && cartSummary.subtotal_cents > guestRules.maxCents;
   const guestBlocksSubmit =
     (guestMode && fulfilment === 'delivery') ||
+    (guestMode && fulfilment !== 'delivery' && !turnstileToken) ||
     (guestNeedsVerification &&
       (!guestRules.enabled || !guestTicket || guestOverMax || !isGuestContactComplete(guestContact)));
 
@@ -690,6 +696,10 @@ export function ShopCatalogAndOrder({
         onRequireLogin();
         return;
       }
+      if (!turnstileToken) {
+        setError(intl.formatMessage({ id: 'turnstile.required' }));
+        return;
+      }
       if (guestBlocksSubmit) return;
       const guestItems = cartEntries.map((entry) =>
         entry.kind === 'bundle'
@@ -709,8 +719,9 @@ export function ShopCatalogAndOrder({
       };
       setSubmitting(true);
       if (fulfilment === 'counter') {
-        const { data, error: err } = await guestRpc<CreatedOrderCode & { guest_token?: string }>(
-          'create_guest_order_code',
+        const { data, error: err } = await guestTurnstileRpc<CreatedOrderCode & { guest_token?: string }>(
+          'guest_order_code',
+          turnstileToken,
           selectedArriveAt
             ? {
                 p_venue_id: venueId,
@@ -730,6 +741,7 @@ export function ShopCatalogAndOrder({
                 p_notes: notes.trim() || null,
               },
         );
+        setTurnstileResetKey((k) => k + 1);
         setSubmitting(false);
         if (err || !data) {
           if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
@@ -750,8 +762,9 @@ export function ShopCatalogAndOrder({
         return;
       }
 
-      const { data, error: err } = await guestRpc<{ order: { order_code: string }; token: string }>(
-        'create_guest_order',
+      const { data, error: err } = await guestTurnstileRpc<{ order: { order_code: string }; token: string }>(
+        'guest_order',
+        turnstileToken,
         {
           p_venue_id: venueId,
           p_items: guestItems,
@@ -762,6 +775,7 @@ export function ShopCatalogAndOrder({
           ...guestArgs,
         },
       );
+      setTurnstileResetKey((k) => k + 1);
       setSubmitting(false);
       if (err || !data) {
         if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
@@ -1894,6 +1908,17 @@ export function ShopCatalogAndOrder({
                   </button>
                 </div>
               ))}
+
+            {guestMode && fulfilment !== 'delivery' && (
+              <TurnstileWidget
+                required
+                action={fulfilment === 'counter' ? 'guest_order_code' : 'guest_order'}
+                onToken={handleTurnstileToken}
+                resetKey={turnstileResetKey}
+                fallbackHintId={isCounterNoArrive ? 'turnstile.counterAskStaff' : undefined}
+                testId="turnstile-guest-order"
+              />
+            )}
 
             <button
               type="submit"

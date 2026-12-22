@@ -31,10 +31,11 @@ import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { GuestContactFields } from '@/components/guest/GuestContactFields';
 import { GuestEmailVerify } from '@/components/guest/GuestEmailVerify';
 import { GuestDoneCard } from '@/components/guest/GuestDoneCard';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 import {
   EMPTY_GUEST_CONTACT,
   guestPreorderSettings,
-  guestRpc,
+  guestTurnstileRpc,
   isGuestContactComplete,
   mapGuestErrorToI18nKey,
   type GuestContact,
@@ -140,8 +141,12 @@ export function HorecaMenuAndOrder({
   const [guestContact, setGuestContact] = useState<GuestContact>(EMPTY_GUEST_CONTACT);
   const [guestTicket, setGuestTicket] = useState<string | null>(null);
   const [guestDone, setGuestDone] = useState<{ token: string; email: string } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const handleTurnstileToken = useCallback((token: string | null) => setTurnstileToken(token), []);
   const isPreorder = orderMode === 'pickup' || Boolean(selectedArriveAt);
   const guestNeedsVerification = guestMode && isPreorder;
+  const isCounterNoArrive = guestMode && orderMode === 'counter' && !selectedArriveAt;
 
   const loadPreorderSlots = useCallback(async () => {
     if (isDemoVenue || !orderingSettings.preorder_enabled || preorderPaused) {
@@ -226,12 +231,17 @@ export function HorecaMenuAndOrder({
 
   const guestOverMax = guestNeedsVerification && totalCents > guestRules.maxCents;
   const guestBlocksSubmit =
-    guestNeedsVerification &&
-    (!guestRules.enabled || !guestTicket || guestOverMax || !isGuestContactComplete(guestContact));
+    (guestMode && !turnstileToken) ||
+    (guestNeedsVerification &&
+      (!guestRules.enabled || !guestTicket || guestOverMax || !isGuestContactComplete(guestContact)));
 
   const placeGuestOrder = async (payload: Array<{ product_id: string; variant_id: string | null; quantity: number }>) => {
     setError(null);
     setFeedback(null);
+    if (!turnstileToken) {
+      setError(intl.formatMessage({ id: 'turnstile.required' }));
+      return;
+    }
     setSubmitting(true);
     const common = {
       p_venue_id: venueId,
@@ -248,12 +258,14 @@ export function HorecaMenuAndOrder({
     };
 
     if (orderMode === 'counter') {
-      const { data, error: err } = await guestRpc<CreatedOrderCode & { guest_token?: string }>(
-        'create_guest_order_code',
+      const { data, error: err } = await guestTurnstileRpc<CreatedOrderCode & { guest_token?: string }>(
+        'guest_order_code',
+        turnstileToken,
         selectedArriveAt
           ? { ...common, ...guestArgs, p_arrive_at: selectedArriveAt, p_customer_name: guestContact.name.trim() }
           : { ...common, p_arrive_at: null, p_customer_name: guestContact.name.trim() || null },
       );
+      setTurnstileResetKey((k) => k + 1);
       setSubmitting(false);
       if (err || !data) {
         if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
@@ -274,8 +286,9 @@ export function HorecaMenuAndOrder({
       return;
     }
 
-    const { data, error: err } = await guestRpc<{ order: { order_code: string }; token: string }>(
-      'create_guest_order',
+    const { data, error: err } = await guestTurnstileRpc<{ order: { order_code: string }; token: string }>(
+      'guest_order',
+      turnstileToken,
       {
         ...common,
         ...guestArgs,
@@ -283,6 +296,7 @@ export function HorecaMenuAndOrder({
         p_guest_name: guestContact.name.trim(),
       },
     );
+    setTurnstileResetKey((k) => k + 1);
     setSubmitting(false);
     if (err || !data) {
       if ((err?.message ?? '').includes('GUEST_VERIFICATION_REQUIRED')) setGuestTicket(null);
@@ -834,6 +848,17 @@ export function HorecaMenuAndOrder({
                 </button>
               </div>
             ))}
+
+          {guestMode && (
+            <TurnstileWidget
+              required
+              action={orderMode === 'counter' ? 'guest_order_code' : 'guest_order'}
+              onToken={handleTurnstileToken}
+              resetKey={turnstileResetKey}
+              fallbackHintId={isCounterNoArrive ? 'turnstile.counterAskStaff' : undefined}
+              testId="turnstile-guest-order"
+            />
+          )}
 
           <button
             type="submit"

@@ -57,7 +57,11 @@ export default defineConfig({
         test: {
           name: 'main',
           include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
-          exclude: ['tests/integration/p10LocalDelivery.test.ts', '**/node_modules/**'],
+          exclude: [
+            'tests/integration/p10LocalDelivery.test.ts',
+            'tests/integration/turnstileGuestForms.test.ts',
+            '**/node_modules/**',
+          ],
           sequence: { groupOrder: 0 },
         },
       },
@@ -67,6 +71,14 @@ export default defineConfig({
           name: 'local-delivery',
           include: ['tests/integration/p10LocalDelivery.test.ts'],
           sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'turnstile-edge',
+          include: ['tests/integration/turnstileGuestForms.test.ts'],
+          sequence: { groupOrder: 2 },
         },
       },
     ],

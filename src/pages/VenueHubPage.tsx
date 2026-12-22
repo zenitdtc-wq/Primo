@@ -114,6 +114,7 @@ import { filterPostViewsToCount, shouldCountPostOpen, syncAppBadge } from '@/lib
 import { AccountInvite } from '@/components/account/AccountInvite';
 import { GUEST_CLAIMED_EVENT } from '@/components/account/GuestClaimPrompt';
 import { guestBookingPath, guestRpc, isGuestToken, type GuestBookingView } from '@/lib/guest';
+import { isNewAccountNeedingChatTurnstile } from '@/lib/turnstile';
 import {
   DEFAULT_HOST_AVATAR_CONFIG,
   normalizeHostProfile,
@@ -442,7 +443,7 @@ export function VenueHubPage() {
   const location = useLocation();
   const intl = useIntl();
   const { locale } = useLocale();
-  const { user, profile, loading: authLoading, refreshAuth } = useAuth();
+  const { user, profile, myVenues = [], loading: authLoading, refreshAuth } = useAuth();
   const userId = user?.id ?? null;
   // P14: "Wijzig" on /reservatie/:token opens the booking flow here in guest-reschedule mode (token via router state, not URL).
   const routerGuestToken = (location.state as { guestRescheduleToken?: unknown } | null)?.guestRescheduleToken;
@@ -2443,6 +2444,7 @@ export function VenueHubPage() {
                 userId={user?.id ?? null}
                 profileDisplayName={profile?.display_name ?? ''}
                 chatDisplayName={profile?.chat_display_name ?? null}
+                needsChatTurnstile={isNewAccountNeedingChatTurnstile(profile, myVenues.length)}
                 following={following}
                 myBookings={myBookings}
                 myOrders={myOrders}

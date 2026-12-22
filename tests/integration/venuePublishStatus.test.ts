@@ -284,7 +284,7 @@ liveSuite('Migration 0033 live (local Supabase)', () => {
     });
     expect(followDraftErr).not.toBeNull();
 
-    const { data: guestBookDraftData, error: guestBookDraftErr } = await anon.rpc(
+    const { data: guestBookDraftData, error: guestBookDraftErr } = await admin.rpc(
       'create_guest_booking',
       {
         p_venue_id: venueId,
@@ -430,7 +430,7 @@ liveSuite('Migration 0033 live (local Supabase)', () => {
       .select('id')
       .single();
 
-    const { data: guestBookData, error: guestBookErr } = await anon.rpc('create_guest_booking', {
+    const { data: guestBookData, error: guestBookErr } = await admin.rpc('create_guest_booking', {
       p_venue_id: venueId,
       p_kind: 'table',
       p_start_at: futureSlotIso('18:00', 3),

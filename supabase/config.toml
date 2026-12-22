@@ -43,3 +43,8 @@ verify_enabled = true
 # P14: called by pg_cron/pg_net with the x-dispatch-secret header (checked in the function), not with a user JWT.
 [functions.notify-dispatch]
 verify_jwt = false
+
+# Turnstile gateway: called by anonymous guests (publishable key) and authenticated users (chat/tip).
+# User JWTs are verified explicitly inside the function via auth.getUser().
+[functions.auth-verify-turnstile]
+verify_jwt = false

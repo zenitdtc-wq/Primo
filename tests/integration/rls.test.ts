@@ -953,8 +953,16 @@ describeLive('Live Supabase cross-tenant RLS, aal2 & deactivation tests (primo-s
         });
         expect(wlExcluded.error).not.toBeNull();
 
-        // 5. Tip een zaak RPC stores a suggestion and refuses excluded category
-        const tipOk = await anon.rpc('submit_venue_suggestion', {
+        // 5. Tip een zaak RPC is gated behind Turnstile (service_role only; direct anon call refused)
+        const tipAnonRefused = await anon.rpc('submit_venue_suggestion', {
+          p_business_name: 'Test Tip Bakker',
+          p_category_id: cafe!.id,
+          p_city: 'Turnhout',
+          p_suggested_by_email: testEmail,
+        });
+        expect(tipAnonRefused.error).not.toBeNull();
+
+        const tipOk = await admin.rpc('submit_venue_suggestion', {
           p_business_name: 'Test Tip Bakker',
           p_category_id: cafe!.id,
           p_city: 'Turnhout',
