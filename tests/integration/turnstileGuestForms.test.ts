@@ -51,6 +51,10 @@ const migrationSql = fs.readFileSync(
   path.resolve('supabase/migrations/202612250039_turnstile_guest_forms.sql'),
   'utf8',
 );
+const migration0040Sql = fs.readFileSync(
+  path.resolve('supabase/migrations/202612260040_trusted_client_ip.sql'),
+  'utf8',
+);
 
 function psql(sql: string): string {
   return execFileSync(
@@ -89,6 +93,10 @@ describe('Migration 0039 — mechanical audit (static)', () => {
         new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${rpc}\\([^)]+\\) TO service_role;`),
       );
     }
+
+    expect(migration0040Sql).toContain('GRANT EXECUTE ON FUNCTION public.hit(text, integer, integer) TO service_role;');
+    expect(migration0040Sql).toContain("WHEN auth.role() = 'service_role' THEN nullif(btrim(v_headers ->> 'x-primo-client-ip'), '')");
+    expect(migration0040Sql).toContain('REVOKE EXECUTE ON FUNCTION public.guest_request_ip_hash() FROM PUBLIC, anon, authenticated;');
   });
 });
 
@@ -447,4 +455,52 @@ liveSuite('Turnstile guest forms & new-account chat (live local Supabase + Edge 
     const oldName = await oldUser.client.rpc('set_chat_display_name', { p_name: `${tag} Oud` });
     expect(oldName.error).toBeNull();
   }, 30_000);
+
+  it('grants hit() to service_role and prevents non-service_role callers from spoofing x-primo-client-ip', async () => {
+    // 1. service_role can execute public.hit() directly
+    const hitKey = `turnstile:test:${tag}`;
+    const hitRes = await admin.rpc('hit', { p_key: hitKey, p_max: 5, p_window_seconds: 60 });
+    expect(hitRes.error).toBeNull();
+    expect(hitRes.data).toBe(true);
+
+    // 2. Non-service_role callers (anon & authenticated) CANNOT spoof x-primo-client-ip;
+    //    only auth.role() = 'service_role' trusts x-primo-client-ip.
+    const spoofedIp = '1.2.3.4';
+    const realIp = '9.8.7.6';
+    const headersJson = JSON.stringify({
+      'x-primo-client-ip': spoofedIp,
+      'x-forwarded-for': `${realIp}, 10.0.0.1`,
+    });
+
+    const expectedRealHash = psql(`SELECT public.guest_sha256('primo-ip-v1:${realIp}');`);
+    const expectedSpoofHash = psql(`SELECT public.guest_sha256('primo-ip-v1:${spoofedIp}');`);
+    expect(expectedRealHash).not.toBe(expectedSpoofHash);
+
+    const asAnon = psql(`
+      BEGIN;
+      SELECT set_config('request.headers', '${headersJson}', true),
+             set_config('request.jwt.claims', '{"role":"anon"}', true);
+      SELECT public.guest_request_ip_hash();
+      COMMIT;
+    `).split('\n').filter((l) => /^[0-9a-f]{64}$/.test(l.trim())).pop()!.trim();
+    expect(asAnon).toBe(expectedRealHash);
+
+    const asAuth = psql(`
+      BEGIN;
+      SELECT set_config('request.headers', '${headersJson}', true),
+             set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000001"}', true);
+      SELECT public.guest_request_ip_hash();
+      COMMIT;
+    `).split('\n').filter((l) => /^[0-9a-f]{64}$/.test(l.trim())).pop()!.trim();
+    expect(asAuth).toBe(expectedRealHash);
+
+    const asService = psql(`
+      BEGIN;
+      SELECT set_config('request.headers', '${headersJson}', true),
+             set_config('request.jwt.claims', '{"role":"service_role"}', true);
+      SELECT public.guest_request_ip_hash();
+      COMMIT;
+    `).split('\n').filter((l) => /^[0-9a-f]{64}$/.test(l.trim())).pop()!.trim();
+    expect(asService).toBe(expectedSpoofHash);
+  });
 });
