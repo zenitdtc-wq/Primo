@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CF_TEST_DUMMY_TOKEN_PREFIX,
@@ -192,5 +194,50 @@ describe('auth-verify-turnstile handler (unit)', () => {
       }),
     });
     expect((await handleTurnstileRequest(postReq({ token: 'tok', action: 'guest_booking', payload: {} }), outageDeps)).status).toBe(503);
+  });
+
+  it('returns 503 TURNSTILE_UNAVAILABLE on hit() RPC error and 429 GUEST_RATE_LIMIT only when rate limit is exceeded', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { deps: errDeps } = makeDeps({
+        createAdminClient: () => ({
+          rpc: vi.fn(async () => ({ data: null, error: { message: '403 Cloudflare 1000', code: '403' } })),
+        }),
+      });
+      const errRes = await handleTurnstileRequest(
+        postReq({ token: CF_TEST_DUMMY_TOKEN_PREFIX, action: 'guest_booking', payload: {} }),
+        errDeps,
+      );
+      expect(errRes.status).toBe(503);
+      expect(await errRes.json()).toMatchObject({ ok: false, error: 'TURNSTILE_UNAVAILABLE' });
+      expect(errSpy).toHaveBeenCalled();
+
+      const { deps: limitDeps } = makeDeps({
+        createAdminClient: () => ({
+          rpc: vi.fn(async () => ({ data: false, error: null })),
+        }),
+      });
+      const limitRes = await handleTurnstileRequest(
+        postReq({ token: CF_TEST_DUMMY_TOKEN_PREFIX, action: 'guest_booking', payload: {} }),
+        limitDeps,
+      );
+      expect(limitRes.status).toBe(429);
+      expect(await limitRes.json()).toMatchObject({ ok: false, error: 'GUEST_RATE_LIMIT' });
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  it('index.ts never forwards cf-connecting-ip or x-real-ip, uses x-primo-client-ip on admin client, and Authorization only on user client', () => {
+    const indexSrc = fs.readFileSync(
+      path.resolve('supabase/functions/auth-verify-turnstile/index.ts'),
+      'utf8',
+    );
+    expect(indexSrc).not.toContain('cf-connecting-ip');
+    expect(indexSrc).not.toContain('x-real-ip');
+    expect(indexSrc).toContain("'x-primo-client-ip': clientIp");
+    const userClientBlock = indexSrc.slice(indexSrc.indexOf('createUserClient'));
+    expect(userClientBlock).toContain('Authorization: authHeader');
+    expect(userClientBlock).not.toContain('x-primo-client-ip');
   });
 });

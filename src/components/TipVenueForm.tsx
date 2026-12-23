@@ -66,8 +66,14 @@ export function TipVenueForm({ categories, initialBusinessName = '', compact = f
     setSubmitting(false);
 
     if (rpcErr) {
+      const msg = rpcErr.message ?? '';
+      const isRateLimited = /GUEST_RATE_LIMIT|Daily suggestion limit/i.test(msg);
       const turnstileKey = mapTurnstileErrorToI18nKey(rpcErr);
-      setError(intl.formatMessage({ id: turnstileKey ?? 'errors.generic' }));
+      setError(
+        intl.formatMessage({
+          id: isRateLimited ? 'guest.errors.rateLimit' : turnstileKey ?? 'errors.generic',
+        }),
+      );
       return;
     }
 

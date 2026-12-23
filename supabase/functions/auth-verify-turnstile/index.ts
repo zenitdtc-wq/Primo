@@ -21,19 +21,16 @@ Deno.serve(async (req: Request) => {
         global: {
           headers:
             clientIp !== 'unknown'
-              ? { 'cf-connecting-ip': clientIp, 'x-real-ip': clientIp }
+              ? { 'x-primo-client-ip': clientIp }
               : {},
         },
       }),
-    createUserClient: (authHeader: string, clientIp: string) =>
+    createUserClient: (authHeader: string) =>
       createClient(supabaseUrl!, anonKey || serviceRoleKey!, {
         auth: { autoRefreshToken: false, persistSession: false },
         global: {
           headers: {
             Authorization: authHeader,
-            ...(clientIp !== 'unknown'
-              ? { 'cf-connecting-ip': clientIp, 'x-real-ip': clientIp }
-              : {}),
           },
         },
       }),

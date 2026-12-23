@@ -304,7 +304,12 @@ export async function handleTurnstileRequest(
     p_window_seconds: 300,
   });
 
-  if (rateErr || !allowed) {
+  if (rateErr) {
+    console.error('[auth-verify-turnstile] hit() failed', rateErr);
+    return jsonResponse({ ok: false, error: 'TURNSTILE_UNAVAILABLE' }, 503);
+  }
+
+  if (!allowed) {
     return jsonResponse({ ok: false, error: 'GUEST_RATE_LIMIT' }, 429);
   }
 
