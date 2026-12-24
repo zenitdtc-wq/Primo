@@ -467,6 +467,11 @@
   text-wrap: balance;
 }
 
+.primo-lp-hero .primo-lp-h1 {
+  font-size: clamp(24px, 3.8vw, 44px);
+  line-height: 1.1;
+}
+
 .primo-lp-h2 {
   margin: 0;
   font-family: var(--font-heading);
@@ -490,6 +495,10 @@
   font-size: clamp(16px, 1.4vw, 20px);
   max-width: 60ch;
   color: var(--lp-muted);
+}
+
+.primo-lp-lead--dark {
+  color: #e8dfcf;
 }
 
 .primo-lp-hero-actions {
@@ -597,6 +606,71 @@
 
 .primo-lp-section--sand {
   background: rgba(232, 223, 207, 0.84);
+}
+
+/* Voor klanten (#klanten): 4 solid bordered/offset-shadow cards over street backdrop */
+.primo-lp-customers {
+  padding-top: 28px;
+  padding-bottom: 52px;
+}
+
+.primo-lp-customers-header {
+  display: inline-flex;
+  align-self: flex-start;
+  background: rgba(245, 240, 230, 0.92);
+  border: 1.5px solid rgba(27, 26, 23, 0.12);
+  border-radius: 20px;
+  padding: 16px 22px;
+}
+
+.primo-lp-customers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .primo-lp-customers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .primo-lp-customers-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+.primo-lp-customer-card {
+  background: var(--lp-white);
+  color: var(--lp-ink);
+  border: 2px solid var(--lp-ink);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 3px 3px 0 var(--lp-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primo-lp-customer-card-body {
+  margin: 0;
+  color: var(--lp-muted);
+  font-size: 15px;
+  line-height: 1.48;
+}
+
+.primo-lp-customers-closing {
+  margin: 0;
+  align-self: flex-start;
+  background: rgba(245, 240, 230, 0.92);
+  color: var(--lp-ink);
+  border: 1.5px solid rgba(27, 26, 23, 0.14);
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 16px;
 }
 
 .primo-lp-deck-header {

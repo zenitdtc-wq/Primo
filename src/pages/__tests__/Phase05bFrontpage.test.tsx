@@ -163,8 +163,40 @@ describe('Phase 05b — Front page, Install Help, Friendly Names & Focal Point',
   it('renders front page sections, Ontdek Primo 2x9 flip deck, legal footer, demo Voorbeeld badge, and no generic install button', async () => {
     renderWithRouter(<LandingPage />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jouw zaak, jouw eigen app.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Hét platform waar klanten en ondernemers elkaar op het juiste moment ontdekken',
+    );
     expect(screen.getByTestId('landing-hero-card')).toHaveTextContent('Jouw bakkerij · nu');
+
+    // Hero CTAs: primary -> Ontdek je buurt (#zoek), secondary -> Voor ondernemers (#zaken)
+    const heroActions = document.querySelector('.primo-lp-hero-actions');
+    const heroLinks = heroActions ? Array.from(heroActions.querySelectorAll('a')) : [];
+    expect(heroLinks).toHaveLength(2);
+    expect(heroLinks[0]).toHaveTextContent('Ontdek je buurt');
+    expect(heroLinks[0]).toHaveAttribute('href', '#zoek');
+    expect(heroLinks[0]?.className).toContain('primo-lp-btn--dark');
+    expect(heroLinks[1]).toHaveTextContent('Voor ondernemers');
+    expect(heroLinks[1]).toHaveAttribute('href', '#zaken');
+    expect(heroLinks[1]?.className).toContain('primo-lp-btn--outline');
+
+    // New "Voor klanten" (#klanten) section directly under hero with 4 cards + closing line
+    const klanten = screen.getByTestId('landing-customers-section');
+    expect(klanten).toHaveAttribute('id', 'klanten');
+    expect(klanten).toHaveTextContent('Voor klanten');
+    expect(screen.getByTestId('landing-customer-card-1')).toHaveTextContent('Ontdek lokaal');
+    expect(screen.getByTestId('landing-customer-card-2')).toHaveTextContent('Als eerste weten');
+    expect(screen.getByTestId('landing-customer-card-3')).toHaveTextContent('Reserveren & bestellen');
+    expect(screen.getByTestId('landing-customer-card-4')).toHaveTextContent('Sparen bij je vaste zaken');
+    expect(screen.getByTestId('landing-customers-closing')).toHaveTextContent(
+      'Geen app downloaden — werkt meteen in je browser.',
+    );
+
+    // #zaken section title & intro
+    const zakenSection = document.getElementById('zaken');
+    expect(zakenSection?.querySelector('h2')).toHaveTextContent('Jouw zaak, jouw eigen app.');
+    expect(screen.getByTestId('landing-venues-intro')).toHaveTextContent(
+      'Je vaste klanten scannen één QR-code en worden stamgast.',
+    );
 
     // P21b: <picture> with WebP source + JPG fallback, 1200x904, eager + async (no fetchPriority), i18n alt
     const picture = screen.getByTestId('landing-hero-picture');
@@ -350,8 +382,19 @@ describe('Phase 05b — Front page, Install Help, Friendly Names & Focal Point',
     expect(onChange).toHaveBeenCalledWith(0.55, 0.5);
   });
 
-  it('P21b: renders English i18n alt on hero <picture> and keeps <picture> with WebP + JPG in prerendered HTML', () => {
+  it('P21b: renders English i18n copy & alt on hero <picture> and keeps new landing copy + <picture> in prerendered HTML', () => {
     renderWithRouter(<LandingPage />, '/', 'en');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'The platform where customers and local businesses discover each other at the right moment',
+    );
+    expect(screen.getByTestId('landing-customers-section')).toHaveTextContent('For customers');
+    expect(screen.getByTestId('landing-customer-card-1')).toHaveTextContent('Discover locally');
+    expect(screen.getByTestId('landing-customers-closing')).toHaveTextContent(
+      'No app to download — works straight in your browser.',
+    );
+    expect(document.getElementById('zaken')?.querySelector('h2')).toHaveTextContent(
+      'Your business, your own app.',
+    );
     const enImg = screen.getByTestId('landing-hero-img');
     expect(enImg.getAttribute('alt')).toBe(
       'Four local shops in a row, with a Primo pin above the café',
@@ -359,6 +402,17 @@ describe('Phase 05b — Front page, Install Help, Friendly Names & Focal Point',
     expect(enImg.getAttribute('fetchpriority')).toBeNull();
 
     const ssrHtml = renderLandingHtml();
+    expect(ssrHtml).toContain(
+      'Hét platform waar klanten en ondernemers elkaar op het juiste moment ontdekken',
+    );
+    expect(ssrHtml).toContain('id="klanten"');
+    expect(ssrHtml).toContain('Voor klanten');
+    expect(ssrHtml).toContain('Ontdek lokaal');
+    expect(ssrHtml).toContain('Als eerste weten');
+    expect(ssrHtml).toContain('Reserveren &amp; bestellen');
+    expect(ssrHtml).toContain('Sparen bij je vaste zaken');
+    expect(ssrHtml).toContain('Geen app downloaden — werkt meteen in je browser.');
+    expect(ssrHtml).toContain('Jouw zaak, jouw eigen app.');
     expect(ssrHtml).toContain('<picture');
     expect(ssrHtml.toLowerCase()).toContain('srcset="/achtergrond/straat-pin.webp"');
     expect(ssrHtml).toContain('type="image/webp"');

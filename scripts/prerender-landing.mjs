@@ -42,16 +42,21 @@ if (!mountRe.test(html)) {
   process.exit(1);
 }
 
-html = html
-  .replace(
-    /<title>.*?<\/title>/,
-    '<title>Primo — Jouw zaak, jouw eigen app.</title>',
-  )
-  .replace(
-    '</head>',
-    '    <meta name="description" content="Primo, een stap dichterbij. Je vaste klanten scannen één QR-code en worden stamgast. Voor lokale zaken en dromers." />\n  </head>',
-  )
-  .replace(mountRe, `<div id="root">${landingHtml}</div>`);
+const HERO_H1 = 'Hét platform waar klanten en ondernemers elkaar op het juiste moment ontdekken';
+const PAGE_TITLE = `Primo — ${HERO_H1}`;
+const META_DESC = `${HERO_H1}.`;
+
+function upsertMeta(doc, attrName, attrValue, content) {
+  const re = new RegExp(`<meta\\s+${attrName}="${attrValue}"[^>]*>`, 'i');
+  const tag = `<meta ${attrName}="${attrValue}" content="${content}" />`;
+  return re.test(doc) ? doc.replace(re, tag) : doc.replace('</head>', `    ${tag}\n  </head>`);
+}
+
+html = html.replace(/<title>.*?<\/title>/, `<title>${PAGE_TITLE}</title>`);
+html = upsertMeta(html, 'name', 'description', META_DESC);
+html = upsertMeta(html, 'property', 'og:title', PAGE_TITLE);
+html = upsertMeta(html, 'property', 'og:description', META_DESC);
+html = html.replace(mountRe, `<div id="root">${landingHtml}</div>`);
 
 fs.writeFileSync(indexHtmlPath, html, 'utf8');
 
@@ -75,8 +80,15 @@ if (upperBracketHits.length > 0 || bracePlaceholderHits.length > 0) {
   process.exit(1);
 }
 
-// Sanity check: key front-page copy and both sides of Ontdek deck must be present in prerendered HTML
+// Sanity check: key front-page copy, Voor klanten section, and both sides of Ontdek deck must be present in prerendered HTML
 for (const needle of [
+  HERO_H1,
+  'Voor klanten',
+  'Ontdek lokaal',
+  'Als eerste weten',
+  'Reserveren &amp; bestellen',
+  'Sparen bij je vaste zaken',
+  'Geen app downloaden — werkt meteen in je browser.',
   'Jouw zaak, jouw eigen app.',
   'Negen vragen, negen kaarten.',
   'Jouw bakkerij',
@@ -85,6 +97,18 @@ for (const needle of [
 ]) {
   if (!visibleText.includes(needle)) {
     console.error(`Prerender verification failed: missing expected content "${needle}"`);
+    process.exit(1);
+  }
+}
+
+for (const metaNeedle of [
+  `<title>${PAGE_TITLE}</title>`,
+  `name="description" content="${META_DESC}"`,
+  `property="og:title" content="${PAGE_TITLE}"`,
+  `property="og:description" content="${META_DESC}"`,
+]) {
+  if (!html.includes(metaNeedle)) {
+    console.error(`Prerender verification failed: missing expected head tag "${metaNeedle}"`);
     process.exit(1);
   }
 }

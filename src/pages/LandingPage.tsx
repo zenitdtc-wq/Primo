@@ -362,11 +362,11 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
               <FormattedMessage id="landing.heroSubtitle" />
             </p>
             <div className="primo-lp-hero-actions">
-              <a href="#zaken" className="primo-lp-btn primo-lp-btn--dark">
-                <FormattedMessage id="landing.forVenues" />
-              </a>
-              <a href="#zoek" className="primo-lp-btn primo-lp-btn--outline">
+              <a href="#zoek" className="primo-lp-btn primo-lp-btn--dark">
                 <FormattedMessage id="landing.findVenue" />
+              </a>
+              <a href="#zaken" className="primo-lp-btn primo-lp-btn--outline">
+                <FormattedMessage id="landing.forVenues" />
               </a>
             </div>
           </div>
@@ -399,6 +399,49 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
       </div>
 
       <main>
+        {/* Voor klanten (#klanten): 4 cards directly under hero over street backdrop */}
+        <section
+          id="klanten"
+          className="primo-lp-section primo-lp-customers"
+          data-testid="landing-customers-section"
+        >
+          <div className="primo-lp-container primo-stack" style={{ gap: 22 }}>
+            <div className="primo-lp-customers-header">
+              <h2 className="primo-lp-h2">
+                <FormattedMessage id="landing.forCustomers" />
+              </h2>
+            </div>
+
+            <div className="primo-lp-customers-grid">
+              {(
+                [
+                  [1, 'landing.customersCard1Title', 'landing.customersCard1Body'],
+                  [2, 'landing.customersCard2Title', 'landing.customersCard2Body'],
+                  [3, 'landing.customersCard3Title', 'landing.customersCard3Body'],
+                  [4, 'landing.customersCard4Title', 'landing.customersCard4Body'],
+                ] as const
+              ).map(([n, titleKey, bodyKey]) => (
+                <article
+                  key={n}
+                  className="primo-lp-customer-card"
+                  data-testid={`landing-customer-card-${n}`}
+                >
+                  <h3 className="primo-lp-h3">
+                    <FormattedMessage id={titleKey} />
+                  </h3>
+                  <p className="primo-lp-customer-card-body">
+                    <FormattedMessage id={bodyKey} />
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <p className="primo-lp-customers-closing" data-testid="landing-customers-closing">
+              <FormattedMessage id="landing.customersClosing" />
+            </p>
+          </div>
+        </section>
+
         {/* P10: "Installeer Primo" (only when the browser can install, or iPhone Safari hint) */}
         <InstallPrimoCard containerClassName="primo-lp-container primo-lp-install" />
 
@@ -408,9 +451,14 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
         {/* Voor ondernemers (#zaken): 3 benefits, dynamic plans (§7.9), founders banner, demo form */}
         <section id="zaken" className="primo-lp-section primo-lp-section--dark">
           <div className="primo-lp-container primo-stack" style={{ gap: 36 }}>
-            <h2 className="primo-lp-h2" style={{ maxWidth: '18em' }}>
-              <FormattedMessage id="landing.benefitsTitle" />
-            </h2>
+            <div className="primo-stack" style={{ gap: 14 }}>
+              <h2 className="primo-lp-h2" style={{ maxWidth: '18em' }}>
+                <FormattedMessage id="landing.benefitsTitle" />
+              </h2>
+              <p className="primo-lp-lead primo-lp-lead--dark" data-testid="landing-venues-intro">
+                <FormattedMessage id="landing.forVenuesIntro" />
+              </p>
+            </div>
 
             <div className="primo-lp-grid-3">
               <article className="primo-lp-benefit">

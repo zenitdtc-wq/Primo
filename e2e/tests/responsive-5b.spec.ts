@@ -81,7 +81,24 @@ test.describe('Phase 05b — Front page, responsive 5 sizes, focal crop & zero t
     const rmPage = await rmCtx.newPage();
     await rmPage.goto('/', { waitUntil: 'networkidle' });
     await expect(rmPage.getByTestId('landing-intro')).toHaveCount(0);
-    await expect(rmPage.getByRole('heading', { level: 1 })).toContainText('Jouw zaak, jouw eigen app.');
+    await expect(rmPage.getByRole('heading', { level: 1 })).toContainText(
+      'Hét platform waar klanten en ondernemers elkaar op het juiste moment ontdekken',
+    );
+    const heroMetrics = await rmPage.evaluate(async () => {
+      await document.fonts.ready;
+      const h1 = document.querySelector<HTMLElement>('.primo-lp-hero h1');
+      if (!h1) return { lines: 99, overflow: 99 };
+      const rect = h1.getBoundingClientRect();
+      const lh = parseFloat(getComputedStyle(h1).lineHeight);
+      return {
+        lines: Math.round(rect.height / lh),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(heroMetrics.lines, 'Hero H1 at 390px must wrap to <= 4 lines').toBeLessThanOrEqual(4);
+    expect(heroMetrics.overflow, '390px horizontal overflow').toBeLessThanOrEqual(1);
+    await expect(rmPage.getByTestId('landing-customers-section')).toBeVisible();
+    await expect(rmPage.locator('#zaken h2').first()).toContainText('Jouw zaak, jouw eigen app.');
     await rmCtx.close();
 
     // 2. Normal motion -> intro shows once, underlying HTML is already present, second load skips intro
