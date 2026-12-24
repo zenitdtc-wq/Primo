@@ -1,5 +1,7 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 import { VenueActionMenu, type DrawerMenuGroup } from '@/components/VenueActionDrawer';
+import { VenueEmblem } from '@/components/chrome/VenueEmblem';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 import { getVenueInitials } from '@/lib/ownerAppFlag';
 import {
   ALL_LOOKS,
@@ -13,6 +15,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 
 export interface OwnerAppHeaderProps {
   venueName: string;
+  logoUrl?: string | null;
   subtitle: string;
   lookSlug: string;
   primoCode?: string | null;
@@ -33,6 +36,7 @@ export interface OwnerAppHeaderProps {
  */
 export function OwnerAppHeader({
   venueName,
+  logoUrl,
   subtitle,
   lookSlug,
   primoCode,
@@ -47,6 +51,7 @@ export function OwnerAppHeader({
 }: OwnerAppHeaderProps) {
   const intl = useIntl();
   const { locale } = useLocale();
+  const { isPro } = usePrimoTheme();
   const initials = getVenueInitials(venueName);
 
   const allowedLooks = (policy.tone === 'sober' || policy.isStarter ? ALL_LOOKS : DEMO_LOOKS).filter(
@@ -56,9 +61,13 @@ export function OwnerAppHeader({
   return (
     <header className="primo-hub-header primo-owner-header" data-testid="owner-app-header">
       <div className="primo-hub-header-left">
-        <span className="primo-hub-header-badge primo-owner-header-badge" aria-hidden="true">
-          {initials}
-        </span>
+        {isPro ? (
+          <VenueEmblem name={venueName} logoUrl={logoUrl} />
+        ) : (
+          <span className="primo-hub-header-badge primo-owner-header-badge" aria-hidden="true">
+            {initials}
+          </span>
+        )}
         <div className="primo-hub-header-vn">
           <span className="primo-hub-header-name">{venueName}</span>
           <span className="primo-hub-header-status" data-testid="header-status">

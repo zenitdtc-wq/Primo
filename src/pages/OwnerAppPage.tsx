@@ -5,6 +5,8 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/auth/AuthProvider';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { LookProvider } from '@/components/looks/LookProvider';
+import { PrimoChromeShell } from '@/components/chrome/PrimoChromeShell';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 import { CrowdGauge, crowdI18nKeyFor } from '@/components/hub/CrowdGauge';
 import { resolveCrowdBubbleKeys, resolveCrowdSector } from '@/lib/customerLevelsAndCrowd';
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
@@ -136,6 +138,7 @@ export function OwnerAppPage() {
   const intl = useIntl();
   const { locale } = useLocale();
   const { user, loading: authLoading, signOut } = useAuth();
+  const { isPro } = usePrimoTheme();
   const userId = user?.id ?? null;
 
   // Record ?zaak=v2 flag in sessionStorage if present
@@ -679,23 +682,24 @@ export function OwnerAppPage() {
                     : 'hub.notifications';
 
   return (
-    <LookProvider
-      lookSlug={effectiveLookSlug}
-      accentColor={venue?.accent_color ?? undefined}
-      scheme={data.lookSettings.scheme ?? null}
-      coverUrl={venue?.cover_url ?? null}
-      coverFocalX={venue?.cover_focal_x ?? 0.5}
-      coverFocalY={venue?.cover_focal_y ?? 0.5}
-      glare={data.lookSettings.glare ?? 'random'}
-      background={data.lookSettings.background ?? 'foto'}
-      edges={data.lookSettings.edges ?? 'spin'}
-      motifsEnabled={data.lookSettings.motifs !== false}
-      categorySlug={data.categorySlug}
-      businessType={venue?.business_type ?? null}
-      policy={lookPolicy}
-      className="primo-owner-app-look"
-      testId="owner-app-root"
-    >
+    <PrimoChromeShell className="primo-chrome-owner-wrap">
+      <LookProvider
+        lookSlug={effectiveLookSlug}
+        accentColor={venue?.accent_color ?? undefined}
+        scheme={data.lookSettings.scheme ?? null}
+        coverUrl={venue?.cover_url ?? null}
+        coverFocalX={venue?.cover_focal_x ?? 0.5}
+        coverFocalY={venue?.cover_focal_y ?? 0.5}
+        glare={data.lookSettings.glare ?? 'random'}
+        background={data.lookSettings.background ?? 'foto'}
+        edges={data.lookSettings.edges ?? 'spin'}
+        motifsEnabled={data.lookSettings.motifs !== false}
+        categorySlug={data.categorySlug}
+        businessType={venue?.business_type ?? null}
+        policy={lookPolicy}
+        className="primo-owner-app-look"
+        testId="owner-app-root"
+      >
       {data.loading ? (
         <div className="primo-owner-column" style={{ padding: 20 }}>
           <section className="primo-card primo-card--calm">
@@ -785,6 +789,7 @@ export function OwnerAppPage() {
           <div className="primo-owner-column">
             <OwnerAppHeader
               venueName={venue.name}
+              logoUrl={venue.logo_url}
               subtitle={headerSubtitle}
               lookSlug={effectiveLookSlug}
               primoCode={venue.primo_code}
@@ -1034,11 +1039,13 @@ export function OwnerAppPage() {
                 })}
               </section>
 
-              {/* 9. Bottom Counter Shelf (Cartoon / Speels Look ONLY) */}
-              <CounterShelf
-                categorySlug={data.categorySlug}
-                businessType={venue.business_type}
-              />
+              {/* 9. Bottom Counter Shelf (Cartoon / Speels Look ONLY; never in Pro theme) */}
+              {!isPro && (
+                <CounterShelf
+                  categorySlug={data.categorySlug}
+                  businessType={venue.business_type}
+                />
+              )}
             </main>
 
             {toastMsg && (
@@ -1252,14 +1259,16 @@ export function OwnerAppPage() {
                 className="primo-card primo-card--calm primo-card--ribboned primo-stack"
                 data-testid="owner-posts-drawer"
               >
-                <div className="primo-studio-form-rib" aria-hidden="true">
-                  <DemoShardsSvg
-                    fill="var(--p-ribbon-1, #c2361f)"
-                    width={300}
-                    height={26}
-                    variant={effectiveLookSlug === 'cartoon' ? 'cartoon' : 'refined'}
-                  />
-                </div>
+                {!isPro && (
+                  <div className="primo-studio-form-rib" aria-hidden="true">
+                    <DemoShardsSvg
+                      fill="var(--p-ribbon-1, #c2361f)"
+                      width={300}
+                      height={26}
+                      variant={effectiveLookSlug === 'cartoon' ? 'cartoon' : 'refined'}
+                    />
+                  </div>
+                )}
                 {errorMsg && (
                   <div className="primo-banner primo-banner--err" role="alert">
                     {errorMsg}
@@ -1356,6 +1365,7 @@ export function OwnerAppPage() {
           </VenueActionDrawer>
         </div>
       )}
-    </LookProvider>
+      </LookProvider>
+    </PrimoChromeShell>
   );
 }

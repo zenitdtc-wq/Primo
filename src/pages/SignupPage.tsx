@@ -15,6 +15,7 @@ import {
 } from '@/lib/categories';
 import { formatPrimoShortCode } from '@/qr/generate';
 import { PrimoHeader } from '@/components/PrimoHeader';
+import { PrimoChromeShell } from '@/components/chrome/PrimoChromeShell';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { WaitlistForm } from '@/components/WaitlistForm';
 import { CategoryHubPreview } from '@/components/looks/CategoryHubPreview';
@@ -221,7 +222,7 @@ export function SignupPage() {
   const yourVenueFallback = intl.formatMessage({ id: 'common.yourVenue' });
 
   return (
-    <div className="primo-stage" data-skin={stageSkin} data-tone={stageTone}>
+    <PrimoChromeShell className="primo-stage" dataSkin={stageSkin} dataTone={stageTone} testId="signup-root">
       <PrimoHeader />
       <main className="primo-shell primo-shell--wide">
         <section className="primo-card">
@@ -715,6 +716,6 @@ export function SignupPage() {
           </section>
         )}
       </main>
-    </div>
+    </PrimoChromeShell>
   );
 }

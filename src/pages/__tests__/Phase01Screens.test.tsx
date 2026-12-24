@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
+import { PrimoThemeProvider } from '@/theme/PrimoThemeProvider';
 import { getLocalSeedCategories } from '@/lib/categories';
 
 const { rpcMock, fromMock } = vi.hoisted(() => ({
@@ -160,10 +161,12 @@ describe('Phase 01 Screens', () => {
     expect(screen.getByText('Jouw zaak, jouw eigen app.')).toBeInTheDocument();
   });
 
-  it('LoginPage renders pigeon video background, pauses under reduced motion, and toggles 6-digit code form', () => {
+  it('LoginPage renders pigeon video background in Speels theme, pauses under reduced motion, and toggles 6-digit code form', () => {
     const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
 
-    const { container } = render(wrap(<LoginPage />));
+    const { container } = render(
+      <PrimoThemeProvider initialTheme="speels">{wrap(<LoginPage />)}</PrimoThemeProvider>,
+    );
     const video = container.querySelector('video');
     expect(video).not.toBeNull();
     expect(video?.getAttribute('src')).toBe('/media/login_slow.mp4');

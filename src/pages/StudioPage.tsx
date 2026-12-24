@@ -79,6 +79,9 @@ import {
 } from '@/lib/photoFilterSession';
 import { normalizeHostProfile, type VenueHostProfile } from '@/lib/hostProfile';
 import { LookProvider } from '@/components/looks/LookProvider';
+import { PrimoChromeShell } from '@/components/chrome/PrimoChromeShell';
+import { VenueEmblem } from '@/components/chrome/VenueEmblem';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { buildVenueQrUrl, formatPrimoShortCode, qrSvg } from '@/qr/generate';
 import { crowdLabelFor, type CrowdLevel } from '@/logic/surfaces';
@@ -157,6 +160,7 @@ interface StudioVenue {
   business_type?: string;
   look_slug?: string | null;
   accent_color?: string | null;
+  logo_url?: string | null;
   cover_url?: string | null;
   cover_focal_x?: number | null;
   cover_focal_y?: number | null;
@@ -205,6 +209,7 @@ export function StudioPage() {
   const intl = useIntl();
   const { locale } = useLocale();
   const { user, loading: authLoading, signOut } = useAuth();
+  const { isPro } = usePrimoTheme();
   const userId = user?.id ?? null;
 
   const initialTabParam = searchParams.get('tab') as StudioTab | null;
@@ -305,7 +310,7 @@ export function StudioPage() {
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, banner_sticker, features, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, logo_url, cover_url, cover_focal_x, cover_focal_y, tagline, banner_sticker, features, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();
@@ -999,30 +1004,31 @@ export function StudioPage() {
   );
 
   return (
-    <LookProvider
-      lookSlug={venue?.look_slug ?? DEFAULT_LOOK_SLUG}
-      accentColor={venue?.accent_color ?? undefined}
-      scheme={lookSettings.scheme ?? null}
-      coverUrl={venue?.cover_url ?? null}
-      coverFocalX={venue?.cover_focal_x ?? 0.5}
-      coverFocalY={venue?.cover_focal_y ?? 0.5}
-      bgImageUrl={lookSettings.bg_image_url ?? null}
-      bgFocalX={lookSettings.bg_focal_x ?? 0.5}
-      bgFocalY={lookSettings.bg_focal_y ?? 0.5}
-      bgMode={lookSettings.bg_mode ?? 'sfeer'}
-      glare={lookSettings.glare ?? 'random'}
-      background={lookSettings.background ?? 'foto'}
-      edges={lookSettings.edges ?? 'spin'}
-      motifsEnabled={lookSettings.motifs !== false}
-      categorySlug={categorySlug}
-      businessType={venue?.business_type ?? null}
-      policy={{
-        tone: venue?.tone ?? 'normal',
-        isStarter: venue?.plan === 'start',
-      }}
-      className="primo-studio-look"
-      testId="studio-root"
-    >
+    <PrimoChromeShell className="primo-chrome-studio-wrap">
+      <LookProvider
+        lookSlug={venue?.look_slug ?? DEFAULT_LOOK_SLUG}
+        accentColor={venue?.accent_color ?? undefined}
+        scheme={lookSettings.scheme ?? null}
+        coverUrl={venue?.cover_url ?? null}
+        coverFocalX={venue?.cover_focal_x ?? 0.5}
+        coverFocalY={venue?.cover_focal_y ?? 0.5}
+        bgImageUrl={lookSettings.bg_image_url ?? null}
+        bgFocalX={lookSettings.bg_focal_x ?? 0.5}
+        bgFocalY={lookSettings.bg_focal_y ?? 0.5}
+        bgMode={lookSettings.bg_mode ?? 'sfeer'}
+        glare={lookSettings.glare ?? 'random'}
+        background={lookSettings.background ?? 'foto'}
+        edges={lookSettings.edges ?? 'spin'}
+        motifsEnabled={lookSettings.motifs !== false}
+        categorySlug={categorySlug}
+        businessType={venue?.business_type ?? null}
+        policy={{
+          tone: venue?.tone ?? 'normal',
+          isStarter: venue?.plan === 'start',
+        }}
+        className="primo-studio-look"
+        testId="studio-root"
+      >
       <PrimoHeader hideHomeTestId />
       <div className="primo-studio-shell">
         {venue && membership && (
@@ -1123,10 +1129,22 @@ export function StudioPage() {
           <>
             <section className="primo-card primo-studio-header-card">
               <div className="primo-studio-header-bar">
-                <div className="primo-row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <div className="primo-card-ribbon primo-studio-ribbon">
-                    <FormattedMessage id="nav.studio" /> · {venue.name}
-                  </div>
+                <div className="primo-row" style={{ gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  {isPro ? (
+                    <div className="primo-studio-venue-ident">
+                      <VenueEmblem name={venue.name} logoUrl={venue.logo_url} />
+                      <div>
+                        <h1 className="primo-studio-venue-title">{venue.name}</h1>
+                        <div className="primo-studio-venue-sub">
+                          <FormattedMessage id="nav.studio" />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="primo-card-ribbon primo-studio-ribbon">
+                      <FormattedMessage id="nav.studio" /> · {venue.name}
+                    </div>
+                  )}
                   <button
                     type="button"
                     className={`primo-status-pill primo-status-pill--btn ${
@@ -1654,14 +1672,16 @@ export function StudioPage() {
                 className="primo-card primo-card--calm primo-card--ribboned primo-stack"
                 data-testid="studio-posts-panel"
               >
-                <div className="primo-studio-form-rib" aria-hidden="true">
-                  <DemoShardsSvg
-                    fill="var(--p-ribbon-1, #c2361f)"
-                    width={300}
-                    height={26}
-                    variant={(venue.look_slug ?? DEFAULT_LOOK_SLUG) === 'cartoon' ? 'cartoon' : 'refined'}
-                  />
-                </div>
+                {!isPro && (
+                  <div className="primo-studio-form-rib" aria-hidden="true">
+                    <DemoShardsSvg
+                      fill="var(--p-ribbon-1, #c2361f)"
+                      width={300}
+                      height={26}
+                      variant={(venue.look_slug ?? DEFAULT_LOOK_SLUG) === 'cartoon' ? 'cartoon' : 'refined'}
+                    />
+                  </div>
+                )}
                 <h1 className="primo-heading">
                   <FormattedMessage id="mvp.newPost" />
                 </h1>
@@ -2060,6 +2080,7 @@ export function StudioPage() {
         )}
         </main>
       </div>
-    </LookProvider>
+      </LookProvider>
+    </PrimoChromeShell>
   );
 }

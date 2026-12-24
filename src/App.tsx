@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { AuthProvider } from '@/auth/AuthProvider';
+import { PrimoThemeProvider } from '@/theme/PrimoThemeProvider';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LandingPage } from '@/pages/LandingPage';
 import { GuestClaimPrompt } from '@/components/account/GuestClaimPrompt';
@@ -84,42 +85,44 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <LocaleProvider>
-        <ErrorBoundary>
-          <AuthProvider>
-            <BrowserRouter>
-              <Suspense fallback={null}>
-                <Routes>
-                  <Route path="/" element={<LandingPage />} />
-                  <Route path="/gsm" element={<InstallHelpPage />} />
-                  <Route path="/hulp/gsm" element={<Navigate to="/gsm" replace />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/auth/callback" element={<AuthCallbackPage />} />
-                  <Route path="/auth/confirm" element={<AuthConfirmPage />} />
-                  <Route path="/signup" element={<SignupPage />} />
-                  <Route path="/sectoren" element={<SectorsPage />} />
-                  <Route path="/sectoren/:slug" element={<SectorDetailPage />} />
-                  <Route path="/admin" element={<AdminPage />} />
-                  <Route path="/v/:slug" element={<VenueHubPage />} />
-                  <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
-                  <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
-                  <Route path="/reservatie/:token" element={<GuestBookingPage />} />
-                  <Route path="/bestelling/:token" element={<GuestOrderPage />} />
-                  <Route path="/studio/:slug" element={<StudioPage />} />
-                  <Route path="/zaak/:slug" element={<OwnerAppPage />} />
-                  <Route path="/me" element={<ProfilePage />} />
-                  {LazyDevWiresPage && (
-                    <Route path="/dev/wires" element={<LazyDevWiresPage />} />
-                  )}
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Suspense>
-              {/* P14: renders nothing until a signed-in user has guest records to link (no hydration impact on /) */}
-              <GuestClaimPrompt />
-              {/* P10: a notification tap routes the already open app window in place */}
-              <ServiceWorkerNavigation />
-            </BrowserRouter>
-          </AuthProvider>
-        </ErrorBoundary>
+        <PrimoThemeProvider>
+          <ErrorBoundary>
+            <AuthProvider>
+              <BrowserRouter>
+                <Suspense fallback={null}>
+                  <Routes>
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/gsm" element={<InstallHelpPage />} />
+                    <Route path="/hulp/gsm" element={<Navigate to="/gsm" replace />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                    <Route path="/auth/confirm" element={<AuthConfirmPage />} />
+                    <Route path="/signup" element={<SignupPage />} />
+                    <Route path="/sectoren" element={<SectorsPage />} />
+                    <Route path="/sectoren/:slug" element={<SectorDetailPage />} />
+                    <Route path="/admin" element={<AdminPage />} />
+                    <Route path="/v/:slug" element={<VenueHubPage />} />
+                    <Route path="/v/:slug/mijn-code" element={<MyCodePage />} />
+                    <Route path="/q/:code" element={<PrimoCodeResolvePage />} />
+                    <Route path="/reservatie/:token" element={<GuestBookingPage />} />
+                    <Route path="/bestelling/:token" element={<GuestOrderPage />} />
+                    <Route path="/studio/:slug" element={<StudioPage />} />
+                    <Route path="/zaak/:slug" element={<OwnerAppPage />} />
+                    <Route path="/me" element={<ProfilePage />} />
+                    {LazyDevWiresPage && (
+                      <Route path="/dev/wires" element={<LazyDevWiresPage />} />
+                    )}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+                {/* P14: renders nothing until a signed-in user has guest records to link (no hydration impact on /) */}
+                <GuestClaimPrompt />
+                {/* P10: a notification tap routes the already open app window in place */}
+                <ServiceWorkerNavigation />
+              </BrowserRouter>
+            </AuthProvider>
+          </ErrorBoundary>
+        </PrimoThemeProvider>
       </LocaleProvider>
     </QueryClientProvider>
   );

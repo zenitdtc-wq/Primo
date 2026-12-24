@@ -19,6 +19,8 @@ import { fetchMyVenues, resolvePostLoginPath } from '@/lib/myVenues';
 import { useAuth } from '@/auth/AuthProvider';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { PrimoChromeShell } from '@/components/chrome/PrimoChromeShell';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 
 export function AuthCallbackPage() {
   const intl = useIntl();
@@ -26,6 +28,7 @@ export function AuthCallbackPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { refreshAuth } = useAuth();
+  const { isPro } = usePrimoTheme();
 
   const rawNextRef = useRef<string | null>(searchParams.get('next'));
   const rawNext = rawNextRef.current;
@@ -211,7 +214,7 @@ export function AuthCallbackPage() {
   };
 
   return (
-    <main className="primo-login-stage">
+    <PrimoChromeShell as="main" className="primo-login-stage">
       <section className="primo-login-card">
         <span
           style={{
@@ -222,7 +225,7 @@ export function AuthCallbackPage() {
             lineHeight: 1,
           }}
         >
-          primo<span style={{ color: '#C2551F' }}>.</span>
+          primo<span className="primo-login-logo-dot" style={{ color: isPro ? undefined : '#C2551F' }}>.</span>
         </span>
 
         {failed ? (
@@ -322,6 +325,6 @@ export function AuthCallbackPage() {
       </section>
 
       <OnePigeonTag floatingLogin />
-    </main>
+    </PrimoChromeShell>
   );
 }

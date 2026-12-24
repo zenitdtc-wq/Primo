@@ -1,5 +1,6 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLook } from '@/components/looks/LookProvider';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 import { DemoShardsSvg } from '@/components/hub/DemoShardsSvg';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatBrusselsDate, formatBrusselsTime } from '@/lib/datetime';
@@ -30,7 +31,8 @@ export function OwnerTodayCard({
   const intl = useIntl();
   const { locale } = useLocale();
   const { look } = useLook();
-  const isCartoon = look.slug === 'cartoon';
+  const { isPro } = usePrimoTheme();
+  const isCartoon = look.slug === 'cartoon' && !isPro;
 
   const visibleBookings = bookings.slice(0, 4);
   const visibleOrders = orders.slice(0, 2);

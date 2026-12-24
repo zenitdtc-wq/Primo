@@ -22,6 +22,8 @@ import { fetchMyVenues, resolvePostLoginPath } from '@/lib/myVenues';
 import { useAuth } from '@/auth/AuthProvider';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { PrimoChromeShell } from '@/components/chrome/PrimoChromeShell';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 
 export function AuthConfirmPage() {
   const intl = useIntl();
@@ -29,6 +31,7 @@ export function AuthConfirmPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { refreshAuth } = useAuth();
+  const { isPro } = usePrimoTheme();
 
   // Capture query params once on mount so stripping the URL never loses them.
   const initialParamsRef = useRef<{
@@ -213,7 +216,7 @@ export function AuthConfirmPage() {
   };
 
   return (
-    <main className="primo-login-stage">
+    <PrimoChromeShell as="main" className="primo-login-stage">
       <section className="primo-login-card">
         <span
           style={{
@@ -224,7 +227,7 @@ export function AuthConfirmPage() {
             lineHeight: 1,
           }}
         >
-          primo<span style={{ color: '#C2551F' }}>.</span>
+          primo<span className="primo-login-logo-dot" style={{ color: isPro ? undefined : '#C2551F' }}>.</span>
         </span>
 
         {failed ? (
@@ -321,7 +324,7 @@ export function AuthConfirmPage() {
             <h1 className="primo-heading" style={{ fontSize: 26 }}>
               <FormattedMessage id="auth.confirmTitle" />
             </h1>
-            <p style={{ margin: 0, fontSize: 15, color: '#3A3833' }}>
+            <p className="primo-login-lead" style={{ margin: 0, fontSize: 15, color: isPro ? undefined : '#3A3833' }}>
               <FormattedMessage id="auth.confirmBody" />
             </p>
             <button
@@ -343,6 +346,6 @@ export function AuthConfirmPage() {
       </section>
 
       <OnePigeonTag floatingLogin />
-    </main>
+    </PrimoChromeShell>
   );
 }

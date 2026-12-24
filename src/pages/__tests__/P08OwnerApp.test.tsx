@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
+import { PrimoThemeProvider } from '@/theme/PrimoThemeProvider';
 
 const rpcMock = vi.fn();
 const fromMock = vi.fn();
@@ -282,12 +283,14 @@ describe('P08 Phase B1 — /zaak/:slug OwnerAppPage & Studio Fixes', () => {
 
     render(
       <LocaleProvider initialLocale="nl-BE">
-        <MemoryRouter initialEntries={['/zaak/moromat?zaak=v2']}>
-          <Routes>
-            <Route path="/zaak/:slug" element={<OwnerAppPage />} />
-            <Route path="/studio/:slug" element={<div data-testid="studio-dest">Studio</div>} />
-          </Routes>
-        </MemoryRouter>
+        <PrimoThemeProvider initialTheme="speels">
+          <MemoryRouter initialEntries={['/zaak/moromat?zaak=v2']}>
+            <Routes>
+              <Route path="/zaak/:slug" element={<OwnerAppPage />} />
+              <Route path="/studio/:slug" element={<div data-testid="studio-dest">Studio</div>} />
+            </Routes>
+          </MemoryRouter>
+        </PrimoThemeProvider>
       </LocaleProvider>,
     );
 

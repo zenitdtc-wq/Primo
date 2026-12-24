@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useAuth } from '@/auth/AuthProvider';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
+import { VenueEmblem } from '@/components/chrome/VenueEmblem';
 
 export function PrimoHeader({ hideHomeTestId = false }: { hideHomeTestId?: boolean } = {}) {
   const intl = useIntl();
   const { locale, setLocale } = useLocale();
   const { user, profile, myVenues = [] } = useAuth();
+  const { isPro } = usePrimoTheme();
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerRef = useRef<HTMLDivElement | null>(null);
 
@@ -36,94 +39,100 @@ export function PrimoHeader({ hideHomeTestId = false }: { hideHomeTestId?: boole
 
   return (
     <header className="primo-topbar">
-      <Link
-        to="/"
-        className="primo-brand-btn"
-        data-testid={hideHomeTestId ? undefined : 'nav-home'}
-      >
-        primo<span className="primo-brand-dot">.</span>
-      </Link>
-      <nav className="primo-topbar-actions">
-        {user && visibleVenues.length === 1 && visibleVenues[0] && (
-          <Link
-            to={`/studio/${visibleVenues[0].slug}`}
-            className="primo-btn primo-btn-primary"
-            data-testid="nav-my-venue"
-          >
-            <FormattedMessage id="nav.myVenue" />
-          </Link>
-        )}
-        {user && visibleVenues.length > 1 && (
-          <div className="primo-nav-venue-wrap" ref={pickerRef}>
-            <button
-              type="button"
+      <div className="primo-topbar-inner">
+        <Link
+          to="/"
+          className="primo-brand-btn"
+          data-testid={hideHomeTestId ? undefined : 'nav-home'}
+        >
+          primo<span className="primo-brand-dot">.</span>
+        </Link>
+        <nav className="primo-topbar-actions">
+          {user && visibleVenues.length === 1 && visibleVenues[0] && (
+            <Link
+              to={`/studio/${visibleVenues[0].slug}`}
               className="primo-btn primo-btn-primary"
               data-testid="nav-my-venue"
-              aria-expanded={pickerOpen}
-              aria-haspopup="menu"
-              onClick={() => setPickerOpen((open) => !open)}
             >
-              <FormattedMessage id="nav.myVenue" /> ▾
-            </button>
-            {pickerOpen && (
-              <div
-                className="primo-nav-venue-picker"
-                role="menu"
-                aria-label={intl.formatMessage({ id: 'nav.myVenuesPicker' })}
-                data-testid="nav-my-venue-picker"
+              <FormattedMessage id="nav.myVenue" />
+            </Link>
+          )}
+          {user && visibleVenues.length > 1 && (
+            <div className="primo-nav-venue-wrap" ref={pickerRef}>
+              <button
+                type="button"
+                className="primo-btn primo-btn-primary"
+                data-testid="nav-my-venue"
+                aria-expanded={pickerOpen}
+                aria-haspopup="menu"
+                onClick={() => setPickerOpen((open) => !open)}
               >
-                <div className="primo-nav-venue-picker-title">
-                  <FormattedMessage id="nav.myVenuesPicker" />
+                <FormattedMessage id="nav.myVenue" /> ▾
+              </button>
+              {pickerOpen && (
+                <div
+                  className="primo-nav-venue-picker"
+                  role="menu"
+                  aria-label={intl.formatMessage({ id: 'nav.myVenuesPicker' })}
+                  data-testid="nav-my-venue-picker"
+                >
+                  <div className="primo-nav-venue-picker-title">
+                    <FormattedMessage id="nav.myVenuesPicker" />
+                  </div>
+                  {visibleVenues.map((v) => (
+                    <Link
+                      key={v.venue_id}
+                      to={`/studio/${v.slug}`}
+                      role="menuitem"
+                      className="primo-nav-venue-picker-item"
+                      onClick={() => setPickerOpen(false)}
+                    >
+                      {isPro ? (
+                        <VenueEmblem name={v.name} logoUrl={v.logo_url} size="sm" />
+                      ) : (
+                        <span
+                          className="primo-cat-swatch"
+                          style={{ backgroundColor: v.accent_color || '#E07A5F' }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="primo-nav-venue-picker-name">{v.name}</span>
+                    </Link>
+                  ))}
                 </div>
-                {visibleVenues.map((v) => (
-                  <Link
-                    key={v.venue_id}
-                    to={`/studio/${v.slug}`}
-                    role="menuitem"
-                    className="primo-nav-venue-picker-item"
-                    onClick={() => setPickerOpen(false)}
-                  >
-                    <span
-                      className="primo-cat-swatch"
-                      style={{ backgroundColor: v.accent_color || '#E07A5F' }}
-                      aria-hidden="true"
-                    />
-                    <span className="primo-nav-venue-picker-name">{v.name}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-        <Link to="/sectoren" className="primo-btn primo-btn-secondary">
-          <FormattedMessage id="sectors.navLabel" />
-        </Link>
-        <Link to="/signup" className="primo-btn primo-btn-secondary">
-          <FormattedMessage id="landing.createHub" />
-        </Link>
-        {profile?.is_admin && (
-          <Link to="/admin" className="primo-btn primo-btn-secondary">
-            <FormattedMessage id="admin.navLabel" />
+              )}
+            </div>
+          )}
+          <Link to="/sectoren" className="primo-btn primo-btn-secondary">
+            <FormattedMessage id="sectors.navLabel" />
           </Link>
-        )}
-        <button
-          type="button"
-          className="primo-btn primo-btn-secondary"
-          onClick={() => setLocale(locale === 'nl-BE' ? 'en' : 'nl-BE')}
-          aria-label={intl.formatMessage({ id: 'me.language' })}
-        >
-          {locale === 'nl-BE' ? 'EN' : 'NL'}
-        </button>
-        {user ? (
-          <Link to="/me" className="primo-btn primo-btn-accent">
-            <FormattedMessage id="mvp.myProfile" />
+          <Link to="/signup" className="primo-btn primo-btn-secondary">
+            <FormattedMessage id="landing.createHub" />
           </Link>
-        ) : (
-          <Link to="/login" className="primo-btn primo-btn-primary">
-            <FormattedMessage id="landing.login" />
-          </Link>
-        )}
-      </nav>
+          {profile?.is_admin && (
+            <Link to="/admin" className="primo-btn primo-btn-secondary">
+              <FormattedMessage id="admin.navLabel" />
+            </Link>
+          )}
+          <button
+            type="button"
+            className="primo-btn primo-btn-secondary"
+            onClick={() => setLocale(locale === 'nl-BE' ? 'en' : 'nl-BE')}
+            aria-label={intl.formatMessage({ id: 'me.language' })}
+          >
+            {locale === 'nl-BE' ? 'EN' : 'NL'}
+          </button>
+          {user ? (
+            <Link to="/me" className="primo-btn primo-btn-accent">
+              <FormattedMessage id="mvp.myProfile" />
+            </Link>
+          ) : (
+            <Link to="/login" className="primo-btn primo-btn-primary">
+              <FormattedMessage id="landing.login" />
+            </Link>
+          )}
+        </nav>
+      </div>
     </header>
   );
 }

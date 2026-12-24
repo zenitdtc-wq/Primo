@@ -9,6 +9,7 @@ export interface MyVenueSummary {
   primo_code: string;
   look_slug: string;
   accent_color: string;
+  logo_url?: string | null;
   status: string;
   pilot_status: string;
   sector_name_nl: string;
@@ -27,7 +28,7 @@ export async function fetchMyVenues(): Promise<MyVenueSummary[]> {
     if (res?.error || !Array.isArray(res?.data)) {
       return [];
     }
-    return (res.data as Array<Record<string, unknown>>).map((row) => ({
+    const base = (res.data as Array<Record<string, unknown>>).map((row) => ({
       venue_id: String(row.venue_id ?? ''),
       role: String(row.role ?? 'staff'),
       name: String(row.name ?? ''),
@@ -35,6 +36,7 @@ export async function fetchMyVenues(): Promise<MyVenueSummary[]> {
       primo_code: String(row.primo_code ?? '').trim().toUpperCase(),
       look_slug: String(row.look_slug ?? 'bistro'),
       accent_color: String(row.accent_color ?? '#E07A5F'),
+      logo_url: typeof row.logo_url === 'string' && row.logo_url.trim() ? row.logo_url.trim() : null,
       status: String(row.status ?? 'draft'),
       pilot_status: String(row.pilot_status ?? 'pilot'),
       sector_name_nl: String(row.sector_name_nl ?? ''),
@@ -43,6 +45,35 @@ export async function fetchMyVenues(): Promise<MyVenueSummary[]> {
       business_type: String(row.business_type ?? 'horeca'),
       created_at: String(row.created_at ?? ''),
     }));
+
+    // Enrich logo_url from existing venues.logo_url column (zero migration; RLS allows staff/owner read).
+    const missingLogoIds = base.filter((v) => !v.logo_url && v.venue_id).map((v) => v.venue_id);
+    if (missingLogoIds.length > 0 && typeof supabase.from === 'function') {
+      try {
+        const logoRes = await supabase
+          .from('venues')
+          .select('id, logo_url')
+          .in('id', missingLogoIds);
+        if (!logoRes?.error && Array.isArray(logoRes?.data)) {
+          const logoById = new Map<string, string>();
+          for (const item of logoRes.data as Array<{ id?: string; logo_url?: string | null }>) {
+            if (item.id && typeof item.logo_url === 'string' && item.logo_url.trim()) {
+              logoById.set(item.id, item.logo_url.trim());
+            }
+          }
+          if (logoById.size > 0) {
+            return base.map((v) => ({
+              ...v,
+              logo_url: v.logo_url ?? logoById.get(v.venue_id) ?? null,
+            }));
+          }
+        }
+      } catch {
+        // Ignore enrichment errors (e.g. partial unit-test mocks).
+      }
+    }
+
+    return base;
   } catch {
     return [];
   }

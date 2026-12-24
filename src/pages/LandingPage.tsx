@@ -28,7 +28,8 @@ import {
   type PublicPlanPricing,
 } from '@/lib/frontpage';
 import { OnePigeonIntro } from '@/components/landing/OnePigeonIntro';
-import { HeroIllustration, TiltShiftTownBackdrop } from '@/components/landing/HeroIllustration';
+import { HeroIllustration } from '@/components/landing/HeroIllustration';
+import { StreetBackdrop } from '@/components/landing/StreetBackdrop';
 import { OntdekDeck } from '@/components/landing/OntdekDeck';
 import { DemoRequestForm } from '@/components/landing/DemoRequestForm';
 import { LegalModal, type LegalModalKind } from '@/components/landing/LegalModal';
@@ -304,12 +305,13 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
 
   return (
     <div className={`primo-lp${introActive ? ' primo-lp--wait' : ''}`}>
+      <StreetBackdrop paused={tabHidden || introActive} prerender={prerender} />
       <OnePigeonIntro logoRef={logoRef} disabled={prerender} onStateChange={setIntroActive} />
 
-      {/* Top Hero + Miniature Town Tilt-Shift Backdrop (§11.2) */}
+      <div className="primo-lp-content">
+      {/* Top Hero over fixed street backdrop (P21 §2) */}
       <div className="primo-lp-hero-wrap">
-        <TiltShiftTownBackdrop paused={tabHidden || introActive} />
-
+        <div className="primo-lp-header-bar">
         <header className="primo-lp-container primo-lp-header">
           <a
             href="#top"
@@ -347,6 +349,7 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
             </Link>
           </nav>
         </header>
+        </div>
 
         <section id="top" className="primo-lp-container primo-lp-hero">
           <div className="primo-lp-hero-copy">
@@ -676,16 +679,8 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Lower Section: Translucent Painting Backdrop behind "Ontdek je buurt" + Footer (§11.2.0) */}
+        {/* Lower Section: Ontdek je buurt + Footer over street backdrop */}
         <div className="primo-lp-lower">
-          <img
-            src="/media/painting.webp"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            className="primo-lp-painting"
-          />
 
           <section id="zoek" className="primo-lp-section">
             <div className="primo-lp-container primo-stack" style={{ gap: 20 }}>
@@ -961,6 +956,7 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
       />
 
       <LegalModal kind={legalModal} company={company} onClose={() => setLegalModal(null)} />
+      </div>
     </div>
   );
 }

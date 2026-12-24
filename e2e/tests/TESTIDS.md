@@ -277,6 +277,9 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `invite-row`
 - `invite-save`
 - `invite-stop`
+- `landing-street-bg`
+- `landing-street-poster`
+- `landing-street-video`
 - `live-duration-${minutes}`
 - `live-edit`
 - `live-photo-input`
@@ -315,7 +318,14 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `me-push-global-toggle`
 - `me-venue-card`
 - `me-venue-chat-email-toggle`
+- `me-venue-menu`
+- `me-venue-more-btn`
 - `me-venue-notify-toggle`
+- `me-venue-offline-confirm`
+- `me-venue-offline-confirm-cancel`
+- `me-venue-offline-confirm-yes`
+- `me-venue-share-code`
+- `me-venue-toggle-status`
 - `me-view-as-customer`
 - `myvenue-remove`
 - `myvenue-row`
@@ -559,6 +569,12 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `studio-venue-status-badge`
 - `studio-view-as-customer`
 - `studio-weekly-digest-toggle`
+- `theme-mode-dark`
+- `theme-mode-light`
+- `theme-mode-selector`
+- `theme-option-pro`
+- `theme-option-speels`
+- `theme-selector`
 - `ticket-accept`
 - `ticket-refuse`
 - `tile-chats`
@@ -574,6 +590,8 @@ The wire tests drive the real app only through these `data-testid` values (from 
 - `turnstile-tip-venue`
 - `turnstile-widget`
 - `venue-add`
+- `venue-emblem`
+- `venue-monogram`
 - `venue-publish-btn`
 - `venue-publish-mfa-gate`
 - `venue-search-card-${slug}`
