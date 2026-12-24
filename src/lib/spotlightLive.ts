@@ -74,7 +74,7 @@ export interface SpotlightAttendeesResponse {
 
 export interface TimedPostFields {
   id: string;
-  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live' | 'today_deal' | 'tip';
   title: string;
   body: string;
   image_url?: string | null;
