@@ -439,7 +439,7 @@ export function ProfilePage() {
                       style={isPro ? undefined : { borderLeftColor: v.accent_color || '#E07A5F' }}
                     >
                       <div className="primo-me-venue-top">
-                        {isPro ? (
+                        {isPro || v.logo_url ? (
                           <VenueEmblem name={v.name} logoUrl={v.logo_url} />
                         ) : (
                           <span

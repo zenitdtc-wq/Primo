@@ -82,6 +82,16 @@ import { HubTilesGrid, type HubSecondaryTile } from '@/components/hub/HubTilesGr
 import { SpotlightReel, type HubReelSlide } from '@/components/hub/SpotlightReel';
 import { LiveMomentBanner } from '@/components/hub/LiveMomentBanner';
 import { SpotlightHeroCard } from '@/components/hub/SpotlightHeroCard';
+import { TodayDealCard } from '@/components/hub/TodayDealCard';
+import { WeekDealsStrip } from '@/components/hub/WeekDealsStrip';
+import { TipsPostsSection } from '@/components/hub/TipsPostsSection';
+import {
+  isTodayDealActiveNow,
+  mergeVenueModules,
+  normalizeTipMeta,
+  selectActiveWeekDeals,
+  type VenueModulesConfig,
+} from '@/lib/venueModules';
 import {
   ARTIST_PLATFORM_META,
   extractDisplayHost,
@@ -158,7 +168,7 @@ interface VenueRow {
 
 interface PostRow {
   id: string;
-  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live' | 'today_deal' | 'tip';
   title: string;
   body: string;
   image_url?: string | null;
@@ -166,6 +176,7 @@ interface PostRow {
   ends_at?: string | null;
   stopped_at?: string | null;
   links?: unknown;
+  meta?: unknown;
   valid_until: string | null;
   is_sample: boolean;
   created_at: string;
@@ -474,6 +485,7 @@ export function VenueHubPage() {
   const [orderingSettings, setOrderingSettings] = useState<VenueOrderingSettings>(() =>
     mergeOrderingSettings(null),
   );
+  const [venueModules, setVenueModules] = useState<VenueModulesConfig>(() => mergeVenueModules(null));
   const [posts, setPosts] = useState<PostRow[]>([]);
   const [program, setProgram] = useState<LoyaltyProgramRow | null>(null);
   const [host, setHost] = useState<VenueHostProfile | null>(null);
@@ -652,7 +664,7 @@ export function VenueHubPage() {
     ] = await Promise.all([
       supabase
         .from('posts')
-        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, links, valid_until, is_sample, created_at')
+        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, links, meta, valid_until, is_sample, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
         .limit(30),
@@ -677,7 +689,7 @@ export function VenueHubPage() {
         .eq('venue_id', v.id)
         .order('weekday', { ascending: true })
         .order('opens', { ascending: true }),
-      supabase.from('venue_settings').select('booking, look, shop, ordering, adult_only_override').eq('venue_id', v.id).maybeSingle(),
+      supabase.from('venue_settings').select('booking, look, shop, ordering, adult_only_override, modules').eq('venue_id', v.id).maybeSingle(),
       supabase
         .from('products')
         .select('*')
@@ -916,6 +928,7 @@ export function VenueHubPage() {
       shop?: Partial<ShopSettings>;
       ordering?: Partial<VenueOrderingSettings>;
       adult_only_override?: boolean | null;
+      modules?: unknown;
     } | null;
     const catRow = categoryRes.data as CategoryMetaRow | null;
     setAdultOnly(
@@ -925,6 +938,7 @@ export function VenueHubPage() {
     );
     const resolvedCatSlug = catRow?.slug ?? null;
     setCategorySlug(resolvedCatSlug);
+    setVenueModules(mergeVenueModules(settingsRow?.modules, resolvedCatSlug));
     const caps = Array.isArray(catRow?.extra_capabilities) ? catRow.extra_capabilities : [];
     setCategoryCapabilities(caps);
     setSettings(mergeBookingSettings(v.business_type, settingsRow?.booking, resolvedCatSlug));
@@ -1235,15 +1249,28 @@ export function VenueHubPage() {
   const visiblePosts = useMemo(
     () =>
       posts.filter((p) => {
-        if (!showPrimeurs && (p.type === 'offer' || p.type === 'primeur' || p.type === 'spotlight' || p.type === 'live')) {
+        if (
+          !showPrimeurs &&
+          (p.type === 'offer' ||
+            p.type === 'primeur' ||
+            p.type === 'spotlight' ||
+            p.type === 'live' ||
+            p.type === 'today_deal')
+        ) {
           return false;
         }
         if (p.type === 'spotlight' || p.type === 'live') {
           return isTimedPostActiveNow(p, nowMs);
         }
+        if (p.type === 'today_deal') {
+          return venueModules.today_deal && isTodayDealActiveNow(p, nowMs);
+        }
+        if (p.type === 'tip') {
+          return venueModules.posts_tips && !p.stopped_at;
+        }
         return true;
       }),
-    [posts, showPrimeurs, nowMs],
+    [posts, showPrimeurs, venueModules.today_deal, venueModules.posts_tips, nowMs],
   );
   const activeLiveMoment = useMemo(
     () => visiblePosts.find((p) => p.type === 'live') ?? null,
@@ -1253,11 +1280,37 @@ export function VenueHubPage() {
     () => visiblePosts.find((p) => p.type === 'spotlight') ?? null,
     [visiblePosts],
   );
+  const activeTodayDeal = useMemo(
+    () => (showPrimeurs && venueModules.today_deal ? visiblePosts.find((p) => p.type === 'today_deal') ?? null : null),
+    [visiblePosts, showPrimeurs, venueModules.today_deal],
+  );
+  const activeWeekDeals = useMemo(
+    () => (showPrimeurs ? selectActiveWeekDeals(visiblePosts, venueModules.week_deals, nowMs) : []),
+    [visiblePosts, showPrimeurs, venueModules.week_deals, nowMs],
+  );
+  const visibleTipPosts = useMemo(
+    () => (venueModules.posts_tips ? visiblePosts.filter((p) => p.type === 'tip') : []),
+    [visiblePosts, venueModules.posts_tips],
+  );
   const visibleProgram = showPrimeurs ? program : null;
 
-  // Auto-hide spotlight / live moment immediately when ends_at passes
+  // Dynamic favicon on /v/:slug when venue has an emblem and Look allows it (restored on unmount)
   useEffect(() => {
-    const endTimes = [activeLiveMoment?.ends_at, activeSpotlight?.ends_at]
+    if (typeof document === 'undefined') return undefined;
+    const emblemUrl = venue?.logo_url?.trim();
+    if (!emblemUrl || effectiveTone === 'sober') return undefined;
+    const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!iconLink) return undefined;
+    const previousHref = iconLink.getAttribute('href') ?? '/icons/favicon-32.png';
+    iconLink.setAttribute('href', emblemUrl);
+    return () => {
+      iconLink.setAttribute('href', previousHref);
+    };
+  }, [venue?.logo_url, effectiveTone]);
+
+  // Auto-hide spotlight / live moment / today_deal immediately when ends_at passes
+  useEffect(() => {
+    const endTimes = [activeLiveMoment?.ends_at, activeSpotlight?.ends_at, activeTodayDeal?.ends_at]
       .filter((x): x is string => Boolean(x))
       .map((x) => Date.parse(x))
       .filter((ts) => !Number.isNaN(ts) && ts > Date.now());
@@ -1266,7 +1319,7 @@ export function VenueHubPage() {
     const delay = Math.min(soonest - Date.now() + 150, 2_147_483_000);
     const timer = window.setTimeout(() => setNowMs(Date.now()), Math.max(200, delay));
     return () => window.clearTimeout(timer);
-  }, [activeLiveMoment?.ends_at, activeSpotlight?.ends_at]);
+  }, [activeLiveMoment?.ends_at, activeSpotlight?.ends_at, activeTodayDeal?.ends_at]);
 
   // Load public "Ik kom!" count + caller's own boolean (zero attendee identities)
   const activeSpotlightId = activeSpotlight?.id ?? null;
@@ -2256,6 +2309,24 @@ export function VenueHubPage() {
               />
             )}
 
+            {/* P22 §3: Vandaag-deal with live countdown (strictly hidden when module OFF or expired) */}
+            {activeTodayDeal && (
+              <TodayDealCard
+                post={activeTodayDeal}
+                onOpenDetail={() => openPost(activeTodayDeal.id)}
+                onExpired={() => setNowMs(Date.now())}
+              />
+            )}
+
+            {/* P22 §4: Deze week horizontal strip (strictly hidden when module OFF or < 2 active offers) */}
+            {activeWeekDeals.length >= 2 && (
+              <WeekDealsStrip
+                deals={activeWeekDeals}
+                locale={locale}
+                onSelectDeal={(postId) => openPost(postId)}
+              />
+            )}
+
             {/* Compact active booking/order/hold shortcut strip (only when the customer has active items) */}
             {activeBookingsCount > 0 && (
               <button
@@ -2335,6 +2406,18 @@ export function VenueHubPage() {
                 isSober={sections.isSober}
                 isLoggedIn={Boolean(user)}
                 onOpenCard={() => setDrawer('stamps')}
+              />
+            )}
+
+            {/* P22 §5: Recept / Tip posts (strictly hidden when module OFF or 0 tips) */}
+            {visibleTipPosts.length > 0 && (
+              <TipsPostsSection
+                posts={visibleTipPosts}
+                defaultLabel={venueModules.posts_tips_label}
+                products={products}
+                allPosts={visiblePosts}
+                onOpenPost={(postId) => openPost(postId)}
+                onOpenProduct={sections.canOrder ? () => setDrawer('order') : undefined}
               />
             )}
 
@@ -2504,11 +2587,17 @@ export function VenueHubPage() {
                           ? 'hub.reelBadgeSpotlight'
                           : selectedPost.type === 'live'
                             ? 'hub.reelBadgeLive'
-                            : selectedPost.type === 'primeur'
-                              ? 'hub.reelBadgePrimeur'
-                              : selectedPost.type === 'offer'
-                                ? 'hub.reelBadgeOffer'
-                                : 'hub.reelBadgeNew'
+                            : selectedPost.type === 'today_deal'
+                              ? 'todayDeal.badge'
+                              : selectedPost.type === 'tip'
+                                ? normalizeTipMeta(selectedPost.meta, venueModules.posts_tips_label).label_kind === 'recipe'
+                                  ? 'tips.labelRecipe'
+                                  : 'tips.labelTip'
+                                : selectedPost.type === 'primeur'
+                                  ? 'hub.reelBadgePrimeur'
+                                  : selectedPost.type === 'offer'
+                                    ? 'hub.reelBadgeOffer'
+                                    : 'hub.reelBadgeNew'
                     }
                   />
                 </span>

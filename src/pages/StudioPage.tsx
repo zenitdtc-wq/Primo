@@ -67,6 +67,11 @@ import { StudioQrPanel } from '@/components/studio/StudioQrPanel';
 import { StudioPrimoCodePanel, type VenueCheckinSettings, type VenueWelcomePackState } from '@/components/studio/StudioPrimoCodePanel';
 import { StudioLookPanel } from '@/components/studio/StudioLookPanel';
 import { StudioHostPanel } from '@/components/studio/StudioHostPanel';
+import { StudioModulesPanel } from '@/components/studio/StudioModulesPanel';
+import { StudioEmblemPanel } from '@/components/studio/StudioEmblemPanel';
+import { OwnerTodayDealPanel } from '@/components/studio/OwnerTodayDealPanel';
+import { OwnerTipPostPanel } from '@/components/studio/OwnerTipPostPanel';
+import { mergeVenueModules, type VenueModulesConfig } from '@/lib/venueModules';
 import { OwnerChatInboxPanel } from '@/components/chat/OwnerChatInboxPanel';
 import { OwnerChatSettingsPanel } from '@/components/chat/OwnerChatSettingsPanel';
 import { fetchVenueChatUnreadCount, mergeChatSettings, type VenueChatSettings } from '@/lib/chat';
@@ -89,7 +94,9 @@ import {
   ALL_LOOKS,
   DEFAULT_LOOK_SLUG,
   DEMO_LOOKS,
+  getLookBySlug,
   isLookAllowedForVenue,
+  resolveEffectiveLookSlug,
   type VenueLookSettings,
 } from '@/lib/looks';
 import type { CategoryTone } from '@/lib/categories';
@@ -132,7 +139,7 @@ interface StaffRow extends StaffMemberRow {
 
 interface VenuePost {
   id: string;
-  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live';
+  type: 'update' | 'offer' | 'primeur' | 'spotlight' | 'live' | 'today_deal' | 'tip';
   title: string;
   body: string;
   image_url?: string | null;
@@ -141,6 +148,8 @@ interface VenuePost {
   stopped_at?: string | null;
   valid_until?: string | null;
   links?: unknown;
+  send_push?: boolean;
+  meta?: unknown;
   created_at: string;
 }
 
@@ -259,6 +268,7 @@ export function StudioPage() {
     mergeOrderingSettings(null),
   );
   const [chatSettings, setChatSettings] = useState<VenueChatSettings>(() => mergeChatSettings(null));
+  const [venueModules, setVenueModules] = useState<VenueModulesConfig>(() => mergeVenueModules(null));
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
   const chatThreadId = searchParams.get('thread');
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
@@ -284,6 +294,7 @@ export function StudioPage() {
   const [postType, setPostType] = useState<'update' | 'offer' | 'primeur'>('update');
   const [postTitle, setPostTitle] = useState('');
   const [postBody, setPostBody] = useState('');
+  const [postValidUntil, setPostValidUntil] = useState('');
   const [postPhotoCandidates, setPostPhotoCandidates] = useState<FilteredPhotoCandidateSet | null>(
     null,
   );
@@ -375,7 +386,7 @@ export function StudioPage() {
         .limit(20),
       supabase
         .from('posts')
-        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, valid_until, links, created_at')
+        .select('id, type, title, body, image_url, starts_at, ends_at, stopped_at, valid_until, links, send_push, meta, created_at')
         .eq('venue_id', v.id)
         .order('created_at', { ascending: false })
         .limit(30),
@@ -385,7 +396,7 @@ export function StudioPage() {
         .eq('venue_id', v.id),
       supabase
         .from('venue_settings')
-        .select('booking, checkin, look, shop, ordering, chat')
+        .select('booking, checkin, look, shop, ordering, chat, modules')
         .eq('venue_id', v.id)
         .maybeSingle(),
       supabase
@@ -561,6 +572,8 @@ export function StudioPage() {
     } | null;
     const resolvedCatSlug = catMeta?.slug ?? null;
     setCategorySlug(resolvedCatSlug);
+    const rawModules = (settingsRes.data as { modules?: unknown } | null)?.modules;
+    setVenueModules(mergeVenueModules(rawModules, resolvedCatSlug));
     setSettings(
       mergeBookingSettings(
         v.business_type ?? 'horeca',
@@ -715,11 +728,17 @@ export function StudioPage() {
       }
     }
 
+    const validUntilIso =
+      postType === 'offer' && postValidUntil
+        ? new Date(postValidUntil).toISOString()
+        : null;
+
     const { error: err } = await supabase.rpc('create_post', {
       p_venue_id: venue.id,
       p_type: postType,
       p_title: postTitle,
       p_body: postBody,
+      p_valid_until: validUntilIso,
       p_image_url: imageUrl,
     });
     setPublishingPost(false);
@@ -729,6 +748,7 @@ export function StudioPage() {
     }
     setPostTitle('');
     setPostBody('');
+    setPostValidUntil('');
     setPostPhotoCandidates(null);
     setPostPhotoChoice('plain');
     setPostOwnPhotoConfirmed(false);
@@ -823,6 +843,13 @@ export function StudioPage() {
   };
 
   const isSober = venue?.tone === 'sober';
+  const effectiveStudioLook = getLookBySlug(
+    resolveEffectiveLookSlug(venue?.look_slug ?? DEFAULT_LOOK_SLUG, {
+      tone: venue?.tone ?? 'normal',
+      isStarter: venue?.plan === 'start',
+    }),
+  );
+  const showPrimeurs = effectiveStudioLook.rules.showPrimeurs && !isSober;
   const ownerMenuItems: DrawerMenuItem[] = [
     ...(!isShop || hasSecondaryAppointment ? [{ id: 'agenda', labelId: 'studio.agenda' }] : []),
     ...(!isSober
@@ -976,6 +1003,20 @@ export function StudioPage() {
 
   const settingsElement = venue && (
     <div className="primo-stack" style={{ gap: 16 }}>
+      <StudioModulesPanel
+        venueId={venue.id}
+        modules={venueModules}
+        isOwner={membership?.role === 'owner'}
+        showPrimeurs={showPrimeurs}
+        onSaved={loadStudio}
+      />
+      <StudioEmblemPanel
+        venueId={venue.id}
+        venueName={venue.name}
+        logoUrl={venue.logo_url}
+        isOwner={membership?.role === 'owner'}
+        onSaved={loadStudio}
+      />
       {(isHoreca || isShop) && (
         <StudioOrderCodeSettingsPanel
           venueId={venue.id}
@@ -1141,8 +1182,13 @@ export function StudioPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="primo-card-ribbon primo-studio-ribbon">
-                      <FormattedMessage id="nav.studio" /> · {venue.name}
+                    <div className="primo-row" style={{ gap: 8, alignItems: 'center' }}>
+                      {venue.logo_url && (
+                        <VenueEmblem name={venue.name} logoUrl={venue.logo_url} size="sm" />
+                      )}
+                      <div className="primo-card-ribbon primo-studio-ribbon">
+                        <FormattedMessage id="nav.studio" /> · {venue.name}
+                      </div>
                     </div>
                   )}
                   <button
@@ -1643,6 +1689,30 @@ export function StudioPage() {
               />
             )}
 
+            {tab === 'posts' && !isSober && showPrimeurs && venueModules.today_deal && (
+              <OwnerTodayDealPanel
+                venueId={venue.id}
+                lookSlug={venue.look_slug ?? DEFAULT_LOOK_SLUG}
+                posts={posts}
+                postStats={postStats}
+                onSaved={loadStudio}
+                onToast={setMessage}
+              />
+            )}
+
+            {tab === 'posts' && venueModules.posts_tips && (
+              <OwnerTipPostPanel
+                venueId={venue.id}
+                lookSlug={venue.look_slug ?? DEFAULT_LOOK_SLUG}
+                defaultLabel={venueModules.posts_tips_label}
+                posts={posts}
+                products={products}
+                postStats={postStats}
+                onSaved={loadStudio}
+                onToast={setMessage}
+              />
+            )}
+
             {tab === 'posts' && !isSober && (
               <OwnerSpotlightPanel
                 venueId={venue.id}
@@ -1727,6 +1797,18 @@ export function StudioPage() {
                       required
                     />
                   </label>
+                  {postType === 'offer' && (
+                    <label className="primo-field">
+                      <FormattedMessage id="weekDeals.validUntilLabel" />
+                      <input
+                        type="datetime-local"
+                        className="primo-input"
+                        data-testid="post-valid-until-input"
+                        value={postValidUntil}
+                        onChange={(ev) => setPostValidUntil(ev.target.value)}
+                      />
+                    </label>
+                  )}
 
                   <div className="primo-stack" style={{ gap: 6 }}>
                     <span className="primo-label" style={{ fontSize: 13.5, fontWeight: 700 }}>

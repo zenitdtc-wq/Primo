@@ -5403,3 +5403,284 @@ button.primo-hub-tile:active {
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * P22 — Optional modules (Today's deal, This week strip, Recipe/Tip) + Studio toggles
+ * Demo-aligned bold cards: thick borders, offset shadow, high-contrast pills.
+ * --------------------------------------------------------------------------- */
+.primo-module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--p-line);
+  background: var(--p-surface);
+  cursor: pointer;
+}
+.primo-module-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--p-accent);
+  flex: none;
+  cursor: pointer;
+}
+.primo-emblem-preview-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 14px;
+  border: 2px solid var(--p-line);
+  background: var(--p-surface-2, var(--p-surface));
+}
+
+.primo-today-deal-card {
+  border-radius: var(--p-radius, 16px);
+  border: 2.5px solid var(--p-line);
+  background: var(--p-surface);
+  box-shadow: 0 5px 0 var(--p-line);
+  overflow: hidden;
+}
+.primo-today-deal-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--p-text);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+.primo-today-deal-img {
+  width: 100%;
+  height: 156px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 2px solid var(--p-line);
+}
+.primo-today-deal-content {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.primo-today-deal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.primo-today-deal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--p-line);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.primo-today-deal-timer {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--p-line);
+  background: var(--p-line);
+  color: var(--p-surface);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.primo-today-deal-title {
+  margin: 2px 0 0;
+  font-family: var(--p-font-heading);
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--p-text);
+}
+.primo-today-deal-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--p-muted);
+}
+
+.primo-week-deals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.primo-week-deals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.primo-week-deals-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 2px solid var(--p-line);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+.primo-week-deals-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.primo-week-deal-card {
+  flex: 0 0 228px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: var(--p-radius, 14px);
+  border: 2.5px solid var(--p-line);
+  background: var(--p-surface);
+  box-shadow: 0 4px 0 var(--p-line);
+  color: var(--p-text);
+  text-align: left;
+  font-family: inherit;
+  overflow: hidden;
+  cursor: pointer;
+}
+.primo-week-deal-img {
+  width: 100%;
+  height: 108px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 2px solid var(--p-line);
+}
+.primo-week-deal-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.primo-week-deal-until {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--p-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.primo-week-deal-title {
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--p-text);
+}
+.primo-week-deal-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--p-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.primo-tips-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.primo-tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.primo-tip-card {
+  border-radius: var(--p-radius, 16px);
+  border: 2.5px solid var(--p-line);
+  background: var(--p-surface);
+  box-shadow: 0 5px 0 var(--p-line);
+  overflow: hidden;
+}
+.primo-tip-card-img {
+  width: 100%;
+  height: 164px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 2px solid var(--p-line);
+}
+.primo-tip-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.primo-tip-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--p-line);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.primo-tip-card-title {
+  margin: 0;
+  font-family: var(--p-font-heading);
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--p-text);
+}
+.primo-tip-card-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--p-text);
+  white-space: pre-line;
+}
+.primo-tip-ingredients {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--p-line);
+  background: var(--p-surface-2, var(--p-surface));
+}
+.primo-tip-ingredients-title {
+  display: block;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+.primo-tip-ingredients-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.primo-tip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.primo-tip-link-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
