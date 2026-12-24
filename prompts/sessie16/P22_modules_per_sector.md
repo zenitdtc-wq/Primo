@@ -35,11 +35,17 @@ Horizontale strook met lopende Acties op `/v/:slug`, alleen bij ≥ 2 actieve Ac
 ## 5. Recept/Tip-bericht
 Eén berichttype; label volgt de sector (voeding "Recept", anderen "Tip"; uitbater kan wijzigen). Velden: titel, foto (eigen upload, bestaande fotopijplijn), korte tekst, optioneel ingrediëntenlijst (enkel Recept), optioneel link naar product/Actie. Standaard geen push bij publiceren; vinkje "Stuur melding" volgt de gewone pushregels.
 
+## 5b. Embleem van de zaak
+- Als er nog geen logo-/embleemveld bestaat: kolom `venues.emblem_path` (storage-pad) toevoegen; anders het bestaande veld hergebruiken.
+- Studio → Instellingen (of Over ons) → "Embleem": upload eigen beeld (PNG/JPG/WebP/SVG→ gerasterd naar PNG), vierkant bijsnijden, 512×512, < 150 KB, bestaande fotopijplijn. Verwijderen kan (terug naar neutraal monogram).
+- Getoond in `/me`, Studio-kop, zaakkiezer, en als favicon/icoon van de klantpagina indien de Look dat toelaat. Klantpagina-Looks zelf blijven verder ongewijzigd.
+- Storage-RLS: alleen eigenaar/manager schrijft; publiek leesbaar enkel voor gepubliceerde zaken.
+
 ## 6. Beveiliging
 RLS: enkel eigenaars/managers schrijven; klanten lezen enkel bij gepubliceerde zaken met module aan. Nieuwe/gewijzigde functies SECURITY DEFINER waar nodig met `SET search_path = public, pg_temp`. Exacte GRANT/REVOKE-lijst.
 
 ## 7. Tests
-Vitest 0 skipped op lokale stack (standaard per sector, geen overschrijven bij sectorwissel, module uit → niets terug, max. 1 Vandaag-deal, afloop aftelklok, RLS-schrijven geweigerd voor niet-eigenaar/anon). Playwright 390px: bakker met alle drie modules, vakman zonder (geen lege blokken), Studio-schakelaars Modules. i18n-pariteit. Demo blijft visuele bron — kaartstijlen volgen.
+Vitest 0 skipped op lokale stack (standaard per sector, geen overschrijven bij sectorwissel, module uit → niets terug, max. 1 Vandaag-deal, afloop aftelklok, RLS-schrijven geweigerd voor niet-eigenaar/anon). Playwright 390px: bakker met alle drie modules, vakman zonder (geen lege blokken), Studio-schakelaars Modules; embleem uploaden → zichtbaar in `/me`, verwijderen → neutraal monogram. i18n-pariteit. Demo blijft visuele bron — kaartstijlen volgen.
 
 ## 8. Afronden
 Bij migratie: **MIGRATION READY** + diff per functie + mechanische audit (DROPS-lijst, exacte GRANT/REVOKE) + deployvolgorde. Lokaal mergen → **MAIN KLAAR**. Geen push. Antwoord in het Engels.

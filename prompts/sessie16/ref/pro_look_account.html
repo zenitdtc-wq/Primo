@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primo – Mijn account (glas)</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0b1f24; --muted:#4c666b; --accent:#e8925a;
+    --glass:rgba(244,252,251,.62); --glass-strong:rgba(248,254,253,.82);
+    --edge:rgba(255,255,255,.78); --edge-low:rgba(120,190,190,.22);
+    --tint:linear-gradient(155deg,rgba(200,232,242,.62),rgba(214,240,234,.58) 50%,rgba(175,222,226,.62));
+    --shadow:0 14px 40px rgba(10,60,70,.12), inset 0 1px 0 rgba(255,255,255,.85);
+    --ok:#1f7a4a; --ok-bg:rgba(31,122,74,.12); --warn:#9a5a12; --warn-bg:rgba(232,146,90,.18);
+    --danger:#b3261e; --btn:#3d6b70;
+  }
+  .dark{
+    --ink:#ecfbf9; --muted:#9fc4c3;
+    --glass:rgba(8,40,48,.48); --glass-strong:rgba(10,46,54,.72);
+    --edge:rgba(255,255,255,.18); --edge-low:rgba(255,255,255,.06);
+    --tint:linear-gradient(155deg,rgba(4,22,36,.74),rgba(6,48,52,.62) 50%,rgba(3,22,30,.76));
+    --shadow:0 20px 50px rgba(0,16,20,.5), inset 0 1px 0 rgba(255,255,255,.12);
+    --ok:#7fd3a0; --ok-bg:rgba(127,211,160,.14); --warn:#f4b386; --warn-bg:rgba(244,179,134,.14);
+    --danger:#ff8a80; --btn:#bfe3e0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Space Grotesk",system-ui,sans-serif;color:var(--ink);min-height:100vh;background:#dceeee}
+  .bg{position:fixed;inset:-40px;background:url(/achtergrond/straat-poster.jpg) center/cover;filter:blur(20px) saturate(.75) brightness(1.12) hue-rotate(-25deg);transform:scale(1.05);z-index:0}
+  .tintl{position:fixed;inset:0;background:var(--tint);z-index:1}
+  .glass{background:var(--glass);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+         border:1px solid var(--edge);border-radius:24px;box-shadow:var(--shadow)}
+  header{position:sticky;top:0;z-index:40;background:var(--glass-strong);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border-bottom:1px solid var(--edge)}
+  .hin{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:0 auto;max-width:760px}
+  .logo{font-weight:700;font-size:22px;letter-spacing:-.4px;padding:4px 2px}
+  .logo span{color:var(--accent)}
+  .navbtn{margin-left:auto;display:flex;gap:6px}
+  .chip{font:600 13px "Space Grotesk",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:999px;padding:8px 13px;cursor:pointer}
+  .chip.solid{background:var(--btn);color:#f2fbfa;border-color:transparent}
+  .dark .chip.solid{color:#0b1f24;background:var(--btn)}
+  main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:8px 16px 110px}
+  h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 6px 10px}
+  .venue{padding:18px;margin-bottom:12px;position:relative;z-index:1}
+  .venue.raised{z-index:30}
+  .vtop{display:flex;align-items:center;gap:12px}
+  .mono{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:600;font-size:17px;color:var(--muted);background:var(--glass-strong);border:1px solid var(--edge);flex:none}
+  .emb{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(10,60,70,.15)}
+  .vlogo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#15130f;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  .vname{flex:1}
+  .vname b{display:block;font-size:18px}
+  .vname span{font-size:13px;color:var(--muted)}
+  .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
+  .status{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .status.on{color:var(--ok);background:var(--ok-bg)}
+  .status.off{color:var(--warn);background:var(--warn-bg)}
+  .more{width:34px;height:34px;border-radius:10px;border:1px solid var(--edge-low);background:transparent;color:var(--ink);font-size:18px;cursor:pointer;flex:none}
+  .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .btn{font:600 14px "Space Grotesk",sans-serif;border-radius:14px;padding:11px 16px;cursor:pointer;border:1px solid var(--edge)}
+  .btn.primary{background:var(--btn);color:#f2fbfa;border-color:transparent}
+  .dark .btn.primary{background:var(--btn);color:#0b1f24}
+  .btn.ghost{background:var(--glass-strong);color:var(--ink)}
+  .menu{position:absolute;right:14px;top:62px;z-index:31;padding:6px;min-width:210px;display:none;background:var(--glass-strong)}
+  .menu.open{display:block}
+  .menu button{display:block;width:100%;text-align:left;font:500 14px "Space Grotesk",sans-serif;color:var(--ink);background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .menu button:hover{background:var(--edge-low)}
+  .menu .danger{color:var(--danger)}
+  .search{padding:18px}
+  .search label{font-weight:600;font-size:16px;display:block;margin-bottom:10px}
+  .search input{width:100%;font:16px "Space Grotesk",sans-serif;color:var(--ink);background:var(--glass-strong);border:1px solid var(--edge);border-radius:14px;padding:13px 14px;outline:none}
+  .search input::placeholder{color:var(--muted)}
+  /* delete sheet */
+  .scrim{position:fixed;inset:0;z-index:9;background:rgba(10,9,7,.35);display:none;align-items:flex-end;justify-content:center}
+  .scrim.open{display:flex}
+  .sheet{width:100%;max-width:520px;margin:12px;padding:22px;background:var(--glass-strong)}
+  .sheet h3{font-size:20px;margin-bottom:8px}
+  .sheet p{font-size:14px;line-height:1.5;color:var(--muted);margin-bottom:10px}
+  .sheet ul{font-size:14px;line-height:1.6;margin:0 0 14px 18px;color:var(--ink)}
+  .sheet input{width:100%;font:16px "Space Grotesk",sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:12px;padding:12px;margin:6px 0 14px}
+  .row{display:flex;gap:8px;justify-content:flex-end}
+  .btn.danger{background:var(--danger);color:#fff;border-color:transparent}
+  .btn.danger:disabled{opacity:.35;cursor:not-allowed}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;padding:12px 16px;display:none;font-size:14px}
+  .tabs{position:fixed;z-index:20;bottom:16px;right:12px;display:flex;gap:4px;background:#15130f;border-radius:999px;padding:4px}
+  .tabs a,.tabs button{font:600 12px "Space Grotesk",sans-serif;color:#f4efe6;text-decoration:none;padding:6px 10px;border-radius:999px;background:none;border:0;cursor:pointer}
+  .tabs .on{background:var(--accent);color:#15130f}
+  @media (prefers-reduced-transparency: reduce){.glass{backdrop-filter:none;background:var(--glass-strong)}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="tintl"></div>
+
+<header><div class="hin">
+  <div class="logo">primo<span>.</span></div>
+  <div class="navbtn">
+    <button class="chip solid">Mijn zaak ▾</button>
+    <button class="chip">Start je Primo-zaak</button>
+    <button class="chip">EN</button>
+  </div>
+</div></header>
+
+<main>
+  <h2>Mijn zaken</h2>
+
+  <div class="glass venue" data-name="Moromăt">
+    <div class="vtop">
+      <div class="emb" title="Embleem van de zaak"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1d4f57"/><path d="M18 18h28L32 34z" fill="none" stroke="#f4d9a8" stroke-width="3" stroke-linejoin="round"/><path d="M32 34v12M24 46h16" stroke="#f4d9a8" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="16" r="4" fill="#e8925a"/></svg></div>
+      <div class="vname"><b>Moromăt</b><span>Bar / cocktailbar · <span class="code">PR ZHJC ZX</span></span></div>
+      <span class="status on">Online</span>
+      <button class="more" aria-label="Meer">⋯</button>
+    </div>
+    <div class="actions"><button class="btn primary">Open Studio</button><button class="btn ghost">Bekijk als klant</button></div>
+    <div class="glass menu"><button>Zet offline</button><button>Primo-code delen</button><button class="danger" data-del>Zaak verwijderen…</button></div>
+  </div>
+
+  <div class="glass venue" data-name="Mericho">
+    <div class="vtop">
+      <div class="mono" title="Nog geen embleem">M</div>
+      <div class="vname"><b>Mericho</b><span>Café · <span class="code">PR K7AE 4X</span></span></div>
+      <span class="status off">Nog niet online</span>
+      <button class="more" aria-label="Meer">⋯</button>
+    </div>
+    <div class="actions"><button class="btn primary">Open Studio</button><button class="btn ghost">Bekijk als klant</button></div>
+    <div class="glass menu"><button>Zet online</button><button>Primo-code delen</button><button class="danger" data-del>Zaak verwijderen…</button></div>
+  </div>
+
+  <div class="glass venue" data-name="Kapsalon Retie">
+    <div class="vtop">
+      <div class="mono" title="Nog geen embleem">K</div>
+      <div class="vname"><b>Kapsalon Retie</b><span>Kapper · <span class="code">PR TDGG VX</span></span></div>
+      <span class="status off">Nog niet online</span>
+      <button class="more" aria-label="Meer">⋯</button>
+    </div>
+    <div class="actions"><button class="btn primary">Open Studio</button><button class="btn ghost">Bekijk als klant</button></div>
+    <div class="glass menu"><button>Zet online</button><button>Primo-code delen</button><button class="danger" data-del>Zaak verwijderen…</button></div>
+  </div>
+
+  <div class="glass search">
+    <label for="q">Zoek een zaak</label>
+    <input id="q" placeholder="Naam of gemeente (bv. Turnhout)">
+  </div>
+
+  <h2>Mijn profiel</h2>
+  <div class="glass search" style="display:flex;align-items:center;gap:14px">
+    <div class="mono" style="border-radius:50%">M</div>
+    <div style="flex:1"><b style="display:block">Matei</b><span style="font-size:13px;color:var(--muted)">Profiel, meldingen, privacy</span></div>
+    <button class="btn ghost">Bewerken</button>
+  </div>
+</main>
+
+<div class="scrim" id="scrim">
+  <div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="dt">
+    <h3 id="dt">“<span id="vn"></span>” verwijderen?</h3>
+    <p>De zaak gaat meteen offline. Je hebt <b>30 dagen</b> om dit ongedaan te maken; daarna wordt ze definitief gewist.</p>
+    <ul>
+      <li>Volgers krijgen geen meldingen meer</li>
+      <li>Open reservaties en bestellingen worden eerst geannuleerd (met mail aan de gast)</li>
+      <li>Facturen blijven bewaard (wettelijke plicht)</li>
+    </ul>
+    <p>Typ de naam van de zaak om te bevestigen:</p>
+    <input id="confirm" autocomplete="off">
+    <div class="row"><button class="btn ghost" id="cancel">Annuleren</button><button class="btn danger" id="go" disabled>Verwijderen</button></div>
+  </div>
+</div>
+<div class="glass toast" id="toast"></div>
+
+<div class="tabs"><a href="index.html">Studio</a><a class="on" href="account.html">Mijn account</a><button onclick="document.body.classList.toggle('dark')">Licht/Donker</button></div>
+
+<script>
+  let current=null;
+  document.querySelectorAll('.more').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const m=b.closest('.venue').querySelector('.menu');
+    document.querySelectorAll('.menu').forEach(x=>{if(x!==m){x.classList.remove('open');x.closest('.venue').classList.remove('raised')}});
+    m.classList.toggle('open'); b.closest('.venue').classList.toggle('raised',m.classList.contains('open'));
+  });
+  document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>{x.classList.remove('open');x.closest('.venue').classList.remove('raised')}));
+  const scrim=document.getElementById('scrim'),inp=document.getElementById('confirm'),go=document.getElementById('go');
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    current=b.closest('.venue'); document.getElementById('vn').textContent=current.dataset.name;
+    inp.value=''; go.disabled=true; scrim.classList.add('open'); setTimeout(()=>inp.focus(),50);
+  });
+  inp.oninput=()=>go.disabled=inp.value.trim()!==current.dataset.name;
+  document.getElementById('cancel').onclick=()=>scrim.classList.remove('open');
+  go.onclick=()=>{
+    scrim.classList.remove('open'); current.style.display='none';
+    const t=document.getElementById('toast'); t.innerHTML=current.dataset.name+' verwijderd · <u style="cursor:pointer" id="undo">Ongedaan maken</u>';
+    t.style.display='block';
+    document.getElementById('undo').onclick=()=>{current.style.display='';t.style.display='none'};
+    setTimeout(()=>t.style.display='none',6000);
+  };
+</script>
+</body>
+</html>
