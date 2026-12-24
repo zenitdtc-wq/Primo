@@ -1,0 +1,1267 @@
+/* ===========================================================================
+ * P21 — Primo Chrome "Pro" Theme (Glass, Seafoam Teal / Appelblauwzeegroen)
+ * Visual references:
+ *   prompts/sessie16/ref/pro_look_studio.html
+ *   prompts/sessie16/ref/pro_look_account.html
+ *
+ * STRICT SCOPING:
+ *   Every rule is scoped under [data-chrome-theme='pro'] so:
+ *   - Speels theme ([data-chrome-theme='speels']) is 100% untouched.
+ *   - Customer pages (/v/:slug) and venue Looks are 100% untouched.
+ *   - Embedded Look live previews ([data-embedded='true']) inside Studio
+ *     "Kies je Look" stay untouched.
+ *   - Zero global <html> or <body> attributes or rules.
+ * =========================================================================== */
+
+/* Shared Venue Emblem / Neutral Monogram (works in both Pro and Speels) */
+.primo-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex: none;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+}
+
+.primo-emblem--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.primo-emblem--img {
+  box-shadow: 0 2px 8px rgba(10, 60, 70, 0.15);
+  background: var(--pro-glass-strong, #f8fefd);
+}
+
+.primo-emblem--img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primo-emblem--mono {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--pro-muted, #4c666b);
+  background: var(--pro-glass-strong, rgba(248, 254, 253, 0.82));
+  border: 1px solid var(--pro-edge, rgba(16, 20, 42, 0.18));
+}
+
+.primo-emblem--sm.primo-emblem--mono {
+  font-size: 13px;
+}
+
+/* Topbar inner wrapper defaults (transparent passthrough in Speels / non-Pro routes) */
+.primo-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+ * Pro Theme Tokens — Light (default) & Dark
+ * --------------------------------------------------------------------------- */
+[data-chrome-theme='pro'] {
+  --pro-ink: #0b1f24;
+  --pro-muted: #4c666b;
+  --pro-accent: #e8925a;
+  --pro-glass: rgba(244, 252, 251, 0.62);
+  --pro-glass-strong: rgba(248, 254, 253, 0.82);
+  --pro-glass-solid: #eef9f8;
+  --pro-edge: rgba(255, 255, 255, 0.78);
+  --pro-edge-low: rgba(120, 190, 190, 0.22);
+  --pro-tint: linear-gradient(
+    155deg,
+    rgba(200, 232, 242, 0.62),
+    rgba(214, 240, 234, 0.58) 50%,
+    rgba(175, 222, 226, 0.62)
+  );
+  --pro-shadow: 0 14px 40px rgba(10, 60, 70, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --pro-ok: #1b6d42;
+  --pro-ok-bg: rgba(31, 122, 74, 0.14);
+  --pro-warn: #884d0c;
+  --pro-warn-bg: rgba(232, 146, 90, 0.22);
+  --pro-danger: #b3261e;
+  --pro-danger-bg: rgba(179, 38, 30, 0.12);
+  --pro-btn: #3d6b70;
+  --pro-btn-fg: #f2fbfa;
+  --pro-base-bg: #dceeee;
+  --pro-blur: blur(26px) saturate(170%);
+
+  /* Override Primo surface variables inside Pro chrome so child components inherit automatically */
+  --primo-ink: var(--pro-ink);
+  --primo-ink-soft: var(--pro-muted);
+  --primo-dot: var(--pro-accent);
+  --primo-white: var(--pro-glass-strong);
+  --ok-bg: var(--pro-ok-bg);
+  --ok-ink: var(--pro-ok);
+  --warn-bg: var(--pro-warn-bg);
+  --warn-ink: var(--pro-warn);
+  --err-bg: var(--pro-danger-bg);
+  --err-ink: var(--pro-danger);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-label: 'Space Grotesk', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--pro-ink);
+  background: var(--pro-base-bg);
+}
+
+[data-chrome-theme='pro'][data-chrome-mode='dark'] {
+  --pro-ink: #ecfbf9;
+  --pro-muted: #9fc4c3;
+  --pro-glass: rgba(8, 40, 48, 0.48);
+  --pro-glass-strong: rgba(10, 46, 54, 0.78);
+  --pro-glass-solid: #0a2e36;
+  --pro-edge: rgba(255, 255, 255, 0.18);
+  --pro-edge-low: rgba(255, 255, 255, 0.08);
+  --pro-tint: linear-gradient(
+    155deg,
+    rgba(4, 22, 36, 0.74),
+    rgba(6, 48, 52, 0.62) 50%,
+    rgba(3, 22, 30, 0.76)
+  );
+  --pro-shadow: 0 20px 50px rgba(0, 16, 20, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --pro-ok: #7fd3a0;
+  --pro-ok-bg: rgba(127, 211, 160, 0.14);
+  --pro-warn: #f4b386;
+  --pro-warn-bg: rgba(244, 179, 134, 0.16);
+  --pro-danger: #ff8a80;
+  --pro-danger-bg: rgba(255, 138, 128, 0.16);
+  --pro-btn: #bfe3e0;
+  --pro-btn-fg: #0b1f24;
+  --pro-base-bg: #071e24;
+}
+
+/* Lite mode for low-power devices (hardwareConcurrency <= 4 / deviceMemory <= 4) or detected jank */
+[data-chrome-theme='pro'][data-glass-lite='true'] {
+  --pro-blur: blur(12px) saturate(140%);
+  --pro-glass: rgba(246, 253, 252, 0.8);
+}
+
+[data-chrome-theme='pro'][data-chrome-mode='dark'][data-glass-lite='true'] {
+  --pro-glass: rgba(9, 43, 51, 0.74);
+}
+
+/* Remove cartoon stage shards/motifs on Pro chrome roots */
+.primo-stage[data-chrome-theme='pro'] {
+  background: var(--pro-base-bg);
+}
+
+.primo-stage[data-chrome-theme='pro']::before {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Fixed Pre-Blurred Backdrop + Seafoam Tint Layers (z-index 0 & 1)
+ * Uses pre-baked /achtergrond/straat-poster-pro.jpg (no live GPU blur(20px)!)
+ * --------------------------------------------------------------------------- */
+[data-chrome-theme='pro'] > .primo-pro-bg {
+  position: fixed;
+  inset: -40px;
+  background: url('/achtergrond/straat-poster-pro.jpg') center / cover no-repeat;
+  transform: scale(1.05);
+  z-index: 0;
+  pointer-events: none;
+}
+
+[data-chrome-theme='pro'] > .primo-pro-tint {
+  position: fixed;
+  inset: 0;
+  background: var(--pro-tint);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Ensure main chrome content sits cleanly above backdrop + tint */
+[data-chrome-theme='pro'] .primo-shell,
+[data-chrome-theme='pro'] .primo-studio-shell,
+[data-chrome-theme='pro'] .primo-owner-shell,
+[data-chrome-theme='pro'] .primo-login-card {
+  position: relative;
+  z-index: 2;
+}
+
+[data-chrome-theme='pro'] .primo-shell:not(.primo-shell--wide) {
+  max-width: 760px;
+  padding: 12px max(16px, env(safe-area-inset-right)) 96px max(16px, env(safe-area-inset-left));
+  gap: 16px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Sticky Full-Width Glass Header (z-index: 40, above all content)
+ * Matches pro_look_studio.html & pro_look_account.html `header` + `.hin`
+ * --------------------------------------------------------------------------- */
+[data-chrome-theme='pro'] .primo-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top)) 0 10px;
+  background: var(--pro-glass-strong);
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  border-bottom: 1px solid var(--pro-edge);
+}
+
+[data-chrome-theme='pro'] .primo-topbar-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  gap: 10px;
+}
+
+[data-chrome-theme='pro'] .primo-studio-look .primo-topbar-inner,
+[data-chrome-theme='pro'] .primo-shell--wide .primo-topbar-inner {
+  max-width: 1200px;
+}
+
+[data-chrome-theme='pro'] .primo-topbar .primo-brand-btn {
+  background: transparent;
+  color: var(--pro-ink);
+  border: 0;
+  box-shadow: none;
+  padding: 4px 2px;
+  min-height: 40px;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  border-radius: 10px;
+}
+
+[data-chrome-theme='pro'] .primo-topbar .primo-brand-dot {
+  color: var(--pro-accent);
+  font-size: 24px;
+}
+
+[data-chrome-theme='pro'] .primo-topbar-actions {
+  gap: 6px;
+}
+
+[data-chrome-theme='pro'] .primo-topbar-actions .primo-btn {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  box-shadow: none;
+  border: 1px solid var(--pro-edge);
+}
+
+[data-chrome-theme='pro'] .primo-topbar-actions .primo-btn-secondary,
+[data-chrome-theme='pro'] .primo-topbar-actions .primo-btn-accent {
+  background: transparent;
+  color: var(--pro-ink);
+}
+
+[data-chrome-theme='pro'] .primo-topbar-actions .primo-btn-primary {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+  border-color: transparent;
+}
+
+/* Header venue picker dropdown */
+[data-chrome-theme='pro'] .primo-nav-venue-picker {
+  background: var(--pro-glass-strong);
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 20px;
+  box-shadow: var(--pro-shadow);
+}
+
+[data-chrome-theme='pro'] .primo-nav-venue-picker-title {
+  color: var(--pro-muted);
+  opacity: 1;
+}
+
+[data-chrome-theme='pro'] .primo-nav-venue-picker-item:hover,
+[data-chrome-theme='pro'] .primo-nav-venue-picker-item:focus-visible {
+  background: var(--pro-edge-low);
+}
+
+/* ---------------------------------------------------------------------------
+ * Glass Cards, Sections, Headings & Controls
+ * --------------------------------------------------------------------------- */
+[data-chrome-theme='pro'] .primo-card:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-me-venue-card,
+[data-chrome-theme='pro'] .primo-venue-search,
+[data-chrome-theme='pro'] .primo-login-card {
+  background: var(--pro-glass);
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 24px;
+  box-shadow: var(--pro-shadow);
+  margin-top: 0;
+  padding: 20px;
+}
+
+[data-chrome-theme='pro'] .primo-venue-search-card {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+[data-chrome-theme='pro'] .primo-venue-search-card-meta,
+[data-chrome-theme='pro'] .primo-notify-hint {
+  color: var(--pro-muted);
+}
+
+/* Keep /me "Mijn zaken" wrapper from trapping or clipping venue card ⋯ menus */
+[data-chrome-theme='pro'] .primo-card.primo-me-venues-section:not([data-embedded='true'] *) {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  container-type: normal;
+  overflow: visible;
+}
+
+[data-chrome-theme='pro'] .primo-me-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pro-muted);
+  margin: 14px 6px 8px;
+}
+
+[data-chrome-theme='pro'] .primo-card-ribbon:not([data-embedded='true'] *) {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--pro-muted);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  max-width: 100%;
+}
+
+[data-chrome-theme='pro'] .primo-card-ribbon:not([data-embedded='true'] *)::before {
+  display: none;
+}
+
+[data-chrome-theme='pro'] .primo-display:not([data-embedded='true'] *) {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: clamp(22px, 5vw, 30px);
+  color: var(--pro-ink);
+}
+
+[data-chrome-theme='pro'] .primo-heading:not([data-embedded='true'] *) {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--pro-ink);
+}
+
+/* Primary & Secondary Buttons — Soft Petrol (#3d6b70 light / #bfe3e0 dark), NEVER black */
+[data-chrome-theme='pro'] .primo-btn:not([data-embedded='true'] *) {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-height: 44px;
+  border: 1px solid var(--pro-edge);
+  box-shadow: none;
+  transition: opacity 140ms ease, transform 120ms ease;
+}
+
+[data-chrome-theme='pro'] .primo-btn:not([data-embedded='true'] *):active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+[data-chrome-theme='pro'] .primo-btn-primary:not([data-embedded='true'] *) {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+  border-color: transparent;
+}
+
+[data-chrome-theme='pro'] .primo-btn-secondary:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-btn-accent:not([data-embedded='true'] *) {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border-color: var(--pro-edge);
+}
+
+[data-chrome-theme='pro'] .primo-btn-danger:not([data-embedded='true'] *) {
+  background: var(--pro-danger);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+[data-chrome-theme='pro'][data-chrome-mode='dark'] .primo-btn-danger:not([data-embedded='true'] *) {
+  background: var(--pro-danger);
+  color: #0b1f24;
+}
+
+/* Form inputs, selects, textareas */
+[data-chrome-theme='pro'] .primo-field:not([data-embedded='true'] *) {
+  color: var(--pro-ink);
+  font-weight: 600;
+}
+
+[data-chrome-theme='pro'] .primo-input:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-select:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-textarea:not([data-embedded='true'] *) {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 14px;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+[data-chrome-theme='pro'] .primo-input:not([data-embedded='true'] *)::placeholder,
+[data-chrome-theme='pro'] .primo-textarea:not([data-embedded='true'] *)::placeholder {
+  color: var(--pro-muted);
+}
+
+/* Status pills & badges */
+[data-chrome-theme='pro'] .primo-badge:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-status-pill:not([data-embedded='true'] *) {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  box-shadow: none;
+  background: var(--pro-edge-low);
+  color: var(--pro-ink);
+  white-space: nowrap;
+}
+
+[data-chrome-theme='pro'] .primo-badge--ok:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-status-pill--online:not([data-embedded='true'] *) {
+  color: var(--pro-ok);
+  background: var(--pro-ok-bg);
+  border-color: transparent;
+}
+
+[data-chrome-theme='pro'] .primo-badge--warn:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-status-pill--draft:not([data-embedded='true'] *) {
+  color: var(--pro-warn);
+  background: var(--pro-warn-bg);
+  border-color: transparent;
+}
+
+[data-chrome-theme='pro'] .primo-badge--err:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-status-pill--suspended:not([data-embedded='true'] *) {
+  color: var(--pro-danger);
+  background: var(--pro-danger-bg);
+  border-color: transparent;
+}
+
+/* Banners */
+[data-chrome-theme='pro'] .primo-banner:not([data-embedded='true'] *) {
+  border-radius: 16px;
+  border: 1px solid var(--pro-edge);
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  box-shadow: none;
+}
+
+[data-chrome-theme='pro'] .primo-banner--ok:not([data-embedded='true'] *) {
+  background: var(--pro-ok-bg);
+  color: var(--pro-ok);
+  border-color: var(--pro-ok);
+}
+
+[data-chrome-theme='pro'] .primo-banner--warn:not([data-embedded='true'] *) {
+  background: var(--pro-warn-bg);
+  color: var(--pro-warn);
+  border-color: var(--pro-warn);
+}
+
+[data-chrome-theme='pro'] .primo-banner--err:not([data-embedded='true'] *) {
+  background: var(--pro-danger-bg);
+  color: var(--pro-danger);
+  border-color: var(--pro-danger);
+}
+
+/* Lists, switches, chips, tabs */
+[data-chrome-theme='pro'] .primo-list-item:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-chat-inbox-item:not([data-embedded='true'] *) {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+[data-chrome-theme='pro'] .primo-chip:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-kchip:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-tab:not([data-embedded='true'] *) {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 999px;
+  box-shadow: none;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+[data-chrome-theme='pro'] .primo-chip--active:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-kchip[aria-pressed='true']:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-tab[aria-selected='true']:not([data-embedded='true'] *) {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+  border-color: transparent;
+}
+
+[data-chrome-theme='pro'] .primo-switch:not([data-embedded='true'] *) {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  box-shadow: none;
+}
+
+[data-chrome-theme='pro'] .primo-switch-track:not([data-embedded='true'] *) {
+  border: 1px solid var(--pro-edge-low);
+  background: var(--pro-edge-low);
+}
+
+[data-chrome-theme='pro'] .primo-switch.is-on .primo-switch-track:not([data-embedded='true'] *) {
+  background: var(--pro-ok);
+}
+
+[data-chrome-theme='pro'] .primo-switch-thumb:not([data-embedded='true'] *) {
+  border-color: transparent;
+  background: #ffffff;
+}
+
+/* ---------------------------------------------------------------------------
+ * /me Venue Cards & ⋯ Menu (matches pro_look_account.html)
+ * --------------------------------------------------------------------------- */
+.primo-me-venue-card {
+  position: relative;
+  z-index: 1;
+}
+
+.primo-me-venue-card.is-raised {
+  z-index: 30;
+}
+
+[data-chrome-theme='pro'] .primo-me-venue-card {
+  border-left-width: 1px;
+  border-left-color: var(--pro-edge);
+  padding: 18px;
+  gap: 14px;
+}
+
+.primo-me-venue-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.primo-me-venue-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.primo-me-venue-name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.primo-me-venue-sub {
+  font-size: 13px;
+  color: var(--pro-muted, var(--primo-ink-soft));
+}
+
+.primo-me-venue-code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+
+.primo-me-venue-more {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--pro-edge-low, rgba(16, 20, 42, 0.25));
+  background: transparent;
+  color: var(--pro-ink, var(--primo-ink));
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+
+.primo-me-venue-menu {
+  position: absolute;
+  right: 14px;
+  top: 62px;
+  z-index: 31;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--pro-glass-strong, #ffffff);
+  color: var(--pro-ink, #10142a);
+  border: 1px solid var(--pro-edge, #10142a);
+  box-shadow: var(--pro-shadow, 4px 4px 0 #10142a);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-chrome-theme='pro'] .primo-me-venue-menu {
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+}
+
+.primo-me-venue-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--pro-ink, #10142a);
+  background: transparent;
+  border: 0;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.primo-me-venue-menu button:hover,
+.primo-me-venue-menu button:focus-visible {
+  background: var(--pro-edge-low, rgba(16, 20, 42, 0.08));
+}
+
+.primo-me-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 12px 18px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--pro-glass-strong, #10142a);
+  color: var(--pro-ink, #ffffff);
+  border: 1px solid var(--pro-edge, #10142a);
+  box-shadow: var(--pro-shadow, 0 8px 24px rgba(0, 0, 0, 0.2));
+}
+
+[data-chrome-theme='pro'] .primo-me-toast {
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+}
+
+/* Offline confirmation dialog in /me */
+.primo-me-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(10, 9, 7, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.primo-me-confirm-sheet {
+  width: 100%;
+  max-width: 520px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--pro-glass-strong, #ffffff);
+  color: var(--pro-ink, #10142a);
+  border: 1px solid var(--pro-edge, #10142a);
+  box-shadow: var(--pro-shadow, 4px 4px 0 #10142a);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+[data-chrome-theme='pro'] .primo-me-confirm-sheet {
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+}
+
+/* Theme selector cards inside /me -> Mijn profiel -> Thema */
+.primo-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.primo-theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  min-height: 68px;
+  border-radius: 16px;
+  border: 2px solid var(--pro-edge, var(--primo-ink));
+  background: var(--pro-glass-strong, var(--primo-white));
+  color: var(--pro-ink, var(--primo-ink));
+  text-align: left;
+  cursor: pointer;
+}
+
+.primo-theme-option[aria-pressed='true'] {
+  border-color: var(--pro-btn, var(--primo-ink));
+  background: var(--pro-btn, var(--primo-ink));
+  color: var(--pro-btn-fg, var(--primo-white));
+}
+
+.primo-theme-option small {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* ---------------------------------------------------------------------------
+ * Studio (/studio/:slug) & OwnerApp (/zaak/:slug) in Pro Theme
+ * Overrides LookProvider chrome tokens ONLY on the outer Studio/OwnerApp root,
+ * NEVER inside [data-embedded='true'] (Kies je Look live preview).
+ * --------------------------------------------------------------------------- */
+/* Override LookProvider inline --p-* vars on direct .primo-look-content child
+ * so child-scoped custom properties win cleanly over LookProvider's inline styles
+ * WITHOUT affecting nested [data-embedded='true'] customer Look previews. */
+[data-chrome-theme='pro'] .primo-look-root.primo-studio-look > .primo-look-content,
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look > .primo-look-content {
+  --p-bg: transparent;
+  --p-on-bg: var(--pro-ink);
+  --p-on-bg-muted: var(--pro-muted);
+  --p-text: var(--pro-ink);
+  --p-muted: var(--pro-muted);
+  --p-surface: var(--pro-glass);
+  --p-surface-2: var(--pro-glass-strong);
+  --p-input-surface: var(--pro-glass-strong);
+  --p-line: var(--pro-edge);
+  --p-accent: var(--pro-btn);
+  --p-accent-solid: var(--pro-btn);
+  --p-accent-text: var(--pro-btn);
+  --p-on-accent: var(--pro-btn-fg);
+  --p-header: var(--pro-glass-strong);
+  --p-on-header: var(--pro-ink);
+  --p-primo-btn-bg: var(--pro-btn);
+  --p-primo-btn-fg: var(--pro-btn-fg);
+  --p-primo-dot: var(--pro-accent);
+  --p-burst-bg: var(--pro-accent);
+  --p-burst-fg: #0b1f24;
+  --p-radius: 20px;
+  --p-radius-button: 14px;
+  --p-font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --p-font-body: 'Space Grotesk', system-ui, sans-serif;
+  --p-shadow: var(--pro-shadow);
+}
+
+[data-chrome-theme='pro'] .primo-look-root.primo-studio-look,
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--pro-ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+/* Pro glass styling for /zaak status bar, trial banner, checklist & tiles */
+[data-chrome-theme='pro'] .primo-owner-status-bar,
+[data-chrome-theme='pro'] .primo-trial-kbo-banner {
+  background: var(--pro-glass) !important;
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  color: var(--pro-ink) !important;
+  border: 1px solid var(--pro-edge) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--pro-shadow) !important;
+}
+
+[data-chrome-theme='pro'] .primo-trial-checklist {
+  background: var(--pro-glass-strong) !important;
+  color: var(--pro-ink) !important;
+  border: 1px solid var(--pro-edge-low) !important;
+  border-radius: 16px !important;
+}
+
+[data-chrome-theme='pro'] .primo-trial-check-row,
+[data-chrome-theme='pro'] .primo-trial-checklist-title,
+[data-chrome-theme='pro'] .primo-trial-kbo-banner p,
+[data-chrome-theme='pro'] .primo-trial-kbo-banner strong {
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-hub-tile::before,
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-hub-tile::after {
+  display: none !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-crowd-bubble {
+  background: var(--pro-glass-strong) !important;
+  color: var(--pro-ink) !important;
+  border: 1px solid var(--pro-edge) !important;
+  box-shadow: none !important;
+}
+
+[data-chrome-theme='pro'] .primo-group-heading:not([data-embedded='true'] *) {
+  color: var(--pro-ink);
+  border-bottom-color: var(--pro-edge-low);
+}
+
+[data-chrome-theme='pro'] .primo-owner-header .primo-hub-header-name,
+[data-chrome-theme='pro'] .primo-owner-header .primo-hub-header-status,
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-reel-heading {
+  color: var(--pro-ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+[data-chrome-theme='pro'] .primo-owner-header .primo-hub-header-status {
+  color: var(--pro-muted);
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-reel-slide {
+  background: var(--pro-glass) !important;
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  border: 1px solid var(--pro-edge) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--pro-shadow) !important;
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-reel-title {
+  color: var(--pro-ink) !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-reel-caption {
+  background: var(--pro-glass-strong) !important;
+  border-top: 1px solid var(--pro-edge-low) !important;
+  color: var(--pro-muted) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-reel-burst {
+  top: 10px !important;
+  right: 10px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  clip-path: none !important;
+  background: var(--pro-accent) !important;
+  color: #0b1f24 !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  transform: none !important;
+  animation: none !important;
+  -webkit-text-stroke: 0 !important;
+  border: 0 !important;
+}
+
+/* Hide venue Look background layers on Studio & /zaak chrome in Pro mode (keep embedded Look preview untouched!) */
+[data-chrome-theme='pro'] .primo-look-root.primo-studio-look > .primo-cartoon-bg,
+[data-chrome-theme='pro'] .primo-look-root.primo-studio-look > .primo-bglay,
+[data-chrome-theme='pro'] .primo-look-root.primo-studio-look::before,
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look > .primo-cartoon-bg,
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look > .primo-bglay,
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look::before {
+  display: none !important;
+}
+
+[data-chrome-theme='pro'] .primo-look-root.primo-studio-look > .primo-look-content,
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look > .primo-look-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Studio header, sidebar & bottom bar */
+[data-chrome-theme='pro'] .primo-studio-header-bar {
+  border-bottom: 1px solid var(--pro-edge-low);
+}
+
+[data-chrome-theme='pro'] .primo-studio-venue-ident {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+[data-chrome-theme='pro'] .primo-studio-venue-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--pro-ink);
+}
+
+[data-chrome-theme='pro'] .primo-studio-venue-sub {
+  font-size: 13px;
+  color: var(--pro-muted);
+}
+
+[data-chrome-theme='pro'] .primo-studio-sidebar,
+[data-chrome-theme='pro'] .primo-owner-sidebar {
+  background: var(--pro-glass) !important;
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  border: 1px solid var(--pro-edge) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--pro-shadow) !important;
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-studio-sidebar-btn {
+  color: var(--pro-ink);
+  border-radius: 12px;
+}
+
+[data-chrome-theme='pro'] .primo-studio-sidebar-btn--active {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+}
+
+[data-chrome-theme='pro'] .primo-studio-bottombar {
+  background: var(--pro-glass-strong) !important;
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  border-top: 1px solid var(--pro-edge) !important;
+  box-shadow: 0 -8px 28px rgba(10, 60, 70, 0.12) !important;
+  z-index: 35;
+}
+
+[data-chrome-theme='pro'] .primo-studio-bottom-btn {
+  color: var(--pro-ink);
+  border-radius: 12px;
+}
+
+[data-chrome-theme='pro'] .primo-studio-bottom-btn--active {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+}
+
+/* /zaak (OwnerApp) Pro glass styling (matches pro_look_studio.html) */
+[data-chrome-theme='pro'] .primo-owner-column {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--pro-glass-strong) !important;
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  border-bottom: 1px solid var(--pro-edge) !important;
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-header .primo-brand-btn {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  min-height: 36px;
+}
+
+[data-chrome-theme='pro'] .primo-hub-bell {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 12px;
+}
+
+[data-chrome-theme='pro'] .primo-hub-bell-badge {
+  background: var(--pro-accent);
+  color: #0b1f24;
+  border: 0;
+}
+
+[data-chrome-theme='pro'] .primo-owner-greeting {
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  color: var(--pro-ink) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-greeting span {
+  color: var(--pro-btn) !important;
+  -webkit-text-stroke: 0 !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-scan-btn {
+  background: var(--pro-btn) !important;
+  color: var(--pro-btn-fg) !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: var(--pro-shadow) !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-app-look .primo-hub-tile:not([data-embedded='true'] *),
+[data-chrome-theme='pro'] .primo-owner-card {
+  background: var(--pro-glass) !important;
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  border: 1px solid var(--pro-edge) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--pro-shadow) !important;
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-look-root.primo-owner-app-look .primo-owner-card-lbl {
+  position: static !important;
+  transform: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--pro-muted) !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 0 8px !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-row {
+  background: var(--pro-glass-strong) !important;
+  border: 1px solid var(--pro-edge-low) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-pill {
+  border: 0 !important;
+  font-weight: 600;
+}
+
+[data-chrome-theme='pro'] .primo-owner-pill--ok {
+  background: var(--pro-ok-bg) !important;
+  color: var(--pro-ok) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-pill--warn {
+  background: var(--pro-warn-bg) !important;
+  color: var(--pro-warn) !important;
+}
+
+[data-chrome-theme='pro'] .primo-owner-tile-live-dot {
+  background: var(--pro-accent);
+}
+
+/* PRIMO• Action Menu Dropdown & Slide-in Detail Drawer (preserves flex-scroll + sticky footer!) */
+[data-chrome-theme='pro'] .primo-action-dropdown {
+  background: var(--pro-glass-strong);
+  backdrop-filter: var(--pro-blur);
+  -webkit-backdrop-filter: var(--pro-blur);
+  color: var(--pro-ink);
+  border: 1px solid var(--pro-edge);
+  border-radius: 20px;
+  box-shadow: var(--pro-shadow);
+}
+
+[data-chrome-theme='pro'] .primo-menu-sec,
+[data-chrome-theme='pro'] .primo-menu-row {
+  color: var(--pro-ink);
+  border-color: var(--pro-edge-low);
+}
+
+[data-chrome-theme='pro'] .primo-owner-mlook,
+[data-chrome-theme='pro'] .primo-owner-pcode {
+  background: var(--pro-glass);
+  color: var(--pro-ink);
+  border-color: var(--pro-edge-low);
+}
+
+[data-chrome-theme='pro'] .primo-owner-mlc {
+  background: var(--pro-glass-strong);
+  color: var(--pro-ink);
+  border-color: var(--pro-edge);
+}
+
+[data-chrome-theme='pro'] .primo-owner-mlc[aria-pressed='true'] {
+  background: var(--pro-btn);
+  color: var(--pro-btn-fg);
+  border-color: transparent;
+}
+
+[data-chrome-theme='pro'] .primo-drawer-backdrop {
+  background: rgba(6, 24, 30, 0.42);
+}
+
+[data-chrome-theme='pro'] .primo-drawer,
+[data-chrome-theme='pro'] .primo-look-root .primo-drawer {
+  background: var(--pro-glass-solid) !important;
+  color: var(--pro-ink) !important;
+  border-left: 1px solid var(--pro-edge) !important;
+  box-shadow: var(--pro-shadow) !important;
+}
+
+[data-chrome-theme='pro'] .primo-drawer-head,
+[data-chrome-theme='pro'] .primo-drawer-footer,
+[data-chrome-theme='pro'] .primo-look-root .primo-drawer-head,
+[data-chrome-theme='pro'] .primo-look-root .primo-drawer-footer {
+  background: var(--pro-glass-solid) !important;
+  color: var(--pro-ink) !important;
+  border-color: var(--pro-edge-low) !important;
+}
+
+[data-chrome-theme='pro'] .primo-drawer-head h2,
+[data-chrome-theme='pro'] .primo-look-root .primo-drawer-head h2 {
+  color: var(--pro-ink) !important;
+}
+
+[data-chrome-theme='pro'] .primo-photo-uploader,
+[data-chrome-theme='pro'] .primo-look-root .primo-photo-uploader {
+  background: var(--pro-glass-strong) !important;
+  color: var(--pro-ink) !important;
+  border: 1px solid var(--pro-edge) !important;
+  border-radius: 16px !important;
+}
+
+[data-chrome-theme='pro'] .primo-photo-upload-hint {
+  color: var(--pro-muted) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Login / Auth screens in Pro Theme
+ * --------------------------------------------------------------------------- */
+[data-chrome-theme='pro'].primo-login-stage {
+  background: var(--pro-base-bg);
+}
+
+[data-chrome-theme='pro'] .primo-login-card {
+  max-width: 420px;
+  padding: 28px 24px;
+}
+
+[data-chrome-theme='pro'] .primo-login-lead {
+  color: var(--pro-muted);
+}
+
+[data-chrome-theme='pro'] .primo-login-logo-dot {
+  color: var(--pro-accent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Fallbacks: prefers-reduced-transparency: reduce OR prefers-contrast: more
+ * Solid glass-strong, NO backdrop-filter, NO photo background, WCAG AA/AAA.
+ * --------------------------------------------------------------------------- */
+[data-chrome-theme='pro'][data-solid-fallback='true'] > .primo-pro-bg {
+  display: none !important;
+}
+
+[data-chrome-theme='pro'][data-solid-fallback='true'] > .primo-pro-tint {
+  background: var(--pro-base-bg);
+}
+
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-topbar,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-card:not([data-embedded='true'] *),
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-me-venue-card,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-venue-search,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-login-card,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-me-venue-menu,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-me-confirm-sheet,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-me-toast,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-nav-venue-picker,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-action-dropdown,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-studio-sidebar,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-owner-sidebar,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-studio-bottombar,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-owner-header,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-owner-card,
+[data-chrome-theme='pro'][data-solid-fallback='true'] .primo-owner-app-look .primo-hub-tile:not([data-embedded='true'] *) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--pro-glass-solid) !important;
+  border-color: var(--pro-muted) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-chrome-theme='pro'] > .primo-pro-bg {
+    display: none !important;
+  }
+
+  [data-chrome-theme='pro'] > .primo-pro-tint {
+    background: var(--pro-base-bg);
+  }
+
+  [data-chrome-theme='pro'] .primo-topbar,
+  [data-chrome-theme='pro'] .primo-card:not([data-embedded='true'] *),
+  [data-chrome-theme='pro'] .primo-me-venue-card,
+  [data-chrome-theme='pro'] .primo-venue-search,
+  [data-chrome-theme='pro'] .primo-login-card,
+  [data-chrome-theme='pro'] .primo-me-venue-menu,
+  [data-chrome-theme='pro'] .primo-me-confirm-sheet,
+  [data-chrome-theme='pro'] .primo-me-toast,
+  [data-chrome-theme='pro'] .primo-nav-venue-picker,
+  [data-chrome-theme='pro'] .primo-action-dropdown,
+  [data-chrome-theme='pro'] .primo-studio-sidebar,
+  [data-chrome-theme='pro'] .primo-owner-sidebar,
+  [data-chrome-theme='pro'] .primo-studio-bottombar,
+  [data-chrome-theme='pro'] .primo-owner-header,
+  [data-chrome-theme='pro'] .primo-owner-card,
+  [data-chrome-theme='pro'] .primo-owner-app-look .primo-hub-tile:not([data-embedded='true'] *) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--pro-glass-solid) !important;
+    border-color: var(--pro-muted) !important;
+  }
+}

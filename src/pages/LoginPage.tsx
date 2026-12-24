@@ -15,12 +15,15 @@ import { fetchMyVenues, resolvePostLoginPath } from '@/lib/myVenues';
 import { useAuth } from '@/auth/AuthProvider';
 import { OnePigeonTag } from '@/components/OnePigeonTag';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { PrimoChromeShell } from '@/components/chrome/PrimoChromeShell';
+import { usePrimoTheme } from '@/theme/PrimoThemeProvider';
 
 export function LoginPage() {
   const intl = useIntl();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, myVenues = [], myVenuesLoaded = true, refreshAuth } = useAuth();
+  const { isPro } = usePrimoTheme();
   const rawNext = searchParams.get('next');
   const explicitNext = rawNext && rawNext.trim() !== '' ? sanitizeNextPath(rawNext, '/me') : null;
 
@@ -140,20 +143,24 @@ export function LoginPage() {
   };
 
   return (
-    <main className="primo-login-stage">
-      <video
-        ref={videoRef}
-        className="primo-login-video"
-        src="/media/login_slow.mp4"
-        poster="/media/login_poster.jpg"
-        preload="metadata"
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden="true"
-      />
-      <div className="primo-login-wash" aria-hidden="true" />
+    <PrimoChromeShell as="main" className="primo-login-stage" testId="login-root">
+      {!isPro && (
+        <>
+          <video
+            ref={videoRef}
+            className="primo-login-video"
+            src="/media/login_slow.mp4"
+            poster="/media/login_poster.jpg"
+            preload="metadata"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+          />
+          <div className="primo-login-wash" aria-hidden="true" />
+        </>
+      )}
 
       <section className="primo-login-card">
         <span
@@ -165,13 +172,13 @@ export function LoginPage() {
             lineHeight: 1,
           }}
         >
-          primo<span style={{ color: '#C2551F' }}>.</span>
+          primo<span className="primo-login-logo-dot" style={{ color: isPro ? undefined : '#C2551F' }}>.</span>
         </span>
 
         <h1 className="primo-heading" style={{ fontSize: 26 }}>
           <FormattedMessage id="landing.loginTitle" />
         </h1>
-        <p style={{ margin: 0, fontSize: 15, color: '#3A3833' }}>
+        <p className="primo-login-lead" style={{ margin: 0, fontSize: 15, color: isPro ? undefined : '#3A3833' }}>
           <FormattedMessage id="landing.loginBody" />
         </p>
 
@@ -283,6 +290,6 @@ export function LoginPage() {
       </section>
 
       <OnePigeonTag floatingLogin />
-    </main>
+    </PrimoChromeShell>
   );
 }

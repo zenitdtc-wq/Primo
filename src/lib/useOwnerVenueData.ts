@@ -76,6 +76,7 @@ export interface OwnerVenueRow {
   business_type?: string;
   look_slug?: string | null;
   accent_color?: string | null;
+  logo_url?: string | null;
   cover_url?: string | null;
   cover_focal_x?: number | null;
   cover_focal_y?: number | null;
@@ -454,7 +455,7 @@ export function useOwnerVenueData(
     const { data: vData } = await supabase
       .from('venues')
       .select(
-        'id, name, slug, category_id, business_type, look_slug, accent_color, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
+        'id, name, slug, category_id, business_type, look_slug, accent_color, logo_url, cover_url, cover_focal_x, cover_focal_y, tagline, tone, plan, draft_config, published_config, primo_code, kbo_number, status, address, postcode, city, hours_unknown_acknowledged, pilot_status, is_demo, created_at',
       )
       .eq('slug', slug)
       .maybeSingle();

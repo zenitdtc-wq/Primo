@@ -11,10 +11,11 @@
   --lp-kicker: #5e4f3c;
   --lp-accent: #c2551f;
   --lp-white: #ffffff;
+  --veil: 0.72;
 
   position: relative;
   min-height: 100dvh;
-  background: var(--lp-cream);
+  background: transparent;
   color: var(--lp-ink);
   font-family: var(--font-body);
   font-size: clamp(16px, 1rem + 0.2vw, 18px);
@@ -22,7 +23,70 @@
   overflow-x: clip;
 }
 
-.primo-lp a:not(.primo-lp-btn) {
+/* ---------------------------------------------------------------------------
+ * P21 §2 — Fixed Street Video Backdrop + Warm Cream Veil ("Midden", "Scherp")
+ * No extra CSS blur (subtle blur is already in straat-loop.mp4).
+ * --------------------------------------------------------------------------- */
+.primo-lp-street {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #f5f0e6;
+}
+
+.primo-lp-street-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.primo-lp-street-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 240, 230, 0.87) 0%,
+    rgba(245, 240, 230, 0.47) 38%,
+    rgba(245, 240, 230, 0.47) 55%,
+    rgba(245, 240, 230, 0.92) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .primo-lp {
+    --veil: 0.78;
+  }
+
+  .primo-lp-street-veil {
+    background: linear-gradient(
+      180deg,
+      rgba(245, 240, 230, 0.9) 0%,
+      rgba(245, 240, 230, 0.6) 38%,
+      rgba(245, 240, 230, 0.6) 55%,
+      rgba(245, 240, 230, 0.94) 100%
+    );
+  }
+}
+
+.primo-lp-content {
+  position: relative;
+  z-index: 2;
+}
+
+.primo-lp-header-bar {
+  background: rgba(245, 240, 230, 0.88);
+  border-bottom: 1px solid rgba(27, 26, 23, 0.1);
+}
+
+.primo-lp a:not(.primo-lp-btn):not(.onepigeon-pill) {
   color: inherit;
 }
 
@@ -377,6 +441,11 @@
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+  background: rgba(245, 240, 230, 0.88);
+  border: 1.5px solid rgba(27, 26, 23, 0.12);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(27, 26, 23, 0.08);
 }
 
 .primo-lp-kicker {
@@ -539,7 +608,7 @@
 }
 
 .primo-lp-section--cream {
-  background: var(--lp-cream);
+  background: rgba(245, 240, 230, 0.74);
 }
 
 .primo-lp-section--dark {
@@ -548,16 +617,18 @@
 }
 
 .primo-lp-section--sand {
-  background: var(--lp-sand);
+  background: rgba(232, 223, 207, 0.84);
 }
 
-/* Ontdek Primo 9-card flip deck */
 .primo-lp-deck-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
+  background: rgba(245, 240, 230, 0.88);
+  border-radius: 20px;
+  padding: 20px;
 }
 
 .primo-lp-pill-toggle {
@@ -936,7 +1007,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: var(--lp-sand);
+  background: rgba(245, 240, 230, 0.84);
 }
 
 .primo-lp-painting {
