@@ -32,6 +32,7 @@ vi.mock('@/auth/AuthProvider', () => ({
 }));
 
 import { LandingPage } from '@/pages/LandingPage';
+import { renderLandingHtml } from '@/entry-prerender';
 import { InstallHelpPage } from '@/pages/InstallHelpPage';
 import { ResponsiveImage } from '@/components/ResponsiveImage';
 import { FocalPointPicker } from '@/components/studio/FocalPointPicker';
@@ -164,6 +165,24 @@ describe('Phase 05b — Front page, Install Help, Friendly Names & Focal Point',
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jouw zaak, jouw eigen app.');
     expect(screen.getByTestId('landing-hero-card')).toHaveTextContent('Jouw bakkerij · nu');
+
+    // P21b: <picture> with WebP source + JPG fallback, 1200x904, eager + async (no fetchPriority), i18n alt
+    const picture = screen.getByTestId('landing-hero-picture');
+    expect(picture.tagName).toBe('PICTURE');
+    const source = picture.querySelector('source');
+    expect(source).not.toBeNull();
+    expect(source?.getAttribute('srcset')).toBe('/achtergrond/straat-pin.webp');
+    expect(source?.getAttribute('type')).toBe('image/webp');
+    const heroImg = screen.getByTestId('landing-hero-img');
+    expect(heroImg.getAttribute('src')).toBe('/achtergrond/straat-pin.jpg');
+    expect(heroImg.getAttribute('width')).toBe('1200');
+    expect(heroImg.getAttribute('height')).toBe('904');
+    expect(heroImg.getAttribute('loading')).toBe('eager');
+    expect(heroImg.getAttribute('decoding')).toBe('async');
+    expect(heroImg.getAttribute('fetchpriority')).toBeNull();
+    expect(heroImg.getAttribute('alt')).toBe(
+      'Vier lokale zaken in een rij, met een Primo-pin boven het café',
+    );
 
     // Demo venue card always carries "Voorbeeld" label (§0 rule)
     const demoCard = await screen.findByTestId('landing-venue-card-cafe-de-linde');
@@ -329,5 +348,28 @@ describe('Phase 05b — Front page, Install Help, Friendly Names & Focal Point',
 
     fireEvent.keyDown(picker, { key: 'ArrowRight' });
     expect(onChange).toHaveBeenCalledWith(0.55, 0.5);
+  });
+
+  it('P21b: renders English i18n alt on hero <picture> and keeps <picture> with WebP + JPG in prerendered HTML', () => {
+    renderWithRouter(<LandingPage />, '/', 'en');
+    const enImg = screen.getByTestId('landing-hero-img');
+    expect(enImg.getAttribute('alt')).toBe(
+      'Four local shops in a row, with a Primo pin above the café',
+    );
+    expect(enImg.getAttribute('fetchpriority')).toBeNull();
+
+    const ssrHtml = renderLandingHtml();
+    expect(ssrHtml).toContain('<picture');
+    expect(ssrHtml.toLowerCase()).toContain('srcset="/achtergrond/straat-pin.webp"');
+    expect(ssrHtml).toContain('type="image/webp"');
+    expect(ssrHtml).toContain('src="/achtergrond/straat-pin.jpg"');
+    expect(ssrHtml).toContain('width="1200"');
+    expect(ssrHtml).toContain('height="904"');
+    expect(ssrHtml).toContain('loading="eager"');
+    expect(ssrHtml).toContain('decoding="async"');
+    expect(ssrHtml).not.toContain('fetchpriority=');
+    expect(ssrHtml).toContain(
+      'alt="Vier lokale zaken in een rij, met een Primo-pin boven het café"',
+    );
   });
 });

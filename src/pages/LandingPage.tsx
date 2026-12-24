@@ -28,7 +28,6 @@ import {
   type PublicPlanPricing,
 } from '@/lib/frontpage';
 import { OnePigeonIntro } from '@/components/landing/OnePigeonIntro';
-import { HeroIllustration } from '@/components/landing/HeroIllustration';
 import { StreetBackdrop } from '@/components/landing/StreetBackdrop';
 import { OntdekDeck } from '@/components/landing/OntdekDeck';
 import { DemoRequestForm } from '@/components/landing/DemoRequestForm';
@@ -373,11 +372,28 @@ export function LandingPage({ prerender = false }: LandingPageProps) {
           </div>
 
           <div className="primo-lp-hero-visual-col">
-            <HeroIllustration
-              venueLabel={heroCard.venueLabel}
-              message={heroCard.message}
-              accent={demoPreview?.accent_color || '#C2551F'}
-            />
+            <div className="primo-lp-hero-visual" data-testid="landing-hero-visual">
+              <picture className="primo-lp-hero-picture" data-testid="landing-hero-picture">
+                <source srcSet="/achtergrond/straat-pin.webp" type="image/webp" />
+                <img
+                  src="/achtergrond/straat-pin.jpg"
+                  alt={intl.formatMessage({ id: 'landing.heroIllustrationAlt' })}
+                  width={1200}
+                  height={904}
+                  loading="eager"
+                  decoding="async"
+                  className="primo-lp-hero-img"
+                  data-testid="landing-hero-img"
+                />
+              </picture>
+
+              <div className="primo-lp-hero-msg" data-testid="landing-hero-card">
+                <span className="primo-lp-hero-msg-meta">
+                  {heroCard.venueLabel} · <FormattedMessage id="landing.heroMsgTime" />
+                </span>
+                <span className="primo-lp-hero-msg-body">{heroCard.message}</span>
+              </div>
+            </div>
           </div>
         </section>
       </div>
